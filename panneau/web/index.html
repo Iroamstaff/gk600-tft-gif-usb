@@ -473,8 +473,10 @@ const T = {
     ban_conflict: "Ferme d'abord {names} (pense à la zone de notification, près de l'horloge) : il parle au clavier en même temps.",
     ban_many: "Garde un seul clavier GK600 branché.",
     ban_offline: "Le panneau ne répond plus : relance GK600-Panel.bat.",
+    ban_frieren: "Édition Frieren détectée : l'image d'accueil, l'animation de démarrage et la réparation sont bloquées. La seule sauvegarde publique vient d'un GK600 standard : elles remplaceraient les menus et icônes Frieren de l'écran, sans retour possible. Le GIF, l'éclairage et les onglets du clavier restent disponibles.",
     ban_unvalidated: "Firmware {fw} : pas encore validé pour l'image d'accueil, l'animation de démarrage et la réparation. Lance d'abord restauration/GK600-Repair.bat, qui fait un test réversible. Le GIF et l'éclairage fonctionnent.",
     why_keyboard: "Branche le clavier en filaire pour continuer.", why_conflict: "Ferme d'abord le logiciel MSI.",
+    why_frieren: "Bloqué sur l'édition Frieren : remplacerait ses menus et icônes.",
     why_validated: "Firmware pas encore validé pour cette écriture.", why_reference: "Sauvegarde de référence introuvable : lance le panneau avec GK600-Panel.bat.",
     why_full: "La réparation a besoin de la sauvegarde complète de 16 Mo.", why_file: "Choisis d'abord un fichier.",
     job_gif: "Envoi du GIF", job_home: "Écriture de l'image d'accueil", job_boot: "Écriture de l'animation de démarrage", job_repair: "Réparation de l'écran",
@@ -495,6 +497,7 @@ const T = {
     e_no_reference: "Sauvegarde de référence introuvable : lance le panneau avec GK600-Panel.bat, qui la télécharge.",
     e_bad_file: "Ce fichier n'est pas une image ou une animation lisible.",
     e_write_failed: "L'écriture s'est arrêtée. Débranche le câble, éteins le clavier 10 secondes, rallume-le, puis recommence : tout est réécrit depuis le début.",
+    e_frieren: "Bloqué : c'est une édition Frieren. Cette écriture remplacerait ses menus et icônes Frieren par ceux du GK600 standard, sans retour possible. Rien n'a été écrit.",
     e_not_validated: "Ce firmware n'est pas encore validé pour cette écriture. Lance d'abord restauration/GK600-Repair.bat (test réversible) et signale ta version sur GitHub.",
     e_timeout: "Le clavier n'a pas été redémarré à temps : recommence.",
     e_busy: "Une écriture est déjà en cours.", e_file_again: "Choisis à nouveau le fichier.",
@@ -622,8 +625,10 @@ const T = {
     ban_conflict: "Close {names} first (check the system tray, next to the clock): it talks to the keyboard at the same time.",
     ban_many: "Keep only one GK600 plugged in.",
     ban_offline: "The panel does not answer anymore: run GK600-Panel.bat again.",
+    ban_frieren: "Frieren Edition detected: the home picture, the boot animation and the repair are locked. The only public backup comes from a standard GK600: they would replace the Frieren menus and icons of the screen, with no way back. The GIF, the lighting and the keyboard tabs stay available.",
     ban_unvalidated: "Firmware {fw}: not validated yet for the home picture, the boot animation and the repair. Run restauration/GK600-Repair.bat first, it runs a reversible test. The GIF and the lighting work.",
     why_keyboard: "Plug the keyboard in (wired) to continue.", why_conflict: "Close MSI's software first.",
+    why_frieren: "Locked on the Frieren Edition: it would replace its menus and icons.",
     why_validated: "Firmware not validated for this write yet.", why_reference: "Reference backup not found: start the panel with GK600-Panel.bat.",
     why_full: "The repair needs the full 16 MB backup.", why_file: "Choose a file first.",
     job_gif: "Sending the GIF", job_home: "Writing the home picture", job_boot: "Writing the boot animation", job_repair: "Repairing the screen",
@@ -644,6 +649,7 @@ const T = {
     e_no_reference: "Reference backup not found: start the panel with GK600-Panel.bat, which downloads it.",
     e_bad_file: "This file is not a picture or an animation that can be read.",
     e_write_failed: "The write stopped. Unplug the cable, switch the keyboard off for 10 seconds, switch it on, then try again: everything is rewritten from the start.",
+    e_frieren: "Locked: this is a Frieren Edition. This write would replace its Frieren menus and icons with the standard GK600 ones, with no way back. Nothing was written.",
     e_not_validated: "This firmware is not validated for this write yet. Run restauration/GK600-Repair.bat first (reversible test) and report your version on GitHub.",
     e_timeout: "The keyboard was not restarted in time: try again.",
     e_busy: "A write is already running.", e_file_again: "Choose the file again.",
@@ -808,7 +814,8 @@ function render() {
     const kb = status.keyboard;
     dot.className = "dot " + (kb.validated ? "ok" : "warn");
     txt.textContent = t("st_found", { name: (kb.product || kb.name).replace(/ Keyboard$/i, ""), fw: kb.firmware });
-    if (!kb.validated) banner = t("ban_unvalidated", { fw: kb.firmware });
+    if (kb.frieren) banner = t("ban_frieren");
+    else if (!kb.validated) banner = t("ban_unvalidated", { fw: kb.firmware });
   }
   ban.classList.toggle("hidden", !banner);
   if (banner) { ban.textContent = banner; ban.className = "banner " + level; }
@@ -821,6 +828,7 @@ function render() {
     if (offline) return t("ban_offline");
     if (status.conflicts && status.conflicts.length) return t("why_conflict");
     if (!status.keyboard) return t("why_keyboard");
+    if (needValidated && status.keyboard.frieren) return t("why_frieren");
     if (needRef && !status.reference) return t("why_reference");
     if (needRef === "full" && status.reference !== "full") return t("why_full");
     if (needValidated && !validated) return t("why_validated");

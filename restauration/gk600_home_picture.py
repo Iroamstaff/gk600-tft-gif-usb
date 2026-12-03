@@ -11,7 +11,8 @@ Where it lives (GK600 dump, checked on a real keyboard, firmware V1.20):
 How: 04 38 always writes from 0x000000, so the tool rewrites [0x000000, 0x180000)
 (384 pages, about one minute) with the reference dump, your picture in place of the
 dragon. Menus and icons come from the dump, exactly as with `gk600_restore.py restore`.
-Your GIF and the boot animation are not touched.
+Your GIF and the boot animation are not touched. On a Frieren Edition (PID 54EB) this would
+replace its Frieren menus and icons with the GK600 ones: refused unless --replace-frieren-art.
 
 Picture: raw RGB565 little-endian, 160 x 65 (20 800 bytes), or a PNG / JPG when Pillow is
 installed. An exact 160 x 65 picture is used as it is; any other size has its plain margins
@@ -33,7 +34,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gk600_restore as g  # noqa: E402
 
-__version__ = "0.2-experimental"
+__version__ = "0.3-experimental"
 
 PIC_ADDR = 0x17A1CE           # right after the last small icon (0x179E6E, 27 x 16)
 PIC_W, PIC_H = 160, 65
@@ -139,6 +140,7 @@ def main(argv=None):
     ap.add_argument("--preview", metavar="PNG", help="only save a picture of the result, send nothing")
     ap.add_argument("--write", action="store_true", help="really send (default: dry run)")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
+    ap.add_argument("--replace-frieren-art", action="store_true", help=g.FRIEREN_HELP)
     ap.add_argument("--ack-timeout", type=float, default=2.0)
     ap.add_argument("--log", default="gk600_restore.log")
     args = ap.parse_args(argv)
@@ -156,6 +158,7 @@ def main(argv=None):
             log("Preview  : %s (nothing was sent)" % args.preview)
             return 0
         info = g.select_keyboard(log)
+        g.check_screen_write(info, args.replace_frieren_art, log)
         log("Payload  : %d pages, SHA-256 %s" % (len(payload) // g.PAGE,
                                                   hashlib.sha256(payload).hexdigest()))
         what = ("HOME PICTURE: %s in place of the dragon; menus and icons from %s; [0, 0x%X), "

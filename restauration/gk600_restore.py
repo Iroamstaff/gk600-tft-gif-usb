@@ -4,11 +4,17 @@
 gk600_restore.py - restore the TFT screen resources (menus, icons) of an
 MSI Forge GK600 TKL Wireless over USB, without opening the keyboard.
 
-STATUS: EXPERIMENTAL.  The command sequence below was verified by running the
-real Frieren V1.17 firmware code (same platform, same protocol) in an emulator.
-It has NOT yet been confirmed on a GK600 (VID 0DB0 / PID EA47).  Run `probe`
-first: it only touches the home-screen icons and background (first 68 KB) and
-is easy to undo.
+STATUS: EXPERIMENTAL.  The command sequence below was first verified by running
+the real Frieren V1.17 firmware code (same platform, same protocol) in an
+emulator, then confirmed on real GK600 keyboards (VID 0DB0 / PID EA47): full
+repair on firmware V1.04; probe, unprobe, home picture and boot animation on
+V1.20.  On any other firmware, run `probe` first: it only touches the
+home-screen icons and background (first 68 KB) and is easy to undo.
+
+Frieren Edition (PID 54EB): its screen holds Frieren artwork and no dump of it
+is public.  Every write below copies the standard GK600 artwork from the public
+dump, so it would replace the Frieren one for good: refused unless
+--replace-frieren-art is given.
 
 What it does (same transport as the official MSI driver, one command differs):
     04 18                -> open transaction          (identical to the driver)
@@ -44,7 +50,7 @@ import os
 import sys
 import time
 
-__version__ = "0.9.4-experimental"
+__version__ = "0.9.5-experimental"
 
 # ---------------------------------------------------------------- constants
 VID = 0x0DB0
@@ -52,6 +58,9 @@ KNOWN_PIDS = {
     0xEA47: "MSI FORGE GK600 TKL WIRELESS (USB)",
     0x54EB: "MSI FORGE TKL FRIEREN EDITION (USB)",
 }
+FRIEREN_PIDS = {0x54EB}       # Frieren artwork on screen, no public dump of it: 04 38 writes refused
+FRIEREN_HELP = ("Frieren Edition only: accept that its screen artwork is replaced for good by the "
+                "standard GK600 one (no backup of the Frieren screen is public)")
 USAGE_PAGE_CTRL = 0xFF13      # MI_03 : 64-byte feature reports (commands)
 USAGE_PAGE_DATA = 0xFF68      # MI_02 : 4096-byte output reports (pages) + 64-byte input (ACK)
 PAGE = 4096
@@ -357,6 +366,22 @@ def select_keyboard(log=print):
     return info
 
 
+def check_screen_write(info, replace_frieren_art=False, log=None):
+    """Every 04 38 write copies the standard GK600 artwork from the public dump. On a Frieren
+    Edition that replaces its own artwork for good: refused unless the user accepts it."""
+    if info.get("pid") not in FRIEREN_PIDS:
+        return
+    if not replace_frieren_art:
+        raise RestoreError(
+            "this is a Frieren Edition (PID 54EB). The only public backup comes from a standard GK600: "
+            "this write would replace the Frieren artwork of the screen (menus, icons, pictures) with "
+            "the GK600 one, with no way back. Nothing was sent. Only if your screen is damaged and you "
+            "accept that, add --replace-frieren-art. Your GIF (04 72) is a different area and stays safe.")
+    if log:
+        log("WARNING  : Frieren Edition: its screen artwork is replaced by the standard GK600 one "
+            "(--replace-frieren-art)")
+
+
 class HidTransport:
     """hidapi on Windows: report ID 0 is prepended on writes and feature reports."""
 
@@ -469,6 +494,7 @@ def main(argv=None):
     ap.add_argument("--with-boot", action="store_true",
                     help="restore: also rewrite the boot animation area (960 pages, full dump needed)")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
+    ap.add_argument("--replace-frieren-art", action="store_true", help=FRIEREN_HELP)
     ap.add_argument("--ack-timeout", type=float, default=2.0)
     ap.add_argument("--log", default="gk600_restore.log")
     args = ap.parse_args(argv)
@@ -500,6 +526,7 @@ def main(argv=None):
 
         info = select_keyboard(log)
         if payload is not None:
+            check_screen_write(info, args.replace_frieren_art, log)
             log("Payload  : %d pages, SHA-256 %s" % (len(payload) // PAGE,
                                                       hashlib.sha256(payload).hexdigest()))
             if not confirm(args, what, log):

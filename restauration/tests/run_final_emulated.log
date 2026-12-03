@@ -35,4 +35,4 @@ PASS S11 16 MiB chip + 500-frame GIF (3751 pages): menus AND boot animation over
 PASS S11 plain restore fixes the menus but leaves the boot animation broken
 PASS S11 --with-boot restores [0, 0x3C0000) exactly and leaves the GIF area as it was
 
-36/36 checks passed in 1028 s
+36/36 checks passed in 1048 s

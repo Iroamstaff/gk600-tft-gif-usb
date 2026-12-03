@@ -4,7 +4,8 @@ Runs the real command-line entry point of gk600_restore.py (main()) with a fake
 `hid` module that mimics hidapi on Windows (report ID 0 prefix on writes and
 feature reports, ID stripped on reads) and forwards everything to the emulated
 Frieren V1.17 firmware. Covers: enumeration, collection selection, dry run,
-probe, unprobe, restore, refusal when not idle.
+probe, unprobe, restore, refusal when not idle, and the Frieren Edition lock
+(PID 54EB: screen writes refused unless --replace-frieren-art).
 
 Usage: python -I test_cli_with_fake_hidapi.py <frieren_v117.bin> <16 MiB dump> <tool dir> <emu dir>
 """
@@ -24,12 +25,14 @@ from gk600_fw_emu import FirmwareEmu, SpiFlash  # noqa: E402
 fw = open(FW, "rb").read()
 ref = open(DUMP, "rb").read()
 fails = 0
+FRIEREN = dict(product_id=0x54EB, release_number=0x0116, product_string="MSI FORGE TKL FRIEREN EDITION Keyboard")
 
 
-def make_fake_hid(emu, writes):
+def make_fake_hid(emu, writes, over=None):
     m = types.ModuleType("hid")
     base = dict(vendor_id=0x0DB0, product_id=0xEA47, serial_number="", release_number=0x0120,
                 manufacturer_string="MSI", product_string="MSI FORGE GK600 TKL WIRELESS Keyboard")
+    base.update(over or {})                          # e.g. FRIEREN: another keyboard, same firmware code
     entries = [dict(base, path=b"kbd", usage_page=0x0001, usage=6, interface_number=0),
                dict(base, path=b"data", usage_page=0xFF68, usage=1, interface_number=2),
                dict(base, path=b"ctrl", usage_page=0xFF13, usage=1, interface_number=3)]
@@ -71,13 +74,13 @@ def make_fake_hid(emu, writes):
     return m
 
 
-def run(args, flash_img, setup=None):
+def run(args, flash_img, setup=None, over=None):
     flash = SpiFlash(16 << 20, init=flash_img)
     emu = FirmwareEmu(fw, flash)
     if setup:
         setup(emu)
     writes = []
-    sys.modules["hid"] = make_fake_hid(emu, writes)
+    sys.modules["hid"] = make_fake_hid(emu, writes, over)
     import gk600_restore as T
     T.time.sleep = lambda s: emu.tick_ms(int(round(s * 1000)))
     out = io.StringIO()
@@ -140,6 +143,24 @@ open(tmp, "wb").write(ref[:0x1A0000])
 rc, flash, out, writes, T = run(["restore", "--with-boot", "--image", tmp, "--write", "--yes"], bytearray(boot_bad))
 check("restore --with-boot refuses the menus-only extract (full dump needed), sends nothing",
       rc == 2 and not writes and "full 16 MiB dump" in out)
+
+# Frieren Edition (PID 54EB): the only public dump is a standard GK600's, so every screen write
+# would replace the Frieren artwork for good.
+rc, flash, out, writes, T = run(["check"], bytearray(ref), over=FRIEREN)
+check("Frieren Edition: check identifies it (V1.16) and the handshake passes, nothing written",
+      rc == 0 and "FRIEREN" in out and "V1.16" in out and "Handshake OK" in out and not writes)
+refused = []
+for action in ("probe", "unprobe", "restore"):
+    rc, flash, out, writes, T = run([action, "--image", DUMP, "--write", "--yes"], bytearray(bad), over=FRIEREN)
+    refused.append(rc == 2 and not writes and bytes(flash.mem) == bytes(bad) and "replace-frieren-art" in out)
+check("Frieren Edition: probe, unprobe and restore refused without --replace-frieren-art, no page sent",
+      refused == [True, True, True])
+rc, flash, out, writes, T = run(["restore", "--image", DUMP], bytearray(bad), over=FRIEREN)
+check("Frieren Edition: the dry run already says it would be refused", rc == 2 and not writes and "Frieren" in out)
+rc, flash, out, writes, T = run(["restore", "--image", DUMP, "--write", "--yes", "--replace-frieren-art"],
+                                bytearray(bad), over=FRIEREN)
+check("Frieren Edition: restore --replace-frieren-art writes the GK600 artwork (416 pages), with a warning",
+      rc == 0 and len(writes) == 416 and bytes(flash.mem) == ref and "WARNING  : Frieren Edition" in out)
 
 print("\n%s" % ("ALL PASSED" if not fails else "%d FAILED" % fails))
 sys.exit(1 if fails else 0)

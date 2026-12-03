@@ -1,8 +1,8 @@
 {
  "firmware_sha256": "8872d242f8be67ddc078d20e82b074fc036f6526fe3d846657451b8663114d96",
  "dump_sha256": "d3a7359a69692e2d25994b8c886cdd87444342b509eaf505cb197664ab671b50",
- "tool_version": "0.9.4-experimental",
- "elapsed_s": 1027.8,
+ "tool_version": "0.9.5-experimental",
+ "elapsed_s": 1048.5,
  "all_passed": true,
  "checks": [
   {

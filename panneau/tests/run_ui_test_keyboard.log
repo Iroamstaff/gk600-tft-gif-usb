@@ -1,5 +1,5 @@
 # python -I ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
-# 2026-11-23T15:25Z, headless Google Chrome for Testing 153.0.8010.12, Playwright 1.63.0
+# 2026-12-03T14:52Z, headless Google Chrome for Testing 153.0.8010.12, Playwright 1.63.0
 PASS  sidebar: screen and keyboard groups
 PASS  per-key: the keyboard was read, AZERTY ISO drawn (84 keys)
 PASS  per-key: AZERTY legends (A where QWERTY has Q)

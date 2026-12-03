@@ -6,6 +6,10 @@ PASS restore --write from the 16 MiB dump repairs the whole flash - d3a7359a6969
 PASS restore refuses a keyboard left busy, sends no page
 PASS restore --with-boot: 960 pages, menus and boot animation back to the dump
 PASS restore --with-boot refuses the menus-only extract (full dump needed), sends nothing
+PASS Frieren Edition: check identifies it (V1.16) and the handshake passes, nothing written
+PASS Frieren Edition: probe, unprobe and restore refused without --replace-frieren-art, no page sent
+PASS Frieren Edition: the dry run already says it would be refused
+PASS Frieren Edition: restore --replace-frieren-art writes the GK600 artwork (416 pages), with a warning
 
 ALL PASSED
 exit=0

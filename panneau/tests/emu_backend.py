@@ -16,11 +16,13 @@ class EmuTransport(E.EmulatedTransport):
 
 
 class EmuBackend:
-    def __init__(self, emu, version=0x0120):
-        self.emu, self.version, self.present, self.conf = emu, version, True, []
+    PRODUCTS = {0xEA47: "MSI FORGE GK600 TKL WIRELESS Keyboard", 0x54EB: "MSI FORGE TKL FRIEREN EDITION Keyboard"}
+
+    def __init__(self, emu, version=0x0120, pid=0xEA47):
+        self.emu, self.version, self.pid, self.present, self.conf = emu, version, pid, True, []
 
     def keyboards(self):
-        return [{"pid": 0xEA47, "name": g.KNOWN_PIDS[0xEA47], "product": "MSI FORGE GK600 TKL WIRELESS Keyboard",
+        return [{"pid": self.pid, "name": g.KNOWN_PIDS[self.pid], "product": self.PRODUCTS[self.pid],
                  "version": self.version}] if self.present else []
 
     def conflicts(self):
@@ -31,7 +33,7 @@ class EmuBackend:
             raise g.RestoreError("close %s first (also from the system tray)" % ", ".join(self.conf))
         if not self.present:
             raise g.RestoreError("no GK600 / Frieren keyboard found in wired USB mode")
-        return {"pid": 0xEA47, "version": self.version, "name": g.KNOWN_PIDS[0xEA47]}
+        return {"pid": self.pid, "version": self.version, "name": g.KNOWN_PIDS[self.pid]}
 
     def open(self, info):
         return EmuTransport(self.emu)

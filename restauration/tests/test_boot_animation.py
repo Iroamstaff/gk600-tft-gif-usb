@@ -6,7 +6,8 @@ Checks gk600_boot_animation.py against the real Frieren V1.17 firmware code, emu
      tool announces, for several animations;
   2. transfer: main() --write goes through the emulated USB path (fake Windows-style hid),
      every page is acknowledged, the flash holds the payload and nothing else changed;
-     then gk600_restore.py restore --with-boot puts the whole chip back to the dump.
+     then gk600_restore.py restore --with-boot puts the whole chip back to the dump;
+     on a Frieren Edition (PID 54EB) the write is refused unless --replace-frieren-art.
 
 Usage: python -I test_boot_animation.py <frieren_v117.bin> <16 MiB dump> <tool dir> <emu dir> <gif>...
 """
@@ -127,10 +128,11 @@ check("72 frames end at 0x%X, below 0x3C0000" % (B.FRAMES_ADDR + 72 * B.FRAME_SI
 
 
 # ------------------------------------------------------------------ 2. transfer
-def make_fake_hid(emu, writes):
+def make_fake_hid(emu, writes, over=None):
     m = types.ModuleType("hid")
     base = dict(vendor_id=0x0DB0, product_id=0xEA47, serial_number="", release_number=0x0120,
                 manufacturer_string="MSI", product_string="MSI FORGE GK600 TKL WIRELESS Keyboard")
+    base.update(over or {})                          # e.g. FRIEREN: another keyboard, same firmware code
     entries = [dict(base, path=b"kbd", usage_page=0x0001, usage=6, interface_number=0),
                dict(base, path=b"data", usage_page=0xFF68, usage=1, interface_number=2),
                dict(base, path=b"ctrl", usage_page=0xFF13, usage=1, interface_number=3)]
@@ -171,11 +173,11 @@ def make_fake_hid(emu, writes):
     return m
 
 
-def run_main(module, args, flash_img):
+def run_main(module, args, flash_img, over=None):
     flash = fe.SpiFlash(16 << 20, init=flash_img)
     emu = fe.FirmwareEmu(fw, flash)
     writes = []
-    sys.modules["hid"] = make_fake_hid(emu, writes)
+    sys.modules["hid"] = make_fake_hid(emu, writes, over)
     import gk600_restore as T
     T.time.sleep = lambda s: emu.tick_ms(int(round(s * 1000)))
     mod = __import__(module)
@@ -223,6 +225,12 @@ if GIFS:
                                                         "--write", "--yes"], bytearray(m2))
     check("restore --with-boot: whole chip back to the dump (960 pages)",
           rc == 0 and len(writes) == 960 and bytes(flash.mem) == ref)
+
+    frieren = dict(product_id=0x54EB, release_number=0x0116, product_string="MSI FORGE TKL FRIEREN EDITION Keyboard")
+    rc, flash, out, writes = run_main("gk600_boot_animation", [gif, "--image", DUMP, "--write", "--yes"],
+                                      bytearray(ref), over=frieren)
+    check("Frieren Edition (PID 54EB): refused without --replace-frieren-art, no page sent",
+          rc == 2 and not writes and bytes(flash.mem) == ref and "replace-frieren-art" in out)
 
 print("\n" + ("ALL PASSED" if fails == 0 else "%d FAILED" % fails))
 sys.exit(1 if fails else 0)

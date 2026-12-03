@@ -19,7 +19,8 @@ What it uses:
   boot animation ../restauration/gk600_boot_animation.py  04 38, [0, end of the animation)
   repair         ../restauration/gk600_restore.py         04 38, [0, 0x3C0000) from the dump
 The three 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20),
-exactly like the .bat files of ../restauration.
+exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB):
+the only public backup is a standard GK600's, so they would replace its Frieren artwork for good.
 
 Start it with GK600-Panel.bat (it fetches a portable Python, hidapi, Pillow and the reference dump),
 or by hand:  python gk600_panel.py   (Python 3.8+, pip install hidapi pillow, the dump in
@@ -54,7 +55,7 @@ import gk600_lighting as light  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 
-__version__ = "0.2-experimental"
+__version__ = "0.3-experimental"
 
 PORT = 47600
 VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20"}     # 04 38 writes confirmed on these firmwares
@@ -260,8 +261,9 @@ class Panel:
             found = self.backend.keyboards()
             if len(found) == 1:
                 v = found[0]["version"]
+                frieren = found[0]["pid"] in g.FRIEREN_PIDS
                 kb = {"name": found[0]["name"], "product": found[0]["product"], "firmware": fw_name(v),
-                      "validated": v in VALIDATED}
+                      "frieren": frieren, "validated": v in VALIDATED and not frieren}
             elif len(found) > 1:
                 err = "several"
         except g.RestoreError as e:
@@ -690,6 +692,18 @@ class Panel:
     def _progress(self, job, done, total, elapsed):
         job.done, job.total = done, total
 
+    @staticmethod
+    def _screen_write_allowed(job, info):
+        """04 38 writes: a standard GK600 on a validated firmware only."""
+        if info.get("pid") in g.FRIEREN_PIDS:
+            job.error = "frieren"
+            raise g.RestoreError("Frieren Edition: this write would replace its Frieren artwork with "
+                                 "the standard GK600 one, for good")
+        if info["version"] not in VALIDATED:
+            job.error = "not_validated"
+            raise g.RestoreError("firmware %s has not been validated for this write"
+                                 % fw_name(info["version"]))
+
     def _run(self, job):
         self.log("job %s started: %s" % (job.id, job.kind))
         try:
@@ -710,13 +724,10 @@ class Panel:
             else:
                 payload = self._payload(job)
                 job.total = len(payload) // g.PAGE
-                info = self.backend.select(self.log)
-                if info["version"] not in VALIDATED:
-                    job.error = "not_validated"
-                    raise g.RestoreError("firmware %s has not been validated for this write"
-                                         % fw_name(info["version"]))
+                self._screen_write_allowed(job, self.backend.select(self.log))
                 self._wait_power_cycle(job)
                 info = self._check_idle(job)
+                self._screen_write_allowed(job, info)          # same keyboard after the restart
                 with self.lock:
                     t = self.backend.open(info)
                     try:

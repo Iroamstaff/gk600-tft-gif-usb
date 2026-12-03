@@ -2,7 +2,7 @@
 """
 test_panel.py - the panel against the real Frieren V1.17 firmware code (emulated), through its
 real web server: GIF upload (04 72), lighting (04 13), home picture, boot animation and repair
-(04 38, with the power-cycle step), plus the server's protections.
+(04 38, with the power-cycle step), plus the server's protections and the Frieren Edition lock.
 
 Usage (from this folder; unicorn, Pillow needed):
   python -I test_panel.py <frieren_v117.bin> "<Forge gk600 tkl wireless.bin>" <anim.gif> <picture.png>
@@ -224,6 +224,34 @@ j = c.wait_job()
 check("P7 unvalidated firmware: home picture refused before any restart",
       j["phase"] == "error" and j["error"] == "not_validated" and flash(emu) == mem)
 backend.version = 0x0120
+
+# ---------------------------------------------------------------- P7b Frieren Edition: screen writes locked
+backend.pid = 0x54EB                     # its own artwork on screen, and no public dump of it
+_, s3 = c.req("GET", "/api/status")
+k = s3["keyboard"] or {}
+check("P7b Frieren Edition flagged, screen writes not validated even on firmware V1.20",
+      k.get("frieren") is True and k.get("validated") is False and k.get("firmware") == "V1.20")
+refused = []
+for kind, item in (("home", c.upload("home", pic_path)[1]["id"]), ("boot", c.upload("boot", anim_path)[1]["id"]),
+                   ("repair", None)):
+    st, j = c.post("/api/job", {"kind": kind, "id": item} if item else {"kind": kind})
+    j = c.wait_job(until=("cycle_off", "done", "error", "cancelled"), timeout=60)
+    if j["phase"] == "cycle_off":                   # should not happen: give the keyboard back
+        c.post("/api/job/cancel", {})
+        c.wait_job()
+    refused.append(j["phase"] == "error" and j["error"] == "frieren")
+check("P7b Frieren Edition: home picture, boot animation and repair refused before any restart, "
+      "nothing written", refused == [True, True, True] and flash(emu) == mem)
+st, r = c.post("/api/light", {"effect": 1, "color": "#00ff88", "brightness": 4, "speed": 2, "direction": 0})
+check("P7b Frieren Edition: lighting still applied", st == 200 and r.get("ok"))
+reloads = sum(1 for x in emu.calls if x[1] == "user animation reload FE20")
+st, f = c.upload("gif", anim_path)
+st, j = c.post("/api/job", {"kind": "gif", "id": f["id"]})
+j = c.wait_job()
+check("P7b Frieren Edition: GIF still sent to its slot, the rest of the chip untouched",
+      j["phase"] == "done" and j["done"] == j["total"] == len(stream) // 4096 and flash(emu) == mem
+      and sum(1 for x in emu.calls if x[1] == "user animation reload FE20") == reloads + 1)
+backend.pid = 0xEA47
 
 # ---------------------------------------------------------------- P8 repair puts everything back
 st, j = c.post("/api/job", {"kind": "repair"})

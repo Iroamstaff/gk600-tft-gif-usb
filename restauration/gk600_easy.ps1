@@ -9,6 +9,9 @@
   First run: downloads a portable Python 3.13 (python.org), the hidapi module (PyPI), Pillow for
   pictures (PyPI) and the public GK600 dump (github.com/Flonfli). Every file is checked against
   its SHA-256. Nothing is installed on Windows: everything stays in the .\runtime folder.
+
+  Frieren Edition (USB 0DB0:54EB): the only public backup comes from a standard GK600, so the home
+  picture and the boot animation are refused, and the repair asks for a typed confirmation first.
 #>
 param(
     [ValidateSet('repair', 'picture', 'boot', 'panel')] [string]$Mode = 'repair',
@@ -68,6 +71,8 @@ $PILLOW = @{ Name = 'pillow-13.0.0-cp313-cp313-win_amd64.whl'
              Url  = 'https://files.pythonhosted.org/packages/d7/ed/1b16fb66a37e1b9e41370b93b2c614c7da761a5b2a41dc333f7af4639962/pillow-13.0.0-cp313-cp313-win_amd64.whl' }
 # firmware versions on which the repair has been confirmed on a real keyboard
 $Validated = @('V1.04', 'V1.20')
+# set by Check-Keyboard: a Frieren Edition (USB 0DB0:54EB), whose screen artwork has no public backup
+$script:IsFrieren = $false
 
 $DUMP   = @{ Name = 'Forge gk600 tkl wireless.bin'
              Sha  = 'd3a7359a69692e2d25994b8c886cdd87444342b509eaf505cb197664ab671b50'
@@ -149,6 +154,7 @@ function Check-Keyboard([int]$tries = 1) {
         $out = (& $Py 'gk600_restore.py' 'check' | Out-String)
         $code = $LASTEXITCODE
         if ($code -eq 0) {
+            $script:IsFrieren = ($out -match 'Keyboard : .*FRIEREN')
             if ($out -match 'Firmware : (V[0-9]+\.[0-9]+)') { return $Matches[1] }
             return 'V?'
         }
@@ -164,6 +170,15 @@ function Check-Keyboard([int]$tries = 1) {
              'The keyboard is busy: switch it off for 10 seconds, switch it on, then try again.'
     }
     Fail 'Le clavier ne répond pas comme prévu (détails ci-dessus).' 'The keyboard did not answer as expected (details above).'
+}
+
+# Home picture and boot animation: every write also puts back the menus and icons of the public
+# backup, a standard GK600's. On a Frieren Edition that would replace its Frieren artwork for good.
+function Refuse-Frieren([string]$fr, [string]$en) {
+    Write-Host ''
+    Say ("Ce clavier est une édition Frieren : " + $fr + " n'y est pas proposée. L'écriture remettrait aussi les menus et icônes du GK600 standard à la place de ceux de Frieren, sans retour possible (aucune sauvegarde de l'écran Frieren n'est publique). Rien n'a été écrit. Le GIF, l'éclairage et les touches restent réglables depuis le panneau (panneau\GK600-Panel.bat).") `
+        ("This keyboard is a Frieren Edition: " + $en + " is not offered on it. The write would also put the standard GK600 menus and icons in place of the Frieren ones, with no way back (no backup of the Frieren screen is public). Nothing was written. The GIF, the lighting and the keys can still be set from the panel (panneau\GK600-Panel.bat).") 'Yellow'
+    exit 0
 }
 
 function Power-Cycle {
@@ -229,13 +244,26 @@ if ($Mode -eq 'repair') {
     $fw = Check-Keyboard 3
     Say ('  clavier trouvé, firmware ' + $fw) ('  keyboard found, firmware ' + $fw) 'Green'
 
+    $FrierenArgs = @()
+    if ($script:IsFrieren) {
+        Step 'Édition Frieren' 'Frieren Edition'
+        Say "Ce clavier est une édition Frieren. La seule sauvegarde publique vient d'un GK600 standard : la réparation remplace les images Frieren de l'écran (menus, icônes, animation de démarrage) par celles du GK600 (dragon, logo MSI), définitivement. Ne le fais que si ton écran est abîmé." `
+            'This keyboard is a Frieren Edition. The only public backup comes from a standard GK600: the repair replaces the Frieren pictures of the screen (menus, icons, boot animation) with the GK600 ones (dragon, MSI logo), for good. Only do it if your screen is damaged.' 'Red'
+        $a = ([string](Read-Host (T "Pour continuer quand même, tape REMPLACER (Entrée seule : on arrête)" 'To go on anyway, type REPLACE (Enter alone: stop)'))).Trim().ToUpper()
+        if ($a -notin @('REMPLACER', 'REPLACE')) {
+            Say "Rien n'a été écrit." 'Nothing was written.' 'Green'
+            exit 0
+        }
+        $FrierenArgs = @('--replace-frieren-art')
+    }
+
     if ($Validated -notcontains $fw) {
         Step 'Test rapide (firmware pas encore testé)' 'Quick test (firmware not tested yet)'
         Say ("Ta version (" + $fw + ") n'a pas encore été testée. On fait d'abord un essai de 3 secondes, sans danger : il raye les icônes de l'écran d'accueil.") `
             ('Your version (' + $fw + ') has not been tested yet. First a 3-second harmless test: it stripes the home-screen icons.') 'Yellow'
         if (-not (Ask-YesNo 'On fait le test ?' 'Run the test?')) { exit 0 }
         Power-Cycle
-        if ((Run-Write @('gk600_restore.py', 'probe', '--yes')) -ne 0) { Fail 'Le test a échoué (détails ci-dessus). Ne va pas plus loin.' 'The test failed (details above). Do not go further.' }
+        if ((Run-Write (@('gk600_restore.py', 'probe', '--yes') + $FrierenArgs)) -ne 0) { Fail 'Le test a échoué (détails ci-dessus). Ne va pas plus loin.' 'The test failed (details above). Do not go further.' }
         Say "Regarde l'écran d'accueil (appuie sur Verr. Maj pour le redessiner)." 'Look at the home screen (press Caps Lock to redraw it).'
         if (-not (Ask-YesNo 'La batterie et la barre du bas sont-elles rayées magenta et jaune ?' 'Are the battery and the bottom bar striped magenta and yellow?')) {
             Fail ("Arrête-toi là, ne lance pas la réparation. Signale ta version (" + $fw + ") et ce que tu vois sur GitHub (onglet Issues).") `
@@ -251,7 +279,7 @@ if ($Mode -eq 'repair') {
     Say "Ça réécrit les menus et l'animation de démarrage : 960 pages, 2 à 3 minutes." 'It rewrites the menus and the boot animation: 960 pages, 2 to 3 minutes.'
     Say 'Ne débranche rien et ne touche pas au clavier pendant ce temps.' 'Do not unplug anything or touch the keyboard meanwhile.' 'Yellow'
     if (-not (Ask-YesNo 'On y va ?' 'Go?')) { exit 0 }
-    if ((Run-Write @('gk600_restore.py', 'restore', '--with-boot', '--yes')) -ne 0) {
+    if ((Run-Write (@('gk600_restore.py', 'restore', '--with-boot', '--yes') + $FrierenArgs)) -ne 0) {
         Fail "La réparation s'est arrêtée (détails ci-dessus). Éteins le clavier 10 secondes, rallume-le, puis relance GK600-Repair.bat : elle reprend tout depuis le début." `
              'The repair stopped (details above). Switch the keyboard off for 10 seconds, switch it on, then run GK600-Repair.bat again: it starts over from the beginning.'
     }
@@ -298,6 +326,7 @@ if ($Mode -eq 'boot') {
     Wait-Enter 'Appuie sur Entrée' 'Press Enter'
     $fw = Check-Keyboard 3
     Say ('  clavier trouvé, firmware ' + $fw) ('  keyboard found, firmware ' + $fw) 'Green'
+    if ($script:IsFrieren) { Refuse-Frieren "l'animation de démarrage" 'the boot animation' }
     if ($Validated -notcontains $fw) {
         Fail ("L'animation de démarrage n'est prévue que pour les firmwares V1.04 et V1.20 (le tien : " + $fw + "). Lance d'abord GK600-Repair.bat, qui teste ta version, et signale le résultat sur GitHub (onglet Issues).") `
              ('The boot animation is only meant for firmware V1.04 and V1.20 (yours: ' + $fw + '). Run GK600-Repair.bat first, which tests your version, and report the result on GitHub (Issues tab).')
@@ -345,6 +374,7 @@ Say "Branche le clavier avec son câble USB, interrupteur sur le mode filaire (U
 Wait-Enter 'Appuie sur Entrée' 'Press Enter'
 $fw = Check-Keyboard 3
 Say ('  clavier trouvé, firmware ' + $fw) ('  keyboard found, firmware ' + $fw) 'Green'
+if ($script:IsFrieren) { Refuse-Frieren "l'image d'accueil" 'the home picture' }
 if ($Validated -notcontains $fw) {
     Fail ("L'image d'accueil n'est validée qu'en firmware V1.04 et V1.20 (le tien : " + $fw + "). Lance d'abord GK600-Repair.bat, qui teste ta version, et signale le résultat sur GitHub (onglet Issues).") `
          ('The home picture is only validated on firmware V1.04 and V1.20 (yours: ' + $fw + '). Run GK600-Repair.bat first, which tests your version, and report the result on GitHub (Issues tab).')

@@ -145,7 +145,7 @@ panneau.
 - **En local.** Le panneau tourne sur votre PC (127.0.0.1) et seule sa propre fenêtre peut s'en
   servir : aucun site web ne peut piloter votre clavier.
 - **Testé.** Sur de vrais claviers (firmware V1.04 et V1.20), et face au vrai code du firmware du
-  clavier dans un émulateur : 179 vérifications automatiques rien que pour le panneau, tests de
+  clavier dans un émulateur : 184 vérifications automatiques rien que pour le panneau, tests de
   chaque onglet dans un navigateur compris.
 
 <a id="compatibilite"></a>
@@ -157,6 +157,7 @@ panneau.
 | MSI Forge GK600 TKL Wireless (USB `0DB0:EA47`) | **V1.20** | ✅ Panneau testé sur un vrai clavier : onglets du clavier, GIF, image d'accueil et animation de démarrage. Réparation testée avec son propre outil. |
 | MSI Forge GK600 TKL Wireless | **V1.04** | ✅ Réparation confirmée sur un clavier abîmé. Onglets du clavier pas encore essayés. |
 | MSI Forge GK600 TKL Wireless | autre | ⚠️ Pas testé. L'envoi d'un GIF et des réglages du clavier est permis ; la réécriture de l'écran reste bloquée tant que le test réversible de 3 secondes de l'outil de réparation n'est pas passé. |
+| MSI Forge TKL Wireless **Édition Frieren** (USB `0DB0:54EB`) | **V1.16** | ⚠️ Un utilisateur a réglé ses touches et sa couche Fn avec le panneau : ça marche. GIF et éclairage permis. Image d'accueil, animation de démarrage et réparation bloquées : la seule sauvegarde publique vient d'un GK600 standard, elles remplaceraient pour de bon les images Frieren de l'écran. |
 
 <a id="prerequis"></a>
 
@@ -201,7 +202,8 @@ le panneau (il refuse de travailler tant que le logiciel MSI, OpenRGB ou SignalR
 Le firmware n'est jamais écrit. La mémoire de l'écran peut être réécrite, mais la réparation remet
 l'original, et les réglages du clavier ont une sauvegarde automatique. Gardez vos GIF à 255 images
 au plus (le panneau l'impose) : un GIF d'environ 420 images ou plus, possible avec le logiciel MSI
-si `gif_maxframes` est relevé, déborde de la mémoire de l'écran et efface les menus.
+si `gif_maxframes` est relevé, déborde de la mémoire de l'écran et efface les menus. Sur l'édition
+Frieren, la réécriture de l'écran est bloquée : aucune sauvegarde de son propre écran n'est publique.
 </details>
 
 <details>

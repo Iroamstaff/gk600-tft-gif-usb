@@ -15,9 +15,9 @@ firmware code run in an emulator, MSI's driver, and tests on real keyboards.
 | Wireless | WCH **CH582F** (BT) |
 | External flash | **PY25Q128HA** (16 MB SPI, stores every screen picture) |
 | Display | **GC9107** TFT, 160 × 96, RGB565 |
-| USB VID/PID | `0DB0:EA47` (bootloader `0C45:7140`) |
+| USB VID/PID | `0DB0:EA47` (bootloader `0C45:7140`); Frieren Edition `0DB0:54EB` |
 | OEM platform | Shaodong Tongchi (DriveAll), shared with the Womier SK80 PRO, Xinmeng M87 Pro, AULA F98 Pro, etc. |
-| Firmware versions tested | V1.04, V1.20 (and the Frieren Edition's V1.17, run in emulation) |
+| Firmware versions tested | V1.04, V1.20 (and the Frieren Edition's V1.17, run in emulation; its V1.16 used with the panel's keyboard tabs by a user) |
 
 ## Why MSI's driver didn't see the keyboard over USB
 
@@ -81,6 +81,11 @@ area, using the dump for what it doesn't change:
 | `gk600_restore.py restore --with-boot` | `[0x000000, 0x3C0000)` | 960 |
 | `gk600_home_picture.py` | `[0x000000, 0x180000)` | 384 |
 | `gk600_boot_animation.py` | `[0x000000, 0x1A0100 + N × 0x7800)`, rounded up to a page | up to 957 |
+
+The Frieren Edition (`0DB0:54EB`) is built on the same platform, with its own screen artwork, and
+no dump of it is public. Every one of these writes would replace that artwork with the GK600's, so
+the tools refuse them on that PID unless `--replace-frieren-art` is given, and the panel locks
+them. The GIF (`04 72`, from `0x3C0000`) is a different area and stays allowed.
 
 ## Lighting
 

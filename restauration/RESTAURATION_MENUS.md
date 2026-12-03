@@ -9,6 +9,12 @@
 > GIF intact), et animation de démarrage personnalisée en V1.20 le 22 novembre. Vous restez seul
 > responsable de ce que vous faites avec votre clavier.
 >
+> **Édition Frieren (`0DB0:54EB`) ?** La sauvegarde de référence vient d'un GK600 standard : la
+> réparation remplacerait vos menus et icônes Frieren (et, avec `--with-boot`, son animation de
+> démarrage) par ceux du GK600, définitivement. Les outils refusent sans l'option
+> `--replace-frieren-art` (`GK600-Repair.bat` demande de taper `REMPLACER`). À ne faire que si
+> l'écran est abîmé.
+>
 > **Débutant ?** Inutile de lire la suite : double-cliquez sur `GK600-Repair.bat` et suivez les
 > instructions (voir [README.md](README.md)). Ce guide explique ce que fait l'outil et son usage
 > manuel.
@@ -232,6 +238,7 @@ L'outil s'arrête à la **première** anomalie et n'envoie plus rien.
 | Message | Ce qu'il faut faire |
 |---|---|
 | `no GK600 / Frieren keyboard found` | câble branché, clavier en mode filaire, logiciel MSI fermé |
+| `this is a Frieren Edition` | **rien n'a été envoyé** : voir l'encadré Frieren en haut de ce guide |
 | `keyboard not idle` | éteindre puis rallumer le clavier (animation de démarrage), relancer |
 | `04 38 refused` | **aucune page n'a été envoyée** : votre firmware n'accepte pas cette commande. Éteignez et rallumez le clavier, puis signalez-le |
 | `page N/416: no ACK` | débrancher, éteindre, rallumer, puis relancer **la même commande** : elle réécrit tout depuis le début |

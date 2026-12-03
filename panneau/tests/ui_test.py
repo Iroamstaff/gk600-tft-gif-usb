@@ -2,7 +2,7 @@
 """
 ui_test.py - drives the panel's page in a real browser (headless Chrome, Playwright) against the
 emulated keyboard, and saves screenshots: GIF, lighting, home picture with the restart step, boot
-animation, repair, about, English, MSI software open.
+animation, repair, about, English, MSI software open, Frieren Edition lock.
 
 Usage:  python -I ui_test.py <frieren_v117.bin> "<Forge gk600 tkl wireless.bin>" <anim.gif> <picture.png> <out dir> [chrome]
 """
@@ -112,6 +112,17 @@ with sync_playwright() as pw:
     check("MSI software open: banner and buttons disabled", page.is_disabled("#gif-go"))
     shot("14_conflict")
     backend.conf = []
+
+    backend.pid = 0x54EB                     # Frieren Edition: the three screen rewrites are locked
+    page.click(".lang button[data-lang=fr]")
+    page.wait_for_function("document.querySelector('#banner').textContent.includes('Frieren')", timeout=15000)
+    page.click("nav button[data-tab=repair]")
+    check("Frieren Edition: banner, home picture / boot animation / repair locked with the reason, GIF allowed",
+          page.is_disabled("#repair-go") and page.is_disabled("#home-go") and page.is_disabled("#boot-go")
+          and "Frieren" in page.inner_text("#repair-why") and "Frieren" in page.inner_text("#home-why")
+          and not page.is_disabled("#gif-go") and not page.is_disabled("#light-go"))
+    shot("16_frieren")
+    backend.pid = 0xEA47
 
     page.set_viewport_size({"width": 760, "height": 900})
     page.click(".lang button[data-lang=fr]")

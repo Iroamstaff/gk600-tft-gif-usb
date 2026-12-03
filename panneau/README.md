@@ -30,6 +30,12 @@ macros, settings, profiles).
   par le panneau reste à essayer. **Repair**: tested against the real firmware code in emulation
   and in a browser; it reuses the code of the command-line tool, used on real keyboards, but
   running it from the panel still has to be tried.
+- **Édition Frieren** (USB `0DB0:54EB`) : un utilisateur en firmware V1.16 a réglé ses touches et
+  sa couche Fn avec le panneau, ça marche. L'image d'accueil, l'animation de démarrage et la
+  réparation y sont bloquées : elles remplaceraient les images Frieren de l'écran par celles du
+  GK600. **Frieren Edition** (USB `0DB0:54EB`): a user running firmware V1.16 reports that keys and the
+  Fn layer set with the panel work. The home picture, the boot animation and the repair are locked
+  on it: they would replace the Frieren pictures of the screen with the GK600 ones.
 
 <p align="center"><img src="../images/panel-perkey.jpg" width="820" alt="Le panneau : onglet Couleurs par touche / the panel: per-key colours tab"></p>
 
@@ -82,6 +88,10 @@ Bon à savoir :
 - **Firmware non validé** (ni V1.04 ni V1.20) : le GIF et l'éclairage marchent ; l'image
   d'accueil, l'animation et la réparation refusent. Lancez d'abord `restauration\GK600-Repair.bat`,
   qui fait un test réversible.
+- **Édition Frieren** (USB `0DB0:54EB`) : l'image d'accueil, l'animation de démarrage et la
+  réparation sont bloquées, quel que soit le firmware. La seule sauvegarde publique de l'écran
+  vient d'un GK600 standard : elles remplaceraient les menus et icônes Frieren, sans retour
+  possible. Le GIF, l'éclairage et les onglets du clavier restent disponibles.
 - Onglets du clavier : le panneau **lit d'abord le clavier**. Avant la première modification, il
   enregistre une **sauvegarde automatique** (profil « Sauvegarde du clavier », onglet Profils) :
   l'appliquer remet le clavier comme avant.
@@ -149,6 +159,10 @@ Good to know:
 - **Firmware not validated** (neither V1.04 nor V1.20): the GIF and the lighting work; the home
   picture, the boot animation and the repair refuse. Run `restauration\GK600-Repair.bat` first,
   it runs a reversible test.
+- **Frieren Edition** (USB `0DB0:54EB`): the home picture, the boot animation and the repair are
+  locked, whatever the firmware. The only public backup of the screen comes from a standard
+  GK600: they would replace the Frieren menus and icons, with no way back. The GIF, the lighting
+  and the keyboard tabs stay available.
 - Keyboard tabs: the panel **reads the keyboard first**. Before the first change, it saves an
   **automatic backup** (profile "Keyboard backup", Profiles tab): applying it puts the keyboard
   back as it was.
@@ -213,15 +227,16 @@ python -I tests/ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.b
   colours, macros and settings written and read back, Fn refused, oversized macros refused,
   profiles saved, applied, refused when broken, kept in their folder; the backup puts the factory
   setup back. Result: [tests/run_test_panel_config.log](tests/run_test_panel_config.log).
-- `test_panel.py` (34 checks, through the real web server): lighting acknowledged and stored by
+- `test_panel.py` (38 checks, through the real web server): lighting acknowledged and stored by
   the firmware; GIF slot written exactly, rest of the chip untouched, animation reloaded; home
   picture, boot animation (home picture kept) and repair with the restart step; cancel; MSI's
-  software open; unvalidated firmware; Host, Origin and token protections.
+  software open; unvalidated firmware; Frieren Edition (screen rewrites refused before any
+  restart, GIF and lighting still allowed); Host, Origin and token protections.
   Result: [tests/run_test_panel.log](tests/run_test_panel.log).
-- `ui_test.py` (12 checks) and `ui_test_keyboard.py` (27 checks), need Playwright and Chrome: the
+- `ui_test.py` (13 checks) and `ui_test_keyboard.py` (27 checks), need Playwright and Chrome: the
   page in a real browser, every tab, painting keys, capturing a shortcut, recording a macro from
-  the keyboard, profiles, French and English, AZERTY and QWERTY, a narrow window, no JavaScript
-  error. Results: [tests/run_ui_test.log](tests/run_ui_test.log),
+  the keyboard, profiles, French and English, AZERTY and QWERTY, the Frieren Edition banner, a
+  narrow window, no JavaScript error. Results: [tests/run_ui_test.log](tests/run_ui_test.log),
   [tests/run_ui_test_keyboard.log](tests/run_ui_test_keyboard.log).
 
 ## Fichiers / files

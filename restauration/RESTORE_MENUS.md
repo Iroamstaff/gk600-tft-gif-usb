@@ -9,6 +9,11 @@
 > custom boot animation on V1.20 on 22 November. What you do with your keyboard remains your
 > responsibility.
 >
+> **Frieren Edition (`0DB0:54EB`)?** The reference dump comes from a standard GK600: the repair
+> would replace your Frieren menus and icons (and, with `--with-boot`, its boot animation) with
+> the GK600 ones, for good. The tools refuse unless you add `--replace-frieren-art`
+> (`GK600-Repair.bat` asks you to type `REPLACE`). Only worth it if your screen is damaged.
+>
 > **Beginner?** No need to read further: double-click `GK600-Repair.bat` and follow the prompts
 > (see [README.md](README.md)). This guide explains what the tool does and how to run it by hand.
 
@@ -227,6 +232,7 @@ The tool stops at the **first** anomaly and sends nothing more.
 | Message | What to do |
 |---|---|
 | `no GK600 / Frieren keyboard found` | cable plugged in, wired mode, MSI software closed |
+| `this is a Frieren Edition` | **nothing was sent**: see the Frieren note at the top of this guide |
 | `keyboard not idle` | switch the keyboard off and on (boot animation), run again |
 | `04 38 refused` | **no page was sent**: your firmware does not accept this command. Switch the keyboard off and on, then please report it |
 | `page N/416: no ACK` | unplug, switch off, switch on, then run **the same command** again: it rewrites everything from the start |

@@ -162,6 +162,17 @@ V1.04 nor V1.20, `GK600-Repair.bat` first runs a 3-second reversible test and st
 behave the same; the home picture and boot animation refuse to run until your version is
 validated. Please report your result in the **Issues** tab.
 
+**Édition Frieren** (USB `0DB0:54EB`) : la seule sauvegarde publique vient d'un GK600 standard.
+L'image d'accueil et l'animation de démarrage refusent donc de démarrer, et `GK600-Repair.bat`
+prévient puis demande de taper `REMPLACER` : la réparation remplace les images Frieren de l'écran
+(menus, icônes, animation) par celles du GK600, définitivement. À ne faire que si l'écran est
+abîmé. En ligne de commande, l'option `--replace-frieren-art` est obligatoire sur ce clavier.
+**Frieren Edition** (USB `0DB0:54EB`): the only public backup comes from a standard GK600. The
+home picture and the boot animation therefore refuse to run, and `GK600-Repair.bat` warns you and
+asks you to type `REPLACE`: the repair replaces the Frieren pictures of the screen (menus, icons,
+animation) with the GK600 ones, for good. Only do it if the screen is damaged. On the command
+line, `--replace-frieren-art` is required on this keyboard.
+
 ## Guides détaillés / detailed guides
 
 - Français : [RESTAURATION_MENUS.md](RESTAURATION_MENUS.md)

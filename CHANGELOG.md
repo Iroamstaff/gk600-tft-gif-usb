@@ -2,6 +2,23 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 3 December 2026 · 3 décembre 2026
+
+- **Frieren Edition protected** (USB `0DB0:54EB`): the only public backup of the screen comes from
+  a standard GK600, so the home picture, the boot animation and the repair would replace its
+  Frieren pictures for good. The panel now locks them on that keyboard (GIF, lighting and keyboard
+  tabs stay available), the home picture and boot animation `.bat` refuse, `GK600-Repair.bat` warns
+  and asks you to type `REPLACE`, and the command-line tools need `--replace-frieren-art`. Its
+  firmware V1.16 is in the compatibility table: a user reports that keys and the Fn layer set
+  with the panel work.
+  *Édition Frieren protégée : la seule sauvegarde publique de l'écran vient d'un GK600 standard,
+  donc l'image d'accueil, l'animation de démarrage et la réparation remplaceraient pour de bon ses
+  images Frieren. Le panneau les bloque désormais sur ce clavier (GIF, éclairage et onglets du
+  clavier restent disponibles), les `.bat` de l'image d'accueil et de l'animation refusent,
+  `GK600-Repair.bat` prévient et demande de taper `REMPLACER`, et les outils en ligne de commande
+  exigent `--replace-frieren-art`. Son firmware V1.16 entre dans le tableau de compatibilité : un
+  utilisateur a réglé ses touches et sa couche Fn avec le panneau.*
+
 ## 23 November 2026 · 23 novembre 2026
 
 - **The panel covers the keyboard too:** per-key colours, keys and Fn layer, macros, settings

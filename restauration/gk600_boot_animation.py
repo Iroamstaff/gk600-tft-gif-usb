@@ -19,7 +19,8 @@ How: 04 38 always writes from 0x000000, so the tool rewrites [0x000000, end of t
 animation) - about 800 pages and 2 minutes for 50 frames, at most 957 pages - with the
 reference dump for the menus and icons, exactly like `gk600_restore.py restore --with-boot`.
 Your GIF (0x3C0000) is never touched. The home-screen picture comes back to the dragon
-unless you give yours again with --home.
+unless you give yours again with --home. On a Frieren Edition (PID 54EB) this would replace
+its Frieren menus and icons with the GK600 ones: refused unless --replace-frieren-art.
 
 Animation: GIF, animated PNG / WebP, or a single PNG / JPG (needs Pillow). Each frame is
 fitted into 160 x 96 on black (aspect ratio kept); --fill crops it to fill the screen.
@@ -43,7 +44,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gk600_restore as g  # noqa: E402
 
-__version__ = "0.1-experimental"
+__version__ = "0.2-experimental"
 
 HDR_ADDR = g.MENUS_END                 # 0x1A0000: boot animation header
 HDR_SIZE = 0x100
@@ -282,6 +283,7 @@ def main(argv=None):
     ap.add_argument("--preview", metavar="GIF", help="only save the animation as it will play, send nothing")
     ap.add_argument("--write", action="store_true", help="really send (default: dry run)")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
+    ap.add_argument("--replace-frieren-art", action="store_true", help=g.FRIEREN_HELP)
     ap.add_argument("--ack-timeout", type=float, default=2.0)
     ap.add_argument("--log", default="gk600_restore.log")
     args = ap.parse_args(argv)
@@ -314,6 +316,7 @@ def main(argv=None):
             log("Preview  : %s (nothing was sent)" % args.preview)
             return 0
         info = g.select_keyboard(log)
+        g.check_screen_write(info, args.replace_frieren_art, log)
         log("Payload  : %d pages, SHA-256 %s" % (len(payload) // g.PAGE,
                                                   hashlib.sha256(payload).hexdigest()))
         what = ("BOOT ANIMATION: %s (%d frames, %.1f s); menus and icons from %s; home picture: %s; "

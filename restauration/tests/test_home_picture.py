@@ -2,6 +2,7 @@
 """
 Runs gk600_home_picture.py (main()) against the emulated Frieren V1.17 firmware through the
 fake Windows-style `hid` module of test_cli_with_fake_hidapi.py, then gk600_restore.py restore.
+Also checks the Frieren Edition lock (PID 54EB: refused unless --replace-frieren-art).
 
 Usage: python -I test_home_picture.py <frieren_v117.bin> <16 MiB dump> <tool dir> <emu dir> <picture>
 """
@@ -20,6 +21,7 @@ fw = open(FW, "rb").read()
 ref = open(DUMP, "rb").read()
 pic = open(PIC, "rb").read()
 fails = 0
+FRIEREN = dict(product_id=0x54EB, release_number=0x0116, product_string="MSI FORGE TKL FRIEREN EDITION Keyboard")
 
 
 def check(name, cond, detail=""):
@@ -28,10 +30,11 @@ def check(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + ((" - " + detail) if detail else ""))
 
 
-def make_fake_hid(emu, writes):
+def make_fake_hid(emu, writes, over=None):
     m = types.ModuleType("hid")
     base = dict(vendor_id=0x0DB0, product_id=0xEA47, serial_number="", release_number=0x0120,
                 manufacturer_string="MSI", product_string="MSI FORGE GK600 TKL WIRELESS Keyboard")
+    base.update(over or {})                          # e.g. FRIEREN: another keyboard, same firmware code
     entries = [dict(base, path=b"kbd", usage_page=0x0001, usage=6, interface_number=0),
                dict(base, path=b"data", usage_page=0xFF68, usage=1, interface_number=2),
                dict(base, path=b"ctrl", usage_page=0xFF13, usage=1, interface_number=3)]
@@ -73,11 +76,11 @@ def make_fake_hid(emu, writes):
     return m
 
 
-def run_main(module, args, flash_img):
+def run_main(module, args, flash_img, over=None):
     flash = SpiFlash(16 << 20, init=flash_img)
     emu = FirmwareEmu(fw, flash)
     writes = []
-    sys.modules["hid"] = make_fake_hid(emu, writes)
+    sys.modules["hid"] = make_fake_hid(emu, writes, over)
     import gk600_restore as T
     T.time.sleep = lambda s: emu.tick_ms(int(round(s * 1000)))
     mod = __import__(module)
@@ -101,6 +104,11 @@ after = bytearray(m)
 rc, flash, out, writes = run_main("gk600_restore", ["restore", "--image", DUMP, "--write", "--yes"], after)
 check("restore brings the dragon back, whole chip = dump",
       rc == 0 and len(writes) == 416 and bytes(flash.mem) == ref, hashlib.sha256(flash.mem).hexdigest()[:16])
+
+rc, flash, out, writes = run_main("gk600_home_picture", [PIC, "--image", DUMP, "--write", "--yes"], bytearray(ref),
+                                  over=FRIEREN)
+check("Frieren Edition: picture refused without --replace-frieren-art, no page sent",
+      rc == 2 and not writes and bytes(flash.mem) == ref and "replace-frieren-art" in out)
 
 print("\n" + ("ALL PASSED" if fails == 0 else "%d FAILED" % fails))
 sys.exit(1 if fails else 0)

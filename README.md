@@ -142,7 +142,7 @@ Your settings are stored in the keyboard, so they work on any PC, even without t
 - **Local only.** The panel runs on your PC (127.0.0.1) and only its own window can use it: no
   website can drive your keyboard.
 - **Tested.** On real keyboards (firmware V1.04 and V1.20), and against the keyboard's real
-  firmware code running in an emulator: the panel alone has 179 automated checks, browser tests of
+  firmware code running in an emulator: the panel alone has 184 automated checks, browser tests of
   every tab included.
 
 <a id="compatibility"></a>
@@ -154,6 +154,7 @@ Your settings are stored in the keyboard, so they work on any PC, even without t
 | MSI Forge GK600 TKL Wireless (USB `0DB0:EA47`) | **V1.20** | ✅ Panel tested on a real keyboard: keyboard tabs, GIF, home picture and boot animation. Repair tested with its own tool. |
 | MSI Forge GK600 TKL Wireless | **V1.04** | ✅ Repair confirmed on a damaged keyboard. Keyboard tabs not tried yet. |
 | MSI Forge GK600 TKL Wireless | other | ⚠️ Not tested. Sending a GIF and keyboard settings is allowed; screen rewrites stay locked until the repair tool's reversible 3-second test passes. |
+| MSI Forge TKL Wireless **Frieren Edition** (USB `0DB0:54EB`) | **V1.16** | ⚠️ Keys and Fn layer set with the panel: they work (user report). GIF and lighting allowed. Home picture, boot animation and repair are locked: the only public backup comes from a standard GK600, they would replace the Frieren pictures of the screen for good. |
 
 <a id="requirements"></a>
 
@@ -198,7 +199,8 @@ No. The panel talks to the keyboard on its own. Keep MSI's software closed while
 The firmware is never written. The screen's memory can be rewritten, but the repair puts the
 original back, and the keyboard settings have an automatic backup. Keep GIFs at 255 frames or fewer
 (the panel enforces it): a GIF of about 420 frames or more, possible with MSI's software if
-`gif_maxframes` is raised, overflows the screen's memory and wipes the menus.
+`gif_maxframes` is raised, overflows the screen's memory and wipes the menus. On the Frieren
+Edition, the screen rewrites are locked: no backup of its own screen is public.
 </details>
 
 <details>

@@ -142,7 +142,7 @@ Your settings are stored in the keyboard, so they work on any PC, even without t
 - **Local only.** The panel runs on your PC (127.0.0.1) and only its own window can use it: no
   website can drive your keyboard.
 - **Tested.** On real keyboards (firmware V1.04 and V1.20), and against the keyboard's real
-  firmware code running in an emulator: the panel alone has 184 automated checks, browser tests of
+  firmware code running in an emulator: the panel alone has 192 automated checks, browser tests of
   every tab included.
 
 <a id="compatibility"></a>

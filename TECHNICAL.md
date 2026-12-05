@@ -236,8 +236,8 @@ Then the home screen is drawn. The routines involved:
 - `0xFE7E` / `0xFEDE` move to the next frame; `0xFE74(500)` sets 1 second for the last one;
 - `0xF868` draws the home screen at the end.
 
-MSI's driver stores GIF frame delays the same way (ms / 2 at header byte `1 + i`,
-`0x422E99`–`0x422EB1`).
+MSI's driver stores GIF frame delays in the same 2 ms steps, one byte off: see
+[GIF playback](#gif-playback).
 
 **Measured on a real keyboard** (V1.20, filmed on 22 November 2026 with a 53-frame animation):
 
@@ -250,6 +250,28 @@ MSI's driver stores GIF frame delays the same way (ms / 2 at header byte `1 + i`
 
 So the tool's default half-second lead-in, meant to cover a backlight delay, only makes the first
 frame last longer; `--lead-in 0` gives the GIF's exact timing.
+
+## GIF playback
+
+Header at `0x3C0000`, checked by running the Frieren V1.17 code in an emulator (start `0xFE20`,
+2 ms tick `0x11428`, screen task `0xFE7E`; [panneau/tests/test_gif_playback.py](panneau/tests/test_gif_playback.py)):
+
+| Byte | Meaning |
+|---|---|
+| 0 | frame count N (1 to 255) |
+| k, from 1 to N−1 | time of frame k, × 2 ms |
+| N | time of frame 0 each time the GIF starts over, × 2 ms |
+
+A value of 15 or less plays as 50 ms, as in the boot animation; 255 (510 ms) is the longest.
+Right after a reload (upload, Fn + ← / →, end of the boot animation), frame 0 stays 50 ms. The
+factory GIF has no times in its header, so it plays at 50 ms per frame.
+
+MSI's driver writes the time of frame i at byte `1 + i` (ms / 2, `0x422E99`–`0x422EB1`), so on
+the keyboard each time is applied one frame late, and a 30 ms frame gets 15, played as 50 ms.
+Since 5 December 2026 the panel writes the layout above, gives frames shorter than 32 ms 32 ms,
+and sends a frame longer than 510 ms several times in a row (a 2 s picture = 4 × 500 ms), so it
+keeps its time. A GIF whose frames all last the same time, between 32 and 510 ms, is written
+exactly as before.
 
 ## How a long GIF wipes the menus
 

@@ -55,7 +55,7 @@ import gk600_lighting as light  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 
-__version__ = "0.3-experimental"
+__version__ = "0.4-experimental"
 
 PORT = 47600
 VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20"}     # 04 38 writes confirmed on these firmwares
@@ -294,12 +294,13 @@ class Panel:
         item = {"id": item_id, "kind": kind, "name": os.path.basename(name)[:120], "path": path}
         if kind == "gif":
             frames = ba.load_animation(path, fill)
-            used = gif.plan(frames)
-            stream = gif.build_stream(used)
+            slots, used = gif.plan(frames)
+            stream = gif.build_stream(slots)
             loop_ms = sum(ms for _, ms in gif.playback(stream))
             pages = len(stream) // g.PAGE
             item.update(stream=stream, preview=path + ".preview.gif", ctype="image/gif",
-                        info={"frames_in": len(frames), "frames": len(used), "loop_s": round(loop_ms / 1000, 1),
+                        info={"frames_in": len(frames), "frames": len(used), "slots": len(slots),
+                              "loop_s": round(loop_ms / 1000, 1),
                               "pages": pages, "minutes": round(pages / PAGES_PER_S / 60, 1)})
             gif.save_preview(stream, item["preview"])
         elif kind == "home":

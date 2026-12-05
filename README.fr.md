@@ -145,7 +145,7 @@ panneau.
 - **En local.** Le panneau tourne sur votre PC (127.0.0.1) et seule sa propre fenêtre peut s'en
   servir : aucun site web ne peut piloter votre clavier.
 - **Testé.** Sur de vrais claviers (firmware V1.04 et V1.20), et face au vrai code du firmware du
-  clavier dans un émulateur : 184 vérifications automatiques rien que pour le panneau, tests de
+  clavier dans un émulateur : 192 vérifications automatiques rien que pour le panneau, tests de
   chaque onglet dans un navigateur compris.
 
 <a id="compatibilite"></a>

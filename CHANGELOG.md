@@ -2,6 +2,24 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 5 December 2026 · 5 décembre 2026
+
+- **GIF timing on the screen** (panel and `gk600_gif.py`), checked against the firmware's own
+  animation code run in an emulator: the GIF header was one byte off, as in MSI's driver, so each
+  frame took the previous frame's time. Fixed. A frame longer than 0.5 s now keeps its time (it is
+  sent several times: a 2 s picture = 4 × 0.5 s) instead of being cut to 0.5 s, and a frame
+  shorter than 32 ms lasts 32 ms instead of the firmware's 50 ms (a 30 ms GIF played 1.7 times
+  too slowly). A GIF whose frames all last the same time, between 32 and 510 ms, is written
+  exactly as before. New test: `panneau/tests/test_gif_playback.py`.
+  *Durées du GIF à l'écran (panneau et `gk600_gif.py`), vérifiées sur le code d'animation du
+  firmware en émulation : l'en-tête du GIF était décalé d'un octet, comme dans le pilote MSI, donc
+  chaque image prenait la durée de la précédente. Corrigé. Une image de plus de 0,5 s garde
+  maintenant sa durée (elle est envoyée plusieurs fois : une image de 2 s = 4 × 0,5 s) au lieu
+  d'être coupée à 0,5 s, et une image de moins de 32 ms dure 32 ms au lieu des 50 ms du firmware
+  (un GIF à 30 ms tournait 1,7 fois trop lentement). Un GIF dont toutes les images ont la même
+  durée, entre 32 et 510 ms, est écrit exactement comme avant. Nouveau test :
+  `panneau/tests/test_gif_playback.py`.*
+
 ## 3 December 2026 · 3 décembre 2026
 
 - **Frieren Edition protected** (USB `0DB0:54EB`): the only public backup of the screen comes from

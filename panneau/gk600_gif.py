@@ -4,16 +4,21 @@ gk600_gif.py - EXPERIMENTAL - sends your GIF to the screen of the MSI Forge GK60
 over USB, the way MSI's software does it, without MSI's software.
 
 Where it goes: the GIF slot at 0x3C0000 (command 04 72, slot 1, the one MSI's software uses):
-  a 256-byte header: byte 0 = number of frames (1 to 255), byte 1 + i = time of frame i in 2 ms
-  steps (at least 1, like MSI's driver), then the frames, 160 x 96, RGB565 little-endian.
+  a 256-byte header, then the frames, 160 x 96, RGB565 little-endian. Header (playback checked
+  by running the real Frieren V1.17 code in emulation): byte 0 = number of frames N (1 to 255);
+  byte k = how long frame k stays on screen, for k from 1 to N-1, and byte N = how long frame 0
+  stays each time the GIF starts over, in 2 ms steps (16 to 255, i.e. 32 to 510 ms; 15 or less
+  means 50 ms). Right after a reload, frame 0 stays 50 ms. MSI's driver writes the time of frame
+  i at byte 1 + i, so on the keyboard each time comes one frame late; this tool does not.
 Only that area is written: menus, home picture and boot animation are not touched. 255 frames at
 most, like MSI's software: a GIF of about 420 frames or more would run past the end of the chip
 and wipe the menus.
 
 Animation: GIF, animated PNG / WebP, or a single PNG / JPG (needs Pillow). Each frame is fitted
 into 160 x 96 on black (aspect ratio kept); --fill crops it to fill the screen. Frame times come
-from the file (--delay forces one value). More than 255 frames: frames are picked evenly, the
-total time is kept (one frame lasts 510 ms at most).
+from the file (--delay forces one value). A frame longer than 510 ms is sent several times in a
+row, so it keeps its time (a 2 s picture = 4 x 500 ms); a frame shorter than 32 ms lasts 32 ms.
+More than 255 frames once split: frames are picked evenly, the total time is kept.
 
 Usage (gk600_restore.py and gk600_boot_animation.py in ../restauration):
   python gk600_gif.py anim.gif --preview preview.gif    the GIF as the screen will play it
@@ -32,7 +37,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "restauration"))
 import gk600_restore as g  # noqa: E402
 import gk600_boot_animation as ba  # noqa: E402
 
-__version__ = "0.1-experimental"
+__version__ = "0.2-experimental"
 
 SLOT_ADDR = g.USER_GIF                  # 0x3C0000
 SLOT_NUMBER = 1                         # byte 2 of 04 72, as sent by MSI's driver
@@ -40,29 +45,52 @@ HDR_SIZE = 0x100
 FRAME_SIZE = ba.FRAME_SIZE              # 160 x 96 x 2
 MAX_FRAMES = 255                        # byte 0 of the header; MSI's gif_maxframes
 CHIP_END = 16 << 20
-TICK_MS = 2
+TICK_MS = 2                             # firmware animation tick (0x11428, every 2 ms)
+MIN_TICKS, MAX_TICKS = 16, 255          # the firmware plays 15 or less as 25 ticks (50 ms)
+FIRST_MS = 50                           # frame 0 right after a reload
 
 
 def ticks(ms):
-    return max(1, min(255, int(round(ms / TICK_MS))))
+    return max(MIN_TICKS, min(MAX_TICKS, int(round(ms / TICK_MS))))
+
+
+def split(frames):
+    """Slots of 32 to 510 ms: a longer frame is repeated, evenly, so it keeps its time."""
+    slots = []
+    for data, ms in frames:
+        t = max(MIN_TICKS, int(round(ms / TICK_MS)))
+        k = -(-t // MAX_TICKS)
+        base, extra = divmod(t, k)
+        slots += [(data, (base + (1 if j < extra else 0)) * TICK_MS) for j in range(k)]
+    return slots
 
 
 def plan(frames, max_frames=MAX_FRAMES):
-    """At most `max_frames` frames, picked evenly, each keeping the time of those it replaces."""
-    return ba.pick(frames, min(len(frames), max_frames))
+    """(slots, frames used): at most `max_frames` slots. Beyond that, frames are picked evenly
+    and the total time is kept; a loop longer than 255 x 510 ms is cut to 510 ms per frame."""
+    count = min(len(frames), max_frames)
+    while count >= 1:
+        used = ba.pick(frames, count)
+        slots = split(used)
+        if len(slots) <= max_frames:
+            return slots, used
+        count -= max(1, len(slots) - max_frames)
+    used = ba.pick(frames, min(len(frames), max_frames))
+    return [(data, min(ms, MAX_TICKS * TICK_MS)) for data, ms in used], used
 
 
-def build_stream(frames):
-    n = len(frames)
+def build_stream(slots):
+    n = len(slots)
     if not 1 <= n <= MAX_FRAMES:
         raise g.RestoreError("1 to %d frames, got %d" % (MAX_FRAMES, n))
-    if any(len(data) != FRAME_SIZE for data, _ in frames):
+    if any(len(data) != FRAME_SIZE for data, _ in slots):
         raise g.RestoreError("internal error: frame size")
     hdr = bytearray(HDR_SIZE)
     hdr[0] = n
-    for i, (_, ms) in enumerate(frames):
-        hdr[1 + i] = ticks(ms)
-    stream = bytes(hdr) + b"".join(data for data, _ in frames)
+    for k in range(1, n):
+        hdr[k] = ticks(slots[k][1])
+    hdr[n] = ticks(slots[0][1])          # frame 0, each time the GIF starts over
+    stream = bytes(hdr) + b"".join(data for data, _ in slots)
     stream += bytes(-len(stream) % g.PAGE)
     if SLOT_ADDR + len(stream) > CHIP_END:
         raise g.RestoreError("internal layout check failed (would run past the end of the chip)")
@@ -84,10 +112,14 @@ def check_stream(stream):
 
 
 def playback(stream):
-    """[(frame, ms)] as stored in the header."""
+    """[(frame, ms)] for one loop, as the firmware plays it from the header."""
     n = stream[0]
-    return [(stream[HDR_SIZE + i * FRAME_SIZE:HDR_SIZE + (i + 1) * FRAME_SIZE], stream[1 + i] * TICK_MS)
-            for i in range(n)]
+    out = []
+    for i in range(n):
+        v = stream[n] if i == 0 else stream[i]
+        out.append((stream[HDR_SIZE + i * FRAME_SIZE:HDR_SIZE + (i + 1) * FRAME_SIZE],
+                    (v if v > 15 else 25) * TICK_MS))
+    return out
 
 
 def save_preview(stream, path, scale=3):
@@ -138,7 +170,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="GK600 TKL: send a GIF to the screen (experimental)")
     ap.add_argument("animation", help="GIF, animated PNG / WebP, or a PNG / JPG picture")
     ap.add_argument("--fill", action="store_true", help="crop to fill the screen instead of fitting")
-    ap.add_argument("--delay", type=int, metavar="MS", help="same time for every frame (2 to 510)")
+    ap.add_argument("--delay", type=int, metavar="MS", help="same time for every frame (32 to 10000)")
     ap.add_argument("--preview", metavar="GIF", help="only save the GIF as it will play, send nothing")
     ap.add_argument("--write", action="store_true", help="really send (default: dry run)")
     ap.add_argument("--ack-timeout", type=float, default=2.0)
@@ -147,16 +179,17 @@ def main(argv=None):
     log = g.Logger(args.log)
     log("gk600_gif %s (gk600_restore %s)" % (__version__, g.__version__))
     try:
-        if args.delay is not None and not 2 <= args.delay <= 510:
-            raise g.RestoreError("--delay must be between 2 and 510 ms")
+        if args.delay is not None and not 32 <= args.delay <= 10000:
+            raise g.RestoreError("--delay must be between 32 and 10000 ms")
         frames = ba.load_animation(args.animation, args.fill, args.delay)
-        used = plan(frames)
-        stream = build_stream(used)
+        slots, used = plan(frames)
+        stream = build_stream(slots)
         total = sum(ms for _, ms in playback(stream))
-        log("GIF      : %s, %d frame(s)%s, %.1f s per loop, %d pages"
+        log("GIF      : %s, %d frame(s)%s%s, %.1f s per loop, %d pages"
             % (os.path.basename(args.animation), len(frames),
-               " (%d kept)" % len(used) if len(used) != len(frames) else "", total / 1000.0,
-               len(stream) // g.PAGE))
+               " (%d kept)" % len(used) if len(used) != len(frames) else "",
+               ", %d on the keyboard (long frames repeated)" % len(slots) if len(slots) != len(used) else "",
+               total / 1000.0, len(stream) // g.PAGE))
         if args.preview:
             save_preview(stream, args.preview)
             log("Preview  : %s (nothing was sent)" % args.preview)

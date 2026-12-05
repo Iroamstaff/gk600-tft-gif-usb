@@ -56,7 +56,7 @@ macros, settings, profiles).
 
 | Onglet | Ce qu'il fait | Écriture |
 |---|---|---|
-| GIF de l'écran | envoie votre GIF, 255 images au maximum | l'emplacement du GIF seulement, sans redémarrage |
+| GIF de l'écran | envoie votre GIF, 255 images au maximum ; une image de plus de 0,5 s est envoyée plusieurs fois pour garder sa durée | l'emplacement du GIF seulement, sans redémarrage |
 | Image d'accueil | remplace le dragon | 384 pages, après un redémarrage du clavier |
 | Animation de démarrage | remplace l'animation MSI | jusqu'à 957 pages, après un redémarrage |
 | Réparation | remet les menus, le dragon et l'animation MSI | 960 pages, après un redémarrage |
@@ -127,7 +127,7 @@ Bon à savoir :
 
 | Tab | What it does | Write |
 |---|---|---|
-| Screen GIF | sends your GIF, 255 frames at most | the GIF slot only, no restart |
+| Screen GIF | sends your GIF, 255 frames at most; a frame longer than 0.5 s is sent several times to keep its time | the GIF slot only, no restart |
 | Home picture | replaces the dragon | 384 pages, after a keyboard restart |
 | Boot animation | replaces the MSI animation | up to 957 pages, after a restart |
 | Repair | puts back the menus, the dragon and the MSI animation | 960 pages, after a restart |
@@ -214,6 +214,7 @@ emulator (see `../restauration/tests`).
 python -I tests/test_config.py frieren_v117.bin
 python -I tests/test_panel_config.py frieren_v117.bin "Forge gk600 tkl wireless.bin"
 python -I tests/test_panel.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
+python -I tests/test_gif_playback.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif
 python -I tests/ui_test.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png shots/
 python -I tests/ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
 ```
@@ -227,12 +228,16 @@ python -I tests/ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.b
   colours, macros and settings written and read back, Fn refused, oversized macros refused,
   profiles saved, applied, refused when broken, kept in their folder; the backup puts the factory
   setup back. Result: [tests/run_test_panel_config.log](tests/run_test_panel_config.log).
-- `test_panel.py` (38 checks, through the real web server): lighting acknowledged and stored by
+- `test_panel.py` (39 checks, through the real web server): lighting acknowledged and stored by
   the firmware; GIF slot written exactly, rest of the chip untouched, animation reloaded; home
   picture, boot animation (home picture kept) and repair with the restart step; cancel; MSI's
   software open; unvalidated firmware; Frieren Edition (screen rewrites refused before any
   restart, GIF and lighting still allowed); Host, Origin and token protections.
   Result: [tests/run_test_panel.log](tests/run_test_panel.log).
+- `test_gif_playback.py` (7 checks): GIFs as the panel builds them, played by the firmware's own
+  animation code: every frame stays the time announced (your GIF, mixed times, a 3 × 2 s
+  slideshow, 20 ms frames), and the header layout MSI's driver uses is shown one frame late.
+  Result: [tests/run_test_gif_playback.log](tests/run_test_gif_playback.log).
 - `ui_test.py` (13 checks) and `ui_test_keyboard.py` (27 checks), need Playwright and Chrome: the
   page in a real browser, every tab, painting keys, capturing a shortcut, recording a macro from
   the keyboard, profiles, French and English, AZERTY and QWERTY, the Frieren Edition banner, a

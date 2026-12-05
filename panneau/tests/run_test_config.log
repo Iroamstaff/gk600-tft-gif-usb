@@ -1,5 +1,5 @@
 # python -I test_config.py frieren_v117.bin
-# 2026-12-03T14:52Z, Python 3.13.18, unicorn 2.1.4
+# 2026-12-04T23:34Z, Python 3.13.18, unicorn 2.1.4
 PASS  C1 entries encoded like MSI's software
 PASS  C1 entries decoded back to the same bytes
 PASS  C1 a modifier alone is sent as its bit (MSI)

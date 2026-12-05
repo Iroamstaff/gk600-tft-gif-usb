@@ -103,14 +103,21 @@ check("P1 lighting 'off' sends no colour", light.payload(0, (9, 9, 9), 5, 3, 0, 
 check("P1 20 effects in MSI's order", len(light.EFFECTS) == 20 and light.EFFECTS[1][1] == "Static"
       and light.EFFECTS[19][1] == "Shuttle")
 frames = ba.load_animation(anim_path)
-stream = gif.build_stream(gif.plan(frames))
-check("P1 GIF header: frame count, then times in 2 ms steps",
-      stream[0] == len(frames) and all(stream[1 + i] == gif.ticks(ms) for i, (_, ms) in enumerate(frames)))
+stream = gif.build_stream(gif.plan(frames)[0])
+mixed = gif.build_stream(gif.plan([(frames[i][0], ms) for i, ms in enumerate((100, 200, 300))])[0])
+check("P1 GIF header: frame count, time of frame k at byte k, of frame 0 at byte N (2 ms steps)",
+      stream[0] == len(frames) and all(stream[k] == 20 for k in range(1, len(frames) + 1))
+      and list(mixed[:4]) == [3, 100, 150, 50] and not any(mixed[4:256]))
 check("P1 GIF data: frames right after the 256-byte header, padded to a page",
       stream[256:256 + gif.FRAME_SIZE] == frames[0][0] and len(stream) % 4096 == 0)
 many = [(frames[0][0], 40)] * 300
-check("P1 300 frames are cut to 255, total time kept as far as 510 ms frames allow",
-      len(gif.plan(many)) == 255 and abs(sum(ms for _, ms in gif.plan(many)) - 12000) < 1)
+slots, used = gif.plan(many)
+check("P1 300 frames are cut to 255, total time kept",
+      len(slots) == len(used) == 255 and abs(sum(ms for _, ms in slots) - 12000) < 1)
+slots, used = gif.plan([(frames[i][0], 2000) for i in range(3)])
+check("P1 a 2 s frame is sent 4 times (4 x 500 ms) so it keeps its time; a 20 ms one lasts 32 ms",
+      len(used) == 3 and len(slots) == 12 and all(ms == 500 for _, ms in slots)
+      and gif.build_stream(gif.plan([(frames[0][0], 20)] * 4)[0])[1:5] == bytes([16] * 4))
 bad = []
 for s in (bytes(4096), bytearray(stream[:4096]), stream[:-4096]):
     try:

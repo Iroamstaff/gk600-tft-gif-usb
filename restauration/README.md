@@ -22,8 +22,8 @@ after validation in emulation against the real firmware code.
 
 ## 🇫🇷 Pour les débutants (Windows)
 
-Pour tout : **téléchargez** ce dépôt (bouton vert **Code** → **Download ZIP**, puis clic droit
-sur le ZIP → **Extraire tout**), **fermez le logiciel MSI** (aussi dans la zone de notification,
+Pour tout : **[téléchargez le ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)** (puis clic droit
+dessus → **Extraire tout**), **fermez le logiciel MSI** (aussi dans la zone de notification,
 près de l'horloge) et branchez le clavier avec son **câble USB**, interrupteur sur **filaire**. Si
 Windows affiche « Windows a protégé votre PC » en ouvrant un `.bat` : **Informations
 complémentaires** → **Exécuter quand même**.
@@ -76,8 +76,8 @@ prudence).
 
 ## 🇬🇧 For beginners (Windows)
 
-For everything: **download** this repository (green **Code** button → **Download ZIP**, then
-right-click the ZIP → **Extract All**), **close MSI's software** (check the system tray too, next
+For everything: **[download the ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)** (then
+right-click it → **Extract All**), **close MSI's software** (check the system tray too, next
 to the clock) and plug the keyboard in with its **USB cable**, switch set to **wired**. If Windows
 shows "Windows protected your PC" when you open a `.bat`: **More info** → **Run anyway**.
 

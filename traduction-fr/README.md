@@ -23,7 +23,7 @@ Traduction française complète du logiciel du clavier (`DeviceDriver.exe`, inst
 ## Installation
 
 1. **Fermez le logiciel du clavier**, y compris son icône près de l'horloge de Windows.
-2. Récupérez les 3 fichiers de ce dossier et gardez-les ensemble : `1036.lan`, `installer_fr.ps1` et `INSTALLER_FR.bat`. Le plus simple : bouton vert **Code > Download ZIP** du dépôt, puis ouvrez le dossier `traduction-fr`.
+2. Récupérez les 3 fichiers de ce dossier et gardez-les ensemble : `1036.lan`, `installer_fr.ps1` et `INSTALLER_FR.bat`. Le plus simple : **[téléchargez le ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)**, extrayez-le (clic droit → **Extraire tout**), puis ouvrez le dossier `traduction-fr`.
 3. Double-cliquez sur **`INSTALLER_FR.bat`** et acceptez la demande d'administrateur.
 4. Relancez le logiciel : il est en français.
 

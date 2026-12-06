@@ -13,7 +13,7 @@ fenêtre, sans le logiciel MSI.**
 [![Dernier commit](https://img.shields.io/github/last-commit/Iroamstaff/gk600-tft-gif-usb?color=555&label=mis%20%C3%A0%20jour)](CHANGELOG.md)
 [![Licence CC BY 4.0](https://img.shields.io/badge/licence-CC%20BY%204.0-555)](LICENSE)
 
-**[⬇️ Télécharger](https://github.com/Iroamstaff/gk600-tft-gif-usb/archive/refs/heads/main.zip)** ·
+**[⬇️ Télécharger](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)** ·
 [Démarrage](#demarrage) · [Fonctions](#fonctions) · [Sécurité](#securite) · [FAQ](#faq) ·
 🇬🇧 [Read in English](README.md)
 
@@ -40,7 +40,7 @@ firmware, et rien qu'on ne puisse annuler**.
 
 ## 🚀 Démarrage
 
-1. **[Téléchargez le ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/archive/refs/heads/main.zip)**,
+1. **[Téléchargez le ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)**,
    puis clic droit dessus → **Extraire tout**.
 2. **Fermez le logiciel MSI** (aussi dans la zone de notification). Branchez le clavier avec son
    **câble USB**, interrupteur sur **filaire**.

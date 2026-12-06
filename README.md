@@ -12,7 +12,7 @@ macros for the MSI Forge GK600 TKL Wireless. Over USB, in one window, without MS
 [![Last commit](https://img.shields.io/github/last-commit/Iroamstaff/gk600-tft-gif-usb?color=555)](CHANGELOG.md)
 [![Licence CC BY 4.0](https://img.shields.io/badge/licence-CC%20BY%204.0-555)](LICENSE)
 
-**[⬇️ Download](https://github.com/Iroamstaff/gk600-tft-gif-usb/archive/refs/heads/main.zip)** ·
+**[⬇️ Download](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)** ·
 [Quick start](#quick-start) · [Features](#features) · [Safety](#safety) · [FAQ](#faq) ·
 🇫🇷 [Lire en français](README.fr.md)
 
@@ -39,7 +39,7 @@ that can't be undone**.
 
 ## 🚀 Quick start
 
-1. **[Download the ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/archive/refs/heads/main.zip)**,
+1. **[Download the ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)**,
    then right-click it → **Extract All**.
 2. **Close MSI's software** (check the system tray too). Plug the keyboard in with its **USB cable**,
    switch on **wired**.

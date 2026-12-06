@@ -43,8 +43,8 @@ macros, settings, profiles).
 
 ## 🇫🇷 Utilisation (Windows)
 
-1. **Téléchargez** ce dépôt : bouton vert **Code** → **Download ZIP**, puis clic droit sur le ZIP
-   → **Extraire tout**.
+1. **[Téléchargez le ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)**,
+   puis clic droit dessus → **Extraire tout**.
 2. **Fermez le logiciel MSI** (aussi dans la zone de notification, près de l'horloge). Branchez le
    clavier avec son **câble USB**, interrupteur sur **filaire**.
 3. Ouvrez le dossier `panneau` et **double-cliquez sur `GK600-Panel.bat`**. La première fois, il
@@ -115,8 +115,8 @@ Bon à savoir :
 
 ## 🇬🇧 How to use (Windows)
 
-1. **Download** this repository: green **Code** button → **Download ZIP**, then right-click the
-   ZIP → **Extract All**.
+1. **[Download the ZIP](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)**,
+   then right-click it → **Extract All**.
 2. **Close MSI's software** (check the system tray too, next to the clock). Plug the keyboard in
    with its **USB cable**, switch set to **wired**.
 3. Open the `panneau` folder and **double-click `GK600-Panel.bat`**. The first time, it downloads a

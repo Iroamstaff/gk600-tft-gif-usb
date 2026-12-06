@@ -4,6 +4,14 @@
 
 ## 6 December 2026 · 6 décembre 2026
 
+- **Release v1.0.** The Download links now give `GK600-Panel.zip` from the latest release: the
+  same files as the code, frozen at that version, and GitHub counts its downloads. Inside, open
+  `panneau` and double-click `GK600-Panel.bat` as before. **Code → Download ZIP** still gives the
+  newest state of the code.
+  *Version 1.0. Les liens Télécharger donnent maintenant `GK600-Panel.zip` de la dernière version
+  publiée : les mêmes fichiers que le code, figés à cette version, et GitHub compte ses
+  téléchargements. Dedans, ouvrez `panneau` et double-cliquez sur `GK600-Panel.bat`, comme avant.
+  **Code → Download ZIP** donne toujours l'état le plus récent du code.*
 - **Tutorials point to the panel first.** Many visitors arrive on the GIF tutorials from a search;
   both now open with a box about the panel, the simplest way (no MSI software, nothing to
   install), and keep the MSI-software method for those who prefer it. The new GIF frame times are

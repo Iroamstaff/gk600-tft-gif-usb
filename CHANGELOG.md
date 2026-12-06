@@ -2,6 +2,18 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 6 December 2026 · 6 décembre 2026
+
+- **Tutorials point to the panel first.** Many visitors arrive on the GIF tutorials from a search;
+  both now open with a box about the panel, the simplest way (no MSI software, nothing to
+  install), and keep the MSI-software method for those who prefer it. The new GIF frame times are
+  confirmed on a real GK600 (V1.20): a slideshow keeps its 2 s per picture.
+  *Les tutos mettent le panneau en avant. Beaucoup de visiteurs arrivent sur les tutos GIF depuis
+  une recherche ; les deux commencent maintenant par un encadré sur le panneau, la solution la
+  plus simple (sans logiciel MSI ni installation), et gardent la méthode du logiciel MSI pour qui
+  la préfère. Les nouvelles durées du GIF sont confirmées sur un vrai GK600 (V1.20) : un diaporama
+  garde ses 2 s par image.*
+
 ## 5 December 2026 · 5 décembre 2026
 
 - **GIF timing on the screen** (panel and `gk600_gif.py`), checked against the firmware's own

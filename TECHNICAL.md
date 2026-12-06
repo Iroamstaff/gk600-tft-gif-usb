@@ -271,7 +271,8 @@ the keyboard each time is applied one frame late, and a 30 ms frame gets 15, pla
 Since 5 December 2026 the panel writes the layout above, gives frames shorter than 32 ms 32 ms,
 and sends a frame longer than 510 ms several times in a row (a 2 s picture = 4 × 500 ms), so it
 keeps its time. A GIF whose frames all last the same time, between 32 and 510 ms, is written
-exactly as before.
+exactly as before. Confirmed on a real GK600 (V1.20) on 5 December 2026: a slideshow of two
+pictures at 2 s each, sent from the panel, keeps its 2 s per picture.
 
 ## How a long GIF wipes the menus
 

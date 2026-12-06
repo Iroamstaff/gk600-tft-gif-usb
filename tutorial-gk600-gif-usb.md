@@ -2,6 +2,15 @@
 
 🇫🇷 **[Version française](tuto-gk600-gif-usb.md)** · ← [Back to the main page](README.md)
 
+> 🆕 **Easier: the [GK600 panel](panneau/README.md), no MSI software needed.** One Windows window,
+> over USB and with nothing to install, for everything this guide unlocks and more: GIFs, per-key
+> RGB, keys and Fn layer, macros, profiles, plus the home picture, the boot animation and screen
+> repair. It also plays your GIF frame times more faithfully than MSI's software. To try it:
+> [quick start in 3 steps](README.md#quick-start).
+>
+> This guide is still useful if you prefer MSI's official software, for instance for its keys that
+> open a program or a website. Don't run both at the same time.
+
 > **What this guide unlocks:** the MSI Forge GK600 TKL is sold as "no software needed", with only
 > the built-in animations you pick from the keyboard. In fact, an MSI program lets you **upload
 > your own GIFs** to the small screen and set **per-key RGB**. The catch: out of the box, that
@@ -9,7 +18,8 @@
 > changing **one line** in a file: no flashing, no risk for the keyboard.
 
 > 🛠️ **Want to go further?** Replace the home-screen picture or the MSI boot animation, or repair
-> menus wiped by a long GIF: see [`restauration/`](restauration/README.md).
+> menus wiped by a long GIF: tabs of the panel above, or the `.bat` files in
+> [`restauration/`](restauration/README.md).
 
 **Time needed:** about 15 minutes. **Level:** beginner, every step is detailed.
 **You need:** a Windows 10 or 11 PC, the USB-C cable that came with the keyboard, and the keyboard.

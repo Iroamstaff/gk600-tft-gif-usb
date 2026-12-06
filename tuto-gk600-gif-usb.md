@@ -2,6 +2,15 @@
 
 🇬🇧 **[English version](tutorial-gk600-gif-usb.md)** · ← [Retour à la page principale](README.fr.md)
 
+> 🆕 **Plus simple : le [panneau GK600](panneau/README.md), sans le logiciel MSI.** Une seule
+> fenêtre Windows, en USB et sans installation, pour tout ce que ce tuto débloque et plus : GIF,
+> RGB touche par touche, touches et couche Fn, macros, profils, mais aussi image d'accueil,
+> animation de démarrage et réparation de l'écran. Il respecte aussi mieux les durées de vos GIF
+> que le logiciel MSI. Pour l'essayer : [démarrage en 3 étapes](README.fr.md#demarrage).
+>
+> Ce tuto reste utile si vous préférez le logiciel officiel de MSI, par exemple pour ses touches
+> qui ouvrent un programme ou un site. Ne lancez pas les deux en même temps.
+
 > **Ce que ce tuto débloque :** le MSI Forge GK600 TKL est vendu comme « sans logiciel », avec
 > seulement des animations pré-chargées qu'on choisit depuis le clavier. En réalité, un logiciel
 > MSI permet de **téléverser vos propres GIF** sur le petit écran et de **régler le RGB touche par
@@ -10,8 +19,8 @@
 > aucun risque pour le clavier.
 
 > 🛠️ **Envie d'aller plus loin ?** Remplacer l'image de l'écran d'accueil ou l'animation de
-> démarrage MSI, ou réparer des menus effacés par un long GIF : dossier
-> [`restauration/`](restauration/README.md).
+> démarrage MSI, ou réparer des menus effacés par un long GIF : onglets du panneau ci-dessus, ou
+> fichiers `.bat` du dossier [`restauration/`](restauration/README.md).
 
 **Temps nécessaire :** ~15 minutes. **Niveau :** débutant, on détaille tout.
 **Il vous faut :** un PC Windows (10 ou 11), le câble USB-C fourni, et le clavier.

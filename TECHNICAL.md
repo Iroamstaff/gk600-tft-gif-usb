@@ -17,7 +17,7 @@ firmware code run in an emulator, MSI's driver, and tests on real keyboards.
 | Display | **GC9107** TFT, 160 × 96, RGB565 |
 | USB VID/PID | `0DB0:EA47` (bootloader `0C45:7140`); Frieren Edition `0DB0:54EB` |
 | OEM platform | Shaodong Tongchi (DriveAll), shared with the Womier SK80 PRO, Xinmeng M87 Pro, AULA F98 Pro, etc. |
-| Firmware versions tested | V1.04, V1.20 (and the Frieren Edition's V1.17, run in emulation; its V1.16 used with the panel's keyboard tabs by a user) |
+| Firmware versions tested | V1.04, V1.20; V1.22 on a MARS edition: the 3-second `04 38` probe passed, home picture and boot animation being tested (and the Frieren Edition's V1.17, run in emulation; its V1.16 used with the panel's keyboard tabs by a user) |
 
 ## Why MSI's driver didn't see the keyboard over USB
 

@@ -18,7 +18,7 @@ What it uses:
   home picture   ../restauration/gk600_home_picture.py    04 38, [0, 0x180000)
   boot animation ../restauration/gk600_boot_animation.py  04 38, [0, end of the animation)
   repair         ../restauration/gk600_restore.py         04 38, [0, 0x3C0000) from the dump
-The three 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20),
+The three 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB):
 the only public backup is a standard GK600's, so they would replace its Frieren artwork for good.
 
@@ -55,10 +55,10 @@ import gk600_lighting as light  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 
-__version__ = "0.4-experimental"
+__version__ = "0.4.1-experimental"
 
 PORT = 47600
-VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20"}     # 04 38 writes confirmed on these firmwares
+VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: 3-second test passed (MARS edition)
 PAGES_PER_S = 7.0                                  # measured on a real keyboard
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops

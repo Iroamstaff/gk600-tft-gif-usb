@@ -153,6 +153,7 @@ Your settings are stored in the keyboard, so they work on any PC, even without t
 |---|---|---|
 | MSI Forge GK600 TKL Wireless (USB `0DB0:EA47`) | **V1.20** | ✅ Panel tested on a real keyboard: keyboard tabs, GIF, home picture and boot animation. Repair tested with its own tool. |
 | MSI Forge GK600 TKL Wireless | **V1.04** | ✅ Repair confirmed on a damaged keyboard. Keyboard tabs not tried yet. |
+| MSI Forge GK600 TKL Wireless | **V1.22** | 🧪 The repair tool's 3-second test passed on a MARS edition (user report). Home picture, boot animation and repair unlocked in the [v1.0.1 beta](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases), being tested. |
 | MSI Forge GK600 TKL Wireless | other | ⚠️ Not tested. Sending a GIF and keyboard settings is allowed; screen rewrites stay locked until the repair tool's reversible 3-second test passes. |
 | MSI Forge TKL Wireless **Frieren Edition** (USB `0DB0:54EB`) | **V1.16** | ⚠️ Keys and Fn layer set with the panel: they work (user report). GIF and lighting allowed. Home picture, boot animation and repair are locked: the only public backup comes from a standard GK600, they would replace the Frieren pictures of the screen for good. |
 

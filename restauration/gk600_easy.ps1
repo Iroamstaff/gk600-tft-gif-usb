@@ -70,7 +70,7 @@ $PILLOW = @{ Name = 'pillow-13.0.0-cp313-cp313-win_amd64.whl'
              Sha  = '9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42'
              Url  = 'https://files.pythonhosted.org/packages/d7/ed/1b16fb66a37e1b9e41370b93b2c614c7da761a5b2a41dc333f7af4639962/pillow-13.0.0-cp313-cp313-win_amd64.whl' }
 # firmware versions on which the repair has been confirmed on a real keyboard
-$Validated = @('V1.04', 'V1.20')
+$Validated = @('V1.04', 'V1.20', 'V1.22')
 # set by Check-Keyboard: a Frieren Edition (USB 0DB0:54EB), whose screen artwork has no public backup
 $script:IsFrieren = $false
 
@@ -206,7 +206,7 @@ function Banner([string]$fr, [string]$en) {
     Write-Host ''
     Write-Host '==========================================================' -ForegroundColor DarkCyan
     Write-Host ('  ' + (T $fr $en)) -ForegroundColor White
-    Write-Host ('  ' + (T 'Expérimental, confirmé sur des GK600 TKL en firmware V1.04 et V1.20.' 'Experimental, confirmed on GK600 TKL keyboards running firmware V1.04 and V1.20.')) -ForegroundColor DarkGray
+    Write-Host ('  ' + (T 'Expérimental, confirmé sur des GK600 TKL en firmware V1.04 et V1.20, en test en V1.22.' 'Experimental, confirmed on GK600 TKL keyboards running firmware V1.04 and V1.20, in testing on V1.22.')) -ForegroundColor DarkGray
     if ($DryRun) { Write-Host '  DRY RUN: nothing will be written' -ForegroundColor Magenta }
     Write-Host '==========================================================' -ForegroundColor DarkCyan
 }
@@ -328,8 +328,8 @@ if ($Mode -eq 'boot') {
     Say ('  clavier trouvé, firmware ' + $fw) ('  keyboard found, firmware ' + $fw) 'Green'
     if ($script:IsFrieren) { Refuse-Frieren "l'animation de démarrage" 'the boot animation' }
     if ($Validated -notcontains $fw) {
-        Fail ("L'animation de démarrage n'est prévue que pour les firmwares V1.04 et V1.20 (le tien : " + $fw + "). Lance d'abord GK600-Repair.bat, qui teste ta version, et signale le résultat sur GitHub (onglet Issues).") `
-             ('The boot animation is only meant for firmware V1.04 and V1.20 (yours: ' + $fw + '). Run GK600-Repair.bat first, which tests your version, and report the result on GitHub (Issues tab).')
+        Fail ("L'animation de démarrage n'est prévue que pour les firmwares V1.04, V1.20 et V1.22 (le tien : " + $fw + "). Lance d'abord GK600-Repair.bat, qui teste ta version, et signale le résultat sur GitHub (onglet Issues).") `
+             ('The boot animation is only meant for firmware V1.04, V1.20 and V1.22 (yours: ' + $fw + '). Run GK600-Repair.bat first, which tests your version, and report the result on GitHub (Issues tab).')
     }
 
     Step '3/4  Redémarrage du clavier' '3/4  Restart the keyboard'
@@ -376,8 +376,8 @@ $fw = Check-Keyboard 3
 Say ('  clavier trouvé, firmware ' + $fw) ('  keyboard found, firmware ' + $fw) 'Green'
 if ($script:IsFrieren) { Refuse-Frieren "l'image d'accueil" 'the home picture' }
 if ($Validated -notcontains $fw) {
-    Fail ("L'image d'accueil n'est validée qu'en firmware V1.04 et V1.20 (le tien : " + $fw + "). Lance d'abord GK600-Repair.bat, qui teste ta version, et signale le résultat sur GitHub (onglet Issues).") `
-         ('The home picture is only validated on firmware V1.04 and V1.20 (yours: ' + $fw + '). Run GK600-Repair.bat first, which tests your version, and report the result on GitHub (Issues tab).')
+    Fail ("L'image d'accueil n'est validée qu'en firmware V1.04, V1.20 et V1.22 (le tien : " + $fw + "). Lance d'abord GK600-Repair.bat, qui teste ta version, et signale le résultat sur GitHub (onglet Issues).") `
+         ('The home picture is only validated on firmware V1.04, V1.20 and V1.22 (yours: ' + $fw + '). Run GK600-Repair.bat first, which tests your version, and report the result on GitHub (Issues tab).')
 }
 
 Step '3/4  Redémarrage du clavier' '3/4  Restart the keyboard'

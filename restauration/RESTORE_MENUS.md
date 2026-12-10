@@ -109,9 +109,9 @@ Expected: the keyboard name, its firmware version, then `Handshake OK`. Note the
 ## Step 1 — the probe (17 pages, reversible)
 
 Validated on 18 November 2026 on a GK600 running `V1.20`: the icons get striped, `unprobe` brings
-the original screen back and the boot animation is not touched. **If `check` shows `V1.04` or
-`V1.20`, this step is optional** (full repair confirmed on V1.04 on 19 November). For any other
-version, do it.
+the original screen back and the boot animation is not touched. **If `check` shows `V1.04`,
+`V1.20` or `V1.22`, this step is optional** (full repair confirmed on V1.04 on 19 November; on
+V1.22, a MARS edition passed this probe, reported on 10 December). For any other version, do it.
 
 ```
 python gk600_restore.py probe --write
@@ -274,11 +274,11 @@ animation came back, and the GIF already on the keyboard was not touched.
 
 Not yet proven:
 
-- how `04 38` behaves on firmware versions other than `V1.04` and `V1.20`: that is what step 1
-  checks. Why it is likely: the USB descriptors, the command filter and the `04 18` / `04 72` /
-  `04 02` commands are identical across the platform, the same `04 38` path exists in another
-  firmware of the family (AULA F98 Pro V1.20), and the GK600's V1.04 and V1.20 behave like Frieren
-  V1.17;
+- how `04 38` behaves on firmware versions other than `V1.04` and `V1.20` (on `V1.22`, only the
+  probe so far): that is what step 1 checks. Why it is likely: the USB descriptors, the command
+  filter and the `04 18` / `04 72` / `04 02` commands are identical across the platform, the same
+  `04 38` path exists in another firmware of the family (AULA F98 Pro V1.20), and the GK600's V1.04
+  and V1.20 behave like Frieren V1.17;
 - the chip size on the damaged keyboards (8 or 16 MB).
 
 The replayable tests are in `tests/` (emulator, scenarios, results).

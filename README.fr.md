@@ -156,6 +156,7 @@ panneau.
 |---|---|---|
 | MSI Forge GK600 TKL Wireless (USB `0DB0:EA47`) | **V1.20** | ✅ Panneau testé sur un vrai clavier : onglets du clavier, GIF, image d'accueil et animation de démarrage. Réparation testée avec son propre outil. |
 | MSI Forge GK600 TKL Wireless | **V1.04** | ✅ Réparation confirmée sur un clavier abîmé. Onglets du clavier pas encore essayés. |
+| MSI Forge GK600 TKL Wireless | **V1.22** | 🧪 Le test de 3 secondes de l'outil de réparation est passé sur une édition MARS (retour d'un utilisateur). Image d'accueil, animation de démarrage et réparation débloquées dans la [version bêta v1.0.1](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases), en cours d'essai. |
 | MSI Forge GK600 TKL Wireless | autre | ⚠️ Pas testé. L'envoi d'un GIF et des réglages du clavier est permis ; la réécriture de l'écran reste bloquée tant que le test réversible de 3 secondes de l'outil de réparation n'est pas passé. |
 | MSI Forge TKL Wireless **Édition Frieren** (USB `0DB0:54EB`) | **V1.16** | ⚠️ Un utilisateur a réglé ses touches et sa couche Fn avec le panneau : ça marche. GIF et éclairage permis. Image d'accueil, animation de démarrage et réparation bloquées : la seule sauvegarde publique vient d'un GK600 standard, elles remplaceraient pour de bon les images Frieren de l'écran. |
 

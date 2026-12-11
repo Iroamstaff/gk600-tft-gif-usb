@@ -8,8 +8,9 @@ STATUS: EXPERIMENTAL.  The command sequence below was first verified by running
 the real Frieren V1.17 firmware code (same platform, same protocol) in an
 emulator, then confirmed on real GK600 keyboards (VID 0DB0 / PID EA47): full
 repair on firmware V1.04; probe, unprobe, home picture and boot animation on
-V1.20; probe on V1.22 (MARS edition).  On any other firmware, run `probe` first: it only touches the
-home-screen icons and background (first 68 KB) and is easy to undo.
+V1.20; full repair, home picture and boot animation on V1.22 (MARS edition).
+On any other firmware, run `probe` first: it only touches the home-screen icons
+and background (first 68 KB) and is easy to undo.
 
 Frieren Edition (PID 54EB): its screen holds Frieren artwork and no dump of it
 is public.  Every write below copies the standard GK600 artwork from the public

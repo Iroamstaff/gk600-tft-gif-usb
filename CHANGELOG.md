@@ -2,17 +2,27 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 11 December 2026 · 11 décembre 2026
+
+- **Firmware V1.22 confirmed, release v1.0.1.** On the MARS edition, the v1.0.1 beta wrote a home
+  picture and a boot animation, and both showed up on the keyboard (photos from the tester); the
+  repair had already put the stock screen back. V1.22 is listed as validated in the README badge
+  and the compatibility tables. *Firmware V1.22 confirmé, version v1.0.1. Sur l'édition MARS, la
+  bêta v1.0.1 a écrit une image d'accueil et une animation de démarrage, et les deux se sont
+  affichées sur le clavier (photos du testeur) ; la réparation avait déjà remis l'écran d'origine.
+  La V1.22 apparaît comme validée dans le badge du README et les tableaux de compatibilité.*
+
 ## 10 December 2026 · 10 décembre 2026
 
 - **Firmware V1.22, in beta.** A user with a MARS edition ran the repair tool's 3-second test:
   the battery and the bottom bar got striped as expected, so V1.22 takes screen writes the same way
   as V1.04 and V1.20. The home picture, the boot animation and the repair are unlocked on V1.22 in
-  the panel and in `GK600-Repair.bat`, first in the v1.0.1 beta while he tries them.
+  the panel and in `GK600-Repair.bat`, first in the v1.0.1 beta for that tester to try.
   *Firmware V1.22, en bêta. Un utilisateur avec une édition MARS a lancé le test de 3 secondes de
   l'outil de réparation : la batterie et la barre du bas se sont rayées comme prévu, la V1.22
   accepte donc l'écriture de l'écran comme les V1.04 et V1.20. L'image d'accueil, l'animation de
   démarrage et la réparation sont débloquées en V1.22 dans le panneau et dans `GK600-Repair.bat`,
-  d'abord dans la version bêta v1.0.1 le temps qu'il les essaie.*
+  d'abord dans la version bêta v1.0.1, le temps de les essayer.*
 
 ## 6 December 2026 · 6 décembre 2026
 

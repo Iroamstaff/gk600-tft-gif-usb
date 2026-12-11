@@ -58,7 +58,7 @@ import gk600_layout as lay  # noqa: E402
 __version__ = "0.4.1-experimental"
 
 PORT = 47600
-VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: 3-second test passed (MARS edition)
+VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: confirmed on a MARS edition
 PAGES_PER_S = 7.0                                  # measured on a real keyboard
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops

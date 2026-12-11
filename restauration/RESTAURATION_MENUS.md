@@ -110,11 +110,10 @@ affichée (par exemple `V1.20`) : elle sera utile si vous signalez un résultat.
 
 ## Étape 1 — la sonde (17 pages, réversible)
 
-Validée le 18 novembre 2026 sur un GK600 en `V1.20` : les icônes se rayent, `unprobe` remet
-l'écran d'origine et l'animation de démarrage n'est pas touchée. **Si `check` affiche `V1.04`,
-`V1.20` ou `V1.22`, cette étape est facultative** (réparation complète réussie en V1.04 le
-19 novembre ; en V1.22, une édition MARS a passé cette sonde, signalé le 10 décembre). Pour toute
-autre version, faites-la.
+Validée le 18 novembre 2026 sur un GK600 en `V1.20` : les icônes se rayent, `unprobe` remet l'écran
+d'origine et l'animation de démarrage n'est pas touchée. **Si `check` affiche `V1.04`, `V1.20` ou
+`V1.22`, cette étape est facultative** (réparation complète réussie en V1.04 le 19 novembre, et en
+V1.22 sur une édition MARS, signalé le 10 décembre). Pour toute autre version, faites-la.
 
 ```
 python gk600_restore.py probe --write
@@ -283,12 +282,11 @@ d'origine et l'animation MSI sont revenus, et le GIF en place n'a pas été touc
 
 Pas encore prouvé :
 
-- le comportement de `04 38` sur les versions de firmware autres que `V1.04` et `V1.20` (en `V1.22`,
-  seulement la sonde pour l'instant) : c'est l'objet de l'étape 1. Ce qui le rend probable : les
-  descripteurs USB, le filtre de commandes et les commandes `04 18` / `04 72` / `04 02` sont
-  identiques sur toute la plateforme, le même chemin `04 38` existe dans un autre firmware de la
-  famille (AULA F98 Pro V1.20), et les V1.04 et V1.20 du GK600 se comportent comme le Frieren
-  V1.17 ;
+- le comportement de `04 38` sur les versions de firmware autres que `V1.04`, `V1.20` et `V1.22` :
+  c'est l'objet de l'étape 1. Ce qui le rend probable : les descripteurs USB, le filtre de commandes
+  et les commandes `04 18` / `04 72` / `04 02` sont identiques sur toute la plateforme, le même
+  chemin `04 38` existe dans un autre firmware de la famille (AULA F98 Pro V1.20), et les V1.04,
+  V1.20 et V1.22 du GK600 se comportent comme le Frieren V1.17 ;
 - la taille de la puce sur les claviers abîmés (8 ou 16 Mo).
 
 Les tests rejouables sont dans `tests/` (émulateur, scénarios, résultats).

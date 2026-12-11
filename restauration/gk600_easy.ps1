@@ -206,7 +206,7 @@ function Banner([string]$fr, [string]$en) {
     Write-Host ''
     Write-Host '==========================================================' -ForegroundColor DarkCyan
     Write-Host ('  ' + (T $fr $en)) -ForegroundColor White
-    Write-Host ('  ' + (T 'Expérimental, confirmé sur des GK600 TKL en firmware V1.04 et V1.20, en test en V1.22.' 'Experimental, confirmed on GK600 TKL keyboards running firmware V1.04 and V1.20, in testing on V1.22.')) -ForegroundColor DarkGray
+    Write-Host ('  ' + (T 'Expérimental, confirmé sur des GK600 TKL en firmware V1.04, V1.20 et V1.22.' 'Experimental, confirmed on GK600 TKL keyboards running firmware V1.04, V1.20 and V1.22.')) -ForegroundColor DarkGray
     if ($DryRun) { Write-Host '  DRY RUN: nothing will be written' -ForegroundColor Magenta }
     Write-Host '==========================================================' -ForegroundColor DarkCyan
 }

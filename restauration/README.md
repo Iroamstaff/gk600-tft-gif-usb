@@ -155,6 +155,7 @@ firmware flashing, the GIF area is never touched. While writing, the keyboard sc
 | 19/11/2026 | V1.04 | clavier abîmé : réparation complète, menus et animation MSI revenus, GIF intact / damaged keyboard: full repair, menus and MSI animation back, GIF untouched |
 | 22/11/2026 | V1.20 | deux animations de démarrage (36 images / 687 pages, 53 images / 814 pages), jouées à l'allumage (filmé), image d'accueil gardée, menus et GIF intacts / two boot animations (36 frames / 687 pages, 53 frames / 814 pages), played at power-on (filmed), home picture kept, menus and GIF intact |
 | 10/12/2026 | V1.22 | édition MARS : test de 3 secondes réussi, batterie et barre du bas rayées comme prévu (retour d'un utilisateur) / MARS edition: 3-second test passed, battery and bottom bar striped as expected (user report) |
+| 11/12/2026 | V1.22 | édition MARS, avec la bêta v1.0.1 : image d'accueil et animation de démarrage écrites et affichées (photos), après une réparation complète qui avait remis le dragon (retour d'un utilisateur) / MARS edition, with the v1.0.1 beta: home picture and boot animation written and shown (photos), after a full repair that had brought the dragon back (user report) |
 
 Si votre firmware n'est ni V1.04, ni V1.20, ni V1.22, `GK600-Repair.bat` fait d'abord un test
 réversible de 3 secondes et s'arrête s'il ne se comporte pas pareil ; l'image d'accueil et

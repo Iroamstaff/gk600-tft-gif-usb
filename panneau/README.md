@@ -85,9 +85,9 @@ Bon à savoir :
   clavier affiche « LOADING xx % ».
 - Le panneau **se souvient de votre image d'accueil** : quand vous écrivez ensuite une animation de
   démarrage, il la garde (case cochée par défaut).
-- **Firmware non validé** (ni V1.04, ni V1.20, ni V1.22, cette dernière en essai) : le GIF et
-  l'éclairage marchent ; l'image d'accueil, l'animation et la réparation refusent. Lancez d'abord
-  `restauration\GK600-Repair.bat`, qui fait un test réversible.
+- **Firmware non validé** (ni V1.04, ni V1.20, ni V1.22) : le GIF et l'éclairage marchent ; l'image
+  d'accueil, l'animation et la réparation refusent. Lancez d'abord `restauration\GK600-Repair.bat`,
+  qui fait un test réversible.
 - **Édition Frieren** (USB `0DB0:54EB`) : l'image d'accueil, l'animation de démarrage et la
   réparation sont bloquées, quel que soit le firmware. La seule sauvegarde publique de l'écran
   vient d'un GK600 standard : elles remplaceraient les menus et icônes Frieren, sans retour
@@ -156,9 +156,9 @@ Good to know:
   "LOADING xx %".
 - The panel **remembers your home picture**: when you then write a boot animation, it keeps it
   (box ticked by default).
-- **Firmware not validated** (not V1.04, V1.20 or V1.22, the latter in testing): the GIF and the
-  lighting work; the home picture, the boot animation and the repair refuse. Run
-  `restauration\GK600-Repair.bat` first, it runs a reversible test.
+- **Firmware not validated** (not V1.04, V1.20 or V1.22): the GIF and the lighting work; the home
+  picture, the boot animation and the repair refuse. Run `restauration\GK600-Repair.bat` first, it
+  runs a reversible test.
 - **Frieren Edition** (USB `0DB0:54EB`): the home picture, the boot animation and the repair are
   locked, whatever the firmware. The only public backup of the screen comes from a standard
   GK600: they would replace the Frieren menus and icons, with no way back. The GIF, the lighting

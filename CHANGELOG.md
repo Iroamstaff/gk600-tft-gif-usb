@@ -6,11 +6,13 @@
 
 - **Firmware V1.22 confirmed, release v1.0.1.** On the MARS edition, the v1.0.1 beta wrote a home
   picture and a boot animation, and both showed up on the keyboard (photos from the tester); the
-  repair had already put the stock screen back. V1.22 is listed as validated in the README badge
-  and the compatibility tables. *Firmware V1.22 confirmé, version v1.0.1. Sur l'édition MARS, la
+  repair had already put the stock screen back. V1.22 is listed as validated in the README badge and
+  the compatibility tables. Thanks to [u/fodderfuels](https://www.reddit.com/user/fodderfuels/) for
+  testing it all on a MARS edition. *Firmware V1.22 confirmé, version v1.0.1. Sur l'édition MARS, la
   bêta v1.0.1 a écrit une image d'accueil et une animation de démarrage, et les deux se sont
   affichées sur le clavier (photos du testeur) ; la réparation avait déjà remis l'écran d'origine.
-  La V1.22 apparaît comme validée dans le badge du README et les tableaux de compatibilité.*
+  La V1.22 apparaît comme validée dans le badge du README et les tableaux de compatibilité. Merci à
+  u/fodderfuels pour tous ces essais sur son édition MARS.*
 
 ## 10 December 2026 · 10 décembre 2026
 

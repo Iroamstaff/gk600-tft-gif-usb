@@ -116,6 +116,15 @@ class Layer:
         self.c.set_source_rgba(*col)
         self.c.fill()
 
+    def text_label(self, s, cx, cy, size, col, family="Poppins", bold=True):
+        """Text centred on cx, on a common baseline: its capitals are centred on cy, whatever
+        accents or descenders it has, so labels side by side line up."""
+        xb, yb, tw, th, xa, ya = self.text_box(s, size, family, bold)
+        hb = self.text_box("H", size, family, bold)
+        self.c.move_to(round((cx - (xb + tw / 2)) * 2) / 2, round(cy - (hb[1] + hb[3] / 2)))
+        self.c.set_source_rgba(*col)
+        self.c.show_text(s)
+
     def text_vcenter(self, s, cx, cy, size, col, family="Poppins", bold=True):
         """Text centred on (cx, cy) using its ink box."""
         xb, yb, tw, th, xa, ya = self.text_box(s, size, family, bold)

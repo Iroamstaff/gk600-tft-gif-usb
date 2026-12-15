@@ -76,3 +76,23 @@ référence ; `../tests/test_themes.py` vérifie avec le vrai code du firmware (
 icône de l'écran d'accueil est dessinée là où le thème la pose. *The 80 pictures (and their places)
 come from the firmware's draw calls and the reference backup; `../tests/test_themes.py` checks with
 the real firmware code (emulated) that every home-screen icon is drawn where the theme puts it.*
+
+## Barre de sélection / selection bar
+
+Dans les menus, le firmware dessine lui-même une petite barre sous l'élément choisi, à des places
+fixes (relevées dans son code : `source/layout.py`), dans les deux jeux de menus (interface chinoise
+ou anglaise). Les éléments d'un thème doivent donc finir juste au-dessus de ces barres, comme dans
+les images MSI. La barre est une image de la mémoire de l'écran (`0x10806`-`0x109E6`, 240 pixels
+blancs chez MSI) : les thèmes la colorent (blanc pour Néon, or pour Grimoire), d'où les 2 lignes de
+plus dans `map.json` (82 en tout). `source/check_bars.py` vérifie chaque menu d'un style.
+*In the menus, the firmware itself draws a small bar under the chosen item, at fixed places (read
+from its code: `source/layout.py`), in both menu sets (Chinese or English interface). A theme's
+items must end just above these bars, as in MSI's pictures. The bar is a picture in the screen's
+flash (`0x10806`-`0x109E6`, 240 white pixels at MSI's): the themes colour it (white for Neon, gold
+for Grimoire), hence 2 more rows in `map.json` (82 in all). `source/check_bars.py` checks every menu
+of a style.*
+
+Les deux jeux de menus du firmware sont dessinés pareil, avec leur titre : la seule différence est
+la dernière page des réglages, qui n'a que le volume dans le jeu « chinois ». *Both of the firmware's
+menu sets are drawn alike, with their title; the only difference is the last settings page, which
+only holds the volume in the "Chinese" set.*

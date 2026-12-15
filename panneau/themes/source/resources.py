@@ -34,7 +34,12 @@ for a, kind, on in ((0x00EB3C, "A", False), (0x00EE84, "A", True), (0x00F456, "1
                     (0x010176, "lock", False), (0x0104BE, "lock", True)):
     _add(a, (21, 20), "indicator", kind=kind, on=on)
 
-# full screens, first set (no titles) ---------------------------------------------
+# the selection bars the firmware draws under the chosen menu item (see layout.py): 240 plain
+# pixels, read from 0x10806 (49 x 2), 0x1092C (20 x 3, 15 x 2, 20 x 2) and 0x109A4 (11 x 2)
+_add(0x010806, (160, 1), "bar")
+_add(0x010946, (80, 1), "bar")
+
+# full screens, first set (MSI: Chinese interface, no titles; here the same as the second set) --
 _add(0x0109E6, FULL, "gauge", kind="light", pct=0)
 for i, a in enumerate((0x0181E6, 0x01F9E6, 0x0271E6, 0x02E9E6, 0x0361E6), start=1):
     _add(a, FULL, "gauge", kind="light", pct=20 * i)

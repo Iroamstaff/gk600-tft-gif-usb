@@ -22,11 +22,14 @@ python grimoire_anim.py      # out/grimoire_screen.gif, out/grimoire_boot.gif
 python neon_anim.py          # out/neon_boot.gif (Néon's GIF is exemples/gk600-demo.gif)
 python package.py            # ../neon and ../grimoire: atlases, map, pictures, preview
 python build.py neon fr      # optional: out/neon_fr.bin and a sheet of every screen
+python check_bars.py neon fr # every menu item right above the firmware's selection bar
 ```
 
 | Fichier / file | Rôle / role |
 |---|---|
-| `resources.py` | les 80 images de l'écran : adresse, taille, ce qu'elles montrent ; places des icônes / *the screen's 80 pictures: address, size, what they show; icon places* |
+| `resources.py` | les 82 images de l'écran : adresse, taille, ce qu'elles montrent ; places des icônes / *the screen's 82 pictures: address, size, what they show; icon places* |
+| `layout.py` | les barres de sélection du firmware et les places des éléments des menus / *the firmware's selection bars and where the menu items go* |
+| `check_bars.py` | vérifie chaque menu d'un style contre ces barres / *checks every menu of a style against those bars* |
 | `draw.py`, `glyphs.py` | outils de dessin, pictogrammes / *drawing helpers, pictograms* |
 | `labels.py` | textes des menus, français et anglais / *menu texts, French and English* |
 | `neon.py`, `grimoire.py` | les deux styles : fond, image d'accueil, icônes, chaque menu / *the two styles: background, home picture, icons, every menu* |

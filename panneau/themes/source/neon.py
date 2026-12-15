@@ -5,6 +5,7 @@ import os
 from PIL import Image
 
 import glyphs as gl
+import layout as LY
 from draw import Layer, hexc, mix, glow, over, W, H
 from labels import LABELS, effect_labels
 
@@ -219,11 +220,18 @@ def gauge(kind, pct, bg=None):
     L.fill(hexc("1a1033"), keep=True)
     L.stroke(DIM, 1)
     fw = max(12, 108 * pct / 100)
+    F = Layer(W, H)
     if pct > 0:
-        L.rrect(26, 42, fw, 12, 6)
-        L.c.set_source(L.lingrad(26, 0, 134, 0, [(0, c0), (1, c1)]))
-        L.c.fill()
-    lights = glow(L.img(), 1.6, 1.3)
+        F.rrect(26, 42, fw, 12, 6)
+        F.c.set_source(F.lingrad(26, 0, 134, 0, [(0, c0), (1, c1)]))
+        F.c.fill()
+    # when the level changes, the firmware redraws rows 40-95 only (element 0x67): what changes
+    # with the level, the fill's glow included, must stay below row 40
+    fill = glow(F.img(), 1.6, 1.3)
+    a = fill.getchannel("A")
+    a.paste(0, (0, 0, W, 40))
+    fill.putalpha(a)
+    lights = over(glow(L.img(), 1.6, 1.3), fill)
     T = Layer(W, H)
     label = f"{pct} %"
     if fw >= 34:
@@ -234,6 +242,7 @@ def gauge(kind, pct, bg=None):
 
 
 PILL_COLS = [CYAN, MAG, VIO, GRN, YEL, ORA]
+BAR = WHITE                                           # the firmware's selection bar (layout.py)
 
 
 def effects(page, titled=True, labels=None, bg=None, lang="fr"):
@@ -242,18 +251,15 @@ def effects(page, titled=True, labels=None, bg=None, lang="fr"):
     labels = labels or effect_labels(lang)
     L = Layer(W, H)
     T = Layer(W, H)
-    if titled:
-        _title(T, LABELS[lang]["effects"])
-    y0 = 25 if titled else 18
-    for k in range(4):
+    _title(T, LABELS[lang]["effects"])                # both menu sets: same layout, with the title
+    for k, (x, y, w, h) in enumerate(LY.PILLS):        # where the firmware draws its selection bar
         n = page * 4 + k
-        x, y = (7 if k % 2 == 0 else 83), (y0 if k < 2 else y0 + 25)
         col = DIMG if n == 19 else PILL_COLS[n % len(PILL_COLS)]
-        L.rrect(x + 0.5, y + 0.5, 69, 16, 8)
+        L.rrect(x + 0.5, y + 0.5, w - 1, h - 1, (h - 1) / 2)
         L.fill(col[:3] + (0.16,), keep=True)
         L.stroke(col, 1)
-        T.text_vcenter(labels[n], x + 35, y + 8.5, 8, WHITE if n == 19 else col, FONT)
-    _dots(T, 5, page, 88 if titled else 84)
+        T.text_label(labels[n], x + w / 2, y + h / 2, 8, WHITE if n == 19 else col, FONT)
+    _dots(T, 5, page, LY.DOTS_Y)
     return over(over(base, glow(L.img(), 1.4, 1.2)), glow(T.img(), 0.8, 0.6))
 
 
@@ -262,14 +268,11 @@ def colours(titled=True, bg=None, title=None, lang="fr"):
     base = bg or background()
     L = Layer(W, H)
     T = Layer(W, H)
-    if titled:
-        _title(T, title)
+    _title(T, title)
     cols = [("RGB", None), ("R", hexc("ff2b4a")), ("O", hexc("ff8a1f")), ("Y", hexc("ffe14d")),
             ("G", hexc("39ff6a")), ("C", hexc("19e6ff")), ("B", hexc("2f6bff")),
             ("P", hexc("b44dff")), ("W", hexc("f4f0ff"))]
-    y1, y2 = (38, 64) if titled else (32, 60)
-    pos = [(18 + i * 31, y1) for i in range(5)] + [(33 + i * 31, y2) for i in range(4)]
-    for (lab, col), (cx, cy) in zip(cols, pos):
+    for (lab, col), (cx, cy) in zip(cols, LY.COLOUR_CENTRES):
         c = L.c
         if col is None:
             rainbow = [hexc(h) for h in ("ff2b4a", "ffe14d", "39ff6a", "19e6ff", "2f6bff", "ff2bd6")]
@@ -330,19 +333,17 @@ def config(left, right, page, titled=True, bg=None, title=None, lang="fr"):
     L = Layer(W, H)
     G = Layer(W, H)
     T = Layer(W, H)
-    if titled:
-        _title(T, title)
-    cy = 44 if titled else 40
-    pairs = ((left, 52), (right, 108)) if right else ((left, 80),)
+    _title(T, title)
+    cy = LY.CONFIG_ICON_Y
+    pairs = ((left, LY.CONFIG_X[0]), (right, LY.CONFIG_X[1])) if right else ((left, LY.CONFIG_ONE_X),)
     for (glyph, col, lab), cx in pairs:
         L.c.new_path()
         L.c.arc(cx, cy, 13, 0, 2 * math.pi)
         L.fill(col[:3] + (0.14,), keep=True)
         L.stroke(col, 1.4)
         GLYPHS[glyph](G, cx, cy, col)
-        if titled:
-            T.text_vcenter(lab, cx, cy + 22, 8, WHITE, FONT)
-    _dots(T, 4, page, 88 if titled else 84)
+        T.text_label(lab, cx, LY.CONFIG_LABEL_Y, 8, WHITE, FONT)
+    _dots(T, 4, page, LY.DOTS_Y)
     return over(over(over(base, glow(L.img(), 1.6, 1.2)), glow(G.img(), 1.0, 0.8)), T.img())
 
 
@@ -388,13 +389,11 @@ def config_page(page, titled, lang="fr"):
 def connect(titled, lang="fr"):
     base = background()
     L, G, T = Layer(W, H), Layer(W, H), Layer(W, H)
-    if titled:
-        _title(T, LABELS[lang]["connect"])
-    rows = (38, 64) if titled else (31, 59)
+    _title(T, LABELS[lang]["connect"])
     items = [("usb", VIO), ("24g", GRN), ("bt1", CYAN), ("bt2", CYAN), ("bt3", CYAN), ("back", WHITE)]
     for k, (what, col) in enumerate(items):
-        cx, cy = (48, 80, 112)[k % 3], rows[k // 3]
-        _frame(L, cx - 11, cy - 10, 22, 20, col, True)
+        cx, cy = LY.CONNECT_CENTRES[k]
+        _frame(L, cx - 11.5, cy - 10, 23, 20, col, True)
         if what == "usb":
             gl.plug(G, cx, cy, col, 1.2)
         elif what == "24g":
@@ -445,11 +444,10 @@ def check(ok):
 def system(titled, lang="fr"):
     base = background()
     L, G, T = Layer(W, H), Layer(W, H), Layer(W, H)
-    if titled:
-        _title(T, LABELS[lang]["system"])
-    cy = 48 if titled else 44
-    for txt, cx in (("WIN", 52), ("MAC", 108)):
-        L.rrect(cx - 15.5, cy - 11.5, 31, 23, 5)
+    _title(T, LABELS[lang]["system"])
+    cy = LY.SYSTEM_Y
+    for txt, cx in zip(("WIN", "MAC"), LY.SYSTEM_X):
+        L.rrect(cx - 15.5, cy - 12, 31, 24, 5)
         L.fill(CYAN[:3] + (0.13,), keep=True)
         L.stroke(CYAN, 1.2)
         G.text_vcenter(txt, cx, cy, 9, CYAN, FONT)
@@ -460,10 +458,9 @@ def language(titled, lang="fr"):
     base = background()
     L, G, T = Layer(W, H), Layer(W, H), Layer(W, H)
     t = LABELS[lang]
-    if titled:
-        _title(T, t["language"])
-    cy = 42 if titled else 38
-    for glyph, cx, lab in (("中", 52, t["chinese"]), ("En", 108, t["english"])):
+    _title(T, t["language"])
+    cy = LY.LANGUAGE_Y
+    for glyph, cx, lab in (("中", LY.LANGUAGE_X[0], t["chinese"]), ("En", LY.LANGUAGE_X[1], t["english"])):
         L.rrect(cx - 12.5, cy - 11.5, 25, 23, 5)
         L.fill(VIO[:3] + (0.15,), keep=True)
         L.stroke(VIO, 1.2)
@@ -471,20 +468,19 @@ def language(titled, lang="fr"):
             G.text_vcenter(glyph, cx, cy, 12, VIO, "Noto Sans CJK SC")
         else:
             G.text_vcenter(glyph, cx, cy, 10, VIO, FONT)
-        T.text_vcenter(lab, cx, cy + 21, 8, WHITE, FONT)
+        T.text_label(lab, cx, LY.LANGUAGE_LABEL_Y, 8, WHITE, FONT)
     return over(over(over(base, glow(L.img(), 1.2, 1.1)), glow(G.img(), 0.7, 0.4)), T.img())
 
 
 def volume(titled, lang="fr", minus=True, plus=True):
     base = over(scene(), _panel_img())
     L, T = Layer(W, H), Layer(W, H)
-    if titled:
-        w = T.text_box(LABELS[lang]["volume"], 11, FONT)[2]
-        R = Layer(W, H)
-        R.rrect(2.5, 2.5, w + 10, 18, 5)
-        R.fill(hexc("090414", 0.80))
-        base = over(base, R.img())
-        _title(T, LABELS[lang]["volume"])
+    w = T.text_box(LABELS[lang]["volume"], 11, FONT)[2]
+    R = Layer(W, H)
+    R.rrect(2.5, 2.5, w + 10, 18, 5)
+    R.fill(hexc("090414", 0.80))
+    base = over(base, R.img())
+    _title(T, LABELS[lang]["volume"])
     L.rrect(40, 45, 66, 11, 5.5)
     L.c.set_source(L.lingrad(40, 0, 106, 0, [(0, CYAN), (1, MAG)]))
     L.c.fill()

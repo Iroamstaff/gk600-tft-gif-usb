@@ -1035,7 +1035,7 @@ async function applyLight() {
 }
 
 /* ------------------------------------------------------------------ themes */
-const TH = { sel: null, lang: null, prepared: null, sig: "", thumbs: {}, req: 0 };
+const TH = { sel: null, lang: null, prepared: null, sig: "", thumbs: {}, busy: false, again: false };
 function themeLang() { return TH.lang || lang; }
 
 function renderThemes(force) {
@@ -1069,25 +1069,32 @@ function renderThemes(force) {
 }
 
 async function prepareTheme() {
+  // One preparation at a time: a change made meanwhile is prepared right after, with the latest
+  // choices (the server keeps one prepared theme, so an older preview would be gone).
   if (!TH.sel) return;
-  const req = ++TH.req, screen = $("#theme-screen");
+  if (TH.busy) { TH.again = true; return; }
+  TH.busy = true;
+  const screen = $("#theme-screen");
   files.theme = null; renderFacts(); render();
   screen.innerHTML = `<div class="empty"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${t("preparing")}</div>`;
   TH.prepared = themeLang();
   const body = { id: TH.sel, lang: themeLang(), boot: $("#theme-boot").checked, gif: $("#theme-gif").checked,
                  keep_home: !$("#theme-keep-row").classList.contains("hidden") && $("#theme-keep").checked };
+  let res = null, blob = null, err = null;
   try {
-    const res = await api("/api/theme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const blob = await api(res.preview);
-    if (req !== TH.req) return;                                    // a newer choice is on its way
+    res = await api("/api/theme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    blob = await api(res.preview);
+  } catch (e) { err = e; }
+  TH.busy = false;
+  if (TH.again) { TH.again = false; prepareTheme(); return; }      // a newer choice: prepare it instead
+  if (err) {
+    files.theme = null;
+    screen.innerHTML = `<div class="empty">${t("e_" + (err.key || "failed"))}</div>`;
+  } else {
     if (files.theme && files.theme.url) URL.revokeObjectURL(files.theme.url);
     const url = URL.createObjectURL(blob);
     files.theme = { id: res.id, info: res.info, url };
     screen.innerHTML = ""; const img = document.createElement("img"); img.src = url; img.alt = ""; screen.append(img);
-  } catch (e) {
-    if (req !== TH.req) return;
-    files.theme = null;
-    screen.innerHTML = `<div class="empty">${t("e_" + (e.key || "failed"))}</div>`;
   }
   renderFacts(); render();
 }

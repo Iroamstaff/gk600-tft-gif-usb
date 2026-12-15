@@ -9,6 +9,7 @@ import os
 import sys
 
 import numpy as np
+from PIL import Image
 
 from draw import sheet
 from labels import effect_labels
@@ -70,6 +71,8 @@ def render_all(st, lang):
             img = st.volume(p["titled"], lang)
         elif key == "language":
             img = st.language(p["titled"], lang)
+        elif key == "bar":
+            img = Image.new("RGB", (w, h), tuple(round(v * 255) for v in st.BAR[:3]))
         elif key == "vol_key":
             src = vol_lit if p["lit"] else vol_bare
             img = src.crop((p["x"], p["y"], p["x"] + w, p["y"] + h))

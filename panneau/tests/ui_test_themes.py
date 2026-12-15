@@ -71,6 +71,14 @@ with sync_playwright() as pw:
     check("unticking the GIF prepares the theme again, with fewer pages",
           page.inner_text("#theme-facts") != pages_full)
     page.check("#theme-gif")
+    page.wait_for_function("document.querySelector('#theme-facts').innerText.includes('%s')"
+                           % pages_full.split("\n")[1], timeout=60000)
+    for box in ("#theme-boot", "#theme-gif", "#theme-gif", "#theme-boot"):     # quick changes, no waiting
+        page.click(box)
+    page.wait_for_function("document.querySelector('#theme-facts').innerText.includes('%s') && "
+                           "!document.querySelector('#theme-go').disabled" % pages_full.split("\n")[1], timeout=60000)
+    check("quick changes: prepared one after the other, the last choice wins (full theme again)",
+          page.inner_text("#theme-facts") == pages_full and page.is_checked("#theme-boot") and page.is_checked("#theme-gif"))
 
     page.click("#theme-list .tcard >> text=Grimoire")
     page.click('#theme-lang button[data-tl="en"]')

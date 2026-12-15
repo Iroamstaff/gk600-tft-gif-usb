@@ -25,12 +25,15 @@ macros, settings, profiles).
   restent intacts (photos et vidéo de la page principale). **Home picture, boot animation**: sent
   from the panel to the same V1.20 on 23 November (384 and 784 pages, each one acknowledged by the
   keyboard); they show and the menus stay intact (photos and video on the main page).
-- **Thèmes de l'écran** (Néon, Grimoire) : **nouveaux**, testés avec le vrai code du firmware en
-  émulation et dans un navigateur ; l'essai sur un vrai clavier reste à faire. Ils écrivent les
-  mêmes zones que l'image d'accueil et l'animation de démarrage, avec la même commande. **Screen
-  themes** (Neon, Grimoire): **new**, tested against the real firmware code in emulation and in a
-  browser; a try on a real keyboard is still to come. They write the same areas as the home picture
-  and the boot animation, with the same command.
+- **Thèmes de l'écran** (Néon, Grimoire) : **nouveaux**. Premier essai sur un vrai GK600 en V1.20
+  (Néon) : le thème s'écrit et s'affiche, mais les menus n'avaient pas de titre et la barre de
+  sélection tombait à côté des éléments ; corrigé (les places de la barre sont relevées dans le code
+  du firmware), nouvel essai à faire. Ils écrivent les mêmes zones que l'image d'accueil et
+  l'animation de démarrage, avec la même commande. **Screen themes** (Neon, Grimoire): **new**.
+  First try on a real GK600 running V1.20 (Neon): the theme is written and shows, but the menus had
+  no title and the selection bar fell beside the items; fixed (the bar's places are read from the
+  firmware's code), to be tried again. They write the same areas as the home picture and the boot
+  animation, with the same command.
 - **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur ; elle
   reprend le code de l'outil en ligne de commande, qui a servi sur de vrais claviers, mais l'envoi
   par le panneau reste à essayer. **Repair**: tested against the real firmware code in emulation
@@ -258,16 +261,17 @@ python -I tests/ui_test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin
   animation code: every frame stays the time announced (your GIF, mixed times, a 3 × 2 s
   slideshow, 20 ms frames), and the header layout MSI's driver uses is shown one frame late.
   Result: [tests/run_test_gif_playback.log](tests/run_test_gif_playback.log).
-- `test_themes.py` (39 checks): both themes load and their maps tile without overlap; the image
+- `test_themes.py` (41 checks): both themes load and their maps tile without overlap; the image
   composed for each theme and language equals the reference outside the theme's areas, every
   menu equals its picture, every icon is laid on what the firmware draws under it; the real
   status-screen code (3 switch positions, 2 lock states) draws each icon from the theme, at the
-  place the theme laid it; broken themes refused; through the web server, the theme's GIF goes
+  place the theme laid it; the real display code draws the menus' 26 selection bars at the places
+  the themes are laid out for, in the theme's colour; broken themes refused; through the web server, the theme's GIF goes
   first without a restart, then one 04 38 write equal to the expected bytes, nothing else touched;
   home picture and boot animation keep the theme; cancel after the GIF; Frieren Edition and
   unvalidated firmware refused before anything is sent; the repair removes the theme.
   Result: [tests/run_test_themes.log](tests/run_test_themes.log).
-- `ui_test.py` (13 checks), `ui_test_keyboard.py` (27 checks) and `ui_test_themes.py` (16 checks)
+- `ui_test.py` (13 checks), `ui_test_keyboard.py` (27 checks) and `ui_test_themes.py` (17 checks)
   need Playwright and Chrome: the page in a real browser, every tab, painting keys, capturing a
   shortcut, recording a macro from the keyboard, profiles, choosing and applying a theme, French
   and English, AZERTY and QWERTY, the Frieren Edition banner, a narrow window, no JavaScript error.

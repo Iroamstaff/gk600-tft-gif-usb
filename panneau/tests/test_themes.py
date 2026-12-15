@@ -125,8 +125,9 @@ check("U1 two themes found (grimoire, neon), each with both menu languages, home
       and all(t.has(k) for t in themes for k in ("home_picture", "gif", "boot", "preview"))
       and all(os.path.isfile(t.file("atlas", lang)) for t in themes for lang in th.LANGS))
 counts = {t.id: len(t.resources) for t in themes}
-check("U1 same 80 screen resources + the home picture in both themes, background at 0x000000",
-      counts == {"grimoire": 80, "neon": 80} and all(t.resources[0]["addr"] == 0 for t in themes), counts)
+check("U1 same 82 screen resources (80 pictures, 2 selection-bar strips) + the home picture in both themes, "
+      "background at 0x000000",
+      counts == {"grimoire": 82, "neon": 82} and all(t.resources[0]["addr"] == 0 for t in themes), counts)
 composed = {}
 for t in themes:
     for lang in th.LANGS:
@@ -288,6 +289,65 @@ check("F1 real status-screen code (3 switch positions x 2 lock states): every ic
       "resource of the same size, baked at the very position the firmware draws it",
       meta_ok and len(seen) == 12, sorted(hex(a) for a in seen))
 check("F1 drawn as the firmware does, the battery sits on the home picture with no box around it", render_ok)
+
+# ---------------------------------------------------------------- F2 the menus' selection bars
+# The display task draws the bar under the chosen item as a plain picture from the flash, at fixed
+# places; the themes' menus are laid out for exactly these (panneau/themes/source/layout.py).
+BARS = {0x1D: (0x1092C, 36, 46, 20, 3), 0x1E: (0x1092C, 108, 46, 20, 3), 0x1F: (0x1092C, 36, 80, 20, 3),
+        0x20: (0x1092C, 108, 80, 20, 3)}                                                      # effects
+BARS.update({0x22 + k: (0x109A4, 15 + 30 * k, 50, 11, 2) for k in range(5)})                # colours
+BARS.update({0x27 + k: (0x109A4, 15 + 30 * k, 85, 11, 2) for k in range(4)})
+BARS.update({0x39: (0x1092C, 30, 52, 15, 2), 0x3A: (0x1092C, 72, 52, 15, 2), 0x3B: (0x1092C, 114, 52, 15, 2),
+             0x3C: (0x1092C, 30, 84, 15, 2), 0x3D: (0x1092C, 72, 84, 15, 2), 0x57: (0x1092C, 114, 84, 15, 2)})  # connect
+BARS.update({0x37: (0x10806, 23, 79, 49, 2), 0x38: (0x10806, 90, 79, 49, 2), 0x68: (0x10806, 55, 79, 49, 2)})  # settings
+BARS.update({0x3E: (0x1092C, 38, 70, 20, 2), 0x3F: (0x1092C, 100, 70, 20, 2)})            # WIN / MAC
+BARS.update({0x5B: (0x1092C, 42, 78, 20, 2), 0x5C: (0x1092C, 100, 78, 20, 2)})            # language
+
+
+def element_blits(image, elem):
+    """Queues one display element (0xF850) and runs the real display task (0xF156)."""
+    saved = E.STUBS.pop(0xF868)
+    out = []
+    try:
+        e = E.FirmwareEmu(fw, E.SpiFlash(16 << 20, init=image + ref[len(image):]))
+        uc = e.uc
+
+        def draw(uc, addr, size, _):
+            sp = uc.reg_read(UC_ARM_REG_SP)
+            out.append((struct.unpack("<I", uc.mem_read(sp, 4))[0], uc.reg_read(UC_ARM_REG_R0),
+                        uc.reg_read(UC_ARM_REG_R1), uc.reg_read(UC_ARM_REG_R2), uc.reg_read(UC_ARM_REG_R3)))
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR) | 1)
+
+        def stub(uc, addr, size, _):
+            uc.reg_write(UC_ARM_REG_R0, 0)
+            uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR) | 1)
+        uc.hook_add(UC_HOOK_CODE, draw, begin=0x7BF4, end=0x7BF4)
+        for a in (0x7A76, 0x7B04, 0x6B60):
+            uc.hook_add(UC_HOOK_CODE, stub, begin=a, end=a)
+        e.w8(0x20000278, 1)
+        e.w8(0x200001E6, 0)
+        e.w8(0x200001E7, 0)
+        e.call(0xF850, elem)
+        e.call(0xF156)
+    finally:
+        E.STUBS[0xF868] = saved
+    return out
+
+
+traced = {elem: element_blits(image, elem) for elem in BARS}
+check("F2 real display code: the %d selection bars of the menus are drawn at the places the themes are laid "
+      "out for (effects, colours, connection, settings, WIN / MAC, language)" % len(BARS),
+      all(traced[k] == [v] for k, v in BARS.items()),
+      [(hex(k), traced[k]) for k, v in BARS.items() if traced[k] != [v]][:3])
+bar_ok = True
+for t in themes:
+    img = th.compose(ref, t, "fr")
+    words = {word(img[0x10806:0x109E6], i) for i in range(240)}
+    bar_ok &= len(words) == 1
+    if t.id == "grimoire":
+        bar_ok &= words != {0xFFFF}
+check("F2 the bars' 240 pixels (0x10806-0x109E6) take the theme's colour: white for Neon, gold for Grimoire",
+      bar_ok)
 
 # ---------------------------------------------------------------- server
 import emu_backend  # noqa: E402

@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "grimoire",
+ "name": {
+  "fr": "Grimoire",
+  "en": "Grimoire"
+ },
+ "description": {
+  "fr": "Nuit de conte : lune, aurore, tour de mage et fleurs lumineuses, or fin.",
+  "en": "A fairy-tale night: moon, aurora, a mage's tower and glowing flowers, fine gold."
+ },
+ "atlas": {
+  "fr": "atlas_fr.png",
+  "en": "atlas_en.png"
+ },
+ "map": "map.json",
+ "home_picture": "home.png",
+ "gif": "screen.gif",
+ "boot": "boot.gif",
+ "preview": {
+  "fr": "preview_fr.png",
+  "en": "preview_en.png"
+ }
+}

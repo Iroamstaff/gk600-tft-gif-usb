@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 gk600_panel.py - EXPERIMENTAL - one window for the screen and the lighting of the MSI Forge GK600
-TKL Wireless: your GIF, the RGB effects, the home picture, the boot animation and the repair, over
-USB, without MSI's software.
+TKL Wireless: your GIF, screen themes, the RGB effects, the home picture, the boot animation and
+the repair, over USB, without MSI's software.
 
 It runs a small web server on this PC only (127.0.0.1) and opens its page in Edge (or the default
 browser). Every request must come from that page: the server checks the Host and Origin headers
@@ -17,8 +17,10 @@ What it uses:
   profiles       saved by the panel (state/profiles), like MSI's: the keyboard holds one setup
   home picture   ../restauration/gk600_home_picture.py    04 38, [0, 0x180000)
   boot animation ../restauration/gk600_boot_animation.py  04 38, [0, end of the animation)
+  themes         gk600_theme.py + themes/                 04 72 for the GIF, then 04 38 for icons, menus,
+                                                          home picture and boot animation in one write
   repair         ../restauration/gk600_restore.py         04 38, [0, 0x3C0000) from the dump
-The three 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
+The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB):
 the only public backup is a standard GK600's, so they would replace its Frieren artwork for good.
 
@@ -54,8 +56,9 @@ import gk600_gif as gif  # noqa: E402
 import gk600_lighting as light  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
+import gk600_theme as th  # noqa: E402
 
-__version__ = "0.4.1-experimental"
+__version__ = "0.5.0-experimental"
 
 PORT = 47600
 VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: confirmed on a MARS edition
@@ -181,11 +184,18 @@ class State:
             return None
         return data if len(data) == hp.PIC_SIZE else None
 
+    def theme(self):
+        """The theme last written by the panel, if it is still on the keyboard."""
+        t = self.data.get("theme")
+        return t if t and t.get("active") else None
+
 
 # ---------------------------------------------------------------- jobs
 class Job:
     def __init__(self, kind, item, keep_home=False):
         self.id = secrets.token_hex(4)
+        self.written_s = 0.0                  # theme job: time spent on its GIF
+        self.gif_sent = False
         self.kind = kind
         self.item = item
         self.keep_home = keep_home
@@ -207,7 +217,9 @@ class Job:
         return {"id": self.id, "kind": self.kind, "phase": self.phase, "done": self.done,
                 "total": self.total, "elapsed": round(elapsed, 1),
                 "eta": round(eta) if eta is not None else None, "error": self.error,
-                "detail": self.detail, "name": self.item.get("name") if self.item else None}
+                "detail": self.detail, "name": self.item.get("name") if self.item else None,
+                "gif": bool(self.kind == "theme" and self.item.get("stream")), "gif_sent": self.gif_sent,
+                "boot": bool(self.kind == "theme" and self.item.get("boot"))}
 
 
 class Panel:
@@ -227,6 +239,7 @@ class Panel:
         self.backup_file = None               # this session's copy of what the keyboard held
         self.backup = None
         self.retry_after = 0.0                # after a failed transfer: the keyboard drops it after 2 s
+        self._theme_media_cache = {}
 
     # ------------------------------------------------------------ log
     def log(self, msg):
@@ -278,6 +291,8 @@ class Panel:
                 "conflicts": self.backend.conflicts(), "reference": ref,
                 "job": self.job.snapshot() if self.job else None,
                 "home": {"name": home.get("name"), "active": bool(self.state.home_picture())},
+                "themes": [t.info() for t in th.list_themes()],
+                "theme": self.state.theme(),
                 "lighting": self.state.data.get("lighting") or light.DEFAULT_JSON,
                 "effects": [{"key": k, "en": en, "fr": fr} for k, en, fr in light.EFFECTS],
                 "unsupported": sorted(self.unsupported)}
@@ -309,7 +324,12 @@ class Panel:
             item.update(picture=picture, preview=path + ".preview.png", ctype="image/png",
                         info={"pages": hp.END // g.PAGE,
                               "minutes": round(hp.END // g.PAGE / PAGES_PER_S / 60, 1)})
-            hp.save_preview(ref, picture, item["preview"], scale=3)
+            active = self._active_theme()
+            if active:
+                th.save_home_preview(th.compose(self.reference(g.MENUS_END), active[0], active[1], picture),
+                                     item["preview"], scale=3)
+            else:
+                hp.save_preview(ref, picture, item["preview"], scale=3)
         else:
             frames = ba.load_animation(path, fill)
             slots, used = ba.plan(frames)
@@ -321,7 +341,12 @@ class Panel:
                         info={"frames_in": len(frames), "frames": len(used), "slots": len(slots),
                               "seconds": round(total / 1000, 1),
                               "pages": pages, "minutes": round(pages / PAGES_PER_S / 60, 1)})
-            ba.save_preview(slots, item["preview"], ref, self.state.home_picture())
+            active = self._active_theme()
+            if active:
+                ba.save_preview(slots, item["preview"],
+                                th.compose(ref, active[0], active[1], self.state.home_picture()))
+            else:
+                ba.save_preview(slots, item["preview"], ref, self.state.home_picture())
         self.items = {k: v for k, v in self.items.items() if v["kind"] != kind}   # one file per kind
         self.items[item_id] = item
         self.log("file %s: %s %s" % (kind, item["name"], item["info"]))
@@ -620,16 +645,71 @@ class Panel:
         if self.job and self.job.active:
             raise g.RestoreError("busy: a write is in progress")
         item = None
-        if kind in ("gif", "home", "boot"):
+        if kind in ("gif", "home", "boot", "theme"):
             item = self.items.get(item_id or "")
             if not item or item["kind"] != kind:
                 raise g.RestoreError("choose the file again")
+            if kind == "theme":
+                keep_home = item["keep_home"]                  # the previewed choice
         elif kind != "repair":
             raise g.RestoreError("unknown action")
         job = Job(kind, item, keep_home)
         self.job = job
         threading.Thread(target=self._run, args=(job,), daemon=True).start()
         return job.snapshot()
+
+    # ------------------------------------------------------------ themes
+    def _theme_media(self, theme, key):
+        """A theme's boot animation (planned slots) or GIF (stream), prepared once."""
+        k = (theme.id, key)
+        if k not in self._theme_media_cache:
+            frames = ba.load_animation(theme.file(key))
+            self._theme_media_cache[k] = (ba.plan(frames)[0] if key == "boot"
+                                          else gif.build_stream(gif.plan(frames)[0]))
+        return self._theme_media_cache[k]
+
+    def prepare_theme(self, theme_id, lang="en", boot=True, with_gif=True, keep_home=False):
+        """Builds everything a theme write sends, like a file: what is previewed is what is written."""
+        try:
+            theme = th.find(str(theme_id or ""))
+        except th.ThemeError:
+            raise g.RestoreError("unknown theme")
+        lang = lang if lang in th.LANGS else "en"
+        boot = bool(boot) and theme.has("boot")
+        with_gif = bool(with_gif) and theme.has("gif")
+        home = self.state.home_picture() if keep_home else None
+        ref = self.reference(g.MENUS_END)
+        try:
+            image = th.compose(ref, theme, lang, home)
+            payload = (ba.build_payload(image, ba.build_boot_area(self._theme_media(theme, "boot")))
+                       if boot else image[:hp.END])
+            stream = self._theme_media(theme, "gif") if with_gif else None
+        except th.ThemeError as e:
+            raise g.RestoreError("theme %s: %s" % (theme.id, e))
+        item_id = secrets.token_hex(6)
+        preview = os.path.join(self.work, item_id + ".preview.png")
+        th.save_home_preview(image, preview, scale=3)
+        screen_pages, gif_pages = len(payload) // g.PAGE, len(stream) // g.PAGE if stream else 0
+        item = {"id": item_id, "kind": "theme", "theme": theme.id, "lang": lang, "name": theme.text("name", lang),
+                "boot": boot, "keep_home": home is not None, "payload": payload, "stream": stream,
+                "preview": preview, "ctype": "image/png",
+                "info": {"pages": screen_pages + gif_pages, "screen_pages": screen_pages, "gif_pages": gif_pages,
+                         "minutes": round((screen_pages + gif_pages) / PAGES_PER_S / 60, 1)}}
+        self.items = {k: v for k, v in self.items.items() if v["kind"] != "theme"}
+        self.items[item_id] = item
+        self.log("theme %s (%s): boot %s, GIF %s, own home picture %s, %d pages"
+                 % (theme.id, lang, boot, with_gif, item["keep_home"], item["info"]["pages"]))
+        return {"id": item_id, "kind": "theme", "name": item["name"], "info": item["info"],
+                "preview": "/api/preview/" + item_id}
+
+    def _active_theme(self):
+        t = self.state.theme()
+        if not t:
+            return None
+        try:
+            return th.find(t.get("id")), t.get("lang") or "en"
+        except th.ThemeError:
+            return None
 
     def cancel_job(self):
         job = self.job
@@ -682,12 +762,23 @@ class Panel:
         raise last
 
     def _payload(self, job):
-        if job.kind == "home":
-            return hp.build_payload(self.reference(g.MENUS_END), job.item["picture"])
-        if job.kind == "boot":
-            home = self.state.home_picture() if job.keep_home else None
-            area = ba.build_boot_area(job.item["slots"])
-            return ba.build_payload(self.reference(g.MENUS_END), area, home)
+        ref = self.reference(g.MENUS_END) if job.kind in ("home", "boot") else None
+        active = self._active_theme()
+        try:
+            if job.kind == "theme":
+                return job.item["payload"]
+            if job.kind == "home":
+                if active:                                     # keep the theme, battery redrawn on the picture
+                    return th.compose(ref, active[0], active[1], job.item["picture"])[:hp.END]
+                return hp.build_payload(ref, job.item["picture"])
+            if job.kind == "boot":
+                home = self.state.home_picture() if job.keep_home else None
+                area = ba.build_boot_area(job.item["slots"])
+                if active:
+                    return ba.build_payload(th.compose(ref, active[0], active[1], home), area)
+                return ba.build_payload(ref, area, home)
+        except th.ThemeError as e:
+            raise g.RestoreError(str(e))
         return self.reference(g.BOOT_END)                      # repair: menus + MSI animation
 
     def _progress(self, job, done, total, elapsed):
@@ -708,7 +799,9 @@ class Panel:
     def _run(self, job):
         self.log("job %s started: %s" % (job.id, job.kind))
         try:
-            if job.kind == "gif":
+            if job.kind == "theme":
+                self._run_theme(job)
+            elif job.kind == "gif":
                 stream = job.item["stream"]
                 job.total = len(stream) // g.PAGE
                 job.phase = "check"
@@ -757,6 +850,46 @@ class Panel:
             job.error, job.detail, job.phase = "internal", "%s: %s" % (type(e).__name__, e), "error"
             self.log("job %s internal error:\n%s" % (job.id, traceback.format_exc()))
 
+    def _send_gif(self, job, stream):
+        with self.lock:
+            info = self.backend.select(self.log)
+            t = self.backend.open(info)
+            try:
+                job.t0 = time.time()
+                gif.gif_write(t, stream, log=self.log, progress=lambda d, n, e: setattr(job, "done", d))
+            finally:
+                t.close()
+
+    def _run_theme(self, job):
+        """GIF first (04 72), then one restart and one 04 38 write: icons, menus, home picture
+        and boot animation. A 04 38 write needs a freshly restarted keyboard, the GIF does not."""
+        payload = self._payload(job)
+        stream = job.item.get("stream")
+        gif_pages = len(stream) // g.PAGE if stream else 0
+        job.total = gif_pages + len(payload) // g.PAGE
+        self._screen_write_allowed(job, self.backend.select(self.log))
+        if stream:
+            job.phase = "gif"
+            self._send_gif(job, stream)
+            job.written_s = time.time() - job.t0
+            job.gif_sent = True
+            self.state.data["gif"] = {"name": job.item["name"], "time": time.strftime("%Y-%m-%d %H:%M")}
+            try:
+                self.state.save()
+            except OSError:
+                pass
+        self._wait_power_cycle(job)
+        info = self._check_idle(job)
+        self._screen_write_allowed(job, info)
+        with self.lock:
+            t = self.backend.open(info)
+            try:
+                job.phase, job.t0 = "write", time.time() - job.written_s
+                g.raw_write(t, payload, log=self.log,
+                            progress=lambda d, n, e: setattr(job, "done", gif_pages + d))
+            finally:
+                t.close()
+
     def _after_write(self, job):
         stamp = time.strftime("%Y-%m-%d %H:%M")
         if job.kind == "home":
@@ -768,8 +901,17 @@ class Panel:
             self.state.data["boot"] = {"name": job.item["name"], "time": stamp}
             if not job.keep_home and self.state.data.get("home"):
                 self.state.data["home"]["active"] = False
+        elif job.kind == "theme":
+            kept = job.keep_home and self.state.home_picture()
+            self.state.data["theme"] = {"id": job.item["theme"], "lang": job.item["lang"],
+                                        "name": job.item["name"], "time": stamp, "active": True}
+            if not kept and self.state.data.get("home"):
+                self.state.data["home"]["active"] = False
+            if job.item["boot"]:
+                self.state.data["boot"] = {"name": job.item["name"], "time": stamp}
         elif job.kind == "repair":
             self.state.data.pop("boot", None)
+            self.state.data.pop("theme", None)
             if self.state.data.get("home"):
                 self.state.data["home"]["active"] = False
 
@@ -871,6 +1013,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._json(200, {"profiles": panel.profiles()})
         if path == "/api/config/cached":
             return self._json(200, {"config": panel.state.data.get("config", {})})
+        if path.startswith("/api/theme/preview/"):
+            lang = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("lang", ["en"])[0]
+            try:
+                data = open(th.find(path.rsplit("/", 1)[1]).file("preview", lang), "rb").read()
+            except (OSError, th.ThemeError):
+                return self._error(404, "not_found")
+            return self._send(200, data, "image/png")
         if path.startswith("/api/preview/"):
             data, ctype = panel.preview(path.rsplit("/", 1)[1])
             if data is None:
@@ -906,6 +1055,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if u.path == "/api/light":
                 panel.apply_lighting(body)
                 return self._json(200, {"ok": True})
+            if u.path == "/api/theme":
+                res = panel.prepare_theme(body.get("id"), body.get("lang"), body.get("boot", True),
+                                          body.get("gif", True), bool(body.get("keep_home")))
+                return self._json(200, dict(res, ok=True))
             if u.path == "/api/job":
                 return self._json(200, {"ok": True, "job": panel.start_job(body.get("kind"), body.get("id"),
                                                                             bool(body.get("keep_home")))})

@@ -2,6 +2,24 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 15 December 2026 · 15 décembre 2026
+
+- **Screen themes, first version.** A new **Themes** tab in the [panel](panneau/) changes the whole
+  screen at once, in one style: home-screen icons, every menu (in French or English), home
+  picture, boot animation and GIF. Two original themes, drawn for this project:
+  [Neon and Grimoire](panneau/themes/). The GIF goes first, then one keyboard restart and a single
+  write of the areas the home picture and the boot animation already use. A home picture or boot
+  animation written afterwards keeps the theme; the repair brings the MSI screen back. Tested
+  against the real firmware code in emulation (39 checks) and in a browser; a try on a real
+  keyboard comes next. *Thèmes de l'écran, première version. Un nouvel onglet **Thèmes** dans le
+  panneau change tout l'écran d'un coup, dans un même style : icônes de l'écran d'accueil, tous les
+  menus (en français ou en anglais), image d'accueil, animation de démarrage et GIF. Deux thèmes
+  originaux, dessinés pour ce projet : Néon et Grimoire. Le GIF part en premier, puis un seul
+  redémarrage du clavier et une seule écriture des zones que l'image d'accueil et l'animation de
+  démarrage utilisent déjà. Une image d'accueil ou une animation écrite ensuite garde le thème ; la
+  réparation remet l'écran MSI. Testé avec le vrai code du firmware en émulation (39 vérifications)
+  et dans un navigateur ; l'essai sur un vrai clavier vient ensuite.*
+
 ## 11 December 2026 · 11 décembre 2026
 
 - **Firmware V1.22 confirmed, release v1.0.1.** On the MARS edition, the v1.0.1 beta wrote a home

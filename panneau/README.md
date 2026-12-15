@@ -3,10 +3,10 @@
 ← [Page principale](../README.fr.md) · [Main page](../README.md)
 
 **Nouveau, expérimental / new, experimental.** Une seule fenêtre pour le MSI Forge GK600 TKL
-Wireless, en USB, sans le logiciel MSI : l'écran (GIF, image d'accueil, animation de démarrage,
-réparation) et le clavier (effets RGB, couleurs par touche, touches, macros, réglages, profils).
+Wireless, en USB, sans le logiciel MSI : l'écran (GIF, thèmes, image d'accueil, animation de
+démarrage, réparation) et le clavier (effets RGB, couleurs par touche, touches, macros, réglages, profils).
 One window for the MSI Forge GK600 TKL Wireless, over USB, without MSI's software: the screen
-(GIF, home picture, boot animation, repair) and the keyboard (RGB effects, per-key colours, keys,
+(GIF, themes, home picture, boot animation, repair) and the keyboard (RGB effects, per-key colours, keys,
 macros, settings, profiles).
 
 État / status:
@@ -25,6 +25,12 @@ macros, settings, profiles).
   restent intacts (photos et vidéo de la page principale). **Home picture, boot animation**: sent
   from the panel to the same V1.20 on 23 November (384 and 784 pages, each one acknowledged by the
   keyboard); they show and the menus stay intact (photos and video on the main page).
+- **Thèmes de l'écran** (Néon, Grimoire) : **nouveaux**, testés avec le vrai code du firmware en
+  émulation et dans un navigateur ; l'essai sur un vrai clavier reste à faire. Ils écrivent les
+  mêmes zones que l'image d'accueil et l'animation de démarrage, avec la même commande. **Screen
+  themes** (Neon, Grimoire): **new**, tested against the real firmware code in emulation and in a
+  browser; a try on a real keyboard is still to come. They write the same areas as the home picture
+  and the boot animation, with the same command.
 - **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur ; elle
   reprend le code de l'outil en ligne de commande, qui a servi sur de vrais claviers, mais l'envoi
   par le panneau reste à essayer. **Repair**: tested against the real firmware code in emulation
@@ -57,9 +63,12 @@ macros, settings, profiles).
 | Onglet | Ce qu'il fait | Écriture |
 |---|---|---|
 | GIF de l'écran | envoie votre GIF, 255 images au maximum ; une image de plus de 0,5 s est envoyée plusieurs fois pour garder sa durée | l'emplacement du GIF seulement, sans redémarrage |
+| Thèmes | change tout l'écran d'un coup, dans un même style : icônes de l'écran d'accueil, tous les menus (en français ou en anglais), image d'accueil, animation de démarrage, GIF ; deux thèmes, Néon et Grimoire | le GIF d'abord, puis 384 pages (jusqu'à 747 avec l'animation) après un redémarrage ; 3 minutes au plus en tout |
 | Image d'accueil | remplace le dragon | 384 pages, après un redémarrage du clavier |
 | Animation de démarrage | remplace l'animation MSI | jusqu'à 957 pages, après un redémarrage |
 | Réparation | remet les menus, le dragon et l'animation MSI | 960 pages, après un redémarrage |
+
+<p align="center"><img src="../images/panel-themes.jpg" width="640" alt="Onglet Thèmes, Grimoire choisi / Themes tab, Grimoire chosen"></p>
 
 **Clavier** (réglages gardés par le clavier, même débranché)
 
@@ -85,6 +94,10 @@ Bon à savoir :
   clavier affiche « LOADING xx % ».
 - Le panneau **se souvient de votre image d'accueil** : quand vous écrivez ensuite une animation de
   démarrage, il la garde (case cochée par défaut).
+- **Thèmes** : le GIF part en premier, puis un seul redémarrage pour tout le reste. Une image
+  d'accueil ou une animation de démarrage écrite ensuite **garde le thème** (icônes et menus), la
+  batterie est redessinée sur la nouvelle image. La réparation remet l'écran MSI. Format d'un
+  thème : [themes/](themes/README.md).
 - **Firmware non validé** (ni V1.04, ni V1.20, ni V1.22) : le GIF et l'éclairage marchent ; l'image
   d'accueil, l'animation et la réparation refusent. Lancez d'abord `restauration\GK600-Repair.bat`,
   qui fait un test réversible.
@@ -128,6 +141,7 @@ Bon à savoir :
 | Tab | What it does | Write |
 |---|---|---|
 | Screen GIF | sends your GIF, 255 frames at most; a frame longer than 0.5 s is sent several times to keep its time | the GIF slot only, no restart |
+| Themes | changes the whole screen at once, in one style: home-screen icons, every menu (in French or English), home picture, boot animation, GIF; two themes, Neon and Grimoire | the GIF first, then 384 pages (up to 747 with the boot animation) after a restart; 3 minutes at most in all |
 | Home picture | replaces the dragon | 384 pages, after a keyboard restart |
 | Boot animation | replaces the MSI animation | up to 957 pages, after a restart |
 | Repair | puts back the menus, the dragon and the MSI animation | 960 pages, after a restart |
@@ -156,6 +170,10 @@ Good to know:
   "LOADING xx %".
 - The panel **remembers your home picture**: when you then write a boot animation, it keeps it
   (box ticked by default).
+- **Themes**: the GIF goes first, then one restart for everything else. A home picture or a boot
+  animation written afterwards **keeps the theme** (icons and menus), and the battery is redrawn
+  over the new picture. The repair brings the MSI screen back. Theme format:
+  [themes/](themes/README.md).
 - **Firmware not validated** (not V1.04, V1.20 or V1.22): the GIF and the lighting work; the home
   picture, the boot animation and the repair refuse. Run `restauration\GK600-Repair.bat` first, it
   runs a reversible test.
@@ -215,8 +233,10 @@ python -I tests/test_config.py frieren_v117.bin
 python -I tests/test_panel_config.py frieren_v117.bin "Forge gk600 tkl wireless.bin"
 python -I tests/test_panel.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
 python -I tests/test_gif_playback.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif
+python -I tests/test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png
 python -I tests/ui_test.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png shots/
 python -I tests/ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
+python -I tests/ui_test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
 ```
 
 - `test_config.py` (76 checks): every block written the way MSI's software writes it, then read
@@ -238,11 +258,22 @@ python -I tests/ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.b
   animation code: every frame stays the time announced (your GIF, mixed times, a 3 × 2 s
   slideshow, 20 ms frames), and the header layout MSI's driver uses is shown one frame late.
   Result: [tests/run_test_gif_playback.log](tests/run_test_gif_playback.log).
-- `ui_test.py` (13 checks) and `ui_test_keyboard.py` (27 checks), need Playwright and Chrome: the
-  page in a real browser, every tab, painting keys, capturing a shortcut, recording a macro from
-  the keyboard, profiles, French and English, AZERTY and QWERTY, the Frieren Edition banner, a
-  narrow window, no JavaScript error. Results: [tests/run_ui_test.log](tests/run_ui_test.log),
-  [tests/run_ui_test_keyboard.log](tests/run_ui_test_keyboard.log).
+- `test_themes.py` (39 checks): both themes load and their maps tile without overlap; the image
+  composed for each theme and language equals the reference outside the theme's areas, every
+  menu equals its picture, every icon is laid on what the firmware draws under it; the real
+  status-screen code (3 switch positions, 2 lock states) draws each icon from the theme, at the
+  place the theme laid it; broken themes refused; through the web server, the theme's GIF goes
+  first without a restart, then one 04 38 write equal to the expected bytes, nothing else touched;
+  home picture and boot animation keep the theme; cancel after the GIF; Frieren Edition and
+  unvalidated firmware refused before anything is sent; the repair removes the theme.
+  Result: [tests/run_test_themes.log](tests/run_test_themes.log).
+- `ui_test.py` (13 checks), `ui_test_keyboard.py` (27 checks) and `ui_test_themes.py` (16 checks)
+  need Playwright and Chrome: the page in a real browser, every tab, painting keys, capturing a
+  shortcut, recording a macro from the keyboard, profiles, choosing and applying a theme, French
+  and English, AZERTY and QWERTY, the Frieren Edition banner, a narrow window, no JavaScript error.
+  Results: [tests/run_ui_test.log](tests/run_ui_test.log),
+  [tests/run_ui_test_keyboard.log](tests/run_ui_test_keyboard.log),
+  [tests/run_ui_test_themes.log](tests/run_ui_test_themes.log).
 
 ## Fichiers / files
 
@@ -254,6 +285,8 @@ python -I tests/ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.b
 | `gk600_lighting.py` | lighting effects (04 13) |
 | `gk600_config.py` | keys, Fn layer, per-key colours, macros, settings: write, check, read back |
 | `gk600_layout.py` | the keyboard picture (AZERTY ISO, QWERTY ANSI) and what a key can do |
+| `gk600_theme.py` | screen themes: load and check a theme, compose what 04 38 writes, home-screen preview |
+| `themes/` | the themes (Néon, Grimoire) and their format |
 | `web/index.html` | the panel's page (French and English) |
 | `tests/` | emulated-keyboard tests, browser tests, their logs |
 | `THIRD_PARTY_NOTICES.md` | licence of the code this panel builds on |

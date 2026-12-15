@@ -1,0 +1,44 @@
+# python -I test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png
+# picture.png = 320x130 test picture
+# 2026-12-15T21:31Z, Python 3.13.18, Pillow 12.3.0, unicorn 2.1.4
+PASS  U1 two themes found (grimoire, neon), each with both menu languages, home picture, GIF, boot animation and preview
+PASS  U1 same 80 screen resources + the home picture in both themes, background at 0x000000
+PASS  U1 grimoire/fr: [0, 0x1A0000) = the reference outside the theme's areas (font, unused pictures)
+PASS  U1 grimoire/fr: every screen and menu = its atlas tile (opaque), home picture at 0x17A1CE
+PASS  U1 grimoire/fr: 25 icons baked over what the firmware draws under them (battery over the picture, bottom row over the background)
+PASS  U1 grimoire/en: [0, 0x1A0000) = the reference outside the theme's areas (font, unused pictures)
+PASS  U1 grimoire/en: every screen and menu = its atlas tile (opaque), home picture at 0x17A1CE
+PASS  U1 grimoire/en: 25 icons baked over what the firmware draws under them (battery over the picture, bottom row over the background)
+PASS  U1 neon/fr: [0, 0x1A0000) = the reference outside the theme's areas (font, unused pictures)
+PASS  U1 neon/fr: every screen and menu = its atlas tile (opaque), home picture at 0x17A1CE
+PASS  U1 neon/fr: 25 icons baked over what the firmware draws under them (battery over the picture, bottom row over the background)
+PASS  U1 neon/en: [0, 0x1A0000) = the reference outside the theme's areas (font, unused pictures)
+PASS  U1 neon/en: every screen and menu = its atlas tile (opaque), home picture at 0x17A1CE
+PASS  U1 neon/en: 25 icons baked over what the firmware draws under them (battery over the picture, bottom row over the background)
+PASS  U1 French and English differ only in the menus, not in the home screen
+PASS  U2 own picture: written at 0x17A1CE, the 7 battery icons redrawn over it, nothing else changes
+PASS  U3 map refused: overlapping areas, area past 0x180000, unknown background, icon off the screen, no background
+PASS  U3 compose refused: home picture not 160 x 65, atlas too small, file outside the theme folder, short reference
+PASS  U3 a broken theme is left out of the list, the others still listed
+PASS  F1 real status-screen code (3 switch positions x 2 lock states): every icon it draws is a theme resource of the same size, baked at the very position the firmware draws it
+PASS  F1 drawn as the firmware does, the battery sits on the home picture with no box around it
+PASS  T1 status lists both themes (GIF, boot animation, home picture), none on the keyboard yet
+PASS  T1 gallery previews served (488 x 96 PNG, menus in French or English); unknown theme: 404
+PASS  T1 unknown theme refused, a theme job needs a prepared theme
+PASS  T2 theme prepared: pages = screen + boot animation + GIF, home-screen preview as the firmware draws it
+PASS  T3 the theme's GIF goes first, without a restart; then the panel waits for the restart
+PASS  T3 after the restart, one 04 38 write: icons, menus, home picture and boot animation = expected bytes
+PASS  T3 nothing else touched: dump up to the GIF slot, the theme's GIF in it, dump after it
+PASS  T3 panel remembers the theme (Néon, French menus)
+PASS  T4 home picture preview shows the theme's icons, battery redrawn on the picture
+PASS  T4 home picture written with the theme kept: [0, 0x180000) = theme + own picture, boot animation and GIF kept
+PASS  T4 theme still on, own picture on
+PASS  T5 boot animation written with the theme and own picture kept
+PASS  T6 Grimoire, English menus, own picture, menus only: 384 pages, no GIF
+PASS  T6 restart asked at once; [0, 0x180000) = Grimoire + own picture; boot animation and GIF kept
+PASS  T6 panel: Grimoire (English) on, own picture still on
+PASS  T7 cancelled while waiting for the restart: the GIF is sent (and said so), the screen areas untouched
+PASS  T8 Frieren Edition and unvalidated firmware: theme refused before anything is sent (GIF included)
+PASS  T9 repair: original screen back (= dump up to 0x3C0000), panel forgets the theme and the picture
+
+39/39 passed in 302 s

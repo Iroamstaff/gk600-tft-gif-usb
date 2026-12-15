@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "neon",
+ "name": {
+  "fr": "Néon",
+  "en": "Neon"
+ },
+ "description": {
+  "fr": "Synthwave : soleil couchant, grille rose et lignes lumineuses cyan.",
+  "en": "Synthwave: a setting sun, a pink grid and glowing cyan lines."
+ },
+ "atlas": {
+  "fr": "atlas_fr.png",
+  "en": "atlas_en.png"
+ },
+ "map": "map.json",
+ "home_picture": "home.png",
+ "gif": "screen.gif",
+ "boot": "boot.gif",
+ "preview": {
+  "fr": "preview_fr.png",
+  "en": "preview_en.png"
+ }
+}

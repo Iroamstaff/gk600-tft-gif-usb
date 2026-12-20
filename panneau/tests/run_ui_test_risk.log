@@ -1,0 +1,19 @@
+# python -I ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png shots/
+# 2026-12-20T18:41Z, headless Google Chrome for Testing 158.0.8127.107 , Playwright 1.63.0
+PASS  V1.17: banner says not validated, offers 'Passer outre…' and a GitHub report
+PASS  report button: new GitHub issue, pre-filled with the firmware, opens in a new window
+PASS  dialog: what can go wrong, the reversible test, and the word RISQUE
+PASS  wrong word: the dialog stays, nothing unlocked
+PASS  RISQUE: red banner 'Mode risque actif', home picture button open, locks can be put back
+PASS  write done under risk mode: the job window offers the GitHub report
+PASS  'Remettre les verrous': locks back
+PASS  Frieren: the dialog warns its artwork is replaced for good and asks for REMPLACER
+PASS  SK80: banner names it, GIF and lighting open, home picture locked with its reason
+PASS  unknown keyboard: pill shows its ids, everything locked, lighting says why
+PASS  unknown keyboard: dialog offers REMPLACER for everything or RISQUE for GIF, lighting and keys
+PASS  unknown keyboard after RISQUE: lighting open, screen writes still locked, banner says so and still offers to go further
+PASS  unknown keyboard, second step: only REMPLACER is asked now
+PASS  unknown keyboard after REMPLACER: screen writes open, full risk banner
+PASS  English: banner and buttons translated
+PASS  no JavaScript error in the page
+16/16 passed

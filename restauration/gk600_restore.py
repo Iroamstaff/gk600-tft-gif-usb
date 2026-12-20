@@ -12,10 +12,11 @@ V1.20; full repair, home picture and boot animation on V1.22 (MARS edition).
 On any other firmware, run `probe` first: it only touches the home-screen icons
 and background (first 68 KB) and is easy to undo.
 
-Frieren Edition (PID 54EB): its screen holds Frieren artwork and no dump of it
-is public.  Every write below copies the standard GK600 artwork from the public
-dump, so it would replace the Frieren one for good: refused unless
---replace-frieren-art is given.
+Frieren Edition (PID 54EB) and Womier SK80 / SK80 PRO (05AC:024F, same board and
+same commands): their screens hold their own artwork and no dump of it is public.
+Every write below copies the standard GK600 artwork from the public dump, so it
+would replace theirs for good: refused unless --replace-screen-art is given
+(--replace-frieren-art is the older name of the same option).
 
 What it does (same transport as the official MSI driver, one command differs):
     04 18                -> open transaction          (identical to the driver)
@@ -51,17 +52,29 @@ import os
 import sys
 import time
 
-__version__ = "0.9.5-experimental"
+__version__ = "0.9.6-experimental"
 
 # ---------------------------------------------------------------- constants
-VID = 0x0DB0
-KNOWN_PIDS = {
-    0xEA47: "MSI FORGE GK600 TKL WIRELESS (USB)",
-    0x54EB: "MSI FORGE TKL FRIEREN EDITION (USB)",
+VID = 0x0DB0                  # MSI
+# Keyboards of this platform (SONiX SN32F299 + 16 MiB SPI flash + 160 x 96 screen, same commands)
+KNOWN_DEVICES = {
+    (0x0DB0, 0xEA47): ("gk600", "MSI FORGE GK600 TKL WIRELESS (USB)"),
+    (0x0DB0, 0x54EB): ("frieren", "MSI FORGE TKL FRIEREN EDITION (USB)"),
+    # Womier SK80 / SK80 PRO: same board as the GK600; the commands (04 18, 04 13, 04 23, 04 11,
+    # 04 27, 04 28, 04 72, 04 02, 04 F0, interfaces 3 / 2 = FF13 / FF68, 160 x 96) are the ones
+    # used by github.com/BaylieBuffel/womier-sk80 (MIT) and InM1nd/periph-studio. 05AC is Apple's
+    # vendor ID: a real Apple keyboard has no FF13 / FF68 collections and is never selected.
+    (0x05AC, 0x024F): ("sk80", "WOMIER SK80 / SK80 PRO (USB)"),
 }
+KNOWN_PIDS = {pid: name for (_, pid), (_, name) in KNOWN_DEVICES.items()}
+KNOWN_VIDS = sorted({vid for vid, _ in KNOWN_DEVICES})
 FRIEREN_PIDS = {0x54EB}       # Frieren artwork on screen, no public dump of it: 04 38 writes refused
-FRIEREN_HELP = ("Frieren Edition only: accept that its screen artwork is replaced for good by the "
-                "standard GK600 one (no backup of the Frieren screen is public)")
+# Screens with their own artwork and no public dump of it: a 04 38 write replaces it for good
+FOREIGN_ART = {"frieren": "Frieren Edition", "sk80": "Womier SK80", "unknown": "unknown keyboard"}
+# Same SONiX family but another screen (128 x 128) and, on recent firmware, other commands: never used
+INCOMPATIBLE = {(0x0C45, 0x8009): "AJAZZ AK820", (0x0C45, 0x800A): "AJAZZ AK820 PRO"}
+FRIEREN_HELP = ("Frieren Edition or Womier SK80: accept that its screen artwork is replaced for good by "
+                "the standard GK600 one (no backup of those screens is public)")
 USAGE_PAGE_CTRL = 0xFF13      # MI_03 : 64-byte feature reports (commands)
 USAGE_PAGE_DATA = 0xFF68      # MI_02 : 4096-byte output reports (pages) + 64-byte input (ACK)
 PAGE = 4096
@@ -248,15 +261,56 @@ def _hid():
     return hid
 
 
-def enumerate_keyboards():
+def family(vid, pid):
+    """'gk600', 'frieren', 'sk80', or 'unknown' (same commands, never tested)."""
+    return KNOWN_DEVICES.get((vid, pid), ("unknown", ""))[0]
+
+
+def device_name(vid, pid):
+    known = KNOWN_DEVICES.get((vid, pid))
+    return known[1] if known else "UNKNOWN KEYBOARD %04X:%04X (same command set, untested)" % (vid, pid)
+
+
+def enumerate_keyboards(include_unknown=False):
+    """{(pid, serial): [hid entries]} for the known keyboards; with include_unknown, also any other
+    device that exposes this platform's two collections (FF13 commands + FF68 pages), keyed
+    (vid, pid, serial). Known keyboards keep their (pid, serial) key."""
     hid = _hid()
-    found = {}
-    for d in hid.enumerate(VID, 0):
-        if d["product_id"] not in KNOWN_PIDS:
+    groups = {}
+    for d in (hid.enumerate(0, 0) if include_unknown
+              else [e for v in KNOWN_VIDS for e in hid.enumerate(v, 0)]):
+        vid, pid = d.get("vendor_id", VID), d["product_id"]
+        if (vid, pid) in INCOMPATIBLE:
             continue
-        key = (d["product_id"], d.get("serial_number") or "")
-        found.setdefault(key, []).append(d)
+        groups.setdefault((vid, pid, d.get("serial_number") or ""), []).append(d)
+    found = {}
+    for (vid, pid, serial), entries in groups.items():
+        pages = [e.get("usage_page") for e in entries]
+        signature = pages.count(USAGE_PAGE_CTRL) == 1 and pages.count(USAGE_PAGE_DATA) == 1
+        if (vid, pid) in KNOWN_DEVICES and (vid == VID or signature):   # 05AC:024F is also an Apple PID
+            found[(pid, serial)] = entries
+        elif include_unknown and signature:
+            found[(vid, pid, serial)] = entries
     return found
+
+
+def key_ids(key, entries):
+    """(vid, pid) of an enumerate_keyboards() entry."""
+    if len(key) == 3:
+        return key[0], key[1]
+    return entries[0].get("vendor_id", VID), key[0]
+
+
+def incompatible_present():
+    """Names of plugged keyboards of the same family that this tool must not drive."""
+    hid = _hid()
+    names = []
+    for vid in sorted({v for v, _ in INCOMPATIBLE}):
+        for d in hid.enumerate(vid, 0):
+            n = INCOMPATIBLE.get((vid, d["product_id"]))
+            if n and n not in names:
+                names.append(n)
+    return names
 
 
 def win_caps(path):
@@ -320,18 +374,26 @@ def other_software_running():
     return [p for p in CONFLICTING if '"%s"' % p.lower() in out]
 
 
-def select_keyboard(log=print):
+def select_keyboard(log=print, include_unknown=False):
     busy = other_software_running()
     if busy:
         raise RestoreError("close %s first (also from the system tray): it talks to the keyboard "
                            "and would mix its commands with ours" % ", ".join(busy))
-    found = enumerate_keyboards()
+    found = enumerate_keyboards(include_unknown)
+    known = {k: v for k, v in found.items() if len(k) == 2}
+    if known:                     # a known keyboard always wins over an untested device
+        found = known
     if not found:
-        raise RestoreError("no GK600 / Frieren keyboard found in wired USB mode "
-                           "(VID 0DB0, PID EA47 or 54EB). Plug the cable, wired mode.")
+        other = incompatible_present()
+        if other:
+            raise RestoreError("%s found: its screen is 128 x 128 and its firmware uses other commands, "
+                               "this tool cannot drive it (look for a tool made for it)" % ", ".join(other))
+        raise RestoreError("no GK600 / Frieren / Womier SK80 keyboard found in wired USB mode "
+                           "(0DB0:EA47, 0DB0:54EB or 05AC:024F). Plug the cable, wired mode.")
     if len(found) > 1:
         raise RestoreError("more than one matching keyboard: keep only one plugged in")
-    (pid, _), entries = next(iter(found.items()))
+    key, entries = next(iter(found.items()))
+    vid, pid = key_ids(key, entries)
     ctrl = [e for e in entries if e["usage_page"] == USAGE_PAGE_CTRL]
     data = [e for e in entries if e["usage_page"] == USAGE_PAGE_DATA]
     if len(ctrl) != 1 or len(data) != 1:
@@ -339,8 +401,10 @@ def select_keyboard(log=print):
                            % (len(ctrl), len(data)))
     ctrl, data = ctrl[0], data[0]
     info = {
+        "vid": vid,
         "pid": pid,
-        "name": KNOWN_PIDS[pid],
+        "family": family(vid, pid),
+        "name": device_name(vid, pid),
         "product": ctrl.get("product_string"),
         "version": ctrl.get("release_number") or 0,
         "ctrl_if": ctrl.get("interface_number"),
@@ -367,20 +431,32 @@ def select_keyboard(log=print):
     return info
 
 
+def screen_family(info):
+    fam = info.get("family")
+    if fam:
+        return fam
+    return "frieren" if info.get("pid") in FRIEREN_PIDS else "gk600"
+
+
 def check_screen_write(info, replace_frieren_art=False, log=None):
     """Every 04 38 write copies the standard GK600 artwork from the public dump. On a Frieren
-    Edition that replaces its own artwork for good: refused unless the user accepts it."""
-    if info.get("pid") not in FRIEREN_PIDS:
+    Edition or a Womier SK80 that replaces its own artwork for good: refused unless the user
+    accepts it."""
+    fam = screen_family(info)
+    if fam not in FOREIGN_ART:
         return
+    what = FOREIGN_ART[fam]
     if not replace_frieren_art:
         raise RestoreError(
-            "this is a Frieren Edition (PID 54EB). The only public backup comes from a standard GK600: "
-            "this write would replace the Frieren artwork of the screen (menus, icons, pictures) with "
-            "the GK600 one, with no way back. Nothing was sent. Only if your screen is damaged and you "
-            "accept that, add --replace-frieren-art. Your GIF (04 72) is a different area and stays safe.")
+            "this is a %s (USB %04X:%04X). The only public backup comes from a standard GK600: this "
+            "write would replace the artwork of its screen (menus, icons, pictures) with the GK600 one, "
+            "with no way back. Nothing was sent. Only if your screen is damaged and you accept that, add "
+            "--replace-screen-art (older name, still accepted: --replace-frieren-art). Your GIF (04 72) is a "
+            "different area and stays safe."
+            % (what, info.get("vid", VID), info.get("pid", 0)))
     if log:
-        log("WARNING  : Frieren Edition: its screen artwork is replaced by the standard GK600 one "
-            "(--replace-frieren-art)")
+        log("WARNING  : %s: its screen artwork is replaced by the standard GK600 one "
+            "(--replace-screen-art)" % what)
 
 
 class HidTransport:
@@ -495,7 +571,8 @@ def main(argv=None):
     ap.add_argument("--with-boot", action="store_true",
                     help="restore: also rewrite the boot animation area (960 pages, full dump needed)")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
-    ap.add_argument("--replace-frieren-art", action="store_true", help=FRIEREN_HELP)
+    ap.add_argument("--replace-screen-art", "--replace-frieren-art", dest="replace_frieren_art",
+                    action="store_true", help=FRIEREN_HELP)
     ap.add_argument("--ack-timeout", type=float, default=2.0)
     ap.add_argument("--log", default="gk600_restore.log")
     args = ap.parse_args(argv)
@@ -504,8 +581,9 @@ def main(argv=None):
 
     try:
         if args.action == "list":
-            for (pid, serial), entries in enumerate_keyboards().items():
-                log("%04X:%04X %s" % (VID, pid, KNOWN_PIDS[pid]))
+            for key, entries in enumerate_keyboards().items():
+                vid, pid = key_ids(key, entries)
+                log("%04X:%04X %s" % (vid, pid, device_name(vid, pid)))
                 for e in sorted(entries, key=lambda e: (e["interface_number"], e["usage_page"])):
                     log("   if %s  usage page %04X  version %04X  %s"
                         % (e["interface_number"], e["usage_page"], e["release_number"],

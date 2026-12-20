@@ -145,7 +145,7 @@ panneau.
 - **En local.** Le panneau tourne sur votre PC (127.0.0.1) et seule sa propre fenêtre peut s'en
   servir : aucun site web ne peut piloter votre clavier.
 - **Testé.** Sur de vrais claviers (firmware V1.04, V1.20 et V1.22), et face au vrai code du
-  firmware du clavier dans un émulateur : 192 vérifications automatiques rien que pour le panneau,
+  firmware du clavier dans un émulateur : 283 vérifications automatiques rien que pour le panneau,
   tests de chaque onglet dans un navigateur compris.
 
 <a id="compatibilite"></a>
@@ -157,14 +157,32 @@ panneau.
 | MSI Forge GK600 TKL Wireless (USB `0DB0:EA47`) | **V1.20** | ✅ Panneau testé sur un vrai clavier : onglets du clavier, GIF, image d'accueil et animation de démarrage. Réparation testée avec son propre outil. |
 | MSI Forge GK600 TKL Wireless | **V1.04** | ✅ Réparation confirmée sur un clavier abîmé. Onglets du clavier pas encore essayés. |
 | MSI Forge GK600 TKL Wireless | **V1.22** | ✅ Réparation, image d'accueil et animation de démarrage confirmées sur une édition MARS (retour d'un utilisateur, avec photos). Onglets du clavier pas encore essayés. |
-| MSI Forge GK600 TKL Wireless | autre | ⚠️ Pas testé. L'envoi d'un GIF et des réglages du clavier est permis ; la réécriture de l'écran reste bloquée tant que le test réversible de 3 secondes de l'outil de réparation n'est pas passé. |
-| MSI Forge TKL Wireless **Édition Frieren** (USB `0DB0:54EB`) | **V1.16** | ⚠️ Un utilisateur a réglé ses touches et sa couche Fn avec le panneau : ça marche. GIF et éclairage permis. Image d'accueil, animation de démarrage et réparation bloquées : la seule sauvegarde publique vient d'un GK600 standard, elles remplaceraient pour de bon les images Frieren de l'écran. |
+| MSI Forge GK600 TKL Wireless | autre | ⚠️ Pas testé. L'envoi d'un GIF et des réglages du clavier est permis ; la réécriture de l'écran est verrouillée : passez d'abord le test réversible de 3 secondes de l'outil de réparation, ou passez outre depuis le bandeau du panneau, à vos risques. |
+| MSI Forge TKL Wireless **Édition Frieren** (USB `0DB0:54EB`) | **V1.16** | ⚠️ Un utilisateur a réglé ses touches et sa couche Fn avec le panneau : ça marche. GIF et éclairage permis. Image d'accueil, animation de démarrage, thèmes et réparation verrouillés : la seule sauvegarde publique vient d'un GK600 standard, ils remplaceraient pour de bon les images Frieren de l'écran (déverrouillables en tapant `REMPLACER`). |
+| **Womier SK80 / SK80 PRO** (USB `05AC:024F`) | toutes | 🧪 Reconnu, pas encore testé avec le panneau. Même carte et mêmes commandes que le GK600, d'après [womier-sk80](https://github.com/BaylieBuffel/womier-sk80) et [periph-studio](https://github.com/InM1nd/periph-studio). GIF, éclairage et onglets du clavier ouverts ; réécritures de l'écran verrouillées comme sur la Frieren. |
+| Autre clavier de la même famille (interfaces `FF13` + `FF68`) | toutes | 🧪 Détecté comme « clavier non testé » : tout est verrouillé, passez outre depuis le bandeau à vos risques. Les AJAZZ AK820 (écran 128 × 128, autres commandes) sont refusés. |
+
+**Votre version n'est pas validée ?** Le panneau la signale dans un bandeau, avec un bouton
+« Signaler sur GitHub » qui ouvre une issue déjà remplie (clavier, version, ce qui a été écrit) :
+vous la complétez et l'envoyez vous-même, le panneau n'envoie jamais rien. C'est ce qui fait passer
+une version dans ce tableau. Pour essayer quand même, « Passer outre… » explique ce qui peut mal
+tourner sur votre clavier et demande de taper `RISQUE` (ou `REMPLACER` quand l'écriture remplacerait
+l'écran d'origine du clavier). Le déverrouillage ne vaut que pour ce clavier et ce firmware, jusqu'à
+la fermeture du panneau, et il est noté dans le journal.
 
 <a id="prerequis"></a>
 
 **Il vous faut :** un PC sous Windows 10 ou 11, le câble USB du clavier (mode filaire), une
 connexion internet la première fois, et le logiciel MSI fermé pendant que vous utilisez le
 panneau. Le panneau affiche la version de votre firmware dès que le clavier est branché.
+
+**Mises à jour.** Une fois par jour, le panneau demande à GitHub le numéro de la dernière version
+(une seule demande anonyme : rien sur vous ni sur votre clavier n'est envoyé, rien n'est téléchargé
+tout seul). Si une version plus récente existe, un bandeau bleu donne le lien vers sa page. Pour
+mettre à jour, décompressez le nouveau ZIP **par-dessus** l'ancien dossier, ou recopiez-y le dossier
+`panneau\state`, qui contient vos profils et la sauvegarde de votre clavier. Au premier lancement,
+une fenêtre montre les nouveautés. La vérification se coupe dans l'onglet « À propos ». Pour être
+prévenu par mail, cliquez sur **Watch → Custom → Releases** en haut de cette page GitHub.
 
 ## 🧰 Les autres outils du dépôt
 
@@ -204,7 +222,8 @@ Le firmware n'est jamais écrit. La mémoire de l'écran peut être réécrite, 
 l'original, et les réglages du clavier ont une sauvegarde automatique. Gardez vos GIF à 255 images
 au plus (le panneau l'impose) : un GIF d'environ 420 images ou plus, possible avec le logiciel MSI
 si `gif_maxframes` est relevé, déborde de la mémoire de l'écran et efface les menus. Sur l'édition
-Frieren, la réécriture de l'écran est bloquée : aucune sauvegarde de son propre écran n'est publique.
+Frieren et le Womier SK80, la réécriture de l'écran est verrouillée : aucune sauvegarde de leur propre
+écran n'est publique (le panneau permet de passer outre, en connaissance de cause).
 </details>
 
 <details>
@@ -305,6 +324,10 @@ Tous les détails (matériel, protocole USB, formats, tests, en anglais) : **[TE
   normal ne touche que son emplacement.
 - [parsiya](https://github.com/parsiya/f108-pro/blob/main/ai-docs/lcd-upload-investigation.md) pour
   l'étude de l'AULA F108 Pro, qui correspond à ce qui se passe sur le GK600.
+- [BaylieBuffel](https://github.com/BaylieBuffel/womier-sk80) (pilote Linux du Womier SK80, MIT) et
+  [InM1nd](https://github.com/InM1nd/periph-studio) (periph-studio) : leurs outils montrent que le
+  Womier SK80 (`05AC:024F`) utilise les mêmes interfaces et les mêmes commandes que le GK600, et leur
+  plan de touches correspond au nôtre (80 numéros sur 83 identiques, les 3 autres absents chez eux).
 - Tous ceux qui ont testé les outils et donné la version de leur firmware.
 
 Questions, résultats sur votre clavier, idées : les

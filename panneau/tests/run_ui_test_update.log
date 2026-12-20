@@ -1,0 +1,12 @@
+# python -I ui_test_update.py shots/
+# 2026-12-20T21:06Z, headless Google Chrome for Testing 158.0.8127.107 , Playwright 1.63.0
+PASS  after an update: 'Nouveau dans la version ...' opens once, with the list and a link to the release
+PASS  OK closes it and the server remembers
+PASS  newer release: blue banner with both versions and a link to its GitHub page
+PASS  'Plus tard' hides it for this version
+PASS  About: the setting, on, with what is sent, and the panel's version
+PASS  unticked: the check is off on the server
+PASS  reload: no 'What's new' again, no banner
+PASS  English
+PASS  no JavaScript error in the page
+9/9 passed

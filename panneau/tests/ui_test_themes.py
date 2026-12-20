@@ -45,11 +45,11 @@ with sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#pill-text').textContent.includes('V1.20')", timeout=15000)
     page.click('#nav button[data-tab="themes"]')
     check("Themes tab in the Screen group, French title", page.inner_text("#title") == "Thèmes de l'écran")
-    page.wait_for_function("document.querySelectorAll('#theme-list .tcard img').length === 2 && "
+    page.wait_for_function("document.querySelectorAll('#theme-list .tcard img').length === 4 && "
                            "Array.from(document.querySelectorAll('#theme-list .tcard img')).every(i => i.naturalWidth === 488)",
                            timeout=15000)
     names = page.eval_on_selector_all("#theme-list .tname", "els => els.map(e => e.textContent)")
-    check("gallery: Grimoire and Néon, with their previews", names == ["Grimoire", "Néon"])
+    check("gallery: Grimoire, Néon, Sakura and Terminal, with their previews", names == ["Grimoire", "Néon", "Sakura", "Terminal"])
     check("Apply disabled until a theme is chosen", page.is_disabled("#theme-go"))
     shot("t01_gallery")
 

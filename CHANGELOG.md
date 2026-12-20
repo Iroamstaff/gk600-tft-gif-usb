@@ -2,6 +2,52 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 20 December 2026 · 20 décembre 2026
+
+- **New versions and what's new.** Once a day the [panel](panneau/) asks GitHub for the number of
+  the latest release (one anonymous request, nothing sent about the user or the keyboard, nothing
+  downloaded). A newer one shows a blue banner with a link to its page; "Later" hides it until the
+  next one; the check can be turned off in About. After an update, a window lists what's new, once.
+  *Nouvelles versions et nouveautés. Une fois par jour, le panneau demande à GitHub le numéro de la
+  dernière version (une demande anonyme, rien n'est envoyé sur l'utilisateur ou le clavier, rien
+  n'est téléchargé). Si elle est plus récente, un bandeau bleu donne le lien vers sa page ; « Plus
+  tard » le cache jusqu'à la suivante ; la vérification se coupe dans À propos. Après une mise à
+  jour, une fenêtre liste les nouveautés, une seule fois.*
+- **Two new screen themes: Terminal and Sakura.** Terminal: green phosphor CRT, ASCII frames, a
+  BIOS self-test as boot animation, a hexadecimal rain as GIF. Sakura: sumi ink on cream paper,
+  cherry branch and gold, a brush writing GK600 at boot, petals on a river as GIF. Both in the
+  [Themes](panneau/themes/) tab; their code was written with Gemini from the format description,
+  then reviewed, fixed and checked like the two others. *Deux nouveaux thèmes d'écran : Terminal et
+  Sakura. Terminal : écran à phosphore vert, cadres ASCII, autotest BIOS au démarrage, pluie
+  hexadécimale en GIF. Sakura : encre sumi sur papier crème, branche de cerisier et or, pinceau qui
+  trace GK600 au démarrage, pétales sur une rivière en GIF. Dans l'onglet Thèmes ; leur code a été
+  écrit avec Gemini à partir de la description du format, puis relu, corrigé et vérifié comme les
+  deux autres.*
+- **Go past the locks, knowingly; Womier SK80; report button.** Every lock of the [panel](panneau/)
+  can now be lifted from its banner: an untested firmware (type `RISK` / `RISQUE`), a Frieren
+  Edition or another keyboard whose own screen would be replaced (`REPLACE` / `REMPLACER`). The
+  dialog says what can go wrong on that keyboard; the unlock is for that keyboard and firmware
+  only, until the panel closes, and it is logged. The **Womier SK80 / SK80 PRO** (USB `05AC:024F`,
+  same board and commands as the GK600, see
+  [womier-sk80](https://github.com/BaylieBuffel/womier-sk80)) is recognised: GIF, lighting and
+  keyboard tabs open, screen rewrites locked like on the Frieren. Any other device with the same two
+  interfaces shows up as an untested keyboard, fully locked until the user accepts the risk; AJAZZ
+  AK820 keyboards (128 × 128 screen) are refused. A **Report on GitHub** button opens a pre-filled
+  issue (keyboard, USB ids, firmware, last write) that the user completes and sends: the panel
+  never sends anything itself. Tested in emulation and in a browser; not tried on a real SK80 yet.
+  *Passer outre les verrous, en connaissance de cause ; Womier SK80 ; bouton de signalement. Chaque
+  verrou du panneau se lève maintenant depuis son bandeau : firmware pas testé (taper `RISQUE`),
+  édition Frieren ou autre clavier dont l'écran d'origine serait remplacé (`REMPLACER`). La fenêtre
+  explique ce qui peut mal tourner sur ce clavier ; le déverrouillage ne vaut que pour ce clavier et
+  ce firmware, jusqu'à la fermeture du panneau, et il est noté dans le journal. Le **Womier SK80 /
+  SK80 PRO** (USB `05AC:024F`, même carte et mêmes commandes que le GK600) est reconnu : GIF,
+  éclairage et onglets du clavier ouverts, réécritures de l'écran verrouillées comme sur la Frieren.
+  Tout autre appareil qui a les deux mêmes interfaces apparaît comme clavier non testé, entièrement
+  verrouillé tant que l'utilisateur n'accepte pas le risque ; les AJAZZ AK820 (écran 128 × 128) sont
+  refusés. Un bouton **Signaler sur GitHub** ouvre une issue déjà remplie (clavier, numéros USB,
+  firmware, dernière écriture) que l'utilisateur complète et envoie : le panneau n'envoie jamais
+  rien lui-même. Testé en émulation et dans un navigateur ; pas encore essayé sur un vrai SK80.*
+
 ## 15 December 2026 · 15 décembre 2026
 
 - **Screen themes, first version.** A new **Themes** tab in the [panel](panneau/) changes the whole

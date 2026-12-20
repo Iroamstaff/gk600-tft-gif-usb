@@ -142,7 +142,7 @@ Your settings are stored in the keyboard, so they work on any PC, even without t
 - **Local only.** The panel runs on your PC (127.0.0.1) and only its own window can use it: no
   website can drive your keyboard.
 - **Tested.** On real keyboards (firmware V1.04, V1.20 and V1.22), and against the keyboard's real
-  firmware code running in an emulator: the panel alone has 192 automated checks, browser tests of
+  firmware code running in an emulator: the panel alone has 283 automated checks, browser tests of
   every tab included.
 
 <a id="compatibility"></a>
@@ -154,14 +154,30 @@ Your settings are stored in the keyboard, so they work on any PC, even without t
 | MSI Forge GK600 TKL Wireless (USB `0DB0:EA47`) | **V1.20** | ✅ Panel tested on a real keyboard: keyboard tabs, GIF, home picture and boot animation. Repair tested with its own tool. |
 | MSI Forge GK600 TKL Wireless | **V1.04** | ✅ Repair confirmed on a damaged keyboard. Keyboard tabs not tried yet. |
 | MSI Forge GK600 TKL Wireless | **V1.22** | ✅ Repair, home picture and boot animation confirmed on a MARS edition (user report, with photos). Keyboard tabs not tried yet. |
-| MSI Forge GK600 TKL Wireless | other | ⚠️ Not tested. Sending a GIF and keyboard settings is allowed; screen rewrites stay locked until the repair tool's reversible 3-second test passes. |
-| MSI Forge TKL Wireless **Frieren Edition** (USB `0DB0:54EB`) | **V1.16** | ⚠️ Keys and Fn layer set with the panel: they work (user report). GIF and lighting allowed. Home picture, boot animation and repair are locked: the only public backup comes from a standard GK600, they would replace the Frieren pictures of the screen for good. |
+| MSI Forge GK600 TKL Wireless | other | ⚠️ Not tested. Sending a GIF and keyboard settings is allowed; screen rewrites are locked: run the repair tool's reversible 3-second test first, or go past the lock from the panel's banner, at your own risk. |
+| MSI Forge TKL Wireless **Frieren Edition** (USB `0DB0:54EB`) | **V1.16** | ⚠️ Keys and Fn layer set with the panel: they work (user report). GIF and lighting allowed. Home picture, boot animation, themes and repair are locked: the only public backup comes from a standard GK600, they would replace the Frieren pictures of the screen for good (can be unlocked by typing `REPLACE`). |
+| **Womier SK80 / SK80 PRO** (USB `05AC:024F`) | all | 🧪 Recognised, not tested with the panel yet. Same board and same commands as the GK600, according to [womier-sk80](https://github.com/BaylieBuffel/womier-sk80) and [periph-studio](https://github.com/InM1nd/periph-studio). GIF, lighting and keyboard tabs open; screen rewrites locked as on the Frieren. |
+| Another keyboard of the same family (interfaces `FF13` + `FF68`) | all | 🧪 Shown as an "untested keyboard": everything is locked, go past it from the banner at your own risk. AJAZZ AK820 keyboards (128 × 128 screen, other commands) are refused. |
+
+**Your version is not validated?** The panel says so in a banner, with a "Report on GitHub" button
+that opens a pre-filled issue (keyboard, version, what was written): you complete it and send it
+yourself, the panel never sends anything. That is how a version gets into this table. To try anyway,
+"Go past the lock…" explains what can go wrong on your keyboard and asks you to type `RISK` (or
+`REPLACE` when the write would replace the keyboard's own screen). The unlock is for that keyboard
+and that firmware only, until the panel closes, and it is written in the log.
 
 <a id="requirements"></a>
 
 **You need:** a Windows 10 or 11 PC, the keyboard's USB cable (wired mode), an internet connection
 the first time, and MSI's software closed while you use the panel. The panel shows your firmware
 version as soon as the keyboard is plugged in.
+
+**Updates.** Once a day, the panel asks GitHub for the number of the latest version (one anonymous
+request: nothing about you or your keyboard is sent, nothing is downloaded on its own). When a newer
+one exists, a blue banner links to its page. To update, unzip the new ZIP **over** the old folder, or
+copy the `panneau\state` folder into the new one: it holds your profiles and your keyboard's backup.
+On the first start, a window shows what's new. The check can be turned off in the "About" tab. To be
+told by e-mail, click **Watch → Custom → Releases** at the top of this GitHub page.
 
 ## 🧰 Other tools in this repository
 
@@ -201,7 +217,8 @@ The firmware is never written. The screen's memory can be rewritten, but the rep
 original back, and the keyboard settings have an automatic backup. Keep GIFs at 255 frames or fewer
 (the panel enforces it): a GIF of about 420 frames or more, possible with MSI's software if
 `gif_maxframes` is raised, overflows the screen's memory and wipes the menus. On the Frieren
-Edition, the screen rewrites are locked: no backup of its own screen is public.
+Edition and the Womier SK80, the screen rewrites are locked: no backup of their own screen is public
+(the panel lets you go past that lock, knowingly).
 </details>
 
 <details>
@@ -301,6 +318,10 @@ All the details (hardware, USB protocol, formats, tests): **[TECHNICAL.md](TECHN
   innoextract tip, and an independent check that a normal GIF upload only touches the GIF slot.
 - [parsiya](https://github.com/parsiya/f108-pro/blob/main/ai-docs/lcd-upload-investigation.md) for
   the AULA F108 Pro write-up, which matches what happens on the GK600.
+- [BaylieBuffel](https://github.com/BaylieBuffel/womier-sk80) (Linux driver for the Womier SK80, MIT)
+  and [InM1nd](https://github.com/InM1nd/periph-studio) (periph-studio): their tools show that the
+  Womier SK80 (`05AC:024F`) uses the same interfaces and commands as the GK600, and their key map
+  matches ours (80 of 83 key numbers identical, the other 3 missing on their side).
 - Everyone who tested the tools and reported their firmware version.
 
 Questions, results on your keyboard, ideas: [issues](https://github.com/Iroamstaff/gk600-tft-gif-usb/issues)

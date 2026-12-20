@@ -11,10 +11,15 @@ icons, every menu (in French or English), home picture, boot animation and GIF, 
 |---|---|
 | `neon` — Néon / Neon | synthwave : soleil couchant, grille rose, lignes cyan / *synthwave: sunset, pink grid, cyan lines* |
 | `grimoire` — Grimoire | nuit de conte : lune, aurore, tour de mage, fleurs lumineuses, or fin / *a fairy-tale night: moon, aurora, a mage's tower, glowing flowers, fine gold* |
+| `sakura` — Sakura | encre sumi sur papier crème, lavis de montagne, branche de cerisier, or fin ; pinceau qui trace GK600 au démarrage, pétales sur une rivière en GIF / *sumi ink on cream paper, ink-wash mountain, cherry branch, fine gold; a brush writes GK600 at boot, petals on a river as GIF* |
+| `terminal` — Terminal | écran à phosphore vert, cadres ASCII, autotest BIOS au démarrage, pluie hexadécimale / *green phosphor CRT, ASCII frames, BIOS self-test at boot, hexadecimal rain* |
 
-Les deux thèmes sont des dessins originaux faits pour ce projet, générés par du code, sous la même
-licence que le dépôt. *Both themes are original artwork made for this project, drawn by code, under
-the repository's license.*
+Ce sont des dessins originaux faits pour ce projet, générés par du code, sous la même licence que le
+dépôt. Le code de Terminal et de Sakura a été écrit avec Gemini à partir de la description du format, puis relu,
+corrigé et vérifié ici comme les autres (barres de sélection, jauges, firmware émulé). *These are
+original artwork made for this project, drawn by code, under the repository's license. Terminal's
+and Sakura's code was written with Gemini from the format description, then reviewed, fixed and checked here like
+the others (selection bars, gauges, emulated firmware).*
 
 ## Ce qui est écrit / what gets written
 

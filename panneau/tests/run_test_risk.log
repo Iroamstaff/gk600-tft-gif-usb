@@ -1,0 +1,42 @@
+# python -I test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
+# anim.gif = zelda_alttp_gk600_160x96.gif (35 frames, 160x96), picture.png = 320x130 test picture
+# 2026-12-20T18:41Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
+PASS  R1 GK600 V1.17: not validated, screen writes need RISK, nothing else locked, no risk yet
+PASS  R1 report link: a GitHub issue pre-filled with the keyboard, USB ids, firmware and panel version
+PASS  R2 locked: home picture refused before any restart, nothing written
+PASS  R3 wrong word: refused, nothing unlocked
+PASS  R3 word for another keyboard (key differs): refused
+PASS  R3 RISQUE (any case, spaces) accepted: risk mode on
+PASS  R3 the unlock is written in the panel log
+PASS  R4 risk mode: home picture written after the restart, exactly as on a validated firmware
+PASS  R4 the job is marked 'risk' and carries a report link naming the write
+PASS  R5 another firmware on the cable: risk mode ends by itself
+PASS  R5 and the write is locked again, nothing written
+PASS  R6 keyboard swapped during the restart: refused after the restart, nothing written
+PASS  R7 'put the locks back' ends risk mode
+PASS  R8 Frieren: screen writes need REPLACE
+PASS  R8 Frieren: RISQUE is not enough (it would replace its artwork)
+PASS  R8 Frieren: still the 'frieren' lock, nothing written
+PASS  R8 Frieren after REMPLACER: home picture written
+PASS  R9 SK80 recognised (05AC:024F): family sk80, nothing locked but the screen writes (REPLACE)
+PASS  R9 SK80: lighting sent without any unlock
+PASS  R9 SK80: keyboard tabs read without any unlock
+PASS  R9 SK80: GIF sent to its slot without any unlock
+PASS  R9 SK80: theme refused before anything is sent (GIF included)
+PASS  R9 SK80 after REPLACE: home picture written
+PASS  R10 unknown 1234:5678: family unknown, every command locked (RISK), screen writes REPLACE
+PASS  R10 unknown: lighting refused, nothing sent
+PASS  R10 unknown: keyboard tabs refused
+PASS  R10 unknown: GIF refused, flash untouched
+PASS  R10 unknown after RISQUE: lighting and GIF go through, the GIF job is marked 'risk'
+PASS  R10 unknown after RISQUE: screen writes still locked (they need REPLACE)
+PASS  R11 CLI: a Womier SK80 is selected and named
+PASS  R11 CLI: 04 38 write on an SK80 refused without --replace-screen-art
+PASS  R11 CLI: allowed with it
+PASS  R11 a real Apple keyboard (05AC:024F without FF13 / FF68) is never taken for an SK80
+PASS  R11 an unknown device of the family: ignored by the CLI, offered to the panel as 'unknown'
+PASS  R11 a GK600 and an unknown device plugged: the GK600 is chosen
+PASS  R11 an AJAZZ AK820 (128 x 128 screen) is refused by name, even in the panel
+PASS  R11 panel backend lists the SK80 with its family and vendor
+
+37/37 passed in 106 s

@@ -40,6 +40,17 @@
   .banner { padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; }
   .banner.warn { background: #2e2412; border: 1px solid #5c4516; color: #f6d38f; }
   .banner.bad { background: #2f1416; border: 1px solid #63262a; color: #f7b3b3; }
+  .banner.info { background: #12223a; border: 1px solid #23406a; color: #b9d4ff; }
+  .news-list { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .check-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; cursor: pointer; }
+  .check-row input { margin-top: 3px; }
+  .banner .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .banner .acts .btn { padding: 6px 12px; font-size: 13px; text-decoration: none; }
+  .btn.danger { background: #8b2a2f; } .btn.danger:hover { background: #a3343a; }
+  a.btn { text-decoration: none; }
+  .risk-list { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .risk-word { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #63262a; background: #16181d; color: var(--text);
+    font-size: 16px; letter-spacing: .08em; text-transform: uppercase; }
   .hidden { display: none !important; }
   .lead { color: var(--muted); margin: 0 0 18px; max-width: 900px; }
   .grid { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; gap: 18px; align-items: start; }
@@ -222,6 +233,10 @@
       <div class="pill"><span id="pill-dot" class="dot"></span><span id="pill-text"></span></div>
     </header>
     <div id="banner" class="banner hidden"></div>
+    <div id="update-bar" class="banner info hidden">
+      <div id="update-text"></div>
+      <div class="acts"><a class="btn" id="update-open" target="_blank" rel="noopener" data-t="upd_open"></a><button class="btn ghost" id="update-later" data-t="upd_later"></button></div>
+    </div>
 
     <!-- GIF -->
     <section class="tab" id="tab-gif">
@@ -439,6 +454,8 @@
       <p data-t="about_1"></p>
       <p data-t="about_2"></p>
       <p data-t="about_3"></p>
+      <label class="check-row"><input type="checkbox" id="upd-enabled"><span><span data-t="upd_setting"></span><br><span class="note" data-t="upd_setting_note"></span></span></label>
+      <p class="note" id="upd-version"></p>
       <div class="actions"><button class="btn ghost" id="show-log" data-t="show_log"></button></div>
       <pre class="log hidden" id="log"></pre>
     </section>
@@ -454,7 +471,31 @@
     <div class="hidden" id="job-progress"><div class="bar"><i id="job-bar"></i></div><div class="note" id="job-count"></div></div>
     <div class="result hidden" id="job-result"></div>
     <details class="hidden" id="job-details"><summary data-t="details"></summary><pre id="job-detail"></pre></details>
-    <div class="actions"><button class="btn ghost hidden" id="job-cancel" data-t="cancel"></button><button class="btn hidden" id="job-close" data-t="close"></button></div>
+    <p class="note hidden" id="job-report-note"></p>
+    <div class="actions"><button class="btn ghost hidden" id="job-cancel" data-t="cancel"></button><a class="btn ghost hidden" id="job-report" target="_blank" rel="noopener" data-t="b_report"></a><button class="btn hidden" id="job-close" data-t="close"></button></div>
+  </div>
+</div>
+
+<!-- what's new, once after an update -->
+<div class="overlay hidden" id="news-overlay">
+  <div class="modal" role="dialog" aria-labelledby="news-title">
+    <h2 id="news-title"></h2>
+    <ul class="news-list" id="news-list"></ul>
+    <p class="note" data-t="news_state"></p>
+    <div class="actions"><a class="btn ghost" id="news-more" target="_blank" rel="noopener" data-t="news_more"></a><button class="btn" id="news-ok" data-t="news_ok"></button></div>
+  </div>
+</div>
+
+<!-- risk dialog: lifting a lock knowingly -->
+<div class="overlay hidden" id="risk-overlay">
+  <div class="modal" role="dialog" aria-labelledby="risk-title">
+    <h2 id="risk-title" data-t="risk_title"></h2>
+    <p class="note" id="risk-intro"></p>
+    <ul class="risk-list" id="risk-list"></ul>
+    <p id="risk-ask"></p>
+    <input class="risk-word" id="risk-word" autocomplete="off" spellcheck="false">
+    <p class="note msg-bad" id="risk-msg"></p>
+    <div class="actions"><button class="btn ghost" id="risk-cancel" data-t="cancel"></button><button class="btn danger" id="risk-ok" data-t="risk_ok"></button></div>
   </div>
 </div>
 
@@ -510,7 +551,40 @@ const T = {
     ban_frieren: "Édition Frieren détectée : l'image d'accueil, l'animation de démarrage et la réparation sont bloquées. La seule sauvegarde publique vient d'un GK600 standard : elles remplaceraient les menus et icônes Frieren de l'écran, sans retour possible. Le GIF, l'éclairage et les onglets du clavier restent disponibles.",
     ban_unvalidated: "Firmware {fw} : pas encore validé pour l'image d'accueil, l'animation de démarrage et la réparation. Lance d'abord restauration/GK600-Repair.bat, qui fait un test réversible. Le GIF et l'éclairage fonctionnent.",
     why_keyboard: "Branche le clavier en filaire pour continuer.", why_conflict: "Ferme d'abord le logiciel MSI.",
-    why_frieren: "Bloqué sur l'édition Frieren : remplacerait ses menus et icônes.",
+    why_frieren: "Bloqué sur l'édition Frieren : remplacerait ses menus et icônes (déverrouillable dans le bandeau).",
+    st_unknown: "Clavier non testé {ids} · firmware {fw}",
+    ban_unknown: "Clavier inconnu ({ids}) : il expose les deux interfaces de cette famille (FF13 + FF68) mais n'a jamais été testé avec ce panneau. Tout est verrouillé tant que tu n'acceptes pas le risque.",
+    ban_sk80: "Womier SK80 reconnu : même carte et mêmes commandes que le GK600 (vérifié dans d'autres outils), pas encore testé avec ce panneau. Le GIF, l'éclairage et les onglets du clavier sont ouverts. L'image d'accueil, l'animation, les thèmes et la réparation sont verrouillés : ils remettraient l'écran MSI à la place de celui de Womier, sans sauvegarde.",
+    ban_can_unlock: "Tu peux passer outre, à tes risques.",
+    ban_risk_on: "Mode risque actif pour ce clavier ({fw}) : les verrous sont levés jusqu'à la fermeture du panneau. Que ça marche ou non, signale-le : c'est comme ça qu'une version devient validée.",
+    upd_text: "Nouvelle version du panneau : {tag} (tu as la {cur}). Ses nouveautés et le ZIP sont sur sa page GitHub.",
+    upd_open: "Voir la nouvelle version", upd_later: "Plus tard",
+    upd_setting: "Chercher les nouvelles versions sur GitHub (une fois par jour)",
+    upd_setting_note: "Une seule demande anonyme à GitHub : le numéro de la dernière version. Rien sur toi ni sur ton clavier n'est envoyé, rien n'est téléchargé tout seul.",
+    upd_version: "Version du panneau : {cur}",
+    news_title: "Nouveau dans la version {v}",
+    news_more: "Toutes les nouveautés", news_ok: "OK",
+    news_state: "Pense à garder le dossier panneau\\state quand tu mets le panneau à jour : il contient tes profils et la sauvegarde de ton clavier.",
+    ban_risk_partial: "Mode risque actif pour ce clavier ({fw}) : GIF, éclairage et touches ouverts. Les écritures d'écran restent verrouillées : elles remplaceraient son écran d'origine.",
+    b_unlock: "Passer outre…", b_report: "Signaler sur GitHub", b_relock: "Remettre les verrous",
+    why_unknown: "Clavier non testé : accepte le risque dans le bandeau pour continuer.",
+    why_foreign: "Verrouillé : remplacerait l'écran d'origine de ce clavier (déverrouillable dans le bandeau).",
+    e_risk_needed: "Clavier non testé : accepte d'abord le risque dans le bandeau. Rien n'a été envoyé.",
+    e_risk_word: "Ce n'est pas le mot demandé : rien n'a été déverrouillé.",
+    e_risk_changed: "Le clavier a changé depuis l'avertissement : relis-le.",
+    e_foreign_art: "Verrouillé : cette écriture remplacerait les images d'origine de l'écran de ce clavier par celles du GK600, sans retour possible. Rien n'a été écrit.",
+    e_incompatible: "Ce clavier (écran 128 × 128, autres commandes) n'est pas pris en charge : utilise un outil fait pour lui.",
+    risk_title: "Passer outre, en connaissance de cause",
+    risk_intro: "Clavier : {name} ({ids}), firmware {fw}.",
+    risk_l_unknown: "Ce clavier n'a jamais été testé avec ce panneau. Il annonce les mêmes interfaces que le GK600, mais rien ne garantit qu'il comprend les mêmes commandes : réglages faux, écran ou éclairage bizarres, clavier à éteindre et rallumer.",
+    risk_l_fw: "Firmware {fw} pas encore validé : si sa mémoire d'écran est rangée autrement, l'image d'accueil, l'animation, un thème ou la réparation peuvent laisser des rayures ou des menus cassés. Le test réversible de restauration/GK600-Repair.bat le vérifie sans danger : fais-le d'abord si tu peux.",
+    risk_l_art: "L'image d'accueil, l'animation, les thèmes et la réparation réécrivent les menus et icônes depuis la sauvegarde d'un GK600 standard : l'écran d'origine de ce clavier est remplacé pour de bon (aucune sauvegarde publique n'existe).",
+    risk_l_scope: "Le déverrouillage vaut pour ce clavier et ce firmware seulement, jusqu'à la fermeture du panneau. Il est noté dans le journal. Ton GIF reste dans sa propre zone.",
+    risk_l_report: "Que ça marche ou non, signale-le sur GitHub (bouton prévu) : c'est ce qui fait passer une version en « validée ».",
+    risk_ask: "Pour continuer, tape {word}.",
+    risk_ask_two: "Tape {word} pour tout ouvrir, ou {low} pour le GIF, l'éclairage et les touches seulement.",
+    risk_ok: "Déverrouiller",
+    job_report_note: "Que ça ait marché ou non, ton retour aide : il fait passer ta version dans la liste validée.",
     why_validated: "Firmware pas encore validé pour cette écriture.", why_reference: "Sauvegarde de référence introuvable : lance le panneau avec GK600-Panel.bat.",
     why_full: "La réparation a besoin de la sauvegarde complète de 16 Mo.", why_file: "Choisis d'abord un fichier.",
     job_gif: "Envoi du GIF", job_home: "Écriture de l'image d'accueil", job_boot: "Écriture de l'animation de démarrage", job_repair: "Réparation de l'écran",
@@ -532,7 +606,7 @@ const T = {
     e_bad_file: "Ce fichier n'est pas une image ou une animation lisible.",
     e_write_failed: "L'écriture s'est arrêtée. Débranche le câble, éteins le clavier 10 secondes, rallume-le, puis recommence : tout est réécrit depuis le début.",
     e_frieren: "Bloqué : c'est une édition Frieren. Cette écriture remplacerait ses menus et icônes Frieren par ceux du GK600 standard, sans retour possible. Rien n'a été écrit.",
-    e_not_validated: "Ce firmware n'est pas encore validé pour cette écriture. Lance d'abord restauration/GK600-Repair.bat (test réversible) et signale ta version sur GitHub.",
+    e_not_validated: "Ce firmware n'est pas encore validé pour cette écriture. Lance d'abord restauration/GK600-Repair.bat (test réversible) et signale ta version sur GitHub, ou passe outre depuis le bandeau, à tes risques.",
     e_timeout: "Le clavier n'a pas été redémarré à temps : recommence.",
     e_busy: "Une écriture est déjà en cours.", e_file_again: "Choisis à nouveau le fichier.",
     e_bad_request: "Réglage refusé.", e_forbidden: "Accès refusé : ouvre le panneau avec GK600-Panel.bat.",
@@ -682,7 +756,40 @@ const T = {
     ban_frieren: "Frieren Edition detected: the home picture, the boot animation and the repair are locked. The only public backup comes from a standard GK600: they would replace the Frieren menus and icons of the screen, with no way back. The GIF, the lighting and the keyboard tabs stay available.",
     ban_unvalidated: "Firmware {fw}: not validated yet for the home picture, the boot animation and the repair. Run restauration/GK600-Repair.bat first, it runs a reversible test. The GIF and the lighting work.",
     why_keyboard: "Plug the keyboard in (wired) to continue.", why_conflict: "Close MSI's software first.",
-    why_frieren: "Locked on the Frieren Edition: it would replace its menus and icons.",
+    why_frieren: "Locked on the Frieren Edition: it would replace its menus and icons (can be unlocked in the banner).",
+    st_unknown: "Untested keyboard {ids} · firmware {fw}",
+    ban_unknown: "Unknown keyboard ({ids}): it exposes the two interfaces of this family (FF13 + FF68) but has never been tested with this panel. Everything is locked until you accept the risk.",
+    ban_sk80: "Womier SK80 recognised: same board and same commands as the GK600 (checked in other tools), not tested with this panel yet. The GIF, the lighting and the keyboard tabs are open. The home picture, the boot animation, the themes and the repair are locked: they would put the MSI screen in place of the Womier one, with no backup.",
+    ban_can_unlock: "You can go past this lock, at your own risk.",
+    ban_risk_on: "Risk mode on for this keyboard ({fw}): the locks are lifted until the panel closes. Whether it works or not, report it: that is how a version becomes validated.",
+    upd_text: "New panel version: {tag} (you have {cur}). What's new and the ZIP are on its GitHub page.",
+    upd_open: "See the new version", upd_later: "Later",
+    upd_setting: "Look for new versions on GitHub (once a day)",
+    upd_setting_note: "One anonymous request to GitHub: the number of the latest version. Nothing about you or your keyboard is sent, nothing is downloaded on its own.",
+    upd_version: "Panel version: {cur}",
+    news_title: "New in version {v}",
+    news_more: "Everything that changed", news_ok: "OK",
+    news_state: "Keep the panneau\\state folder when you update the panel: it holds your profiles and your keyboard's backup.",
+    ban_risk_partial: "Risk mode on for this keyboard ({fw}): GIF, lighting and keys open. The screen writes stay locked: they would replace its own screen.",
+    b_unlock: "Go past the lock…", b_report: "Report on GitHub", b_relock: "Put the locks back",
+    why_unknown: "Untested keyboard: accept the risk in the banner to go on.",
+    why_foreign: "Locked: it would replace this keyboard's own screen (can be unlocked in the banner).",
+    e_risk_needed: "Untested keyboard: accept the risk in the banner first. Nothing was sent.",
+    e_risk_word: "That is not the word asked for: nothing was unlocked.",
+    e_risk_changed: "The keyboard changed since the warning: read it again.",
+    e_foreign_art: "Locked: this write would replace the original pictures of this keyboard's screen with the GK600 ones, with no way back. Nothing was written.",
+    e_incompatible: "This keyboard (128 × 128 screen, other commands) is not supported: use a tool made for it.",
+    risk_title: "Go past the lock, knowingly",
+    risk_intro: "Keyboard: {name} ({ids}), firmware {fw}.",
+    risk_l_unknown: "This keyboard has never been tested with this panel. It shows the same interfaces as the GK600, but nothing proves it understands the same commands: wrong settings, odd screen or lighting, a keyboard to switch off and on.",
+    risk_l_fw: "Firmware {fw} is not validated yet: if its screen memory is laid out differently, the home picture, the boot animation, a theme or the repair can leave stripes or broken menus. The reversible test of restauration/GK600-Repair.bat checks it safely: run it first if you can.",
+    risk_l_art: "The home picture, the boot animation, the themes and the repair rewrite the menus and icons from a standard GK600's backup: this keyboard's own screen is replaced for good (no public backup of it exists).",
+    risk_l_scope: "The unlock is for this keyboard and this firmware only, until the panel closes. It is written in the log. Your GIF stays in its own area.",
+    risk_l_report: "Whether it works or not, report it on GitHub (there is a button for it): that is what moves a version to « validated ».",
+    risk_ask: "To go on, type {word}.",
+    risk_ask_two: "Type {word} to open everything, or {low} for the GIF, the lighting and the keys only.",
+    risk_ok: "Unlock",
+    job_report_note: "Whether it worked or not, your report helps: it moves your version to the validated list.",
     why_validated: "Firmware not validated for this write yet.", why_reference: "Reference backup not found: start the panel with GK600-Panel.bat.",
     why_full: "The repair needs the full 16 MB backup.", why_file: "Choose a file first.",
     job_gif: "Sending the GIF", job_home: "Writing the home picture", job_boot: "Writing the boot animation", job_repair: "Repairing the screen",
@@ -704,7 +811,7 @@ const T = {
     e_bad_file: "This file is not a picture or an animation that can be read.",
     e_write_failed: "The write stopped. Unplug the cable, switch the keyboard off for 10 seconds, switch it on, then try again: everything is rewritten from the start.",
     e_frieren: "Locked: this is a Frieren Edition. This write would replace its Frieren menus and icons with the standard GK600 ones, with no way back. Nothing was written.",
-    e_not_validated: "This firmware is not validated for this write yet. Run restauration/GK600-Repair.bat first (reversible test) and report your version on GitHub.",
+    e_not_validated: "This firmware is not validated for this write yet. Run restauration/GK600-Repair.bat first (reversible test) and report your version on GitHub, or go past the lock from the banner, at your own risk.",
     e_timeout: "The keyboard was not restarted in time: try again.",
     e_busy: "A write is already running.", e_file_again: "Choose the file again.",
     e_bad_request: "Setting refused.", e_forbidden: "Access refused: open the panel with GK600-Panel.bat.",
@@ -880,33 +987,43 @@ async function poll() {
 function render() {
   if (!status && !offline) return;
   const dot = $("#pill-dot"), txt = $("#pill-text"), ban = $("#banner");
-  let banner = null, level = "warn";
+  let banner = null, level = "warn", acts = [];
   if (offline) { dot.className = "dot bad"; txt.textContent = t("st_offline"); banner = t("ban_offline"); level = "bad"; }
   else if (status.conflicts && status.conflicts.length) { dot.className = "dot warn"; txt.textContent = t("st_conflict"); banner = t("ban_conflict", { names: status.conflicts.join(", ") }); }
   else if (status.keyboard_error === "several") { dot.className = "dot warn"; txt.textContent = t("st_many"); banner = t("ban_many"); }
   else if (!status.keyboard) { dot.className = "dot bad"; txt.textContent = t("st_none"); banner = t("ban_none"); level = "bad"; }
   else {
-    const kb = status.keyboard;
-    dot.className = "dot " + (kb.validated ? "ok" : "warn");
-    txt.textContent = t("st_found", { name: (kb.product || kb.name).replace(/ Keyboard$/i, ""), fw: kb.firmware });
-    if (kb.frieren) banner = t("ban_frieren");
-    else if (!kb.validated) banner = t("ban_unvalidated", { fw: kb.firmware });
+    const kb = status.keyboard, ids = kbIds(kb);
+    dot.className = "dot " + (kb.risk ? "bad" : kb.validated ? "ok" : "warn");
+    txt.textContent = kb.family === "unknown" ? t("st_unknown", { ids, fw: kb.firmware })
+      : t("st_found", { name: kbName(kb), fw: kb.firmware });
+    if (kb.risk && !kbOpen(kb, "screen")) { banner = t("ban_risk_partial", { fw: kb.firmware }); level = "bad"; acts = ["unlock", "report", "relock"]; }
+    else if (kb.risk) { banner = t("ban_risk_on", { fw: kb.firmware }); level = "bad"; acts = ["report", "relock"]; }
+    else if (kb.family === "unknown") { banner = t("ban_unknown", { ids }); acts = ["unlock"]; }
+    else if (kb.family === "frieren") { banner = t("ban_frieren") + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
+    else if (kb.family === "sk80") { banner = t("ban_sk80") + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
+    else if (!kb.validated) { banner = t("ban_unvalidated", { fw: kb.firmware }) + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
   }
   ban.classList.toggle("hidden", !banner);
-  if (banner) { ban.textContent = banner; ban.className = "banner " + level; }
+  if (banner) renderBanner(ban, banner, level, acts);
+  else ban._sig = "";
   if (!status) return;
 
-  const ready = !offline && status.keyboard && !(status.conflicts && status.conflicts.length);
+  const ready = !offline && status.keyboard && !(status.conflicts && status.conflicts.length) && kbOpen(status.keyboard, "all");
   const busy = status.job && ["done", "error", "cancelled"].indexOf(status.job.phase) < 0;
-  const validated = status.keyboard && status.keyboard.validated;
   const why = (k, needValidated, needRef) => {
     if (offline) return t("ban_offline");
     if (status.conflicts && status.conflicts.length) return t("why_conflict");
     if (!status.keyboard) return t("why_keyboard");
-    if (needValidated && status.keyboard.frieren) return t("why_frieren");
+    const kb = status.keyboard;
+    if (!kbOpen(kb, "all")) return t("why_unknown");
+    if (needValidated && !kbOpen(kb, "screen")) {
+      if (kb.family === "frieren") return t("why_frieren");
+      if (kb.needs && kb.needs.screen === "replace") return t("why_foreign");
+    }
     if (needRef && !status.reference) return t("why_reference");
     if (needRef === "full" && status.reference !== "full") return t("why_full");
-    if (needValidated && !validated) return t("why_validated");
+    if (needValidated && !kbOpen(kb, "screen")) return t("why_validated");
     if (k && !files[k]) return t("why_file");
     return "";
   };
@@ -932,8 +1049,126 @@ function render() {
   if (home.active) $("#theme-keep-text").textContent = t("theme_keep", { name: home.name || "" });
   renderThemes(false);
   renderKbButtons();
+  renderUpdate();
 }
 let homeWasActive = null;
+
+/* ------------------------------------------------------------------ new versions, what's new */
+// shown once after an update to this version (the server says when)
+const NEWS = {
+  fr: ["Deux nouveaux thèmes d'écran : Terminal (écran à phosphore vert) et Sakura (encre et cerisier).",
+       "Firmware pas encore validé ou autre clavier : tu peux passer outre les verrous, à tes risques, depuis le bandeau.",
+       "Womier SK80 / SK80 PRO reconnu : GIF, éclairage et onglets du clavier.",
+       "Bouton « Signaler sur GitHub » : une issue déjà remplie pour dire si ta version marche.",
+       "Le panneau te prévient quand une nouvelle version sort (réglable dans À propos)."],
+  en: ["Two new screen themes: Terminal (green phosphor) and Sakura (ink and cherry blossoms).",
+       "Firmware not validated yet or another keyboard: you can go past the locks, at your own risk, from the banner.",
+       "Womier SK80 / SK80 PRO recognised: GIF, lighting and keyboard tabs.",
+       "\u201cReport on GitHub\u201d button: a pre-filled issue to say whether your version works.",
+       "The panel tells you when a new version is out (setting in About)."],
+};
+const RELEASES = "https://github.com/Iroamstaff/gk600-tft-gif-usb/releases";
+let newsShown = false;
+
+function renderUpdate() {
+  const u = status && status.update;
+  const bar = $("#update-bar");
+  const show = !offline && u && u.available;
+  bar.classList.toggle("hidden", !show);
+  if (show) { $("#update-text").textContent = t("upd_text", { tag: u.tag, cur: u.current }); $("#update-open").href = u.url; }
+  if (u) {
+    if (document.activeElement !== $("#upd-enabled")) $("#upd-enabled").checked = !!u.enabled;
+    $("#upd-version").textContent = t("upd_version", { cur: u.current });
+  }
+  if (status && status.news && !newsShown) openNews(status.news);
+}
+function openNews(v) {
+  newsShown = true;
+  $("#news-title").textContent = t("news_title", { v });
+  const ul = $("#news-list"); ul.innerHTML = "";
+  for (const s of NEWS[lang] || NEWS.en) { const li = document.createElement("li"); li.textContent = s; ul.append(li); }
+  $("#news-more").href = RELEASES + "/tag/" + encodeURIComponent(v);
+  $("#news-overlay").classList.remove("hidden");
+}
+async function postJSON(path, obj) {
+  return api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj || {}) });
+}
+async function closeNews() {
+  $("#news-overlay").classList.add("hidden");
+  try { await postJSON("/api/news/seen", {}); } catch (e) { /* shown again next time */ }
+}
+async function updateSetting(obj) {
+  try { const r = await postJSON("/api/update", obj); if (status) status.update = r.update; } catch (e) { /* the next poll shows the state */ }
+  renderUpdate();
+}
+
+/* ------------------------------------------------------------------ locks and risk mode */
+const RANK = { risk: 1, replace: 2 };
+const rank = (lvl) => RANK[lvl] || 0;
+function kbIds(kb) { return (kb.vid || "0DB0") + ":" + (kb.pid || ""); }
+function kbName(kb) { return (kb.product || kb.name || "").replace(/ Keyboard$/i, ""); }
+// "all": any command; "screen": the 04 38 writes. Open when nothing is needed or the user accepted enough.
+function kbOpen(kb, what) { const need = kb && kb.needs ? kb.needs[what] : null; return !need || rank(kb.risk) >= rank(need); }
+function riskWord(level) { return level === "replace" ? (lang === "fr" ? "REMPLACER" : "REPLACE") : (lang === "fr" ? "RISQUE" : "RISK"); }
+
+function renderBanner(ban, text, level, acts) {
+  const kb = status && status.keyboard;
+  const sig = [lang, level, text, acts.join(","), kb ? kb.report_url : ""].join("|");
+  ban.className = "banner " + level;
+  if (ban._sig === sig) return;                       // rebuilt only when it changes (keeps the focus)
+  ban._sig = sig; ban.innerHTML = "";
+  const p = document.createElement("div"); p.textContent = text; ban.append(p);
+  if (!acts.length || !kb) return;
+  const row = document.createElement("div"); row.className = "acts";
+  for (const a of acts) {
+    let b;
+    if (a === "report") {
+      b = document.createElement("a"); b.href = kb.report_url; b.target = "_blank"; b.rel = "noopener"; b.className = "btn ghost";
+    } else {
+      b = document.createElement("button"); b.className = a === "unlock" ? "btn danger" : "btn ghost";
+      b.addEventListener("click", a === "unlock" ? openRisk : relock);
+    }
+    b.id = "ban-" + a; b.textContent = t("b_" + a); row.append(b);
+  }
+  ban.append(row);
+}
+
+function openRisk() {
+  const kb = status && status.keyboard;
+  if (!kb || !kb.needs) return;
+  const n = kb.needs, top = rank(n.screen) > rank(n.all) ? n.screen : n.all;
+  $("#risk-intro").textContent = t("risk_intro", { name: kbName(kb), ids: kbIds(kb), fw: kb.firmware });
+  const ul = $("#risk-list"); ul.innerHTML = "";
+  const items = [];
+  if (n.all) items.push(t("risk_l_unknown"));
+  if (n.screen === "replace") items.push(t("risk_l_art"));
+  if (n.screen && kb.family !== "unknown") items.push(t("risk_l_fw", { fw: kb.firmware }));
+  items.push(t("risk_l_scope"), t("risk_l_report"));
+  for (const s of items) { const li = document.createElement("li"); li.textContent = s; ul.append(li); }
+  $("#risk-ask").textContent = n.all && top !== n.all && !kbOpen(kb, "all") ? t("risk_ask_two", { word: riskWord(top), low: riskWord(n.all) })
+    : t("risk_ask", { word: riskWord(top) });
+  $("#risk-word").value = ""; $("#risk-msg").textContent = "";
+  $("#risk-overlay").classList.remove("hidden");
+  $("#risk-word").focus();
+}
+function closeRisk() { $("#risk-overlay").classList.add("hidden"); }
+async function sendRisk() {
+  const kb = status && status.keyboard;
+  if (!kb) return closeRisk();
+  $("#risk-ok").disabled = true;
+  try {
+    await api("/api/risk", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ word: $("#risk-word").value, key: kb.key }) });
+    closeRisk();
+    status = await api("/api/status"); render();
+  } catch (e) { $("#risk-msg").textContent = errText(e); }
+  finally { $("#risk-ok").disabled = false; }
+}
+async function relock() {
+  try { await api("/api/risk/clear", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the next poll shows the state */ }
+  try { status = await api("/api/status"); } catch (e) { /* idem */ }
+  render();
+}
 
 /* ------------------------------------------------------------------ files */
 function fmtMin(m) { return m < 1 ? t("lt1") : t("min", { n: String(Math.round(m * 10) / 10).replace(".", lang === "fr" ? "," : ".") }); }
@@ -1160,6 +1395,12 @@ function showJob(job) {
   $("#job-detail").textContent = job.detail || "";
 
   const finished = ["done", "error", "cancelled"].indexOf(job.phase) >= 0;
+  const kbNow = status && status.keyboard;
+  const report = finished && job.report_url && (job.risk || (kbNow && !kbNow.validated)) && job.error !== "risk_needed";
+  const rep = $("#job-report");
+  rep.classList.toggle("hidden", !report);
+  $("#job-report-note").classList.toggle("hidden", !report);
+  if (report) { rep.href = job.report_url; $("#job-report-note").textContent = t("job_report_note"); }
   $("#job-cancel").classList.toggle("hidden", finished || job.phase === "write" || job.phase === "gif");
   $("#job-close").classList.toggle("hidden", !finished);
 }
@@ -1218,8 +1459,8 @@ function usageName(code) {
 function modNames(m) { return catalog.mods.filter((x) => m & x.bit).map((x) => (kbLayout === "fr" ? x.fr : x.us)); }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function opt(value, text, selected) { const o = el("option", null, text); o.value = String(value); if (selected) o.selected = true; return o; }
-function kbReady() { return !offline && status && status.keyboard && !(status.conflicts && status.conflicts.length) && !(status.job && ["done", "error", "cancelled"].indexOf(status.job.phase) < 0); }
-function kbWhy() { return kbReady() ? "" : (offline ? t("ban_offline") : t("not_ready")); }
+function kbReady() { return !offline && status && status.keyboard && kbOpen(status.keyboard, "all") && !(status.conflicts && status.conflicts.length) && !(status.job && ["done", "error", "cancelled"].indexOf(status.job.phase) < 0); }
+function kbWhy() { return kbReady() ? "" : (offline ? t("ban_offline") : status && status.keyboard && !kbOpen(status.keyboard, "all") ? t("why_unknown") : t("not_ready")); }
 function errText(e) { return t("e_" + (e.key || "failed")) + (e.detail && ["failed", "internal", "write_failed", "bad_request"].indexOf(e.key) >= 0 ? " (" + e.detail + ")" : ""); }
 // text may be a function: it is called again when the language changes
 function say(id, text, ok) {
@@ -1867,6 +2108,12 @@ $$("#theme-lang button").forEach((b) => b.addEventListener("click", () => { TH.l
 ["#theme-boot", "#theme-gif", "#theme-keep"].forEach((id) => $(id).addEventListener("change", prepareTheme));
 $("#job-cancel").addEventListener("click", () => api("/api/job/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {}));
 $("#job-close").addEventListener("click", () => { $("#overlay").classList.add("hidden"); jobShownId = null; });
+$("#risk-cancel").addEventListener("click", closeRisk);
+$("#news-ok").addEventListener("click", closeNews);
+$("#update-later").addEventListener("click", () => updateSetting({ dismiss: status && status.update && status.update.tag }));
+$("#upd-enabled").addEventListener("change", (e) => updateSetting({ enabled: e.target.checked }));
+$("#risk-ok").addEventListener("click", sendRisk);
+$("#risk-word").addEventListener("keydown", (e) => { if (e.key === "Enter") sendRisk(); else if (e.key === "Escape") closeRisk(); });
 $("#show-log").addEventListener("click", () => { $("#log").classList.toggle("hidden"); loadLog(); });
 $("#ver").textContent = "v" + GK.version;
 $("#effect").addEventListener("change", swatch);

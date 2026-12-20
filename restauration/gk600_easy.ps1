@@ -71,8 +71,11 @@ $PILLOW = @{ Name = 'pillow-13.0.0-cp313-cp313-win_amd64.whl'
              Url  = 'https://files.pythonhosted.org/packages/d7/ed/1b16fb66a37e1b9e41370b93b2c614c7da761a5b2a41dc333f7af4639962/pillow-13.0.0-cp313-cp313-win_amd64.whl' }
 # firmware versions on which the repair has been confirmed on a real keyboard
 $Validated = @('V1.04', 'V1.20', 'V1.22')
-# set by Check-Keyboard: a Frieren Edition (USB 0DB0:54EB), whose screen artwork has no public backup
+# set by Check-Keyboard: a Frieren Edition (USB 0DB0:54EB) or a Womier SK80 (05AC:024F), whose
+# screen artwork has no public backup
 $script:IsFrieren = $false
+$script:ArtFr = 'une édition Frieren'
+$script:ArtEn = 'a Frieren Edition'
 
 $DUMP   = @{ Name = 'Forge gk600 tkl wireless.bin'
              Sha  = 'd3a7359a69692e2d25994b8c886cdd87444342b509eaf505cb197664ab671b50'
@@ -154,7 +157,8 @@ function Check-Keyboard([int]$tries = 1) {
         $out = (& $Py 'gk600_restore.py' 'check' | Out-String)
         $code = $LASTEXITCODE
         if ($code -eq 0) {
-            $script:IsFrieren = ($out -match 'Keyboard : .*FRIEREN')
+            $script:IsFrieren = ($out -match 'Keyboard : .*(FRIEREN|WOMIER)')
+            if ($out -match 'Keyboard : .*WOMIER') { $script:ArtFr = 'un Womier SK80'; $script:ArtEn = 'a Womier SK80' }
             if ($out -match 'Firmware : (V[0-9]+\.[0-9]+)') { return $Matches[1] }
             return 'V?'
         }
@@ -176,8 +180,8 @@ function Check-Keyboard([int]$tries = 1) {
 # backup, a standard GK600's. On a Frieren Edition that would replace its Frieren artwork for good.
 function Refuse-Frieren([string]$fr, [string]$en) {
     Write-Host ''
-    Say ("Ce clavier est une édition Frieren : " + $fr + " n'y est pas proposée. L'écriture remettrait aussi les menus et icônes du GK600 standard à la place de ceux de Frieren, sans retour possible (aucune sauvegarde de l'écran Frieren n'est publique). Rien n'a été écrit. Le GIF, l'éclairage et les touches restent réglables depuis le panneau (panneau\GK600-Panel.bat).") `
-        ("This keyboard is a Frieren Edition: " + $en + " is not offered on it. The write would also put the standard GK600 menus and icons in place of the Frieren ones, with no way back (no backup of the Frieren screen is public). Nothing was written. The GIF, the lighting and the keys can still be set from the panel (panneau\GK600-Panel.bat).") 'Yellow'
+    Say ("Ce clavier est " + $script:ArtFr + " : " + $fr + " n'y est pas proposée ici. L'écriture remettrait aussi les menus et icônes du GK600 standard à la place des siens, sans retour possible (aucune sauvegarde de son écran n'est publique). Rien n'a été écrit. Le GIF, l'éclairage et les touches restent réglables depuis le panneau (panneau\GK600-Panel.bat), qui permet aussi de passer outre en connaissance de cause.") `
+        ("This keyboard is " + $script:ArtEn + ": " + $en + " is not offered here. The write would also put the standard GK600 menus and icons in place of its own, with no way back (no backup of its screen is public). Nothing was written. The GIF, the lighting and the keys can still be set from the panel (panneau\GK600-Panel.bat), which also lets you go past this lock knowingly.") 'Yellow'
     exit 0
 }
 
@@ -246,15 +250,15 @@ if ($Mode -eq 'repair') {
 
     $FrierenArgs = @()
     if ($script:IsFrieren) {
-        Step 'Édition Frieren' 'Frieren Edition'
-        Say "Ce clavier est une édition Frieren. La seule sauvegarde publique vient d'un GK600 standard : la réparation remplace les images Frieren de l'écran (menus, icônes, animation de démarrage) par celles du GK600 (dragon, logo MSI), définitivement. Ne le fais que si ton écran est abîmé." `
-            'This keyboard is a Frieren Edition. The only public backup comes from a standard GK600: the repair replaces the Frieren pictures of the screen (menus, icons, boot animation) with the GK600 ones (dragon, MSI logo), for good. Only do it if your screen is damaged.' 'Red'
+        Step 'Écran avec ses propres images' 'Screen with its own artwork'
+        Say ("Ce clavier est " + $script:ArtFr + ". La seule sauvegarde publique vient d'un GK600 standard : la réparation remplace les images de son écran (menus, icônes, animation de démarrage) par celles du GK600 (dragon, logo MSI), définitivement. Ne le fais que si ton écran est abîmé.") `
+            ("This keyboard is " + $script:ArtEn + ". The only public backup comes from a standard GK600: the repair replaces the pictures of its screen (menus, icons, boot animation) with the GK600 ones (dragon, MSI logo), for good. Only do it if your screen is damaged.") 'Red'
         $a = ([string](Read-Host (T "Pour continuer quand même, tape REMPLACER (Entrée seule : on arrête)" 'To go on anyway, type REPLACE (Enter alone: stop)'))).Trim().ToUpper()
         if ($a -notin @('REMPLACER', 'REPLACE')) {
             Say "Rien n'a été écrit." 'Nothing was written.' 'Green'
             exit 0
         }
-        $FrierenArgs = @('--replace-frieren-art')
+        $FrierenArgs = @('--replace-screen-art')
     }
 
     if ($Validated -notcontains $fw) {

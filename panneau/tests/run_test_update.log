@@ -1,0 +1,21 @@
+# python -I test_update.py
+# 2026-12-20T21:06Z, Python 3.13.18
+PASS  V1 version numbers: v1.2.3, 1.10 > 1.9, junk refused
+PASS  V2 fresh install: no update banner, no 'What's new', check on by default
+PASS  V3 newer release on GitHub: banner data with its tag and its page
+PASS  V3 the check is written in the panel log
+PASS  V4 at most once a day: a second check within 24 h asks nothing, the next day asks again
+PASS  V5 same version on GitHub: no banner
+PASS  V5 older version on GitHub: no banner
+PASS  V6 no network: no error, the last known answer is kept, the failure is only logged
+PASS  V7 the request: GET to GitHub's 'latest release' address only, no data sent, 5 s timeout
+PASS  V7 an answer with a link outside this repository's releases, or a bad tag, is refused
+PASS  V8 'Later': this version's banner goes away
+PASS  V8 ...but the next version shows again
+PASS  V9 turned off in About: no banner, and no request at all, even forced
+PASS  V9 the setting is kept for the next start
+PASS  V10 panel used before (state from an older version): 'What's new' for this version
+PASS  V10 closed: not shown again
+PASS  V10 ...even after a restart
+
+17/17 passed in 0.2 s

@@ -15,7 +15,7 @@ firmware code run in an emulator, MSI's driver, and tests on real keyboards.
 | Wireless | WCH **CH582F** (BT) |
 | External flash | **PY25Q128HA** (16 MB SPI, stores every screen picture) |
 | Display | **GC9107** TFT, 160 × 96, RGB565 |
-| USB VID/PID | `0DB0:EA47` (bootloader `0C45:7140`); Frieren Edition `0DB0:54EB` |
+| USB VID/PID | `0DB0:EA47` (bootloader `0C45:7140`); Frieren Edition `0DB0:54EB`; Womier SK80 / SK80 PRO `05AC:024F` (same board) |
 | OEM platform | Shaodong Tongchi (DriveAll), shared with the Womier SK80 PRO, Xinmeng M87 Pro, AULA F98 Pro, etc. |
 | Firmware versions tested | V1.04, V1.20 and V1.22, the last one on a MARS edition by a user (and the Frieren Edition's V1.17, run in emulation; its V1.16 used with the panel's keyboard tabs by a user) |
 
@@ -82,10 +82,22 @@ area, using the dump for what it doesn't change:
 | `gk600_home_picture.py` | `[0x000000, 0x180000)` | 384 |
 | `gk600_boot_animation.py` | `[0x000000, 0x1A0100 + N × 0x7800)`, rounded up to a page | up to 957 |
 
-The Frieren Edition (`0DB0:54EB`) is built on the same platform, with its own screen artwork, and
-no dump of it is public. Every one of these writes would replace that artwork with the GK600's, so
-the tools refuse them on that PID unless `--replace-frieren-art` is given, and the panel locks
-them. The GIF (`04 72`, from `0x3C0000`) is a different area and stays allowed.
+The Frieren Edition (`0DB0:54EB`) and the Womier SK80 / SK80 PRO (`05AC:024F`) are built on the
+same platform, each with its own screen artwork, and no dump of either is public. Every one of these
+writes would replace that artwork with the GK600's, so the tools refuse them on those keyboards
+unless `--replace-screen-art` (older name: `--replace-frieren-art`) is given, and the panel locks
+them until the user types `REPLACE` / `REMPLACER` in its warning. The GIF (`04 72`, from `0x3C0000`)
+is a different area and stays allowed.
+
+`05AC` is Apple's vendor ID: a device with those ids is only taken for an SK80 when it exposes this
+platform's two collections (`FF13` commands, `FF68` pages). The SK80's commands (`04 18`, `04 13`,
+`04 23`, `04 11`, `04 27`, `04 28`, `04 72`, `04 02`, `04 F0`, interfaces 3 / 2, 160 × 96 RGB565,
+4096-byte pages) are the ones of [womier-sk80](https://github.com/BaylieBuffel/womier-sk80), and its
+`KeyboardLayout.xml` gives the same `key_index` / `light_index` as MSI's for 80 of the GK600's 83
+keys (Home and End are absent from it, Fn is coded differently). The panel also lists, as an
+*untested keyboard*, any other device with those two collections; everything is locked on it until
+the user accepts the risk. The AJAZZ AK820 (`0C45:8009`, `0C45:800A`) is refused: its screen is
+128 × 128, and on recent firmware `04 72` erases its saved animation.
 
 ## Lighting
 

@@ -1,7 +1,7 @@
 # python -I ui_test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
-# 2026-12-15T22:36Z, headless Google Chrome for Testing 153.0.8010.12, Playwright 1.63.0
+# 2026-12-20T20:42Z, headless Google Chrome for Testing 158.0.8127.107 , Playwright 1.63.0
 PASS  Themes tab in the Screen group, French title
-PASS  gallery: Grimoire and Néon, with their previews
+PASS  gallery: Grimoire, Néon, Sakura and Terminal, with their previews
 PASS  Apply disabled until a theme is chosen
 PASS  Néon chosen: home-screen preview, pages and time listed, Apply enabled
 PASS  menus in the panel's language by default (Français)

@@ -24,6 +24,24 @@ REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 OUT = os.path.join(HERE, "out")
 
 META = {
+    "sakura": {
+        "name": {"fr": "Sakura", "en": "Sakura"},
+        "description": {
+            "fr": "Encre sumi sur papier crème, lavis de montagne, cerisier et or fin.",
+            "en": "Sumi ink on cream washi paper, ink-wash mountain, cherry blossoms and gold.",
+        },
+        "gif": os.path.join(OUT, "sakura_screen.gif"),
+        "boot": os.path.join(OUT, "sakura_boot.gif"),
+    },
+    "terminal": {
+        "name": {"fr": "Terminal", "en": "Terminal"},
+        "description": {
+            "fr": "Écran à phosphore vert, cadres ASCII, autotest BIOS et pluie hexadécimale.",
+            "en": "Green phosphor CRT, ASCII frames, BIOS self-test and hexadecimal rain.",
+        },
+        "gif": os.path.join(OUT, "terminal_screen.gif"),
+        "boot": os.path.join(OUT, "terminal_boot.gif"),
+    },
     "neon": {
         "name": {"fr": "Néon", "en": "Neon"},
         "description": {"fr": "Synthwave : soleil couchant, grille rose et lignes lumineuses cyan.",
@@ -113,5 +131,5 @@ if __name__ == "__main__":
     if "--dest" in args:                             # another folder than panneau/themes
         k = args.index("--dest")
         root, args = args[k + 1], args[:k] + args[k + 2:]
-    for s in args or ("neon", "grimoire"):
+    for s in args or ("neon", "grimoire", "terminal", "sakura"):
         main(s, root)

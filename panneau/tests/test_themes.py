@@ -120,14 +120,15 @@ t_start = time.time()
 
 # ---------------------------------------------------------------- U1 theme files and the composed image
 themes = th.list_themes()
-check("U1 two themes found (grimoire, neon), each with both menu languages, home picture, GIF, boot "
-      "animation and preview", [t.id for t in themes] == ["grimoire", "neon"]
+IDS = ["grimoire", "neon", "sakura", "terminal"]
+check("U1 every theme found (%s), each with both menu languages, home picture, GIF, boot "
+      "animation and preview" % ", ".join(IDS), [t.id for t in themes] == IDS
       and all(t.has(k) for t in themes for k in ("home_picture", "gif", "boot", "preview"))
       and all(os.path.isfile(t.file("atlas", lang)) for t in themes for lang in th.LANGS))
 counts = {t.id: len(t.resources) for t in themes}
-check("U1 same 82 screen resources (80 pictures, 2 selection-bar strips) + the home picture in both themes, "
+check("U1 same 82 screen resources (80 pictures, 2 selection-bar strips) + the home picture in every theme, "
       "background at 0x000000",
-      counts == {"grimoire": 82, "neon": 82} and all(t.resources[0]["addr"] == 0 for t in themes), counts)
+      counts == {i: 82 for i in IDS} and all(t.resources[0]["addr"] == 0 for t in themes), counts)
 composed = {}
 for t in themes:
     for lang in th.LANGS:
@@ -412,8 +413,8 @@ c = Client(server)
 
 # ---------------------------------------------------------------- T1 list, previews, refusals
 _, st = c.req("GET", "/api/status")
-check("T1 status lists both themes (GIF, boot animation, home picture), none on the keyboard yet",
-      [x["id"] for x in st["themes"]] == ["grimoire", "neon"]
+check("T1 status lists every theme (GIF, boot animation, home picture), none on the keyboard yet",
+      [x["id"] for x in st["themes"]] == IDS
       and all(x["gif"] and x["boot"] and x["home"] for x in st["themes"]) and st["theme"] is None)
 s1, prev = c.req("GET", "/api/theme/preview/neon?lang=fr")
 s3, prev_en = c.req("GET", "/api/theme/preview/neon?lang=en")

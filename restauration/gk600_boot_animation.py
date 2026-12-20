@@ -20,7 +20,8 @@ animation) - about 800 pages and 2 minutes for 50 frames, at most 957 pages - wi
 reference dump for the menus and icons, exactly like `gk600_restore.py restore --with-boot`.
 Your GIF (0x3C0000) is never touched. The home-screen picture comes back to the dragon
 unless you give yours again with --home. On a Frieren Edition (PID 54EB) this would replace
-its Frieren menus and icons with the GK600 ones: refused unless --replace-frieren-art.
+its Frieren menus and icons with the GK600 ones (same for a Womier SK80): refused unless
+--replace-screen-art.
 
 Animation: GIF, animated PNG / WebP, or a single PNG / JPG (needs Pillow). Each frame is
 fitted into 160 x 96 on black (aspect ratio kept); --fill crops it to fill the screen.
@@ -283,7 +284,8 @@ def main(argv=None):
     ap.add_argument("--preview", metavar="GIF", help="only save the animation as it will play, send nothing")
     ap.add_argument("--write", action="store_true", help="really send (default: dry run)")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
-    ap.add_argument("--replace-frieren-art", action="store_true", help=g.FRIEREN_HELP)
+    ap.add_argument("--replace-screen-art", "--replace-frieren-art", dest="replace_frieren_art",
+                    action="store_true", help=g.FRIEREN_HELP)
     ap.add_argument("--ack-timeout", type=float, default=2.0)
     ap.add_argument("--log", default="gk600_restore.log")
     args = ap.parse_args(argv)

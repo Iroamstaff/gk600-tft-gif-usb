@@ -102,12 +102,22 @@ Bon à savoir :
   batterie est redessinée sur la nouvelle image. La réparation remet l'écran MSI. Format d'un
   thème : [themes/](themes/README.md).
 - **Firmware non validé** (ni V1.04, ni V1.20, ni V1.22) : le GIF et l'éclairage marchent ; l'image
-  d'accueil, l'animation et la réparation refusent. Lancez d'abord `restauration\GK600-Repair.bat`,
-  qui fait un test réversible.
-- **Édition Frieren** (USB `0DB0:54EB`) : l'image d'accueil, l'animation de démarrage et la
-  réparation sont bloquées, quel que soit le firmware. La seule sauvegarde publique de l'écran
-  vient d'un GK600 standard : elles remplaceraient les menus et icônes Frieren, sans retour
-  possible. Le GIF, l'éclairage et les onglets du clavier restent disponibles.
+  d'accueil, l'animation, les thèmes et la réparation sont verrouillés. Lancez d'abord
+  `restauration\GK600-Repair.bat`, qui fait un test réversible.
+- **Édition Frieren** (USB `0DB0:54EB`) et **Womier SK80** (USB `05AC:024F`, même carte, mêmes
+  commandes) : l'image d'accueil, l'animation de démarrage, les thèmes et la réparation sont
+  verrouillés, quel que soit le firmware. La seule sauvegarde publique de l'écran vient d'un GK600
+  standard : ils remplaceraient les menus et icônes du clavier, sans retour possible. Le GIF,
+  l'éclairage et les onglets du clavier restent disponibles.
+- **Clavier non testé** : un appareil qui n'est pas dans la liste mais expose les deux mêmes
+  interfaces (`FF13` + `FF68`) apparaît avec ses numéros USB ; tout y est verrouillé. Les AJAZZ AK820
+  (écran 128 × 128, autres commandes) sont refusés.
+- **Passer outre** : chaque verrou se lève depuis le bandeau, en connaissance de cause. Le panneau
+  explique ce qui peut mal tourner sur ce clavier et demande de taper `RISQUE` (firmware ou clavier
+  pas testé) ou `REMPLACER` (l'écriture remplacerait l'écran d'origine du clavier). Le déverrouillage
+  vaut pour ce clavier et ce firmware seulement, jusqu'à la fermeture du panneau ; il est noté dans
+  le journal et le bandeau reste rouge. **Signaler sur GitHub** ouvre une issue déjà remplie
+  (clavier, numéros USB, firmware, dernière écriture) : vous la complétez et l'envoyez vous-même.
 - Onglets du clavier : le panneau **lit d'abord le clavier**. Avant la première modification, il
   enregistre une **sauvegarde automatique** (profil « Sauvegarde du clavier », onglet Profils) :
   l'appliquer remet le clavier comme avant.
@@ -178,12 +188,22 @@ Good to know:
   over the new picture. The repair brings the MSI screen back. Theme format:
   [themes/](themes/README.md).
 - **Firmware not validated** (not V1.04, V1.20 or V1.22): the GIF and the lighting work; the home
-  picture, the boot animation and the repair refuse. Run `restauration\GK600-Repair.bat` first, it
-  runs a reversible test.
-- **Frieren Edition** (USB `0DB0:54EB`): the home picture, the boot animation and the repair are
-  locked, whatever the firmware. The only public backup of the screen comes from a standard
-  GK600: they would replace the Frieren menus and icons, with no way back. The GIF, the lighting
-  and the keyboard tabs stay available.
+  picture, the boot animation, the themes and the repair are locked. Run
+  `restauration\GK600-Repair.bat` first, it runs a reversible test.
+- **Frieren Edition** (USB `0DB0:54EB`) and **Womier SK80** (USB `05AC:024F`, same board, same
+  commands): the home picture, the boot animation, the themes and the repair are locked, whatever
+  the firmware. The only public backup of the screen comes from a standard GK600: they would
+  replace the keyboard's menus and icons, with no way back. The GIF, the lighting and the keyboard
+  tabs stay available.
+- **Untested keyboard**: a device that is not on the list but exposes the same two interfaces
+  (`FF13` + `FF68`) shows up with its USB ids; everything is locked on it. AJAZZ AK820 keyboards
+  (128 × 128 screen, other commands) are refused.
+- **Go past the lock**: each lock can be lifted from the banner, knowingly. The panel explains what
+  can go wrong on that keyboard and asks you to type `RISK` (untested firmware or keyboard) or
+  `REPLACE` (the write would replace the keyboard's own screen). The unlock is for that keyboard and
+  that firmware only, until the panel closes; it is written in the log and the banner stays red.
+  **Report on GitHub** opens a pre-filled issue (keyboard, USB ids, firmware, last write): you
+  complete it and send it yourself.
 - Keyboard tabs: the panel **reads the keyboard first**. Before the first change, it saves an
   **automatic backup** (profile "Keyboard backup", Profiles tab): applying it puts the keyboard
   back as it was.
@@ -240,6 +260,10 @@ python -I tests/test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" p
 python -I tests/ui_test.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png shots/
 python -I tests/ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
 python -I tests/ui_test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
+python -I tests/test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
+python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png shots/
+python -I tests/test_update.py
+python -I tests/ui_test_update.py shots/
 ```
 
 - `test_config.py` (76 checks): every block written the way MSI's software writes it, then read
@@ -261,7 +285,7 @@ python -I tests/ui_test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin
   animation code: every frame stays the time announced (your GIF, mixed times, a 3 × 2 s
   slideshow, 20 ms frames), and the header layout MSI's driver uses is shown one frame late.
   Result: [tests/run_test_gif_playback.log](tests/run_test_gif_playback.log).
-- `test_themes.py` (41 checks): both themes load and their maps tile without overlap; the image
+- `test_themes.py` (53 checks): every theme loads and their maps tile without overlap; the image
   composed for each theme and language equals the reference outside the theme's areas, every
   menu equals its picture, every icon is laid on what the firmware draws under it; the real
   status-screen code (3 switch positions, 2 lock states) draws each icon from the theme, at the
@@ -271,13 +295,29 @@ python -I tests/ui_test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin
   home picture and boot animation keep the theme; cancel after the GIF; Frieren Edition and
   unvalidated firmware refused before anything is sent; the repair removes the theme.
   Result: [tests/run_test_themes.log](tests/run_test_themes.log).
-- `ui_test.py` (13 checks), `ui_test_keyboard.py` (27 checks) and `ui_test_themes.py` (17 checks)
-  need Playwright and Chrome: the page in a real browser, every tab, painting keys, capturing a
-  shortcut, recording a macro from the keyboard, profiles, choosing and applying a theme, French
-  and English, AZERTY and QWERTY, the Frieren Edition banner, a narrow window, no JavaScript error.
+- `test_risk.py` (37 checks): the locks and the way past them. Firmware not validated, Frieren
+  Edition, Womier SK80, untested keyboard: what is locked on each, wrong word or another keyboard
+  refused, the write after the unlock equal to a validated one, the unlock ending by itself when
+  the keyboard changes (even during the restart), the stronger word needed where the keyboard's own
+  screen would be replaced, the pre-filled GitHub link; with a fake hidapi, which devices are found
+  (a real Apple keyboard with the SK80's ids is not, an AK820 is refused by name).
+  Result: [tests/run_test_risk.log](tests/run_test_risk.log).
+- `test_update.py` (17 checks, no keyboard, no network): the new-version check at most once a day,
+  newer / same / older release, no network, an answer that does not point to this repository's
+  releases refused, the request itself (GitHub's "latest release" address, nothing sent), "Later",
+  turned off (no request at all), "What's new" once after an update and never on a fresh install.
+  Result: [tests/run_test_update.log](tests/run_test_update.log).
+- `ui_test.py` (13 checks), `ui_test_keyboard.py` (27 checks), `ui_test_themes.py` (17 checks),
+  `ui_test_update.py` (9 checks) and `ui_test_risk.py` (16 checks) need Playwright and Chrome: the page in a real browser, every tab,
+  painting keys, capturing a shortcut, recording a macro from the keyboard, profiles, choosing and
+  applying a theme, French and English, AZERTY and QWERTY, the Frieren Edition banner, the locks
+  and the "go past the lock" dialog (wrong word, RISQUE, REMPLACER, the report link, locks put
+  back, SK80, untested keyboard), a narrow window, no JavaScript error.
   Results: [tests/run_ui_test.log](tests/run_ui_test.log),
   [tests/run_ui_test_keyboard.log](tests/run_ui_test_keyboard.log),
-  [tests/run_ui_test_themes.log](tests/run_ui_test_themes.log).
+  [tests/run_ui_test_themes.log](tests/run_ui_test_themes.log),
+  [tests/run_ui_test_risk.log](tests/run_ui_test_risk.log),
+  [tests/run_ui_test_update.log](tests/run_ui_test_update.log).
 
 ## Fichiers / files
 

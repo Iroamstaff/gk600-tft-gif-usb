@@ -12,7 +12,7 @@ rebuilding them or making another style.*
 ## Refaire les thèmes / rebuild the themes
 
 Python 3.10+, `pip install cairocffi pillow numpy`, et les polices / and the fonts **Poppins**
-(Néon), **Lora** et **Caladea** (Grimoire), **Noto Sans CJK SC** / **Noto Serif CJK SC** (le
+(Néon), **Lora** et **Caladea** (Grimoire), **JetBrains Mono** (Terminal), **Noto Serif** et **Noto Serif CJK SC** (Sakura), **Noto Sans CJK SC** / **Noto Serif CJK SC** (le
 caractère 中 du menu des langues / the 中 of the language menu). La sauvegarde de référence est
 lue dans `restauration/` (ou `GK600_DUMP`) pour les aperçus. *The reference backup is read from
 `restauration/` (or `GK600_DUMP`) for the previews.*
@@ -20,7 +20,9 @@ lue dans `restauration/` (ou `GK600_DUMP`) pour les aperçus. *The reference bac
 ```
 python grimoire_anim.py      # out/grimoire_screen.gif, out/grimoire_boot.gif
 python neon_anim.py          # out/neon_boot.gif (Néon's GIF is exemples/gk600-demo.gif)
-python package.py            # ../neon and ../grimoire: atlases, map, pictures, preview
+python terminal_anim.py      # out/terminal_screen.gif, out/terminal_boot.gif
+python sakura_anim.py        # out/sakura_screen.gif, out/sakura_boot.gif
+python package.py            # every theme folder: atlases, map, pictures, preview
 python build.py neon fr      # optional: out/neon_fr.bin and a sheet of every screen
 python check_bars.py neon fr # every menu item right above the firmware's selection bar
 ```
@@ -32,8 +34,8 @@ python check_bars.py neon fr # every menu item right above the firmware's select
 | `check_bars.py` | vérifie chaque menu d'un style contre ces barres / *checks every menu of a style against those bars* |
 | `draw.py`, `glyphs.py` | outils de dessin, pictogrammes / *drawing helpers, pictograms* |
 | `labels.py` | textes des menus, français et anglais / *menu texts, French and English* |
-| `neon.py`, `grimoire.py` | les deux styles : fond, image d'accueil, icônes, chaque menu / *the two styles: background, home picture, icons, every menu* |
-| `neon_anim.py`, `grimoire_anim.py` | animations de démarrage, GIF de Grimoire / *boot animations, Grimoire's GIF* |
+| `neon.py`, `grimoire.py`, `terminal.py`, `sakura.py` | les styles : fond, image d'accueil, icônes, chaque menu / *the styles: background, home picture, icons, every menu* |
+| `neon_anim.py`, `grimoire_anim.py`, `terminal_anim.py`, `sakura_anim.py` | animations de démarrage, GIF de Grimoire, Terminal et Sakura / *boot animations, Grimoire, Terminal and Sakura GIFs* |
 | `build.py` | dessine tout un style, compose l'image de la mémoire / *draws a whole style, composes the flash image* |
 | `simulate.py` | redessine l'écran d'accueil comme le firmware, depuis l'image / *redraws the home screen like the firmware, from the image* |
 | `package.py` | écrit un dossier de thème pour le panneau / *writes a theme folder for the panel* |

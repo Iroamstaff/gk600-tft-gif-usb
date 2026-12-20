@@ -21,8 +21,20 @@ What it uses:
                                                           home picture and boot animation in one write
   repair         ../restauration/gk600_restore.py         04 38, [0, 0x3C0000) from the dump
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
-exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB):
-the only public backup is a standard GK600's, so they would replace its Frieren artwork for good.
+exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
+on the Womier SK80 (05AC:024F, same board): the only public backup is a standard GK600's, so they
+would replace their own artwork for good. A device that is not on the list but exposes the same two
+collections (FF13 + FF68) is shown as an untested keyboard: everything is locked on it.
+
+Risk mode: each lock can be lifted by the user, for the keyboard on the cable and until the panel
+stops, by typing a word in the warning (RISQUE / RISK; REMPLACER / REPLACE when the write would replace
+the keyboard's own artwork). Every unlock is logged, and the page then offers a pre-filled GitHub
+issue to report the result: the panel itself never sends anything anywhere.
+
+New versions: at most once a day, in the background, the panel asks GitHub for the number of the
+latest release (one anonymous request to api.github.com, nothing about the user or the keyboard is
+sent). A newer one shows a banner with a link to its page; nothing is downloaded or installed. It can
+be turned off in the About tab. After an update, a "What's new" window shows once.
 
 Start it with GK600-Panel.bat (it fetches a portable Python, hidapi, Pillow and the reference dump),
 or by hand:  python gk600_panel.py   (Python 3.8+, pip install hidapi pillow, the dump in
@@ -43,6 +55,7 @@ import threading
 import time
 import traceback
 import urllib.parse
+import urllib.request
 import webbrowser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -58,10 +71,16 @@ import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 import gk600_theme as th  # noqa: E402
 
-__version__ = "0.5.0-experimental"
+__version__ = "0.6.0-experimental"
 
 PORT = 47600
 VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: confirmed on a MARS edition
+REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
+RELEASE = "v1.1.0"                                 # the GitHub release this panel ships in
+RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releases/latest"
+UPDATE_EVERY_S = 24 * 3600
+RISK_WORDS = {"risk": ("RISQUE", "RISK"), "replace": ("REMPLACER", "REPLACE")}
+RANK = {None: 0, "risk": 1, "replace": 2}
 PAGES_PER_S = 7.0                                  # measured on a real keyboard
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops
@@ -77,8 +96,53 @@ def fw_name(version):
     return "V%X.%02X" % (version >> 8, version & 0xFF)
 
 
+def version_tuple(tag):
+    """'v1.2.3' -> (1, 2, 3); anything else -> None."""
+    t = str(tag or "").strip().lstrip("vV")
+    parts = t.split(".")
+    if not 1 <= len(parts) <= 4 or not all(x.isdigit() and len(x) <= 4 for x in parts):
+        return None
+    return tuple(int(x) for x in parts) + (0,) * (4 - len(parts))
+
+
+def fetch_latest():
+    """The latest published release (pre-releases excluded by GitHub), checked before use."""
+    req = urllib.request.Request(RELEASES_API, headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "GK600Panel/" + __version__})
+    with urllib.request.urlopen(req, timeout=5) as r:
+        data = json.loads(r.read(1 << 20).decode("utf-8"))
+    tag, url = data.get("tag_name"), str(data.get("html_url") or "")
+    if not version_tuple(tag) or not url.startswith(REPO + "/releases/"):
+        raise ValueError("unexpected answer from GitHub")
+    return {"tag": str(tag), "url": url, "name": str(data.get("name") or tag)[:80]}
+
+
+def device_key(kb):
+    """One keyboard on the cable: vendor, product and firmware. An unlock is for this key only."""
+    return "%04X:%04X:%04X" % (kb.get("vid", g.VID), kb["pid"], kb.get("version") or 0)
+
+
+def kb_family(kb):
+    return kb.get("family") or g.family(kb.get("vid", g.VID), kb["pid"])
+
+
+def needs(kb):
+    """What the user must accept on this keyboard. 'all': before any command (untested device);
+    'screen': before a 04 38 write. None, 'risk' or 'replace' (the write replaces its own artwork)."""
+    fam = kb_family(kb)
+    screen = ("replace" if fam in g.FOREIGN_ART
+              else None if (kb.get("version") in VALIDATED and fam == "gk600") else "risk")
+    return {"all": "risk" if fam == "unknown" else None, "screen": screen}
+
+
 def error_key(e):
     m = str(e)
+    if m.startswith("risk:"):
+        return "risk_word"
+    if m.startswith("keyboard changed"):
+        return "risk_changed"
+    if "accept the risk first" in m:
+        return "risk_needed"
     if m.startswith("timeout"):
         return "timeout"
     if m.startswith("choose the file again"):
@@ -87,6 +151,8 @@ def error_key(e):
         return "bad_request"
     if "no GK600" in m:
         return "no_keyboard"
+    if "128 x 128" in m:
+        return "incompatible"
     if m.startswith("close "):
         return "conflict"
     if "not idle" in m or "busy" in m:
@@ -128,11 +194,14 @@ class Backend:
         self._conflicts = (0.0, [])
 
     def keyboards(self):
+        found = g.enumerate_keyboards(include_unknown=True)
+        known = {k: v for k, v in found.items() if len(k) == 2}
         out = []
-        for (pid, _), entries in g.enumerate_keyboards().items():
+        for key, entries in (known or found).items():   # a known keyboard always wins
+            vid, pid = g.key_ids(key, entries)
             ctrl = [e for e in entries if e["usage_page"] == g.USAGE_PAGE_CTRL] or entries
-            out.append({"pid": pid, "name": g.KNOWN_PIDS[pid], "product": ctrl[0].get("product_string"),
-                        "version": ctrl[0].get("release_number") or 0})
+            out.append({"vid": vid, "pid": pid, "family": g.family(vid, pid), "name": g.device_name(vid, pid),
+                        "product": ctrl[0].get("product_string"), "version": ctrl[0].get("release_number") or 0})
         return out
 
     def conflicts(self):
@@ -146,7 +215,7 @@ class Backend:
         if busy:
             raise g.RestoreError("close %s first (also from the system tray): it talks to the keyboard "
                                  "and would mix its commands with ours" % ", ".join(busy))
-        return g.select_keyboard(log)
+        return g.select_keyboard(log, include_unknown=True)
 
     def open(self, info):
         return g.HidTransport(info)
@@ -163,7 +232,13 @@ class State:
         except (OSError, ValueError):
             self.data = {}
 
+    _lock = threading.Lock()
+
     def save(self):
+        with self._lock:
+            self._save()
+
+    def _save(self):
         os.makedirs(self.folder, exist_ok=True)
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
@@ -205,6 +280,8 @@ class Job:
         self.t0 = None
         self.error = None
         self.detail = ""
+        self.risk = None                      # level the user accepted, when a lock was lifted for this job
+        self.keyboard = None                  # the keyboard it ran on (for the report link)
         self.cancel = threading.Event()
 
     @property
@@ -219,7 +296,7 @@ class Job:
                 "eta": round(eta) if eta is not None else None, "error": self.error,
                 "detail": self.detail, "name": self.item.get("name") if self.item else None,
                 "gif": bool(self.kind == "theme" and self.item.get("stream")), "gif_sent": self.gif_sent,
-                "boot": bool(self.kind == "theme" and self.item.get("boot"))}
+                "boot": bool(self.kind == "theme" and self.item.get("boot")), "risk": self.risk}
 
 
 class Panel:
@@ -237,6 +314,12 @@ class Panel:
         self.kb_copy = {}                     # blocks read from (or written to) the keyboard this session
         self.unsupported = set()              # blocks this firmware cannot read
         self.backup_file = None               # this session's copy of what the keyboard held
+        self.risk = None                      # {"key", "level"}: a lock lifted by the user (memory only)
+        # "What's new" once after an update: only when the panel was used before (a state file)
+        seen = self.state.data.get("seen_release")
+        self.show_news = bool(self.state.data) and seen != RELEASE
+        if not self.show_news and seen != RELEASE:
+            self.state.data["seen_release"] = RELEASE
         self.backup = None
         self.retry_after = 0.0                # after a failed transfer: the keyboard drops it after 2 s
         self._theme_media_cache = {}
@@ -273,10 +356,16 @@ class Panel:
         try:
             found = self.backend.keyboards()
             if len(found) == 1:
-                v = found[0]["version"]
-                frieren = found[0]["pid"] in g.FRIEREN_PIDS
-                kb = {"name": found[0]["name"], "product": found[0]["product"], "firmware": fw_name(v),
-                      "frieren": frieren, "validated": v in VALIDATED and not frieren}
+                f = found[0]
+                v, fam, key = f["version"], kb_family(f), device_key(f)
+                if self.risk and self.risk["key"] != key:     # another keyboard: its locks are back
+                    self.log("risk mode ended: the keyboard changed")
+                    self.risk = None
+                kb = {"name": f["name"], "product": f["product"], "firmware": fw_name(v),
+                      "vid": "%04X" % f.get("vid", g.VID), "pid": "%04X" % f["pid"], "family": fam,
+                      "frieren": fam == "frieren", "validated": v in VALIDATED and fam == "gk600",
+                      "key": key, "needs": needs(f), "risk": self.risk["level"] if self.risk else None,
+                      "report_url": self.report_url(f)}
             elif len(found) > 1:
                 err = "several"
         except g.RestoreError as e:
@@ -287,15 +376,131 @@ class Panel:
         except g.RestoreError:
             ref = None
         home = self.state.data.get("home") or {}
+        job = self.job.snapshot() if self.job else None
+        if job and self.job.keyboard and self.job.phase in ("done", "error"):
+            job["report_url"] = self.report_url(self.job.keyboard, self.job)
         return {"app": "gk600-panel", "version": __version__, "keyboard": kb, "keyboard_error": err,
                 "conflicts": self.backend.conflicts(), "reference": ref,
-                "job": self.job.snapshot() if self.job else None,
+                "job": job,
                 "home": {"name": home.get("name"), "active": bool(self.state.home_picture())},
                 "themes": [t.info() for t in th.list_themes()],
                 "theme": self.state.theme(),
                 "lighting": self.state.data.get("lighting") or light.DEFAULT_JSON,
                 "effects": [{"key": k, "en": en, "fr": fr} for k, en, fr in light.EFFECTS],
-                "unsupported": sorted(self.unsupported)}
+                "unsupported": sorted(self.unsupported),
+                "update": self.update_info(), "news": RELEASE if self.show_news else None}
+
+    # ------------------------------------------------------------ new versions
+    def update_info(self):
+        u = self.state.data.get("update") or {}
+        enabled = u.get("enabled", True)
+        latest = u.get("latest") or {}
+        newer = version_tuple(latest.get("tag")) and version_tuple(latest.get("tag")) > version_tuple(RELEASE)
+        return {"enabled": enabled, "current": RELEASE,
+                "available": bool(enabled and newer and u.get("dismissed") != latest.get("tag")),
+                "tag": latest.get("tag") if newer else None, "url": latest.get("url") if newer else None}
+
+    def check_update(self, now=None, force=False, fetch=None):
+        """At most once a day (or when forced): asks GitHub for the latest release. Never raises."""
+        u = self.state.data.setdefault("update", {})
+        if not u.get("enabled", True):
+            return False
+        now = time.time() if now is None else now
+        last = u.get("checked")
+        if not force and last is not None and 0 <= now - last < UPDATE_EVERY_S:
+            return False
+        u["checked"] = now
+        try:
+            u["latest"] = (fetch or fetch_latest)()
+            self.log("new version check: latest release %s (this panel: %s)" % (u["latest"]["tag"], RELEASE))
+        except Exception as e:
+            self.log("new version check failed (ignored): %s" % e)
+        try:
+            self.state.save()
+        except OSError:
+            pass
+        return True
+
+    def update_setting(self, enabled=None, dismiss=None):
+        u = self.state.data.setdefault("update", {})
+        if enabled is not None:
+            u["enabled"] = bool(enabled)
+            self.log("new version check %s" % ("on" if enabled else "off"))
+        if dismiss:
+            u["dismissed"] = str(dismiss)[:20]
+        self.state.save()
+        return self.update_info()
+
+    def news_seen(self):
+        self.show_news = False
+        self.state.data["seen_release"] = RELEASE
+        self.state.save()
+
+    # ------------------------------------------------------------ risk mode
+    def accept_risk(self, word, key):
+        """The user lifts the locks of the keyboard on the cable, knowingly, until the panel stops or
+        another keyboard is plugged in. The word says how far: RISQUE / RISK (untested firmware or
+        keyboard), REMPLACER / REPLACE (also a write that replaces the keyboard's own artwork)."""
+        found = self.backend.keyboards()
+        if len(found) != 1:
+            raise g.RestoreError("risk: plug in exactly one keyboard")
+        kb = found[0]
+        if key != device_key(kb):
+            raise g.RestoreError("keyboard changed: read the warning again")
+        n = needs(kb)
+        wanted = [lvl for lvl in (n["all"], n["screen"]) if lvl]
+        if not wanted:
+            raise g.RestoreError("risk: nothing is locked on this keyboard")
+        w = str(word or "").strip().upper()
+        got = next((lvl for lvl, words in RISK_WORDS.items() if w in words), None)
+        if RANK[got] < min(RANK[lvl] for lvl in wanted):
+            raise g.RestoreError("risk: type the word shown in the warning")
+        self.risk = {"key": device_key(kb), "level": got}
+        self.log("RISK MODE: accepted by the user (%s) for %s %s:%s, firmware %s, family %s"
+                 % (got, kb["name"], "%04X" % kb.get("vid", g.VID), "%04X" % kb["pid"],
+                    fw_name(kb["version"]), kb_family(kb)))
+        return got
+
+    def clear_risk(self):
+        if self.risk:
+            self.log("RISK MODE: ended by the user, locks back")
+        self.risk = None
+
+    def _risk_level(self, info):
+        r = self.risk
+        return r["level"] if r and r["key"] == device_key(info) else None
+
+    def _device_allowed(self, info, job=None):
+        """Every command: an untested device needs the user's go-ahead first."""
+        need = needs(info)["all"]
+        if need:
+            if RANK[self._risk_level(info)] < RANK[need]:
+                if job:
+                    job.error = "risk_needed"
+                raise g.RestoreError("untested keyboard %04X:%04X: accept the risk first"
+                                     % (info.get("vid", g.VID), info["pid"]))
+            if job:
+                job.risk = job.risk or self._risk_level(info)
+        if job:
+            job.keyboard = dict(info)
+
+    def report_url(self, kb, job=None):
+        """A pre-filled GitHub issue: the user reads it, completes it and sends it himself."""
+        name = (kb.get("product") or kb.get("name") or "keyboard").strip()
+        fw = fw_name(kb.get("version") or 0)
+        ids = "%04X:%04X" % (kb.get("vid", g.VID), kb["pid"])
+        lines = ["**Keyboard:** %s" % name, "**USB:** %s" % ids, "**Firmware:** %s" % fw,
+                 "**Panel:** %s" % __version__, ""]
+        if job:
+            what = {"gif": "GIF", "home": "home picture", "boot": "boot animation", "theme": "theme",
+                    "repair": "repair"}.get(job.kind, job.kind)
+            lines += ["**Last write:** %s, %s%s" % (what, "done" if job.phase == "done" else "error " + str(job.error),
+                                                    " (risk mode)" if job.risk else ""), ""]
+        lines += ["What I tried (tick what works):", "- [ ] GIF", "- [ ] RGB effects", "- [ ] per-key colours",
+                  "- [ ] keys / Fn layer / macros", "- [ ] home picture", "- [ ] boot animation", "- [ ] theme",
+                  "- [ ] repair", "", "What I saw on the screen (a photo helps):", ""]
+        title = "Report: %s, firmware %s (%s)" % (name, fw, ids)
+        return REPO + "/issues/new?" + urllib.parse.urlencode({"title": title, "body": "\n".join(lines)})
 
     # ------------------------------------------------------------ files
     def add_file(self, kind, name, data, fill=False):
@@ -397,6 +602,7 @@ class Panel:
             if wait > 0:
                 time.sleep(wait)
             info = self.backend.select(self.log)
+            self._device_allowed(info)
             t = self.backend.open(info)
             try:
                 return fn(t)
@@ -784,17 +990,26 @@ class Panel:
     def _progress(self, job, done, total, elapsed):
         job.done, job.total = done, total
 
-    @staticmethod
-    def _screen_write_allowed(job, info):
-        """04 38 writes: a standard GK600 on a validated firmware only."""
-        if info.get("pid") in g.FRIEREN_PIDS:
-            job.error = "frieren"
-            raise g.RestoreError("Frieren Edition: this write would replace its Frieren artwork with "
-                                 "the standard GK600 one, for good")
-        if info["version"] not in VALIDATED:
+    def _screen_write_allowed(self, job, info):
+        """04 38 writes: a standard GK600 on a validated firmware, or a lock lifted by the user."""
+        self._device_allowed(info, job)
+        need, have, fam = needs(info)["screen"], self._risk_level(info), kb_family(info)
+        if need and RANK[have] < RANK[need]:
+            if fam == "frieren":
+                job.error = "frieren"
+                raise g.RestoreError("Frieren Edition: this write would replace its Frieren artwork with "
+                                     "the standard GK600 one, for good")
+            if need == "replace":
+                job.error = "foreign_art"
+                raise g.RestoreError("%s: this write would replace its own screen artwork with the "
+                                     "standard GK600 one, for good" % g.FOREIGN_ART.get(fam, fam))
             job.error = "not_validated"
             raise g.RestoreError("firmware %s has not been validated for this write"
                                  % fw_name(info["version"]))
+        if need:
+            job.risk = have
+            self.log("RISK MODE: %s on %s, firmware %s, accepted by the user (%s)"
+                     % (job.kind, info.get("name"), fw_name(info["version"]), have))
 
     def _run(self, job):
         self.log("job %s started: %s" % (job.id, job.kind))
@@ -807,6 +1022,7 @@ class Panel:
                 job.phase = "check"
                 with self.lock:
                     info = self.backend.select(self.log)
+                    self._device_allowed(info, job)
                     t = self.backend.open(info)
                     try:
                         job.phase, job.t0 = "write", time.time()
@@ -853,6 +1069,7 @@ class Panel:
     def _send_gif(self, job, stream):
         with self.lock:
             info = self.backend.select(self.log)
+            self._device_allowed(info, job)
             t = self.backend.open(info)
             try:
                 job.t0 = time.time()
@@ -1064,6 +1281,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                                                             bool(body.get("keep_home")))})
             if u.path == "/api/job/cancel":
                 return self._json(200, {"ok": panel.cancel_job()})
+            if u.path == "/api/risk":
+                return self._json(200, {"ok": True, "level": panel.accept_risk(body.get("word"), body.get("key"))})
+            if u.path == "/api/update":
+                return self._json(200, {"ok": True, "update": panel.update_setting(
+                    body.get("enabled") if "enabled" in body else None, body.get("dismiss"))})
+            if u.path == "/api/news/seen":
+                panel.news_seen()
+                return self._json(200, {"ok": True})
+            if u.path == "/api/risk/clear":
+                panel.clear_risk()
+                return self._json(200, {"ok": True})
             if u.path == "/api/config/read":
                 return self._json(200, dict(panel.config_read(body.get("parts") or []), ok=True))
             if u.path == "/api/config/write":
@@ -1159,6 +1387,7 @@ def main(argv=None):
     print("Garde cette fenêtre ouverte pendant que tu utilises le panneau. / "
           "Keep this window open while you use the panel.", flush=True)
     threading.Thread(target=watchdog, args=(server,), daemon=True).start()
+    threading.Thread(target=panel.check_update, daemon=True).start()     # never blocks the panel
     open_page(url)
     try:
         server.serve_forever(poll_interval=0.5)

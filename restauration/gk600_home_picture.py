@@ -12,7 +12,8 @@ How: 04 38 always writes from 0x000000, so the tool rewrites [0x000000, 0x180000
 (384 pages, about one minute) with the reference dump, your picture in place of the
 dragon. Menus and icons come from the dump, exactly as with `gk600_restore.py restore`.
 Your GIF and the boot animation are not touched. On a Frieren Edition (PID 54EB) this would
-replace its Frieren menus and icons with the GK600 ones: refused unless --replace-frieren-art.
+replace its Frieren menus and icons with the GK600 ones (same for a Womier SK80): refused unless
+--replace-screen-art.
 
 Picture: raw RGB565 little-endian, 160 x 65 (20 800 bytes), or a PNG / JPG when Pillow is
 installed. An exact 160 x 65 picture is used as it is; any other size has its plain margins
@@ -140,7 +141,8 @@ def main(argv=None):
     ap.add_argument("--preview", metavar="PNG", help="only save a picture of the result, send nothing")
     ap.add_argument("--write", action="store_true", help="really send (default: dry run)")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
-    ap.add_argument("--replace-frieren-art", action="store_true", help=g.FRIEREN_HELP)
+    ap.add_argument("--replace-screen-art", "--replace-frieren-art", dest="replace_frieren_art",
+                    action="store_true", help=g.FRIEREN_HELP)
     ap.add_argument("--ack-timeout", type=float, default=2.0)
     ap.add_argument("--log", default="gk600_restore.log")
     args = ap.parse_args(argv)

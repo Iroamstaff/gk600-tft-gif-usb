@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "terminal",
+ "name": {
+  "fr": "Terminal",
+  "en": "Terminal"
+ },
+ "description": {
+  "fr": "Écran à phosphore vert, cadres ASCII, autotest BIOS et pluie hexadécimale.",
+  "en": "Green phosphor CRT, ASCII frames, BIOS self-test and hexadecimal rain."
+ },
+ "atlas": {
+  "fr": "atlas_fr.png",
+  "en": "atlas_en.png"
+ },
+ "map": "map.json",
+ "home_picture": "home.png",
+ "gif": "screen.gif",
+ "boot": "boot.gif",
+ "preview": {
+  "fr": "preview_fr.png",
+  "en": "preview_en.png"
+ }
+}

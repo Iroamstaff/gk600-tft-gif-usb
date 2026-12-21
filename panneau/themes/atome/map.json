@@ -1,0 +1,823 @@
+{
+ "format": 1,
+ "home_picture": {
+  "addr": "0x17A1CE",
+  "w": 160,
+  "h": 65
+ },
+ "resources": [
+  {
+   "addr": "0x000000",
+   "w": 160,
+   "h": 96,
+   "y": 0,
+   "on": null,
+   "pos": null,
+   "what": "home_bg"
+  },
+  {
+   "addr": "0x007800",
+   "w": 25,
+   "h": 13,
+   "y": 96,
+   "on": "scene",
+   "pos": [
+    131,
+    10
+   ],
+   "what": "battery"
+  },
+  {
+   "addr": "0x007A8A",
+   "w": 25,
+   "h": 13,
+   "y": 109,
+   "on": "scene",
+   "pos": [
+    131,
+    10
+   ],
+   "what": "battery"
+  },
+  {
+   "addr": "0x007D14",
+   "w": 25,
+   "h": 13,
+   "y": 122,
+   "on": "scene",
+   "pos": [
+    131,
+    10
+   ],
+   "what": "battery"
+  },
+  {
+   "addr": "0x007F9E",
+   "w": 25,
+   "h": 13,
+   "y": 135,
+   "on": "scene",
+   "pos": [
+    131,
+    10
+   ],
+   "what": "battery"
+  },
+  {
+   "addr": "0x008228",
+   "w": 25,
+   "h": 13,
+   "y": 148,
+   "on": "scene",
+   "pos": [
+    131,
+    10
+   ],
+   "what": "battery"
+  },
+  {
+   "addr": "0x0084B2",
+   "w": 25,
+   "h": 13,
+   "y": 161,
+   "on": "scene",
+   "pos": [
+    131,
+    10
+   ],
+   "what": "battery"
+  },
+  {
+   "addr": "0x00F1CC",
+   "w": 25,
+   "h": 13,
+   "y": 174,
+   "on": "scene",
+   "pos": [
+    131,
+    10
+   ],
+   "what": "battery"
+  },
+  {
+   "addr": "0x00873C",
+   "w": 64,
+   "h": 20,
+   "y": 187,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00913C",
+   "w": 64,
+   "h": 20,
+   "y": 207,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x009B3C",
+   "w": 64,
+   "h": 20,
+   "y": 227,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00A53C",
+   "w": 64,
+   "h": 20,
+   "y": 247,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00AF3C",
+   "w": 64,
+   "h": 20,
+   "y": 267,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00B93C",
+   "w": 64,
+   "h": 20,
+   "y": 287,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00C33C",
+   "w": 64,
+   "h": 20,
+   "y": 307,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00CD3C",
+   "w": 64,
+   "h": 20,
+   "y": 327,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00D73C",
+   "w": 64,
+   "h": 20,
+   "y": 347,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00E13C",
+   "w": 64,
+   "h": 20,
+   "y": 367,
+   "on": "home_bg",
+   "pos": [
+    26,
+    71
+   ],
+   "what": "connection"
+  },
+  {
+   "addr": "0x00EB3C",
+   "w": 21,
+   "h": 20,
+   "y": 387,
+   "on": "home_bg",
+   "pos": [
+    113,
+    71
+   ],
+   "what": "indicator"
+  },
+  {
+   "addr": "0x00EE84",
+   "w": 21,
+   "h": 20,
+   "y": 407,
+   "on": "home_bg",
+   "pos": [
+    113,
+    71
+   ],
+   "what": "indicator"
+  },
+  {
+   "addr": "0x00F456",
+   "w": 21,
+   "h": 20,
+   "y": 427,
+   "on": "home_bg",
+   "pos": [
+    135,
+    71
+   ],
+   "what": "indicator"
+  },
+  {
+   "addr": "0x00F79E",
+   "w": 21,
+   "h": 20,
+   "y": 447,
+   "on": "home_bg",
+   "pos": [
+    135,
+    71
+   ],
+   "what": "indicator"
+  },
+  {
+   "addr": "0x00FAE6",
+   "w": 21,
+   "h": 20,
+   "y": 467,
+   "on": "home_bg",
+   "pos": [
+    4,
+    71
+   ],
+   "what": "indicator"
+  },
+  {
+   "addr": "0x00FE2E",
+   "w": 21,
+   "h": 20,
+   "y": 487,
+   "on": "home_bg",
+   "pos": [
+    4,
+    71
+   ],
+   "what": "indicator"
+  },
+  {
+   "addr": "0x010176",
+   "w": 21,
+   "h": 20,
+   "y": 507,
+   "on": "home_bg",
+   "pos": [
+    92,
+    71
+   ],
+   "what": "indicator"
+  },
+  {
+   "addr": "0x0104BE",
+   "w": 21,
+   "h": 20,
+   "y": 527,
+   "on": "home_bg",
+   "pos": [
+    92,
+    71
+   ],
+   "what": "indicator"
+  },
+  {
+   "addr": "0x010806",
+   "w": 160,
+   "h": 1,
+   "y": 547,
+   "on": null,
+   "pos": null,
+   "what": "bar"
+  },
+  {
+   "addr": "0x010946",
+   "w": 80,
+   "h": 1,
+   "y": 548,
+   "on": null,
+   "pos": null,
+   "what": "bar"
+  },
+  {
+   "addr": "0x0109E6",
+   "w": 160,
+   "h": 96,
+   "y": 549,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x0181E6",
+   "w": 160,
+   "h": 96,
+   "y": 645,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x01F9E6",
+   "w": 160,
+   "h": 96,
+   "y": 741,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x0271E6",
+   "w": 160,
+   "h": 96,
+   "y": 837,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x02E9E6",
+   "w": 160,
+   "h": 96,
+   "y": 933,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x0361E6",
+   "w": 160,
+   "h": 96,
+   "y": 1029,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x03D9E6",
+   "w": 160,
+   "h": 96,
+   "y": 1125,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x0451E6",
+   "w": 160,
+   "h": 96,
+   "y": 1221,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x04C9E6",
+   "w": 160,
+   "h": 96,
+   "y": 1317,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x0541E6",
+   "w": 160,
+   "h": 96,
+   "y": 1413,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x05B9E6",
+   "w": 160,
+   "h": 96,
+   "y": 1509,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x0631E6",
+   "w": 160,
+   "h": 96,
+   "y": 1605,
+   "on": null,
+   "pos": null,
+   "what": "gauge"
+  },
+  {
+   "addr": "0x06A9E6",
+   "w": 160,
+   "h": 96,
+   "y": 1701,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x0721E6",
+   "w": 160,
+   "h": 96,
+   "y": 1797,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x0799E6",
+   "w": 160,
+   "h": 96,
+   "y": 1893,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x0811E6",
+   "w": 160,
+   "h": 96,
+   "y": 1989,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x0889E6",
+   "w": 160,
+   "h": 96,
+   "y": 2085,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x0901E6",
+   "w": 160,
+   "h": 96,
+   "y": 2181,
+   "on": null,
+   "pos": null,
+   "what": "colours"
+  },
+  {
+   "addr": "0x0979E6",
+   "w": 160,
+   "h": 96,
+   "y": 2277,
+   "on": null,
+   "pos": null,
+   "what": "connect"
+  },
+  {
+   "addr": "0x09F1E6",
+   "w": 160,
+   "h": 59,
+   "y": 2373,
+   "on": null,
+   "pos": null,
+   "what": "pairing"
+  },
+  {
+   "addr": "0x0A3BA6",
+   "w": 160,
+   "h": 96,
+   "y": 2432,
+   "on": null,
+   "pos": null,
+   "what": "pairing"
+  },
+  {
+   "addr": "0x0AB3A6",
+   "w": 160,
+   "h": 59,
+   "y": 2528,
+   "on": null,
+   "pos": null,
+   "what": "pairing"
+  },
+  {
+   "addr": "0x0AFD66",
+   "w": 160,
+   "h": 59,
+   "y": 2587,
+   "on": null,
+   "pos": null,
+   "what": "pairing"
+  },
+  {
+   "addr": "0x0B4726",
+   "w": 160,
+   "h": 59,
+   "y": 2646,
+   "on": null,
+   "pos": null,
+   "what": "pairing"
+  },
+  {
+   "addr": "0x0B90E6",
+   "w": 160,
+   "h": 96,
+   "y": 2705,
+   "on": null,
+   "pos": null,
+   "what": "pairing"
+  },
+  {
+   "addr": "0x0C08E6",
+   "w": 160,
+   "h": 59,
+   "y": 2801,
+   "on": null,
+   "pos": null,
+   "what": "pairing"
+  },
+  {
+   "addr": "0x0C52A6",
+   "w": 160,
+   "h": 59,
+   "y": 2860,
+   "on": null,
+   "pos": null,
+   "what": "pairing"
+  },
+  {
+   "addr": "0x0C9C66",
+   "w": 160,
+   "h": 96,
+   "y": 2919,
+   "on": null,
+   "pos": null,
+   "what": "check"
+  },
+  {
+   "addr": "0x0D1466",
+   "w": 160,
+   "h": 96,
+   "y": 3015,
+   "on": null,
+   "pos": null,
+   "what": "check"
+  },
+  {
+   "addr": "0x0D8C66",
+   "w": 160,
+   "h": 96,
+   "y": 3111,
+   "on": null,
+   "pos": null,
+   "what": "config"
+  },
+  {
+   "addr": "0x0E0466",
+   "w": 160,
+   "h": 96,
+   "y": 3207,
+   "on": null,
+   "pos": null,
+   "what": "config"
+  },
+  {
+   "addr": "0x0E7C66",
+   "w": 160,
+   "h": 96,
+   "y": 3303,
+   "on": null,
+   "pos": null,
+   "what": "config"
+  },
+  {
+   "addr": "0x0EF466",
+   "w": 160,
+   "h": 96,
+   "y": 3399,
+   "on": null,
+   "pos": null,
+   "what": "config"
+  },
+  {
+   "addr": "0x0F6C66",
+   "w": 160,
+   "h": 96,
+   "y": 3495,
+   "on": null,
+   "pos": null,
+   "what": "system"
+  },
+  {
+   "addr": "0x0FE466",
+   "w": 160,
+   "h": 96,
+   "y": 3591,
+   "on": null,
+   "pos": null,
+   "what": "volume"
+  },
+  {
+   "addr": "0x105C66",
+   "w": 160,
+   "h": 96,
+   "y": 3687,
+   "on": null,
+   "pos": null,
+   "what": "language"
+  },
+  {
+   "addr": "0x10FBC6",
+   "w": 160,
+   "h": 96,
+   "y": 3783,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x1173C6",
+   "w": 160,
+   "h": 96,
+   "y": 3879,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x11EBC6",
+   "w": 160,
+   "h": 96,
+   "y": 3975,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x1263C6",
+   "w": 160,
+   "h": 96,
+   "y": 4071,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x12DBC6",
+   "w": 160,
+   "h": 96,
+   "y": 4167,
+   "on": null,
+   "pos": null,
+   "what": "effects"
+  },
+  {
+   "addr": "0x1353C6",
+   "w": 160,
+   "h": 96,
+   "y": 4263,
+   "on": null,
+   "pos": null,
+   "what": "colours"
+  },
+  {
+   "addr": "0x13CBC6",
+   "w": 160,
+   "h": 96,
+   "y": 4359,
+   "on": null,
+   "pos": null,
+   "what": "connect"
+  },
+  {
+   "addr": "0x1443C6",
+   "w": 160,
+   "h": 96,
+   "y": 4455,
+   "on": null,
+   "pos": null,
+   "what": "config"
+  },
+  {
+   "addr": "0x14BBC6",
+   "w": 160,
+   "h": 96,
+   "y": 4551,
+   "on": null,
+   "pos": null,
+   "what": "config"
+  },
+  {
+   "addr": "0x1533C6",
+   "w": 160,
+   "h": 96,
+   "y": 4647,
+   "on": null,
+   "pos": null,
+   "what": "config"
+  },
+  {
+   "addr": "0x15ABC6",
+   "w": 160,
+   "h": 96,
+   "y": 4743,
+   "on": null,
+   "pos": null,
+   "what": "config"
+  },
+  {
+   "addr": "0x1623C6",
+   "w": 160,
+   "h": 96,
+   "y": 4839,
+   "on": null,
+   "pos": null,
+   "what": "system"
+  },
+  {
+   "addr": "0x169BC6",
+   "w": 160,
+   "h": 96,
+   "y": 4935,
+   "on": null,
+   "pos": null,
+   "what": "volume"
+  },
+  {
+   "addr": "0x1713C6",
+   "w": 160,
+   "h": 96,
+   "y": 5031,
+   "on": null,
+   "pos": null,
+   "what": "language"
+  },
+  {
+   "addr": "0x178DA6",
+   "w": 39,
+   "h": 22,
+   "y": 5127,
+   "on": null,
+   "pos": null,
+   "what": "vol_key"
+  },
+  {
+   "addr": "0x17945A",
+   "w": 39,
+   "h": 22,
+   "y": 5149,
+   "on": null,
+   "pos": null,
+   "what": "vol_key"
+  },
+  {
+   "addr": "0x179B0E",
+   "w": 27,
+   "h": 16,
+   "y": 5171,
+   "on": null,
+   "pos": null,
+   "what": "vol_key"
+  },
+  {
+   "addr": "0x179E6E",
+   "w": 27,
+   "h": 16,
+   "y": 5187,
+   "on": null,
+   "pos": null,
+   "what": "vol_key"
+  }
+ ]
+}

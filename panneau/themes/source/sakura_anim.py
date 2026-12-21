@@ -65,23 +65,36 @@ class RiverScene:
         Rv.c.line_to(0, 49)
         Rv.c.close_path()
         Rv.fill(hexc("4a4246", 0.50))
-        # Subtle moon reflection column on the river
-        Rv.c.rectangle(20, 49, 16, 44)
-        Rv.c.set_source(Rv.lingrad(0, 49, 0, 93,
-                                  [(0, hexc("fff8ea", 0.36)), (1, hexc("fff8ea", 0.0))]))
-        Rv.c.fill()
-        # Foreground ink riverbank corners
-        Rv.c.move_to(0, 82)
-        Rv.c.curve_to(14, 84, 24, 90, 32, 96)
-        Rv.c.line_to(0, 96)
-        Rv.c.close_path()
-        Rv.fill(hexc("2c2629", 0.78))
-        Rv.c.move_to(160, 78)
-        Rv.c.curve_to(144, 82, 134, 89, 126, 96)
-        Rv.c.line_to(160, 96)
-        Rv.c.close_path()
-        Rv.fill(hexc("2c2629", 0.78))
         base.alpha_composite(Rv.img())
+
+        # Soft tapered moon reflection on the river (blurred edges, narrower towards bottom)
+        Mr = Layer(W, H)
+        Mr.poly([(19, 49), (37, 49), (31, 90), (25, 90)])
+        Mr.c.set_source(Mr.lingrad(0, 49, 0, 91,
+                                   [(0, hexc("fff9ec", 0.48)),
+                                    (0.55, hexc("fff8ea", 0.24)),
+                                    (1, hexc("fff8ea", 0.0))]))
+        Mr.c.fill()
+        mr_img = Mr.img().filter(ImageFilter.GaussianBlur(2.6))
+        # Keep the blur strictly on the water below the far riverbank
+        mr_a = mr_img.getchannel("A")
+        mr_a.paste(0, (0, 0, W, 48))
+        mr_img.putalpha(mr_a)
+        base.alpha_composite(mr_img)
+
+        # Foreground ink riverbank corners (drawn crisp above the reflection)
+        Fg = Layer(W, H)
+        Fg.c.move_to(0, 82)
+        Fg.c.curve_to(14, 84, 24, 90, 32, 96)
+        Fg.c.line_to(0, 96)
+        Fg.c.close_path()
+        Fg.fill(hexc("2c2629", 0.78))
+        Fg.c.move_to(160, 78)
+        Fg.c.curve_to(144, 82, 134, 89, 126, 96)
+        Fg.c.line_to(160, 96)
+        Fg.c.close_path()
+        Fg.fill(hexc("2c2629", 0.78))
+        base.alpha_composite(Fg.img())
         self.backdrop = base
 
         rnd = random.Random(seed + 1)

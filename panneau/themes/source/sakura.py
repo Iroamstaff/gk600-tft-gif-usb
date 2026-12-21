@@ -548,7 +548,9 @@ def effects(page, titled=True, labels=None, bg=None, lang="fr"):
             T.text_label(labels[n], x + w / 2, cy, 8.0, CRIMSON, FONT)
         else:
             acc = EFFECT_ACCENTS[n % len(EFFECT_ACCENTS)]
-            _blossom(L, x + 9.5, cy, 3.4, n * 0.4, SAKURA if acc != SAKURA else SAKURA_HI, acc)
+            petal_col = CRIMSON if acc == SAKURA else SAKURA
+            center_col = GOLD if petal_col == CRIMSON else acc
+            _blossom(L, x + 9.5, cy, 3.4, n * 0.4, petal_col, center_col)
             T.text_label(labels[n], x + 38, cy, 8.0, SUMI, FONT)
     _dots(T, 5, page, LY.DOTS_Y)
     return over(over(base, L.img()), T.img())

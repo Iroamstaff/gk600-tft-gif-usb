@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "atome",
+ "name": {
+  "fr": "Atome",
+  "en": "Atomic"
+ },
+ "description": {
+  "fr": "Tube cathodique rétro années 50 monochrome vert : atome, cadrans et radar.",
+  "en": "1950s monochrome green phosphor CRT: atom orbits, needle dials and radar."
+ },
+ "atlas": {
+  "fr": "atlas_fr.png",
+  "en": "atlas_en.png"
+ },
+ "map": "map.json",
+ "home_picture": "home.png",
+ "gif": "screen.gif",
+ "boot": "boot.gif",
+ "preview": {
+  "fr": "preview_fr.png",
+  "en": "preview_en.png"
+ }
+}

@@ -2,6 +2,21 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 21 December 2026 · 21 décembre 2026 (v1.1.1)
+
+- **New screen theme: Atomic.** A 1950s monochrome green CRT: riveted plates, an atom above a
+  horizon, needle dials for the gauges; at boot the tube warms up, an atom draws itself and the
+  GK600 plate lights up; a radar sweep as GIF. Written with Gemini, then reviewed and checked like
+  the others (one fix: the volume title now sits on its own band). *Nouveau thème d'écran : Atome.
+  Tube cathodique vert monochrome années 50 : plaques rivetées, atome au-dessus d'un horizon,
+  cadrans à aiguille pour les jauges ; au démarrage le tube chauffe, un atome se dessine et la
+  plaque GK600 s'allume ; balayage radar en GIF. Écrit avec Gemini, puis relu et vérifié comme les
+  autres (une correction : le titre du volume a sa propre bande).*
+- **Sakura touched up.** The moon's reflection on the river is a soft tapering glow instead of a
+  rectangle; the blossoms on the effect buttons are visible on every button. *Sakura retouché : le
+  reflet de la lune sur la rivière est un halo doux qui s'affine au lieu d'un rectangle ; les fleurs
+  des boutons d'effets se voient sur chaque bouton.*
+
 ## 20 December 2026 · 20 décembre 2026
 
 - **New versions and what's new.** Once a day the [panel](panneau/) asks GitHub for the number of

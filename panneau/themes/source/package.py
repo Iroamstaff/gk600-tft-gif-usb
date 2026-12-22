@@ -24,6 +24,15 @@ REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 OUT = os.path.join(HERE, "out")
 
 META = {
+    "studio": {
+        "name": {"fr": "Studio", "en": "Studio"},
+        "description": {
+            "fr": "Design industriel mat : carbone, blanc pur, orange signal et onde audio.",
+            "en": "Matte industrial design: carbon, crisp white, signal orange and sound wave.",
+        },
+        "gif": os.path.join(OUT, "studio_screen.gif"),
+        "boot": os.path.join(OUT, "studio_boot.gif"),
+    },
     "atome": {
         "name": {"fr": "Atome", "en": "Atomic"},
         "description": {
@@ -140,5 +149,5 @@ if __name__ == "__main__":
     if "--dest" in args:                             # another folder than panneau/themes
         k = args.index("--dest")
         root, args = args[k + 1], args[:k] + args[k + 2:]
-    for s in args or ("neon", "grimoire", "terminal", "sakura", "atome"):
+    for s in args or ("neon", "grimoire", "terminal", "sakura", "atome", "studio"):
         main(s, root)

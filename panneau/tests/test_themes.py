@@ -120,7 +120,7 @@ t_start = time.time()
 
 # ---------------------------------------------------------------- U1 theme files and the composed image
 themes = th.list_themes()
-IDS = ["atome", "grimoire", "neon", "sakura", "terminal"]
+IDS = ["atome", "grimoire", "neon", "sakura", "studio", "terminal"]
 check("U1 every theme found (%s), each with both menu languages, home picture, GIF, boot "
       "animation and preview" % ", ".join(IDS), [t.id for t in themes] == IDS
       and all(t.has(k) for t in themes for k in ("home_picture", "gif", "boot", "preview"))

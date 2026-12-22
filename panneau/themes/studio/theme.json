@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "studio",
+ "name": {
+  "fr": "Studio",
+  "en": "Studio"
+ },
+ "description": {
+  "fr": "Design industriel mat : carbone, blanc pur, orange signal et onde audio.",
+  "en": "Matte industrial design: carbon, crisp white, signal orange and sound wave."
+ },
+ "atlas": {
+  "fr": "atlas_fr.png",
+  "en": "atlas_en.png"
+ },
+ "map": "map.json",
+ "home_picture": "home.png",
+ "gif": "screen.gif",
+ "boot": "boot.gif",
+ "preview": {
+  "fr": "preview_fr.png",
+  "en": "preview_en.png"
+ }
+}

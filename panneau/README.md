@@ -25,13 +25,13 @@ macros, settings, profiles).
   restent intacts (photos et vidéo de la page principale). **Home picture, boot animation**: sent
   from the panel to the same V1.20 on 23 November (384 and 784 pages, each one acknowledged by the
   keyboard); they show and the menus stay intact (photos and video on the main page).
-- **Thèmes de l'écran** (Néon, Grimoire, Terminal, Sakura, Atome) : **nouveaux** ; Terminal, Sakura et Atome
+- **Thèmes de l'écran** (Néon, Grimoire, Terminal, Sakura, Atome, Studio) : **nouveaux** ; Terminal, Sakura, Atome et Studio
   pas encore essayés sur un vrai clavier. Premier essai sur un vrai GK600 en V1.20
   (Néon) : le thème s'écrit et s'affiche, mais les menus n'avaient pas de titre et la barre de
   sélection tombait à côté des éléments ; corrigé (les places de la barre sont relevées dans le code
   du firmware), nouvel essai à faire. Ils écrivent les mêmes zones que l'image d'accueil et
   l'animation de démarrage, avec la même commande. **Screen themes** (Neon, Grimoire, Terminal,
-  Sakura, Atomic): **new**; Terminal, Sakura and Atomic not tried on a real keyboard yet.
+  Sakura, Atomic, Studio): **new**; Terminal, Sakura, Atomic and Studio not tried on a real keyboard yet.
   First try on a real GK600 running V1.20 (Neon): the theme is written and shows, but the menus had
   no title and the selection bar fell beside the items; fixed (the bar's places are read from the
   firmware's code), to be tried again. They write the same areas as the home picture and the boot
@@ -332,7 +332,7 @@ python -I tests/ui_test_update.py shots/
 | `gk600_config.py` | keys, Fn layer, per-key colours, macros, settings: write, check, read back |
 | `gk600_layout.py` | the keyboard picture (AZERTY ISO, QWERTY ANSI) and what a key can do |
 | `gk600_theme.py` | screen themes: load and check a theme, compose what 04 38 writes, home-screen preview |
-| `themes/` | the themes (Néon, Grimoire, Terminal, Sakura, Atome) and their format |
+| `themes/` | the themes (Néon, Grimoire, Terminal, Sakura, Atome, Studio) and their format |
 | `web/index.html` | the panel's page (French and English) |
 | `tests/` | emulated-keyboard tests, browser tests, their logs |
 | `THIRD_PARTY_NOTICES.md` | licence of the code this panel builds on |

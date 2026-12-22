@@ -71,12 +71,12 @@ import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 import gk600_theme as th  # noqa: E402
 
-__version__ = "0.6.1-experimental"
+__version__ = "0.6.2-experimental"
 
 PORT = 47600
 VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: confirmed on a MARS edition
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
-RELEASE = "v1.1.1"                                 # the GitHub release this panel ships in
+RELEASE = "v1.1.2"                                 # the GitHub release this panel ships in
 RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releases/latest"
 UPDATE_EVERY_S = 24 * 3600
 RISK_WORDS = {"risk": ("RISQUE", "RISK"), "replace": ("REMPLACER", "REPLACE")}

@@ -2,6 +2,18 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 22 December 2026 · 22 décembre 2026 (v1.1.2)
+
+- **New screen theme: Studio.** Matte industrial design: carbon surfaces, crisp white, signal
+  orange; LED keycaps for the status icons, a precision fader for the gauges; at boot a dot grid
+  wakes up, a frame opens and GK600 slides into place; a sound wave and spectrum as GIF. Written
+  with Gemini, then reviewed and checked like the others (one fix: the volume title now sits on its
+  own band). *Nouveau thème d'écran : Studio. Design industriel mat : surfaces carbone, blanc pur,
+  orange signal ; touches à voyant pour les icônes d'état, fader de précision pour les jauges ; au
+  démarrage une grille de points s'allume, un cadre s'ouvre et GK600 glisse en place ; onde et
+  spectre audio en GIF. Écrit avec Gemini, puis relu et vérifié comme les autres (une correction :
+  le titre du volume a sa propre bande).*
+
 ## 21 December 2026 · 21 décembre 2026 (v1.1.1)
 
 - **New screen theme: Atomic.** A 1950s monochrome green CRT: riveted plates, an atom above a

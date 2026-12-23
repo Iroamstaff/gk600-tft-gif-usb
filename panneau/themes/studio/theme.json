@@ -17,6 +17,10 @@
  "home_picture": "home.png",
  "gif": "screen.gif",
  "boot": "boot.gif",
+ "clock": {
+  "fr": "clock_fr.dat",
+  "en": "clock_en.dat"
+ },
  "preview": {
   "fr": "preview_fr.png",
   "en": "preview_en.png"

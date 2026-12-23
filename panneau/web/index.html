@@ -102,6 +102,11 @@
   .tcard .thumb img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
   .tcard .tname { font-weight: 600; margin-top: 4px; }
   .tcard .tdesc { color: var(--muted); font-size: 13px; }
+  .clockopts { display: grid; gap: 8px; margin: 0 0 12px 28px; }
+  .clockopts label { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
+  .clockpics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 480px; margin-top: 14px; }
+  .clockpics .note { margin-top: 6px; }
+  #clock-card { max-width: 480px; margin-top: 14px; }
   .about p { max-width: 820px; }
   .about a { color: #7fb2ff; }
   pre.log { background: #0b0c0f; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 300px; overflow: auto;
@@ -268,13 +273,28 @@
           <label class="check"><input type="checkbox" id="theme-boot" checked><span data-t="theme_boot"></span></label>
           <label class="check"><input type="checkbox" id="theme-gif" checked><span data-t="theme_gif"></span></label>
           <label class="check hidden" id="theme-keep-row"><input type="checkbox" id="theme-keep"><span id="theme-keep-text"></span></label>
+          <div class="hidden" id="clock-row">
+            <label class="check"><input type="checkbox" id="theme-clock" checked><span data-t="theme_clock"></span></label>
+            <div class="clockopts" id="clock-opts">
+              <label><span data-t="clock_idle"></span><select id="clock-idle"></select></label>
+              <label><span data-t="clock_off"></span><select id="clock-off"></select></label>
+              <label><span data-t="clock_night"></span><select id="clock-night"></select></label>
+            </div>
+          </div>
           <dl class="facts" id="theme-facts"></dl>
           <div class="actions"><button class="btn" id="theme-go" disabled data-t="theme_go"></button></div>
           <div class="why" id="theme-why"></div>
           <p class="note" data-t="theme_note"></p>
         </div>
         <div><div class="screen" id="theme-screen"><div class="empty" data-t="theme_empty"></div></div>
-          <p class="note" data-t="theme_screen_note"></p></div>
+          <p class="note" data-t="theme_screen_note"></p>
+          <div class="clockpics hidden" id="clock-pics"><div><div class="screen" id="clock-day"></div><p class="note" data-t="clock_day"></p></div>
+            <div><div class="screen" id="clock-dark"></div><p class="note" data-t="clock_dark"></p></div></div>
+          <div class="card hidden" id="clock-card">
+            <h2 data-t="clock_title"></h2><p class="note" id="clock-state"></p>
+            <div class="actions"><button class="btn ghost" data-ck="day" data-t="clock_show_day"></button><button class="btn ghost" data-ck="night" data-t="clock_show_night"></button><button class="btn ghost" data-ck="hide" data-t="clock_hide"></button><button class="btn ghost" data-ck="sync" data-t="clock_sync"></button></div>
+            <div class="why" id="clock-why"></div>
+          </div></div>
       </div>
     </section>
 
@@ -617,6 +637,15 @@ const T = {
     theme_pick: "Choisis un thème", theme_menus: "Langue des menus",
     theme_boot: "Animation de démarrage du thème", theme_gif: "GIF du thème (à la place du tien)",
     theme_keep: "Garder mon image d'accueil ({name}) à la place de celle du thème",
+    ban_clockfw: "Firmware horloge (V1.17 modifié) : l'écriture de l'écran n'a pas encore été essayée sur un vrai clavier avec cette version. Pour appliquer un thème et son horloge, passe outre, à tes risques.",
+    theme_clock: "Horloge de veille du thème", clock_title: "Horloge de veille",
+    clock_idle: "S'affiche sans frappe après", clock_off: "Écran éteint (USB) après", clock_night: "Version sombre",
+    clock_never: "Jamais", clock_hours: "{a} h → {b} h", clock_day: "L'horloge, le jour", clock_dark: "La nuit",
+    clock_show_day: "Voir le jour", clock_show_night: "Voir la nuit", clock_hide: "Revenir", clock_sync: "Mettre à l'heure",
+    clock_at: "Heure du clavier : {time} (mise à l'heure du PC à l'ouverture du panneau). En sans-fil, l'horloge vient 15 s avant la veille du clavier. N'importe quelle touche la fait partir.",
+    clock_unset: "Le clavier n'a pas encore l'heure.", clock_none: "Aucune horloge sur le clavier : applique un thème avec sa case « Horloge de veille ».",
+    done_theme_clock: " L'horloge viendra dès que tu laisseras le clavier au repos.",
+    e_clock: "Le clavier a refusé : aucune horloge écrite, menu ouvert ou écran éteint. Appuie sur une touche et réessaie.",
     theme_go: "Appliquer le thème", theme_on_kb: "sur le clavier",
     theme_empty: "Choisis un thème pour voir ton écran d'accueil",
     theme_screen_note: "Ton écran d'accueil, tel que le clavier le dessinera.",
@@ -822,6 +851,15 @@ const T = {
     theme_pick: "Choose a theme", theme_menus: "Menu language",
     theme_boot: "The theme's boot animation", theme_gif: "The theme's GIF (instead of yours)",
     theme_keep: "Keep my home picture ({name}) instead of the theme's",
+    ban_clockfw: "Clock firmware (modified V1.17): writing the screen has not been tried on a real keyboard with this version yet. To apply a theme and its clock, override the lock at your own risk.",
+    theme_clock: "The theme's standby clock", clock_title: "Standby clock",
+    clock_idle: "Shows with no key pressed for", clock_off: "Screen off (USB) after", clock_night: "Dark version",
+    clock_never: "Never", clock_hours: "{a}:00 → {b}:00", clock_day: "The clock by day", clock_dark: "By night",
+    clock_show_day: "Show day", clock_show_night: "Show night", clock_hide: "Back", clock_sync: "Set the time",
+    clock_at: "Keyboard time: {time} (set from this PC when the panel opens). In wireless mode the clock comes 15 s before the keyboard sleeps. Any key sends it away.",
+    clock_unset: "The keyboard does not have the time yet.", clock_none: "No clock on the keyboard: apply a theme with its \"standby clock\" box ticked.",
+    done_theme_clock: " The clock will come as soon as you leave the keyboard alone.",
+    e_clock: "The keyboard refused: no clock written, a menu is open or the screen is off. Press a key and try again.",
     theme_go: "Apply the theme", theme_on_kb: "on the keyboard",
     theme_empty: "Choose a theme to see your home screen",
     theme_screen_note: "Your home screen, as the keyboard will draw it.",
@@ -1003,7 +1041,7 @@ function render() {
     else if (kb.family === "unknown") { banner = t("ban_unknown", { ids }); acts = ["unlock"]; }
     else if (kb.family === "frieren") { banner = t("ban_frieren") + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
     else if (kb.family === "sk80") { banner = t("ban_sk80") + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
-    else if (!kb.validated) { banner = t("ban_unvalidated", { fw: kb.firmware }) + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
+    else if (!kb.validated) { banner = kb.clock ? t("ban_clockfw") : t("ban_unvalidated", { fw: kb.firmware }) + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
   }
   ban.classList.toggle("hidden", !banner);
   if (banner) renderBanner(ban, banner, level, acts);
@@ -1049,6 +1087,7 @@ function render() {
   $("#theme-keep-row").classList.toggle("hidden", !home.active);
   if (home.active) $("#theme-keep-text").textContent = t("theme_keep", { name: home.name || "" });
   renderThemes(false);
+  renderClock(busy);
   renderKbButtons();
   renderUpdate();
 }
@@ -1341,7 +1380,8 @@ async function prepareTheme() {
   screen.innerHTML = `<div class="empty"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${t("preparing")}</div>`;
   TH.prepared = themeLang();
   const body = { id: TH.sel, lang: themeLang(), boot: $("#theme-boot").checked, gif: $("#theme-gif").checked,
-                 keep_home: !$("#theme-keep-row").classList.contains("hidden") && $("#theme-keep").checked };
+                 keep_home: !$("#theme-keep-row").classList.contains("hidden") && $("#theme-keep").checked,
+                 clock: clockWanted() };
   let res = null, blob = null, err = null;
   try {
     res = await api("/api/theme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -1355,10 +1395,60 @@ async function prepareTheme() {
   } else {
     if (files.theme && files.theme.url) URL.revokeObjectURL(files.theme.url);
     const url = URL.createObjectURL(blob);
-    files.theme = { id: res.id, info: res.info, url };
+    files.theme = { id: res.id, info: res.info, url, clock: res.clock };
+    for (const [id, view] of res.clock ? [["#clock-day", "clock_day"], ["#clock-dark", "clock_night"]] : []) {
+      api(res.preview + "?view=" + view).then((b) => { const i = document.createElement("img"); i.alt = ""; i.src = URL.createObjectURL(b);
+        i.onload = () => URL.revokeObjectURL(i.src); $(id).innerHTML = ""; $(id).append(i); }).catch(() => {});
+    }
     screen.innerHTML = ""; const img = document.createElement("img"); img.src = url; img.alt = ""; screen.append(img);
   }
   renderFacts(); render();
+}
+
+/* ------------------------------------------------------------------ standby clock (clock firmware only) */
+const CK = { sig: "", idle: 60, off: 1800, night: "22-7", had: false };
+function clockHere() { return !!(status && status.keyboard && status.keyboard.clock); }
+function clockWanted() {
+  if (!clockHere() || !$("#theme-clock").checked) return null;
+  const [on, off] = CK.night.split("-").map(Number);
+  return { idle_s: CK.idle, off_s: CK.off, night_on: on, night_off: off };
+}
+function fillClock() {
+  const min = (n) => n + " min", put = (id, list, v) => {
+    const el = $(id); el.innerHTML = "";
+    for (const [val, text] of list) { const o = document.createElement("option"); o.value = val; o.textContent = text; el.append(o); }
+    el.value = String(v);
+  };
+  put("#clock-idle", [[30, t("sec", { n: 30 })], [60, min(1)], [120, min(2)], [300, min(5)], [600, min(10)]], CK.idle);
+  put("#clock-off", [[900, min(15)], [1800, min(30)], [3600, min(60)], [7200, min(120)], [0, t("clock_never")]], CK.off);
+  put("#clock-night", ["21-7", "22-7", "23-7", "0-7", "0-0"].map((v) =>
+    [v, v === "0-0" ? t("clock_never") : t("clock_hours", { a: v.split("-")[0], b: v.split("-")[1] })]), CK.night);
+}
+function renderClock(busy) {
+  const here = clockHere(), c = here ? status.keyboard.clock : null;
+  if (here && !CK.had) {                                   // the choices already on the keyboard
+    CK.had = true;
+    if (c.resource) { CK.idle = c.idle_s; CK.off = c.off_s; CK.night = c.night_on + "-" + c.night_off; }
+    CK.sig = "";
+    if (TH.sel) prepareTheme();
+  }
+  if (CK.sig !== lang) { CK.sig = lang; fillClock(); }
+  const cur = (status.themes || []).find((x) => x.id === TH.sel);
+  $("#clock-row").classList.toggle("hidden", !here || !(cur && cur.clock));
+  $("#clock-opts").classList.toggle("hidden", !$("#theme-clock").checked);
+  $("#clock-card").classList.toggle("hidden", !here);
+  $("#clock-pics").classList.toggle("hidden", !(files.theme && files.theme.clock));
+  if (!here) return;
+  $("#clock-state").textContent = !c.resource ? t("clock_none") : c.time ? t("clock_at", { time: c.time.slice(0, 5) }) : t("clock_unset");
+  $$("#clock-card [data-ck]").forEach((b) => { b.disabled = busy || (b.dataset.ck !== "sync" && !c.resource); });
+}
+async function clockAction(action) {
+  $("#clock-why").textContent = "";
+  try {
+    const r = await api("/api/clock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+    if (status && status.keyboard) status.keyboard.clock = r.clock;
+  } catch (e) { $("#clock-why").textContent = t("e_" + (e.key || "failed")); }
+  render();
 }
 
 /* ------------------------------------------------------------------ jobs */
@@ -1413,7 +1503,7 @@ function showJob(job) {
   const res = $("#job-result"), det = $("#job-details");
   if (job.phase === "done") {
     res.className = "result ok"; res.textContent = t("done_" + job.kind, { name: job.name || "" });
-    if (job.kind === "theme") res.textContent += (job.boot ? t("done_theme_boot") : "") + (job.gif ? t("done_theme_gif") : "");
+    if (job.kind === "theme") res.textContent += (job.boot ? t("done_theme_boot") : "") + (job.gif ? t("done_theme_gif") : "") + (job.clock ? t("done_theme_clock") : "");
   }
   else if (job.phase === "error") { res.className = "result bad"; res.textContent = t("e_" + (job.error || "failed")) + (job.gif_sent ? " " + t("gif_was_sent") : ""); }
   else if (job.phase === "cancelled") { res.className = "result bad"; res.textContent = t(job.gif_sent ? "cancelled_gif" : "cancelled"); }
@@ -2168,7 +2258,10 @@ $("#boot-go").addEventListener("click", () => startJob("boot"));
 $("#repair-go").addEventListener("click", () => startJob("repair"));
 $("#theme-go").addEventListener("click", () => startJob("theme"));
 $$("#theme-lang button").forEach((b) => b.addEventListener("click", () => { TH.lang = b.dataset.tl; renderThemes(false); prepareTheme(); }));
-["#theme-boot", "#theme-gif", "#theme-keep"].forEach((id) => $(id).addEventListener("change", prepareTheme));
+for (const [id, key, num] of [["#clock-idle", "idle", 1], ["#clock-off", "off", 1], ["#clock-night", "night", 0]])
+  $(id).addEventListener("change", (e) => { CK[key] = num ? Number(e.target.value) : e.target.value; prepareTheme(); });
+$$("#clock-card [data-ck]").forEach((b) => b.addEventListener("click", () => clockAction(b.dataset.ck)));
+["#theme-boot", "#theme-gif", "#theme-keep", "#theme-clock"].forEach((id) => $(id).addEventListener("change", prepareTheme));
 $("#job-cancel").addEventListener("click", () => api("/api/job/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {}));
 $("#job-close").addEventListener("click", () => { $("#overlay").classList.add("hidden"); jobShownId = null; });
 $("#risk-cancel").addEventListener("click", closeRisk);

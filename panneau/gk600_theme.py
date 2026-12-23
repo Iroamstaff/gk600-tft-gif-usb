@@ -9,6 +9,8 @@ A theme is a folder in themes/ (see themes/README.md):
   atlas_en.png    the same, in English
   home.png        home picture, 160 x 65
   screen.gif      screen GIF (sent with 04 72, like the GIF tab)
+  clock_fr.dat    standby clock (gk600_clock.py), French; clock_en.dat in English. Only drawn by the
+                  clock firmware; optional
   boot.gif        boot animation (written after the menus, like the boot animation tab)
   preview.png     what the gallery shows
 
@@ -20,6 +22,8 @@ background. That is also why the battery is redrawn whenever the home picture ch
 """
 import json
 import os
+
+import gk600_clock as gc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 THEMES_DIR = os.path.join(HERE, "themes")
@@ -128,7 +132,16 @@ class Theme:
 
     def info(self):
         return {"id": self.id, "name": self.meta.get("name"), "description": self.meta.get("description"),
-                "gif": self.has("gif"), "boot": self.has("boot"), "home": self.has("home_picture")}
+                "gif": self.has("gif"), "boot": self.has("boot"), "home": self.has("home_picture"),
+                "clock": self.has("clock")}
+
+    def clock(self, lang, **options):
+        """The theme's standby clock with these delays and night hours, checked."""
+        try:
+            with open(self.file("clock", lang), "rb") as f:
+                return gc.with_options(f.read(), **options)
+        except (OSError, KeyError, ValueError) as e:
+            raise ThemeError("theme %s: clock (%s)" % (self.id, e))
 
     def home_picture(self):
         Image = _pil()
@@ -160,9 +173,9 @@ def find(theme_id, folder=THEMES_DIR):
     raise ThemeError("unknown theme")
 
 
-def compose(reference, theme, lang, picture=None):
+def compose(reference, theme, lang, picture=None, clock=None):
     """[0, 0x1A0000): the reference, the theme's screens and icons, then the home picture
-    (raw RGB565 160 x 65; None = the theme's own picture)."""
+    (raw RGB565 160 x 65; None = the theme's own picture) and the standby clock, if any."""
     Image = _pil()
     if len(reference) < MENUS_END:
         raise ThemeError("reference image too short")
@@ -190,6 +203,10 @@ def compose(reference, theme, lang, picture=None):
         raw = rgb565le(tile)
         buf[r["addr"]:r["addr"] + len(raw)] = raw
     buf[HOME_ADDR:HOME_ADDR + HOME_SIZE] = picture
+    if clock:
+        if gc.BASE < AREA_END or len(clock) > gc.ROOM or gc.BASE + gc.ROOM > MENUS_END:
+            raise ThemeError("clock outside its area")
+        buf[gc.BASE:gc.BASE + len(clock)] = clock
     return bytes(buf)
 
 

@@ -99,6 +99,29 @@ def unbaked(st, lang):
     return out
 
 
+def write_clocks(style, dest):
+    """<style>_clock.py -> clock_fr.dat / clock_en.dat (gk600_clock.py). A style without one has no clock."""
+    if not os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), style + "_clock.py")):
+        return {}
+    sys.path.insert(0, os.path.join(REPO, "panneau"))
+    import clock_check as cc
+    import gk600_clock as gc
+    k = cc.Clock(style)
+    if k.errors:
+        raise SystemExit("%s clock: %s" % (style, k.errors))
+    for lang in ("fr", "en"):
+        art = {}
+        for m in cc.MODES:
+            w = k.word[m, lang]
+            art[m] = {"bg": k.bg[m], "digits": [k.glyph[m][c] for c in "0123456789-"],
+                      "colon": [k.colon[m][True], k.colon[m][False]], "bar": [k.sec[m][False], k.sec[m][True]],
+                      "words": [w[x] for x in cc.DAYS[lang] + cc.NUMBERS[lang] + cc.MONTHS[lang]] + [k.msg[m, lang]],
+                      "orn": k.orn.get(m) or []}
+        with open(os.path.join(dest, "clock_%s.dat" % lang), "wb") as f:
+            f.write(gc.pack(k.c, art, lang))
+    return {"clock": {"fr": "clock_fr.dat", "en": "clock_en.dat"}}
+
+
 def main(style, root=None):
     st = importlib.import_module(style)
     dest = os.path.join(root or os.path.join(REPO, "panneau", "themes"), style)
@@ -134,9 +157,10 @@ def main(style, root=None):
         for k, im in enumerate((home, eff, gauge)):
             prev.paste(im, (k * 164, 0))
         prev.save(os.path.join(dest, "preview_%s.png" % lang))
+    clock = write_clocks(style, dest)
     theme = {"format": 1, "id": style, "name": meta["name"], "description": meta["description"],
              "atlas": {"fr": "atlas_fr.png", "en": "atlas_en.png"}, "map": "map.json",
-             "home_picture": "home.png", "gif": "screen.gif", "boot": "boot.gif",
+             "home_picture": "home.png", "gif": "screen.gif", "boot": "boot.gif", **clock,
              "preview": {"fr": "preview_fr.png", "en": "preview_en.png"}}
     with open(os.path.join(dest, "theme.json"), "w", encoding="utf-8") as f:
         json.dump(theme, f, indent=1, ensure_ascii=False)

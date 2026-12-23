@@ -19,6 +19,8 @@ What it uses:
   boot animation ../restauration/gk600_boot_animation.py  04 38, [0, end of the animation)
   themes         gk600_theme.py + themes/                 04 72 for the GIF, then 04 38 for icons, menus,
                                                           home picture and boot animation in one write
+  standby clock  gk600_clock.py                           part of a theme, in the same 04 38 write; only shown when
+                                                          the keyboard runs the clock firmware (04 CB answers)
   repair         ../restauration/gk600_restore.py         04 38, [0, 0x3C0000) from the dump
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
@@ -41,7 +43,9 @@ or by hand:  python gk600_panel.py   (Python 3.8+, pip install hidapi pillow, th
 ../restauration).
 """
 
+import datetime
 import http.server
+import io
 import json
 import os
 import secrets
@@ -70,8 +74,9 @@ import gk600_lighting as light  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 import gk600_theme as th  # noqa: E402
+import gk600_clock as gc  # noqa: E402
 
-__version__ = "0.6.3-experimental"
+__version__ = "0.7.0-phase2"
 
 PORT = 47600
 VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: confirmed on a MARS edition
@@ -79,6 +84,8 @@ REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
 RELEASE = "v1.1.3"                                 # the GitHub release this panel ships in
 RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releases/latest"
 UPDATE_EVERY_S = 24 * 3600
+CLOCK_FW = 0x0117                                  # the clock firmware is a modified V1.17: only then is 04 CB sent
+CLOCK_CHECK_S = 3600                               # the keyboard's time is compared with the PC's that often
 RISK_WORDS = {"risk": ("RISQUE", "RISK"), "replace": ("REMPLACER", "REPLACE")}
 RANK = {None: 0, "risk": 1, "replace": 2}
 PAGES_PER_S = 7.0                                  # measured on a real keyboard
@@ -136,8 +143,24 @@ def needs(kb):
     return {"all": "risk" if fam == "unknown" else None, "screen": screen}
 
 
+def clock_options(c):
+    """Clock settings from the page or the state file -> gk600_clock options, or None (no clock)."""
+    if not c:
+        return None
+    if not isinstance(c, dict):
+        raise ValueError("invalid clock settings")
+    try:
+        o = {k: int(c.get(k, gc.DEFAULTS[k])) for k in ("idle_s", "off_s", "night_on", "night_off")}
+    except (TypeError, ValueError):
+        raise ValueError("invalid clock settings")
+    gc.check_options(dict(gc.DEFAULTS, **o))
+    return o
+
+
 def error_key(e):
     m = str(e)
+    if m.startswith("clock:"):
+        return "clock"
     if m.startswith("risk:"):
         return "risk_word"
     if m.startswith("keyboard changed"):
@@ -299,7 +322,8 @@ class Job:
                 "eta": round(eta) if eta is not None else None, "error": self.error,
                 "detail": self.detail, "name": self.item.get("name") if self.item else None,
                 "gif": bool(self.kind == "theme" and self.item.get("stream")), "gif_sent": self.gif_sent,
-                "boot": bool(self.kind == "theme" and self.item.get("boot")), "risk": self.risk}
+                "boot": bool(self.kind == "theme" and self.item.get("boot")),
+                "clock": bool(self.kind == "theme" and self.item.get("clock")), "risk": self.risk}
 
 
 class Panel:
@@ -331,6 +355,7 @@ class Panel:
             self.state.data["seen_release"] = RELEASE
         self.retry_after = 0.0                # after a failed transfer: the keyboard drops it after 2 s
         self._theme_media_cache = {}
+        self.clock = None                     # {"key", "next", "tries", "state"}: what 04 CB answered
 
     # ------------------------------------------------------------ log
     def log(self, msg):
@@ -382,14 +407,17 @@ class Panel:
                 if self.risk and self.risk["key"] != key:     # another keyboard: its locks are back
                     self.log("risk mode ended: the keyboard changed")
                     self.risk = None
+                clock = self._clock_state(f)
                 kb = {"name": f["name"], "product": f["product"], "firmware": fw_name(v),
                       "vid": "%04X" % f.get("vid", g.VID), "pid": "%04X" % f["pid"], "family": fam,
                       "frieren": fam == "frieren", "validated": v in VALIDATED and fam == "gk600",
                       "key": key, "plug": self.plug,
                       "needs": needs(f), "risk": self.risk["level"] if self.risk else None,
-                      "report_url": self.report_url(f)}
+                      "report_url": self.report_url(f), "clock": clock}
             elif len(found) > 1:
                 err = "several"
+            if len(found) != 1:
+                self.clock = None                          # ask again when it comes back
         except g.RestoreError as e:
             err = str(e)
         try:
@@ -411,6 +439,63 @@ class Panel:
                 "effects": [{"key": k, "en": en, "fr": fr} for k, en, fr in light.EFFECTS],
                 "unsupported": sorted(self.unsupported) if self.copies_of == self.plug else [],
                 "update": self.update_info(), "news": RELEASE if self.show_news else None}
+
+    # ------------------------------------------------------------ standby clock
+    def _clock_state(self, kb):
+        """What the clock firmware says (None: no such firmware). Asked when the keyboard arrives, then
+        once an hour; its time is set again when it is wrong. Never while something is being written."""
+        if kb_family(kb) != "gk600" or kb.get("version") != CLOCK_FW:
+            return None
+        key, now = device_key(kb), time.monotonic()
+        c = self.clock
+        if not c or c["key"] != key:
+            c = self.clock = {"key": key, "next": now, "tries": 0, "state": None}
+        if now < c["next"] or now < self.retry_after or (self.job and self.job.active) \
+                or not self.lock.acquire(blocking=False):
+            return c["state"]
+        try:
+            t = self.backend.open(self.backend.select(lambda m: None))
+            try:
+                self._clock_refresh(t)
+            finally:
+                t.close()
+        except g.RestoreError as e:
+            self.log("clock: %s" % e)
+        finally:
+            self.lock.release()
+        c["tries"] = 0 if c["state"] else c["tries"] + 1
+        c["next"] = time.monotonic() + (10 if not c["state"] and c["tries"] < 3 else CLOCK_CHECK_S)
+        return c["state"]
+
+    def _clock_refresh(self, t, force=False):
+        s = gc.ask(t)
+        if s and (force or s["time"] is None or abs((s["time"] - datetime.datetime.now()).total_seconds()) > 5):
+            cfg.set_clock(t, log=self.log)
+            s = gc.ask(t) or s
+        if self.clock:
+            self.clock["state"] = dict(s, time=s["time"].strftime("%H:%M:%S") if s["time"] else None) if s else None
+        return s
+
+    def clock_action(self, action):
+        """Buttons of the page: the clock now (day / night pictures), back, set the time."""
+        if not (self.clock and self.clock["state"]):
+            raise g.RestoreError("clock: this keyboard's firmware has no clock")
+        if action not in ("day", "night", "hide", "sync"):
+            raise ValueError("invalid clock action")
+
+        def run(t):
+            if action == "sync":
+                ok = self._clock_refresh(t, force=True)
+            elif action == "hide":
+                ok = gc.ask(t, gc.HIDE)
+            else:
+                self._clock_refresh(t)
+                ok = gc.ask(t, gc.SHOW, action)
+            if not ok:
+                raise g.RestoreError("clock: the keyboard refused (no clock theme written yet, menu open, or "
+                                     "screen asleep)")
+        self._with_keyboard(run)
+        return self.clock["state"]
 
     # ------------------------------------------------------------ new versions
     def update_info(self):
@@ -580,10 +665,17 @@ class Panel:
         return {"id": item_id, "kind": kind, "name": item["name"], "info": item["info"],
                 "preview": "/api/preview/" + item_id}
 
-    def preview(self, item_id):
+    def preview(self, item_id, view=None):
         item = self.items.get(item_id)
         if not item:
             return None, None
+        if view in ("clock_day", "clock_night"):
+            if not item.get("clock_blob"):
+                return None, None
+            out = io.BytesIO()
+            gc.Clock(item["clock_blob"]).image(datetime.datetime.now(), night=view == "clock_night").resize(
+                (480, 288), 0).save(out, "PNG")
+            return out.getvalue(), "image/png"
         with open(item["preview"], "rb") as f:
             return f.read(), item["ctype"]
 
@@ -932,7 +1024,8 @@ class Panel:
                                           else gif.build_stream(gif.plan(frames)[0]))
         return self._theme_media_cache[k]
 
-    def prepare_theme(self, theme_id, lang="en", boot=True, with_gif=True, keep_home=False):
+    def prepare_theme(self, theme_id, lang="en", boot=True, with_gif=True, keep_home=False,
+                      clock=None):
         """Builds everything a theme write sends, like a file: what is previewed is what is written."""
         try:
             theme = th.find(str(theme_id or ""))
@@ -942,11 +1035,18 @@ class Panel:
         boot = bool(boot) and theme.has("boot")
         with_gif = bool(with_gif) and theme.has("gif")
         home = self.state.home_picture() if keep_home else None
+        clock = clock_options(clock) if theme.has("clock") else None
         ref = self.reference(g.MENUS_END)
         try:
-            image = th.compose(ref, theme, lang, home)
+            blob = theme.clock(lang, **clock) if clock else None
+            image = th.compose(ref, theme, lang, home, blob)
+            end = hp.END
+            if blob:
+                end = gc.BASE + -(-len(blob) // g.PAGE) * g.PAGE
+            elif self.clock and self.clock["state"]:
+                end = gc.BASE + g.PAGE                         # clears the header: the old clock goes away
             payload = (ba.build_payload(image, ba.build_boot_area(self._theme_media(theme, "boot")))
-                       if boot else image[:hp.END])
+                       if boot else image[:end])
             stream = self._theme_media(theme, "gif") if with_gif else None
         except th.ThemeError as e:
             raise g.RestoreError("theme %s: %s" % (theme.id, e))
@@ -955,15 +1055,15 @@ class Panel:
         th.save_home_preview(image, preview, scale=3)
         screen_pages, gif_pages = len(payload) // g.PAGE, len(stream) // g.PAGE if stream else 0
         item = {"id": item_id, "kind": "theme", "theme": theme.id, "lang": lang, "name": theme.text("name", lang),
-                "boot": boot, "keep_home": home is not None, "payload": payload, "stream": stream,
+                "boot": boot, "keep_home": home is not None, "clock": clock, "clock_blob": blob, "payload": payload, "stream": stream,
                 "preview": preview, "ctype": "image/png",
                 "info": {"pages": screen_pages + gif_pages, "screen_pages": screen_pages, "gif_pages": gif_pages,
                          "minutes": round((screen_pages + gif_pages) / PAGES_PER_S / 60, 1)}}
         self.items = {k: v for k, v in self.items.items() if v["kind"] != "theme"}
         self.items[item_id] = item
-        self.log("theme %s (%s): boot %s, GIF %s, own home picture %s, %d pages"
-                 % (theme.id, lang, boot, with_gif, item["keep_home"], item["info"]["pages"]))
-        return {"id": item_id, "kind": "theme", "name": item["name"], "info": item["info"],
+        self.log("theme %s (%s): boot %s, GIF %s, own home picture %s, clock %s, %d pages"
+                 % (theme.id, lang, boot, with_gif, item["keep_home"], clock, item["info"]["pages"]))
+        return {"id": item_id, "kind": "theme", "name": item["name"], "info": item["info"], "clock": bool(blob),
                 "preview": "/api/preview/" + item_id}
 
     def _active_theme(self):
@@ -973,6 +1073,17 @@ class Panel:
         try:
             return th.find(t.get("id")), t.get("lang") or "en"
         except th.ThemeError:
+            return None
+
+    def _active_clock(self):
+        """The clock written with the active theme (a boot animation write goes over its area)."""
+        active, t = self._active_theme(), self.state.theme()
+        if not active or not t.get("clock"):
+            return None
+        try:
+            return active[0].clock(active[1], **clock_options(t["clock"]))
+        except (th.ThemeError, ValueError) as e:
+            self.log("clock not kept: %s" % e)
             return None
 
     def cancel_job(self):
@@ -1041,7 +1152,7 @@ class Panel:
                 home = self.state.home_picture() if job.keep_home else None
                 area = ba.build_boot_area(job.item["slots"])
                 if active:
-                    return ba.build_payload(th.compose(ref, active[0], active[1], home), area)
+                    return ba.build_payload(th.compose(ref, active[0], active[1], home, self._active_clock()), area)
                 return ba.build_payload(ref, area, home)
         except th.ThemeError as e:
             raise g.RestoreError(str(e))
@@ -1181,7 +1292,8 @@ class Panel:
         elif job.kind == "theme":
             kept = job.keep_home and self.state.home_picture()
             self.state.data["theme"] = {"id": job.item["theme"], "lang": job.item["lang"],
-                                        "name": job.item["name"], "time": stamp, "active": True}
+                                        "name": job.item["name"], "time": stamp, "active": True,
+                                        "clock": job.item["clock"]}
             if not kept and self.state.data.get("home"):
                 self.state.data["home"]["active"] = False
             if job.item["boot"]:
@@ -1298,7 +1410,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._error(404, "not_found")
             return self._send(200, data, "image/png")
         if path.startswith("/api/preview/"):
-            data, ctype = panel.preview(path.rsplit("/", 1)[1])
+            view = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("view", [None])[0]
+            data, ctype = panel.preview(path.rsplit("/", 1)[1], view)
             if data is None:
                 return self._error(404, "not_found")
             return self._send(200, data, ctype)
@@ -1334,8 +1447,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, {"ok": True})
             if u.path == "/api/theme":
                 res = panel.prepare_theme(body.get("id"), body.get("lang"), body.get("boot", True),
-                                          body.get("gif", True), bool(body.get("keep_home")))
+                                          body.get("gif", True), bool(body.get("keep_home")), body.get("clock"))
                 return self._json(200, dict(res, ok=True))
+            if u.path == "/api/clock":
+                return self._json(200, {"ok": True, "clock": panel.clock_action(body.get("action"))})
             if u.path == "/api/job":
                 return self._json(200, {"ok": True, "job": panel.start_job(body.get("kind"), body.get("id"),
                                                                             bool(body.get("keep_home")))})

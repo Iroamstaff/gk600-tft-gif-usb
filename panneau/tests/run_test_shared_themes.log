@@ -1,0 +1,73 @@
+# python -I test_shared_themes.py
+# 2026-12-23T19:11Z, Python 3.13.18, Pillow 13.0.0
+PASS  X1 atome exported: its files and nothing else, clock included
+PASS  X1 grimoire exported: its files and nothing else, clock included
+PASS  X1 neon exported: its files and nothing else, clock included
+PASS  X1 sakura exported: its files and nothing else, clock included
+PASS  X1 studio exported: its files and nothing else, clock included
+PASS  X1 terminal exported: its files and nothing else, clock included
+PASS  X1 unknown theme: refused
+PASS  X1 without the page's token: refused
+PASS  X2 imported: installed among the themes, with its author and its clock
+PASS  X2 exported again: the same files
+PASS  X2 it writes exactly what the original writes, clock included
+PASS  X2 clock, GIF and boot animation are optional
+PASS  X2 only the files theme.json names are kept
+PASS  X2 texts shortened and cleaned
+PASS  X2 files saved by any editor are understood (mark at the start, other layout, author as text)
+PASS  X3 refused: not a zip
+PASS  X3 refused: an empty file
+PASS  X3 refused: a file outside the theme's folder
+PASS  X3 refused: a sub-folder
+PASS  X3 refused: too many files
+PASS  X3 refused: a file of 5 MB once unpacked
+PASS  X3 refused: no theme.json
+PASS  X3 refused: theme.json that is not JSON
+PASS  X3 refused: another format
+PASS  X3 refused: an id with a path
+PASS  X3 refused: the id of a built-in theme
+PASS  X3 refused: no picture of the menus
+PASS  X3 refused: menus named without a language
+PASS  X3 refused: a map given per language
+PASS  X3 refused: a file it names but does not hold
+PASS  X3 refused: theme.json used as a picture
+PASS  X3 refused: a file name with a path
+PASS  X3 refused: a map that writes elsewhere
+PASS  X3 refused: a home picture of another size
+PASS  X3 refused: a JPEG named .png
+PASS  X3 refused: a damaged picture
+PASS  X3 refused: a GIF of 300 frames
+PASS  X3 refused: an encrypted zip
+PASS  X3 refused: no name
+PASS  X3 refused: a name in another language
+PASS  X3 refused: a clock without English
+PASS  X3 refused: a damaged clock
+PASS  X3 refused: a clock whose digits leave the screen
+PASS  X3 refused: a clock whose bar leaves the screen
+PASS  X3 refused: a clock whose date does not fit
+PASS  X3 refused: a clock that points outside its file
+PASS  X3 refused: a picture as a clock
+PASS  X3 refused: a file over 8 MB, with a clear reason
+PASS  X3 nothing left behind by the refused files
+PASS  X4 a built-in theme cannot be removed
+PASS  X4 nor anything outside the folder
+PASS  X4 a shared one is, and the panel no longer counts on it to redraw the menus
+PASS  X5 nothing was asked to the Internet so far
+PASS  X5 no network: said so, once
+PASS  X6 the maintainer's tool adds a theme
+PASS  X6 and refuses what the panel would refuse
+PASS  X7 the gallery lists it, not installed yet
+PASS  X7 the list is kept for a while: no new request
+PASS  X7 its picture is shown
+PASS  X7 installed in one click, with its clock; no update offered for the same file
+PASS  X7 another file under the same name is an update, whatever its version label; gone once installed
+PASS  X8 a file that does not match the list is refused
+PASS  X8 bad entries of the list are left out
+PASS  X8 a file that holds another theme is refused, and does not touch the one of that name
+PASS  X8 the panel only downloads from the gallery's folder
+PASS  X9 the tool removes a theme
+PASS  X9 the gallery of this repository is valid (0 themes)
+PASS  X9 page closed in the middle of an answer: no error in the panel's window
+PASS  X9 the fake keyboard never got anything it did not expect
+
+69/69 checks passed

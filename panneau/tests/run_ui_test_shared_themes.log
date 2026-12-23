@@ -1,0 +1,20 @@
+# python -I ui_test_shared_themes.py shots/
+# 2026-12-23T19:17Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  Z1 no function, value or element declared twice (JavaScript would keep one without a word)
+PASS  Z1 every text exists in French and in English, once
+PASS  Z2 the six built-in themes, and nothing asked to the Internet
+PASS  Z3 imported: chosen at once, with its author
+PASS  Z3 its clock is offered too, day and night shown
+PASS  Z4 refused file: the page says why
+PASS  Z5 exported: studio.gk600theme.zip, with its clock
+PASS  Z5 a built-in theme cannot be removed
+PASS  Z6 the gallery lists the shared theme, its author and its picture
+PASS  Z6 installed in one click, and chosen
+PASS  Z6 a new version is offered and installed
+PASS  Z6 the gallery folds away
+PASS  Z7 removed, after a warning because it is on the keyboard
+PASS  Z8 English too
+PASS  Z9 no JavaScript error
+PASS  Z9 nothing was written to the keyboard
+
+16/16 checks passed

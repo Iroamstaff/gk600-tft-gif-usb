@@ -1,5 +1,5 @@
 # python -I test_panel_config.py frieren_v117.bin "Forge gk600 tkl wireless.bin"
-# 2026-12-23T18:45Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
+# 2026-12-23T19:10Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
 PASS  K1 catalog: ISO 84 keys, ANSI 83, functions listed
 PASS  K2 read everything the keyboard holds
 PASS  K2 the first read made a backup profile (factory keyboard: no colours or lighting stored)
@@ -19,7 +19,7 @@ PASS  K7 macros written
 PASS  K7 macros read back (slot 2 empty, 3 macros)
 PASS  K7 macros over the limit refused, nothing sent
 PASS  K8 settings written, unknown bytes kept from the keyboard
-PASS  K8 no clock route: the TKL screen never draws the clock
+PASS  K8 clock refused: MSI's own firmware never draws one
 PASS  K9 profile saved
 PASS  K9 profile applied in MSI's order
 PASS  K9 keyboard holds the profile

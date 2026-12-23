@@ -2,6 +2,27 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## Not released yet · Pas encore publié (`phase2`)
+
+- **Sharing themes.** The panel's Themes tab imports and exports themes as one `.gk600theme.zip` file
+  and opens a [gallery of community themes](community-themes/), empty for now. A shared theme holds
+  pictures and its clock, no program; everything in it is checked before it is installed, and it can only
+  write where the built-in themes write. *Partage de thèmes. L'onglet Thèmes du panneau importe et exporte
+  un thème en un seul fichier `.gk600theme.zip` et ouvre une galerie de thèmes de la communauté, vide pour
+  l'instant. Un thème partagé contient des images et son horloge, aucun programme ; tout est contrôlé avant
+  l'installation, et il ne peut écrire que là où les thèmes intégrés écrivent.*
+- **Standby clock in every theme**, for keyboards running the clock firmware (a modified V1.17, not
+  distributed here: it holds MSI's code). Written with the theme; day and night versions, delay, screen
+  off, time set from the PC. Tried on one real GK600 with the Studio theme. With MSI's own firmware the
+  panel does not show it and sends the same bytes as before. *Horloge de veille dans chaque thème, pour les
+  claviers qui font tourner le firmware horloge (une V1.17 modifiée, pas distribuée ici : elle contient le
+  code de MSI). Écrite avec le thème ; versions jour et nuit, délai, extinction de l'écran, heure réglée
+  par le PC. Essayée sur un seul vrai GK600 avec le thème Studio. Avec un firmware MSI, le panneau ne
+  l'affiche pas et envoie les mêmes octets qu'avant.*
+- **Tests that need no download**: a fake keyboard made of memory, and recorded fingerprints of everything
+  the panel sends. *Des tests sans rien à télécharger : un faux clavier en mémoire, et les empreintes
+  enregistrées de tout ce que le panneau envoie.*
+
 ## 23 December 2026 · 23 décembre 2026 (v1.1.3)
 
 - **Profiles keep the keyboard's own lighting.** Saving a profile could store the lighting tab's

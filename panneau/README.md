@@ -25,17 +25,31 @@ macros, settings, profiles).
   restent intacts (photos et vidéo de la page principale). **Home picture, boot animation**: sent
   from the panel to the same V1.20 on 23 November (384 and 784 pages, each one acknowledged by the
   keyboard); they show and the menus stay intact (photos and video on the main page).
-- **Thèmes de l'écran** (Néon, Grimoire, Terminal, Sakura, Atome, Studio) : **nouveaux** ; Terminal, Sakura, Atome et Studio
-  pas encore essayés sur un vrai clavier. Premier essai sur un vrai GK600 en V1.20
+- **Thèmes de l'écran** (Néon, Grimoire, Terminal, Sakura, Atome, Studio) : **nouveaux** ; Studio
+  essayé sur un vrai clavier le 23 décembre 2026 (firmware horloge), Terminal, Sakura et Atome pas
+  encore. Premier essai sur un vrai GK600 en V1.20
   (Néon) : le thème s'écrit et s'affiche, mais les menus n'avaient pas de titre et la barre de
   sélection tombait à côté des éléments ; corrigé (les places de la barre sont relevées dans le code
   du firmware), nouvel essai à faire. Ils écrivent les mêmes zones que l'image d'accueil et
   l'animation de démarrage, avec la même commande. **Screen themes** (Neon, Grimoire, Terminal,
-  Sakura, Atomic, Studio): **new**; Terminal, Sakura, Atomic and Studio not tried on a real keyboard yet.
+  Sakura, Atomic, Studio): **new**; Studio tried on a real keyboard on 23 December 2026 (clock firmware),
+  Terminal, Sakura and Atomic not yet.
   First try on a real GK600 running V1.20 (Neon): the theme is written and shows, but the menus had
   no title and the selection bar fell beside the items; fixed (the bar's places are read from the
   firmware's code), to be tried again. They write the same areas as the home picture and the boot
   animation, with the same command.
+- **Horloge de veille** (dans chaque thème) : essayée sur un vrai GK600 le 23 décembre 2026 avec le
+  thème Studio ; elle vient après une minute sans frappe, puis l'écran s'éteint. Le mode sans fil,
+  la version de nuit et les cinq autres horloges restent à essayer. Elle demande le
+  **firmware horloge**, une V1.17 modifiée qui n'est pas distribuée ici parce qu'elle contient le
+  code de MSI ; avec un firmware MSI, le panneau n'en parle pas et n'envoie rien de plus. **Standby
+  clock** (in every theme): tried on a real GK600 on 23 December 2026 with the Studio theme; it comes
+  after a minute without a key, then the screen turns off. Wireless mode, the night version and the
+  five other clocks still have to be tried. It needs the **clock firmware**, a modified V1.17 that is
+  not distributed here because it holds MSI's code; with MSI's own firmware the panel does not
+  mention it and sends nothing more.
+- **Partage de thèmes** : nouveau, vérifié avec un clavier simulé et dans un navigateur.
+  **Sharing themes**: new, checked with a simulated keyboard and in a browser.
 - **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur ; elle
   reprend le code de l'outil en ligne de commande, qui a servi sur de vrais claviers, mais l'envoi
   par le panneau reste à essayer. **Repair**: tested against the real firmware code in emulation
@@ -68,7 +82,7 @@ macros, settings, profiles).
 | Onglet | Ce qu'il fait | Écriture |
 |---|---|---|
 | GIF de l'écran | envoie votre GIF, 255 images au maximum ; une image de plus de 0,5 s est envoyée plusieurs fois pour garder sa durée | l'emplacement du GIF seulement, sans redémarrage |
-| Thèmes | change tout l'écran d'un coup, dans un même style : icônes de l'écran d'accueil, tous les menus (en français ou en anglais), image d'accueil, animation de démarrage, GIF ; deux thèmes, Néon et Grimoire | le GIF d'abord, puis 384 pages (jusqu'à 747 avec l'animation) après un redémarrage ; 3 minutes au plus en tout |
+| Thèmes | change tout l'écran d'un coup, dans un même style : icônes de l'écran d'accueil, tous les menus (en français ou en anglais), image d'accueil, animation de démarrage, GIF ; six thèmes, et ceux que vous importez | le GIF d'abord, puis 384 pages (jusqu'à 747 avec l'animation) après un redémarrage ; 3 minutes au plus en tout |
 | Image d'accueil | remplace le dragon | 384 pages, après un redémarrage du clavier |
 | Animation de démarrage | remplace l'animation MSI | jusqu'à 957 pages, après un redémarrage |
 | Réparation | remet les menus, le dragon et l'animation MSI | 960 pages, après un redémarrage |
@@ -103,6 +117,13 @@ Bon à savoir :
   d'accueil ou une animation de démarrage écrite ensuite **garde le thème** (icônes et menus), la
   batterie est redessinée sur la nouvelle image. La réparation remet l'écran MSI. Format d'un
   thème : [themes/](themes/README.md).
+- **Partager un thème** : l'onglet Thèmes importe et exporte des fichiers `.gk600theme.zip`, et
+  **Thèmes de la communauté** ouvre une galerie (téléchargée seulement à ce moment-là). Installer,
+  faire et proposer un thème : [community-themes/](../community-themes/README.md).
+- **Horloge de veille** (firmware horloge seulement) : la case « Horloge de veille du thème » l'écrit
+  avec le thème, sans redémarrage de plus. Le délai, l'extinction de l'écran en USB et les heures de
+  la version sombre se choisissent avant d'appliquer ; les changer demande de réappliquer le thème.
+  Le panneau met le clavier à l'heure du PC à l'ouverture, puis la vérifie toutes les heures.
 - **Firmware non validé** (ni V1.04, ni V1.20, ni V1.22) : le GIF et l'éclairage marchent ; l'image
   d'accueil, l'animation, les thèmes et la réparation sont verrouillés. Lancez d'abord
   `restauration\GK600-Repair.bat`, qui fait un test réversible.
@@ -160,7 +181,7 @@ Bon à savoir :
 | Tab | What it does | Write |
 |---|---|---|
 | Screen GIF | sends your GIF, 255 frames at most; a frame longer than 0.5 s is sent several times to keep its time | the GIF slot only, no restart |
-| Themes | changes the whole screen at once, in one style: home-screen icons, every menu (in French or English), home picture, boot animation, GIF; two themes, Neon and Grimoire | the GIF first, then 384 pages (up to 747 with the boot animation) after a restart; 3 minutes at most in all |
+| Themes | changes the whole screen at once, in one style: home-screen icons, every menu (in French or English), home picture, boot animation, GIF; six themes, and the ones you import | the GIF first, then 384 pages (up to 747 with the boot animation) after a restart; 3 minutes at most in all |
 | Home picture | replaces the dragon | 384 pages, after a keyboard restart |
 | Boot animation | replaces the MSI animation | up to 957 pages, after a restart |
 | Repair | puts back the menus, the dragon and the MSI animation | 960 pages, after a restart |
@@ -193,6 +214,13 @@ Good to know:
   animation written afterwards **keeps the theme** (icons and menus), and the battery is redrawn
   over the new picture. The repair brings the MSI screen back. Theme format:
   [themes/](themes/README.md).
+- **Sharing a theme**: the Themes tab imports and exports `.gk600theme.zip` files, and **Community
+  themes** opens a gallery (only downloaded at that moment). Install, make and submit a theme:
+  [community-themes/](../community-themes/README.md).
+- **Standby clock** (clock firmware only): the "theme's standby clock" box writes it with the theme,
+  no extra restart. The delay, the screen turning off on USB and the hours of the dark version are
+  chosen before applying; changing them means applying the theme again. The panel sets the keyboard's
+  time from the PC when it opens, then checks it every hour.
 - **Firmware not validated** (not V1.04, V1.20 or V1.22): the GIF and the lighting work; the home
   picture, the boot animation, the themes and the repair are locked. Run
   `restauration\GK600-Repair.bat` first, it runs a reversible test.
@@ -257,9 +285,43 @@ The protocol (blocks, read-back sum, key and macro formats) is in
 
 ## Tests
 
-Sans clavier, avec le vrai code du firmware Frieren V1.17 en émulation (voir
-`../restauration/tests`). No keyboard needed: the real Frieren V1.17 firmware code runs in an
-emulator (see `../restauration/tests`).
+**Rapides, sans rien à télécharger** : un faux clavier en mémoire (`tests/fake_keyboard.py`), plus
+sévère qu'un vrai ; à lancer après chaque changement. **Quick, nothing to download**: a fake keyboard
+made of memory (`tests/fake_keyboard.py`), stricter than a real one; to run after every change.
+
+```
+python -I tests/test_reference.py
+python -I tests/test_clock.py
+python -I tests/test_shared_themes.py
+python -I tests/test_update.py
+python -I tests/ui_test_clock.py shots/
+python -I tests/ui_test_shared_themes.py shots/
+python -I tests/ui_test_update.py shots/
+```
+
+- `test_reference.py` (54 checks): **the panel must keep sending the same bytes.** 20 operations (keys,
+  colours, lighting, macros, settings, profile, GIF, home picture, boot animation, themes, repair,
+  clock) run twice; the SHA-256 of everything sent is compared with `tests/reference.json`, and so is
+  what each theme writes. A refactoring changes none of them. When other bytes are wanted,
+  `--update` records them again and the diff of `reference.json` shows which operations changed.
+  Result: [tests/run_test_reference.log](tests/run_test_reference.log).
+- `test_clock.py` (22 checks): the six clocks in both languages, at dates chosen to be the widest;
+  400 clocks with random changes, refused cleanly or safe to draw; nothing sent to MSI's own
+  firmware; time set when wrong; the clock written with its theme, its settings read back, its
+  buttons. Result: [tests/run_test_clock.log](tests/run_test_clock.log).
+- `test_shared_themes.py` (69 checks): what an exported theme holds; an imported one writes the same
+  bytes as the original; 33 kinds of bad files refused before anything is installed; the gallery,
+  with no network, a list or a file that does not match, updates; the maintainer's tool; the page
+  closed while the server answers.
+  Result: [tests/run_test_shared_themes.log](tests/run_test_shared_themes.log).
+- `ui_test_clock.py` (12 checks) and `ui_test_shared_themes.py` (16 checks) need Playwright and Chrome:
+  the same in the real page, plus the page itself (no function, value or element declared twice, every
+  text in both languages). Results: [tests/run_ui_test_clock.log](tests/run_ui_test_clock.log),
+  [tests/run_ui_test_shared_themes.log](tests/run_ui_test_shared_themes.log).
+
+**Complets, avec le vrai code du firmware** Frieren V1.17 en émulation, toujours sans clavier (voir
+`../restauration/tests`). **Full, with the real firmware code** (Frieren V1.17) in an emulator, still
+without a keyboard (see `../restauration/tests`).
 
 ```
 python -I tests/test_config.py frieren_v117.bin
@@ -274,8 +336,6 @@ python -I tests/ui_test_profiles.py frieren_v117.bin "Forge gk600 tkl wireless.b
 python -I tests/ui_test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
 python -I tests/test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
 python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png shots/
-python -I tests/test_update.py
-python -I tests/ui_test_update.py shots/
 ```
 
 - `test_config.py` (76 checks): every block written the way MSI's software writes it, then read
@@ -348,10 +408,12 @@ python -I tests/ui_test_update.py shots/
 | `gk600_lighting.py` | lighting effects (04 13) |
 | `gk600_config.py` | keys, Fn layer, per-key colours, macros, settings: write, check, read back |
 | `gk600_layout.py` | the keyboard picture (AZERTY ISO, QWERTY ANSI) and what a key can do |
-| `gk600_theme.py` | screen themes: load and check a theme, compose what 04 38 writes, home-screen preview |
+| `gk600_theme.py` | screen themes: load and check a theme, compose what 04 38 writes, home-screen preview; import and export |
+| `gk600_clock.py` | the standby clock: format, checks, drawing (the same arithmetic as the clock firmware), 04 CB |
 | `themes/` | the themes (Néon, Grimoire, Terminal, Sakura, Atome, Studio) and their format |
+| `../community-themes/` | the gallery of shared themes, and the tool that adds one |
 | `web/index.html` | the panel's page (French and English) |
-| `tests/` | emulated-keyboard tests, browser tests, their logs |
+| `tests/` | the fake keyboard, the recorded fingerprints, emulated-keyboard tests, browser tests, their logs |
 | `THIRD_PARTY_NOTICES.md` | licence of the code this panel builds on |
 
 ## Crédits / credits

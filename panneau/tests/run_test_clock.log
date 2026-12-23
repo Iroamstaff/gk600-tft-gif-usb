@@ -1,0 +1,26 @@
+# python -I test_clock.py
+# 2026-12-23T19:11Z, Python 3.13.18, Pillow 13.0.0
+PASS  H1 atome: valid in both languages, every date fits, the night version is dark
+PASS  H1 grimoire: valid in both languages, every date fits, the night version is dark
+PASS  H1 neon: valid in both languages, every date fits, the night version is dark
+PASS  H1 sakura: valid in both languages, every date fits, the night version is dark
+PASS  H1 studio: valid in both languages, every date fits, the night version is dark
+PASS  H1 terminal: valid in both languages, every date fits, the night version is dark
+PASS  H2 delays and night hours changed, the pictures kept
+PASS  H2 settings out of range refused
+PASS  H3 a changed byte, a cut file, another file: refused
+PASS  H3 400 clocks with random changes and right sums: refused cleanly, or safe to draw (40 drawn)
+PASS  H4 MSI's firmware: no clock offered, 04 CB never sent
+PASS  H4 the clock buttons are refused, nothing sent
+PASS  H5 clock firmware recognised, its wrong time set right
+PASS  H5 then left alone (asked again after an hour)
+PASS  H5 nothing to show yet: said so
+PASS  H6 settings out of range refused
+PASS  H6 theme prepared with its clock, day and night pictures shown
+PASS  H6 written with the theme, with the chosen delays
+PASS  H6 the panel reads those choices back from the keyboard
+PASS  H7 buttons: day, night, back, set the time
+PASS  H7 an unknown button is refused
+PASS  H7 the fake keyboard never got anything it did not expect
+
+22/22 checks passed

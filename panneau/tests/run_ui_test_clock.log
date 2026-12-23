@@ -1,0 +1,16 @@
+# python -I ui_test_clock.py shots/
+# 2026-12-23T19:11Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  L1 MSI's firmware: no clock box, no clock card, nothing asked to the keyboard
+PASS  L2 clock firmware: the theme's clock is offered, day and night pictures shown
+PASS  L2 none on the keyboard yet: said so, only its time can be set
+PASS  L2 the keyboard was five hours late: set right when the panel opened
+PASS  L3 the delays and night hours chosen are the ones prepared
+PASS  L3 box unticked: theme prepared without a clock
+PASS  L4 theme written with its clock and these choices
+PASS  L4 the card shows the keyboard's time
+PASS  L5 buttons: day, night, back
+PASS  L5 refused by the keyboard: the page says what to do
+PASS  L6 opened again, in English: the keyboard's own choices are the ones shown
+PASS  L7 no JavaScript error, and the fake keyboard never got anything it did not expect
+
+12/12 checks passed

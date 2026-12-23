@@ -1,0 +1,134 @@
+{
+ "panel": "0.7.0-phase2",
+ "pillow": "13.0.0",
+ "operations": {
+  "keys, main layer": {
+   "sha256": "655a3ea89a9299936ec564338ec59428e967a2217a0cb228e5f132c8ad11e606",
+   "commands": "04 18, 04 10 x9, 04 02, 04 18, 04 10 x9, 04 02, 04 18, 04 11 x9, 04 02, 04 F0"
+  },
+  "keys, Fn layer": {
+   "sha256": "06bb626160d9124b561d242907d5bc7645fb5a78fd65ff5765b459d519768377",
+   "commands": "04 18, 04 26 x9, 04 02, 04 18, 04 26 x9, 04 02, 04 18, 04 27 x9, 04 02, 04 F0"
+  },
+  "per-key colours": {
+   "sha256": "4a7a2fa3d83b9f196b0f8b3ca295495f65a645fcb5b9643bf5fb93ca1f315d23",
+   "commands": "04 18, 04 22 x9, 04 02, 04 18, 04 22 x9, 04 02, 04 18, 04 23 x9, 04 02, 04 F0, 04 18, 04 12 x1, 04 02, 04 18, 04 12 x1, 04 02, 04 18, 04 13 x1, 04 02, 04 F0"
+  },
+  "lighting effects": {
+   "sha256": "8be6eb4ea65da793fa5dbff9a5b08332d19ec3058d9be3a93f235721448f1499",
+   "commands": "04 18, 04 12 x1, 04 02, 04 18, 04 12 x1, 04 02, 04 18, 04 13 x1, 04 02, 04 F0, 04 18, 04 13 x1, 04 02, 04 F0, 04 18, 04 13 x1, 04 02, 04 F0, 04 18, 04 13 x1, 04 02, 04 F0"
+  },
+  "macros": {
+   "sha256": "503ff136650fb1840873662f365b2172a6678fb29ae223c706df108d669a5517",
+   "commands": "04 18, 04 14 x48, 04 02, 04 18, 04 14 x48, 04 02, 04 19, 04 15 x8, 04 02"
+  },
+  "settings": {
+   "sha256": "652662b56312139a5a80c21e135b0037ab3e9e4e25ed7c35cd82a3b8cabc1367",
+   "commands": "04 18, 04 16 x1, 04 02, 04 18, 04 16 x1, 04 02, 04 18, 04 17 x1, 04 02"
+  },
+  "read everything": {
+   "sha256": "a60c4d6739e2b86174d71173ae5cf3160811b148c2429c083a4e1f4d223eb668",
+   "commands": "04 18, 04 14 x48, 04 02, 04 18, 04 14 x48, 04 02, 04 18, 04 10 x9, 04 02, 04 18, 04 10 x9, 04 02, 04 18, 04 26 x9, 04 02, 04 18, 04 26 x9, 04 02, 04 18, 04 22 x9, 04 02, 04 18, 04 22 x9, 04 02, 04 18, 04 12 x1, 04 02, 04 18, 04 12 x1, 04 02, 04 18, 04 16 x1, 04 02, 04 18, 04 16 x1, 04 02"
+  },
+  "apply a profile": {
+   "sha256": "32312aaf47cdff019bcd4bcdc66d79e8e0d79fb1a2234399a5f047fc4771c40b",
+   "commands": "04 18, 04 14 x48, 04 02, 04 18, 04 14 x48, 04 02, 04 19, 04 15 x8, 04 02, 04 18, 04 10 x9, 04 02, 04 18, 04 10 x9, 04 02, 04 18, 04 11 x9, 04 02, 04 F0, 04 18, 04 26 x9, 04 02, 04 18, 04 26 x9, 04 02, 04 18, 04 27 x9, 04 02, 04 F0, 04 18, 04 22 x9, 04 02, 04 18, 04 22 x9, 04 02, 04 18, 04 23 x9, 04 02, 04 F0, 04 18, 04 12 x1, 04 02, 04 18, 04 12 x1, 04 02, 04 18, 04 13 x1, 04 02, 04 F0, 04 18, 04 13 x1, 04 02, 04 F0, 04 18, 04 16 x1, 04 02, 04 18, 04 16 x1, 04 02, 04 18, 04 17 x1, 04 02"
+  },
+  "GIF": {
+   "sha256": "7e0d80773a8c1007152ca8b068405d95fb5f6a736ff216ad143ca52e9e6e9f7a",
+   "commands": "04 18, 04 72 x46, 04 02"
+  },
+  "home picture": {
+   "sha256": "a4d25ae4d1d1d44b3a594c9a1d4925d97b44d9b3dc99fed113ff4c7beee14cc4",
+   "commands": "2 times 04 18, 04 38 x384, 04 02"
+  },
+  "boot animation": {
+   "sha256": "fef21fbc23b62922d600d40fe21316e517566b1cf769ec41a38474214aba4fc2",
+   "commands": "2 times 04 18, 04 38 x454, 04 02"
+  },
+  "home picture, then boot animation": {
+   "sha256": "bb44a448f6337c32fd62bec5a21376c337f81bcc7de5f864dc3f54fa2c42ee1b",
+   "commands": "2 times 04 18, 04 38 x384, 04 02, 2 times 04 18, 04 38 x454, 04 02"
+  },
+  "theme with GIF and boot animation": {
+   "sha256": "e54f9c217d3ac3cde1c74b006e60d5c2d5211f0fc038d8aed41174ed0fb5777e",
+   "commands": "04 18, 04 72 x361, 04 02, 2 times 04 18, 04 38 x672, 04 02"
+  },
+  "theme, menus only": {
+   "sha256": "deace54073aab108f9f8ecfe3c0aabbfb4036550a02e2d6b271da9df609f6f58",
+   "commands": "2 times 04 18, 04 38 x384, 04 02"
+  },
+  "theme, own home picture kept": {
+   "sha256": "2d026d528af12c9148edf2cf0d0bc542c8e599511c8bf3310df2690e9e25213e",
+   "commands": "2 times 04 18, 04 38 x384, 04 02, 04 18, 04 72 x481, 04 02, 2 times 04 18, 04 38 x829, 04 02"
+  },
+  "home picture and boot animation over a theme": {
+   "sha256": "5dd8a811667fdd2a6b31d9be7530aad2e273c52ec54ad0086791406c95482bec",
+   "commands": "2 times 04 18, 04 38 x754, 04 02, 2 times 04 18, 04 38 x384, 04 02, 2 times 04 18, 04 38 x454, 04 02"
+  },
+  "repair": {
+   "sha256": "fe30fde3738503868cd1c71703430cc3e60fbc033188314227d4491c908fce72",
+   "commands": "2 times 04 18, 04 38 x960, 04 02"
+  },
+  "theme with its clock, then boot animation": {
+   "sha256": "d3f72ad94a91bd6803685f03b641be706089c2b97e1b11402c7e249e5f08e8c6",
+   "commands": "04 18, 04 72 x481, 04 02, 2 times 04 18, 04 38 x792, 04 02, 2 times 04 18, 04 38 x454, 04 02"
+  },
+  "clock taken away": {
+   "sha256": "582d6efb55e0b590f70b5c3d7cee3b97689fa3b716a0183b6a4d7e1429a37ac4",
+   "commands": "2 times 04 18, 04 38 x409, 04 02, 04 CB, 04 18, 04 28 x1, 04 02, 04 CB, 2 times 04 18, 04 38 x392, 04 02"
+  },
+  "clock buttons": {
+   "sha256": "cc976a6ebbb8aed22e55363be108dee924e75158a3a1ab1ca73058dbec4a363a",
+   "commands": "2 times 04 18, 04 38 x409, 04 02, 04 CB, 04 18, 04 28 x1, 04 02, 7 times 04 CB, 04 18, 04 28 x1, 04 02, 04 CB"
+  },
+  "theme atome, fr": {
+   "sha256": "091b6cb2fb452fc698471337d5cbdccd5279c6ac5df96b22b751a5da76ed2e37",
+   "pages": 844
+  },
+  "theme atome, en": {
+   "sha256": "ba002cec7b73ebcd01f828fd3a166530a5a310c907a3ff18623b5fc049a445bb",
+   "pages": 844
+  },
+  "theme grimoire, fr": {
+   "sha256": "82f46fdcd6f262a499bc55dafebf29dbd424d9020c29b3fc6829625e619b454e",
+   "pages": 747
+  },
+  "theme grimoire, en": {
+   "sha256": "ce545bf96d0e7eb446ba561b52c5490fd1b07a02d459f94f9166547ca97a1c83",
+   "pages": 747
+  },
+  "theme neon, fr": {
+   "sha256": "9ec559af199681655201d066a91782e6fbc95a29d0886d0f74be5e3883f1f340",
+   "pages": 672
+  },
+  "theme neon, en": {
+   "sha256": "7590cee664b849b4faaea00f54164139252e9fc9bea6658eea5db678937e8d41",
+   "pages": 672
+  },
+  "theme sakura, fr": {
+   "sha256": "e0c5722446394760d0649c9a44c5539f820e51cacbb07a6c58cd1329ddfe6fb5",
+   "pages": 829
+  },
+  "theme sakura, en": {
+   "sha256": "7c5705a2017b9958f096f3caf64713249a6c9c80112a9b9e4bfa075714b7cdcd",
+   "pages": 829
+  },
+  "theme studio, fr": {
+   "sha256": "1ce25185e957cb7960ab3bc3b0d388391305c2f6e4edc32730d434e5eaa1fd33",
+   "pages": 792
+  },
+  "theme studio, en": {
+   "sha256": "5671f37b5dc3163fd201e59654bc6303641c83336304079fe77c77055a8a65eb",
+   "pages": 792
+  },
+  "theme terminal, fr": {
+   "sha256": "95ba7b2922cfb17f8647ef84cfb7599e07d7bf01619713a994c2019726b80d89",
+   "pages": 754
+  },
+  "theme terminal, en": {
+   "sha256": "a1e2e35ba040b7bb146de1871baeb059f6066eb5ca61106ab0dd2622aa567a75",
+   "pages": 754
+  }
+ }
+}

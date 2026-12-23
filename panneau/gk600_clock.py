@@ -172,6 +172,46 @@ def pack(layout, art, lang="fr", **options):
     return blob
 
 
+def verify(blob):
+    """A clock made by someone else (a shared theme): every picture must lie inside the file and on the
+    screen, whatever the time and the date. Raises ValueError. The clock firmware makes its own checks."""
+    c = Clock(blob)                                        # header, sizes, sums
+    limit = len(c.b) - len(TRAILER)
+
+    def on_screen(what, x, y, w, h):
+        if not w or not h or x + w > W or y + h > H:
+            raise ValueError("clock: %s outside the screen" % what)
+
+    def area(w, h, n=1):
+        return n * ((w + 1) // 2) * h
+    for x in c.dx:
+        on_screen("digits", x, c.dy, c.dw, c.dh)
+    on_screen("colon", *c.colon)
+    on_screen("seconds bar", *c.bar)
+    cx, dy, dh, gap = c.date
+    on_screen("date", 0, dy, 1, dh)
+    ox, oy, ow, oh, frames, _ = c.orn
+    if frames:
+        on_screen("ornament", ox, oy, ow, oh)
+    for night in (False, True):
+        bg, pal, digits, colon, words, bar, orn = c.t[night]
+        if words + WORDS + 1 > limit:
+            raise ValueError("clock: a picture lies outside the file")
+        ww = c.b[words:words + WORDS]
+        spans = [(bg, 32 + W * H // 2 if night else 2 * W * H), (pal, 64 * len(GROUPS)), (digits, area(c.dw, c.dh, 11)),
+                 (colon, area(c.colon[2], c.colon[3], 2)), (words, WORDS + 1 + sum(area(w, dh) for w in ww)),
+                 (bar, area(c.bar[2], c.bar[3], 2))] + ([(orn, area(ow, oh, frames))] if frames else [])
+        if any(at < HEAD or at + size > limit for at, size in spans):
+            raise ValueError("clock: a picture lies outside the file")
+        if any(a > 15 for a in c.b[pal + 2:pal + 64 * len(GROUPS):4]):
+            raise ValueError("clock: bad palette")
+        for total in (max(ww[:7]) + max(ww[7:38]) + max(ww[38:50]) + 2 * gap, ww[50]):
+            left = (2 * cx - total) // 2
+            if left < 0 or left + total > W:
+                raise ValueError("clock: date outside the screen")
+    return c
+
+
 class Clock:
     """Reads a resource and draws it like the keyboard does."""
 

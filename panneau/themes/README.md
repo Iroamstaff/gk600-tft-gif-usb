@@ -32,6 +32,10 @@ the others (selection bars, gauges, emulated firmware).*
    cochée. *one keyboard restart, then **a single 04 38 write**: `[0x000000, 0x180000)` (icons,
    menus, home picture, 384 pages), plus the boot animation after `0x1A0000` when ticked.*
 
+Sur le firmware horloge, l'horloge du thème part dans la même écriture, en `0x187000` (100 Ko au plus,
+entre l'image d'accueil et l'animation). *On the clock firmware, the theme's clock goes in the same
+write, at `0x187000` (100 KB at most, between the home picture and the boot animation).*
+
 Tout le reste de `[0, 0x1A0000)` (la police du firmware, les images inutilisées) est recopié de la
 sauvegarde de référence, octet pour octet. L'onglet Réparation remet l'écran MSI d'origine.
 *Everything else in `[0, 0x1A0000)` (the firmware's font, unused pictures) is copied byte for byte
@@ -52,7 +56,15 @@ is redrawn over the new picture.*
 | `home.png` | image d'accueil, 160 × 65 / *home picture, 160 × 65* |
 | `screen.gif` | GIF de l'écran / *screen GIF* |
 | `boot.gif` | animation de démarrage / *boot animation* |
+| `clock_fr.dat`, `clock_en.dat` | horloge de veille, jour et nuit (format dans [`gk600_clock.py`](../gk600_clock.py)) / *standby clock, day and night (format in `gk600_clock.py`)* |
 | `preview_fr.png`, `preview_en.png` | aperçu de la galerie (488 × 96) / *gallery preview (488 × 96)* |
+
+`screen.gif`, `boot.gif` et l'horloge sont facultatifs. Un thème partagé (`.gk600theme.zip`) contient
+exactement ces fichiers, plus `author` et `version` dans `theme.json` s'il y en a ; `map.json` doit être
+celui des thèmes intégrés. Faire et proposer le vôtre : [community-themes/](../../community-themes/README.md).
+*`screen.gif`, `boot.gif` and the clock are optional. A shared theme (`.gk600theme.zip`) holds exactly
+these files, plus `author` and `version` in `theme.json` if any; its `map.json` must be the built-in
+themes' own. Make and submit yours: [community-themes/](../../community-themes/README.md).*
 
 `map.json` :
 

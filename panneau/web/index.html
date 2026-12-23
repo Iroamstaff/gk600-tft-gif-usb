@@ -107,6 +107,13 @@
   .clockpics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 480px; margin-top: 14px; }
   .clockpics .note { margin-top: 6px; }
   #clock-card { max-width: 480px; margin-top: 14px; }
+  .ttools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .ttools .msg { font-size: 13px; }
+  .ccard { cursor: default; }
+  .ccard .cfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+  .ccard .cfoot .tdesc { margin: 0; }
+  #community h2 { margin: 6px 0 4px; font-size: 17px; }
+  #tab-themes.over { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: 12px; }
   .about p { max-width: 820px; }
   .about a { color: #7fb2ff; }
   pre.log { background: #0b0c0f; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 300px; overflow: auto;
@@ -264,6 +271,18 @@
     <!-- themes -->
     <section class="tab hidden" id="tab-themes">
       <p class="lead" data-t="themes_lead"></p>
+      <div class="ttools">
+        <button class="btn ghost small" id="theme-import" data-t="theme_import"></button>
+        <input type="file" id="theme-import-file" accept=".zip,application/zip" class="hidden">
+        <button class="btn ghost small" id="community-open" data-t="community_open"></button>
+        <a class="btn ghost small" id="theme-submit" target="_blank" rel="noopener" data-t="theme_submit"></a>
+        <span class="msg" id="theme-msg"></span>
+      </div>
+      <div class="hidden" id="community">
+        <h2 data-t="community_title"></h2>
+        <p class="note" data-t="community_lead"></p>
+        <div class="themes" id="community-list"></div>
+      </div>
       <div class="themes" id="theme-list"></div>
       <div class="grid">
         <div class="card">
@@ -282,7 +301,9 @@
             </div>
           </div>
           <dl class="facts" id="theme-facts"></dl>
-          <div class="actions"><button class="btn" id="theme-go" disabled data-t="theme_go"></button></div>
+          <div class="actions"><button class="btn" id="theme-go" disabled data-t="theme_go"></button>
+            <button class="btn ghost small hidden" id="theme-export" data-t="theme_export"></button>
+            <button class="btn ghost small hidden" id="theme-remove" data-t="theme_remove"></button></div>
           <div class="why" id="theme-why"></div>
           <p class="note" data-t="theme_note"></p>
         </div>
@@ -631,13 +652,29 @@ const T = {
     e_busy: "Une écriture est déjà en cours.", e_file_again: "Choisis à nouveau le fichier.",
     e_bad_request: "Réglage refusé.", e_forbidden: "Accès refusé : ouvre le panneau avec GK600-Panel.bat.",
     e_internal: "Erreur inattendue (détails ci-dessous).", e_failed: "Ça n'a pas marché (détails ci-dessous).",
+    theme_import: "Importer un thème…", theme_export: "Exporter pour partager", theme_remove: "Supprimer ce thème",
+    theme_submit: "Proposer mon thème", community_open: "Thèmes de la communauté",
+    community_close: "Masquer la galerie", community_title: "Thèmes de la communauté",
+    community_lead: "Thèmes faits par d'autres utilisateurs et publiés dans le dépôt GitHub. La liste n'est téléchargée que quand tu ouvres la galerie. Un thème ne contient aucun programme, seulement des images et son horloge : le panneau le vérifie comme un fichier importé, et rien ne s'écrit sur le clavier avant que tu cliques sur « Appliquer le thème ».",
+    community_loading: "Chargement de la galerie…", community_empty: "Aucun thème partagé pour l'instant. Fais le premier : « Proposer mon thème ».",
+    community_install: "Installer", community_installed: "Installé", community_update: "Mettre à jour",
+    community_clash: "Même nom qu'un thème intégré", community_by: "par {name}", theme_user: "Communauté",
+    theme_imported: "Thème {name} installé : choisis-le ci-dessous puis applique-le.",
+    theme_replaced: "Thème {name} remplacé par la nouvelle version.",
+    theme_removed: "Thème supprimé.", theme_remove_ask: "Supprimer le thème « {name} » de ce panneau ? Le clavier garde ce qui y est déjà écrit.",
+    theme_remove_on_kb: "Mais il est sur ton clavier : sans lui, une nouvelle image d'accueil ou animation de démarrage remettra les menus d'origine.",
+    theme_exported: "Fichier {file} enregistré dans tes téléchargements : joins-le à « Proposer mon thème » ou partage-le.",
+    e_theme_file: "Ce fichier n'est pas un thème valide.", e_theme_user: "Ce thème ne peut pas être exporté ou supprimé.",
+    e_community_offline: "Galerie injoignable : vérifie ta connexion à Internet, puis réessaie.",
+    e_community_download: "Le téléchargement du thème a échoué : réessaie plus tard.",
+    e_community_mismatch: "Le fichier téléchargé ne correspond pas à la galerie : il a été refusé.",
     nav_themes: "Thèmes", title_themes: "Thèmes de l'écran",
     themes_lead: "Change tout l'écran d'un coup : icônes de l'écran d'accueil, tous les menus, image d'accueil, animation de démarrage et GIF, dans le même style. Un seul redémarrage du clavier.",
     themes_none: "Aucun thème trouvé dans le dossier panneau/themes.",
     theme_pick: "Choisis un thème", theme_menus: "Langue des menus",
     theme_boot: "Animation de démarrage du thème", theme_gif: "GIF du thème (à la place du tien)",
     theme_keep: "Garder mon image d'accueil ({name}) à la place de celle du thème",
-    ban_clockfw: "Firmware horloge (V1.17 modifié) : l'écriture de l'écran n'a pas encore été essayée sur un vrai clavier avec cette version. Pour appliquer un thème et son horloge, passe outre, à tes risques.",
+    ban_clockfw: "Firmware horloge (V1.17 modifié) : l'écriture de l'écran n'a été essayée que sur un seul vrai clavier avec cette version. Pour appliquer un thème et son horloge, passe outre, à tes risques.",
     theme_clock: "Horloge de veille du thème", clock_title: "Horloge de veille",
     clock_idle: "S'affiche sans frappe après", clock_off: "Écran éteint (USB) après", clock_night: "Version sombre",
     clock_never: "Jamais", clock_hours: "{a} h → {b} h", clock_day: "L'horloge, le jour", clock_dark: "La nuit",
@@ -845,13 +882,29 @@ const T = {
     e_busy: "A write is already running.", e_file_again: "Choose the file again.",
     e_bad_request: "Setting refused.", e_forbidden: "Access refused: open the panel with GK600-Panel.bat.",
     e_internal: "Unexpected error (details below).", e_failed: "That did not work (details below).",
+    theme_import: "Import a theme…", theme_export: "Export to share", theme_remove: "Remove this theme",
+    theme_submit: "Share my theme", community_open: "Community themes",
+    community_close: "Hide the gallery", community_title: "Community themes",
+    community_lead: "Themes made by other users and published in the GitHub repository. The list is only downloaded when you open the gallery. A theme holds no program, only pictures and its clock: the panel checks it like an imported file, and nothing is written to the keyboard until you click \"Apply the theme\".",
+    community_loading: "Loading the gallery…", community_empty: "No shared theme yet. Be the first: \"Share my theme\".",
+    community_install: "Install", community_installed: "Installed", community_update: "Update",
+    community_clash: "Same name as a built-in theme", community_by: "by {name}", theme_user: "Community",
+    theme_imported: "Theme {name} installed: pick it below, then apply it.",
+    theme_replaced: "Theme {name} replaced with the new version.",
+    theme_removed: "Theme removed.", theme_remove_ask: "Remove the \"{name}\" theme from this panel? The keyboard keeps what is already written on it.",
+    theme_remove_on_kb: "But it is on your keyboard: without it, a new home picture or boot animation will bring the original menus back.",
+    theme_exported: "{file} saved in your downloads: attach it to \"Share my theme\" or share it.",
+    e_theme_file: "This file is not a valid theme.", e_theme_user: "This theme cannot be exported or removed.",
+    e_community_offline: "Gallery out of reach: check your Internet connection, then try again.",
+    e_community_download: "The theme's download failed: try again later.",
+    e_community_mismatch: "The downloaded file does not match the gallery: it was refused.",
     nav_themes: "Themes", title_themes: "Screen themes",
     themes_lead: "Change the whole screen at once: home-screen icons, every menu, home picture, boot animation and GIF, in one style. One keyboard restart.",
     themes_none: "No theme found in the panneau/themes folder.",
     theme_pick: "Choose a theme", theme_menus: "Menu language",
     theme_boot: "The theme's boot animation", theme_gif: "The theme's GIF (instead of yours)",
     theme_keep: "Keep my home picture ({name}) instead of the theme's",
-    ban_clockfw: "Clock firmware (modified V1.17): writing the screen has not been tried on a real keyboard with this version yet. To apply a theme and its clock, override the lock at your own risk.",
+    ban_clockfw: "Clock firmware (modified V1.17): writing the screen has only been tried on one real keyboard with this version. To apply a theme and its clock, override the lock at your own risk.",
     theme_clock: "The theme's standby clock", clock_title: "Standby clock",
     clock_idle: "Shows with no key pressed for", clock_off: "Screen off (USB) after", clock_night: "Dark version",
     clock_never: "Never", clock_hours: "{a}:00 → {b}:00", clock_day: "The clock by day", clock_dark: "By night",
@@ -987,7 +1040,7 @@ function applyLang() {
   $("#title").textContent = t("title_" + tab);
   document.title = "GK600 — " + t("title_" + tab);
   $("#prof-name").placeholder = t("prof_name_ph");
-  fillEffects(); renderDirection(); render(); renderFacts(); swatch(); renderThemes(true);
+  fillEffects(); renderDirection(); render(); renderFacts(); swatch(); renderThemes(true); renderCommunity();
   if (TH.sel && themeLang() !== TH.prepared) prepareTheme();      // menus follow the panel's language
   if (catalog) renderKbTab();
   if (tab === "profiles") renderProfiles();
@@ -1354,6 +1407,7 @@ function renderThemes(force) {
       const name = document.createElement("div"), desc = document.createElement("div");
       name.className = "tname"; name.textContent = (th.name && (th.name[lang] || th.name.en)) || th.id;
       if (th.id === active) { const bd = document.createElement("span"); bd.className = "badge backup"; bd.textContent = t("theme_on_kb"); name.append(bd); }
+      if (th.source === "user") { const bd = document.createElement("span"); bd.className = "badge"; bd.textContent = t("theme_user") + (th.author ? " · " + th.author : ""); name.append(bd); }
       desc.className = "tdesc"; desc.textContent = (th.description && (th.description[lang] || th.description.en)) || "";
       b.append(thumb, name, desc);
       b.addEventListener("click", () => { TH.sel = th.id; renderThemes(true); prepareTheme(); });
@@ -1367,6 +1421,95 @@ function renderThemes(force) {
   $("#theme-title").textContent = cur ? ((cur.name && (cur.name[lang] || cur.name.en)) || cur.id) : t("theme_pick");
   $$("#theme-lang button").forEach((b) => b.classList.toggle("on", b.dataset.tl === themeLang()));
   $("#theme-boot").disabled = !(cur && cur.boot); $("#theme-gif").disabled = !(cur && cur.gif);
+  $("#theme-export").classList.toggle("hidden", !cur);
+  $("#theme-remove").classList.toggle("hidden", !(cur && cur.source === "user"));
+  if (status.theme_submit) $("#theme-submit").href = status.theme_submit;
+  $("#community-open").textContent = t(CM.open ? "community_close" : "community_open");
+}
+
+/* ------------------------------------------------------------------ shared themes */
+async function refreshStatus() { try { status = await api("/api/status"); } catch (e) { /* next poll */ } render(); }
+const CM = { open: false, list: null, err: null, loading: false, thumbs: {}, busy: {} };
+function themeMsg(text, ok) {
+  const m = $("#theme-msg"); m.textContent = text || ""; m.className = "msg " + (text ? (ok ? "msg-ok" : "msg-bad") : "");
+}
+function themeName(th) { return (th && th.name && (th.name[lang] || th.name.en)) || (th && th.id) || ""; }
+async function afterInstall(res) {
+  const th = res.theme;
+  themeMsg(t(res.replaced ? "theme_replaced" : "theme_imported", { name: themeName(th) }), true);
+  await refreshStatus(); TH.sel = th.id; TH.thumbs = {}; renderThemes(true); prepareTheme();
+  if (CM.open) renderCommunity();
+}
+async function importTheme(file) {
+  if (!file) return;
+  themeMsg(t("preparing"), true);
+  try {
+    const res = await api("/api/theme/import", { method: "POST", headers: { "X-File-Name": encodeURIComponent(file.name) }, body: file });
+    await afterInstall(res);
+  } catch (e) { themeMsg(errText(e), false); }
+}
+async function exportTheme() {
+  if (!TH.sel) return;
+  try {
+    const blob = await api("/api/theme/export/" + encodeURIComponent(TH.sel));
+    const file = TH.sel + ".gk600theme.zip", a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = file; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    themeMsg(t("theme_exported", { file }), true);
+  } catch (e) { themeMsg(errText(e), false); }
+}
+async function removeTheme() {
+  const cur = (status.themes || []).find((x) => x.id === TH.sel);
+  if (!cur || cur.source !== "user") return;
+  const onKb = status.theme && status.theme.id === cur.id;
+  if (!confirm(t("theme_remove_ask", { name: themeName(cur) }) + (onKb ? " " + t("theme_remove_on_kb") : ""))) return;
+  try {
+    await post("/api/theme/remove", { id: cur.id });
+    TH.sel = null; files.theme = null; $("#theme-screen").innerHTML = `<div class="empty">${t("theme_empty")}</div>`;
+    themeMsg(t("theme_removed"), true); await refreshStatus(); renderThemes(true); renderFacts(); render();
+    if (CM.open) renderCommunity();
+  } catch (e) { themeMsg(errText(e), false); }
+}
+async function loadCommunity(force) {
+  CM.loading = true; CM.err = null; renderCommunity();
+  try { CM.list = (await api("/api/community" + (force ? "?force=1" : ""))).themes; }
+  catch (e) { CM.err = e; }
+  CM.loading = false; renderCommunity();
+}
+function renderCommunity() {
+  const box = $("#community-list");
+  $("#community").classList.toggle("hidden", !CM.open);
+  if (!CM.open || !box) return;
+  box.innerHTML = "";
+  if (CM.loading) { box.innerHTML = `<p class="note"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${t("community_loading")}</p>`; return; }
+  if (CM.err) { box.innerHTML = `<p class="note msg-bad"></p>`; box.firstChild.textContent = errText(CM.err); return; }
+  if (!CM.list || !CM.list.length) { box.innerHTML = `<p class="note">${t("community_empty")}</p>`; return; }
+  for (const th of CM.list) {
+    const card = document.createElement("div"), thumb = document.createElement("div"), img = document.createElement("img");
+    card.className = "tcard ccard"; card.dataset.id = th.id;
+    thumb.className = "thumb"; img.alt = ""; thumb.append(img);
+    const name = document.createElement("div"), desc = document.createElement("div"), foot = document.createElement("div");
+    name.className = "tname"; name.textContent = themeName(th);
+    if (th.version) { const v = document.createElement("span"); v.className = "badge"; v.textContent = "v" + th.version; name.append(v); }
+    desc.className = "tdesc"; desc.textContent = (th.description && (th.description[lang] || th.description.en)) || "";
+    foot.className = "cfoot";
+    const by = document.createElement("span"); by.className = "tdesc"; by.textContent = th.author ? t("community_by", { name: th.author }) : "";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn small";
+    if (th.clash) { b.disabled = true; b.textContent = t("community_clash"); }
+    else if (th.installed && !th.update) { b.disabled = true; b.className = "btn ghost small"; b.textContent = t("community_installed"); }
+    else { b.textContent = t(th.update ? "community_update" : "community_install"); }
+    if (CM.busy[th.id]) { b.disabled = true; b.innerHTML = `<span class="spin"></span>`; }
+    b.addEventListener("click", async () => {
+      CM.busy[th.id] = true; renderCommunity();
+      try { await afterInstall(await post("/api/community/install", { id: th.id })); }
+      catch (e) { themeMsg(errText(e), false); }
+      CM.busy[th.id] = false; await loadCommunity(false);
+    });
+    foot.append(by, b); card.append(thumb, name, desc, foot); box.append(card);
+    const key = th.id + ":" + lang;
+    if (CM.thumbs[key]) img.src = CM.thumbs[key];
+    else api("/api/community/preview/" + encodeURIComponent(th.id) + "?lang=" + lang).then((blob) => { CM.thumbs[key] = URL.createObjectURL(blob); img.src = CM.thumbs[key]; }).catch(() => {});
+  }
 }
 
 async function prepareTheme() {
@@ -1584,7 +1727,7 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 function opt(value, text, selected) { const o = el("option", null, text); o.value = String(value); if (selected) o.selected = true; return o; }
 function kbReady() { return !offline && status && status.keyboard && kbOpen(status.keyboard, "all") && !(status.conflicts && status.conflicts.length) && !(status.job && ["done", "error", "cancelled"].indexOf(status.job.phase) < 0); }
 function kbWhy() { return kbReady() ? "" : (offline ? t("ban_offline") : status && status.keyboard && !kbOpen(status.keyboard, "all") ? t("why_unknown") : t("not_ready")); }
-function errText(e) { return t("e_" + (e.key || "failed")) + (e.detail && ["failed", "internal", "write_failed", "bad_request"].indexOf(e.key) >= 0 ? " (" + e.detail + ")" : ""); }
+function errText(e) { return t("e_" + (e.key || "failed")) + (e.detail && ["failed", "internal", "write_failed", "bad_request", "theme_file"].indexOf(e.key) >= 0 ? " (" + e.detail + ")" : ""); }
 // text may be a function: it is called again when the language changes
 function say(id, text, ok) {
   const m = $(id); if (!m) return;
@@ -2248,6 +2391,17 @@ window.addEventListener("pagehide", () => { try { navigator.sendBeacon("/api/bye
 $$("#nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 $$(".lang button").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; try { localStorage.setItem("gk600-lang", lang); } catch (e) { } applyLang(); }));
 $$(".drop").forEach(setupDrop);
+$("#theme-import").addEventListener("click", () => $("#theme-import-file").click());
+$("#theme-import-file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; importTheme(f); });
+$("#theme-export").addEventListener("click", exportTheme);
+$("#theme-remove").addEventListener("click", removeTheme);
+$("#community-open").addEventListener("click", () => { CM.open = !CM.open; renderThemes(); renderCommunity(); if (CM.open) loadCommunity(false); });
+{
+  const zone = $("#tab-themes");
+  zone.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); zone.classList.add("over"); } });
+  zone.addEventListener("dragleave", (e) => { if (e.target === zone) zone.classList.remove("over"); });
+  zone.addEventListener("drop", (e) => { e.preventDefault(); zone.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) importTheme(f); });
+}
 $("#gif-fill").addEventListener("change", () => { if (files.gif) upload("gif", files.gif.file); });
 $("#boot-fill").addEventListener("change", () => { if (files.boot) upload("boot", files.boot.file); });
 ["#color", "#multi", "#brightness", "#speed"].forEach((s) => $(s).addEventListener("input", lightChanged));

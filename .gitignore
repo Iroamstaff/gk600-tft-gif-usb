@@ -24,3 +24,6 @@ __pycache__/
 panneau/state/
 panneau/gk600_panel.log
 panneau/themes/source/out/
+
+# community-themes/ : the shared themes are zip files, kept on purpose
+!community-themes/**/*.gk600theme.zip

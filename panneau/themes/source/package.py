@@ -162,6 +162,9 @@ def main(style, root=None):
              "atlas": {"fr": "atlas_fr.png", "en": "atlas_en.png"}, "map": "map.json",
              "home_picture": "home.png", "gif": "screen.gif", "boot": "boot.gif", **clock,
              "preview": {"fr": "preview_fr.png", "en": "preview_en.png"}}
+    for k in ("author", "version"):                    # optional, shown for shared themes
+        if k in meta:
+            theme[k] = meta[k]
     with open(os.path.join(dest, "theme.json"), "w", encoding="utf-8") as f:
         json.dump(theme, f, indent=1, ensure_ascii=False)
     print(style, "->", dest, sorted(os.listdir(dest)))

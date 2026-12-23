@@ -19,6 +19,9 @@ What it uses:
   boot animation ../restauration/gk600_boot_animation.py  04 38, [0, end of the animation)
   themes         gk600_theme.py + themes/                 04 72 for the GIF, then 04 38 for icons, menus,
                                                           home picture and boot animation in one write
+  shared themes  gk600_theme.py + state/themes            the same, imported from a file or from the community
+                                                          gallery (community-themes/ in the repository, read
+                                                          only when the user opens it), checked first
   standby clock  gk600_clock.py                           part of a theme, in the same 04 38 write; only shown when
                                                           the keyboard runs the clock firmware (04 CB answers)
   repair         ../restauration/gk600_restore.py         04 38, [0, 0x3C0000) from the dump
@@ -48,6 +51,7 @@ import http.server
 import io
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -86,6 +90,11 @@ RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releas
 UPDATE_EVERY_S = 24 * 3600
 CLOCK_FW = 0x0117                                  # the clock firmware is a modified V1.17: only then is 04 CB sent
 CLOCK_CHECK_S = 3600                               # the keyboard's time is compared with the PC's that often
+# community themes: a list kept in the repository, read only when the user opens the gallery
+COMMUNITY_BASE = "https://raw.githubusercontent.com/Iroamstaff/gk600-tft-gif-usb/main/community-themes/"
+COMMUNITY_INDEX = COMMUNITY_BASE + "index.json"
+COMMUNITY_EVERY_S = 10 * 60
+COMMUNITY_SUBMIT = REPO + "/issues/new?template=theme.yml"
 RISK_WORDS = {"risk": ("RISQUE", "RISK"), "replace": ("REMPLACER", "REPLACE")}
 RANK = {None: 0, "risk": 1, "replace": 2}
 PAGES_PER_S = 7.0                                  # measured on a real keyboard
@@ -125,6 +134,47 @@ def fetch_latest():
     return {"tag": str(tag), "url": url, "name": str(data.get("name") or tag)[:80]}
 
 
+def fetch_url(url, limit):
+    """GET over HTTPS, at most `limit` bytes; only the community folder of the repository."""
+    if not url.startswith(COMMUNITY_BASE):
+        raise ValueError("refused address")
+    req = urllib.request.Request(url, headers={"User-Agent": "GK600Panel/" + __version__})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("file too large")
+    return data
+
+
+COMMUNITY_PATH = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}/[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$")
+
+
+def community_entries(raw):
+    """The gallery's list, checked entry by entry (a bad entry is skipped, not trusted)."""
+    data = json.loads(raw.decode("utf-8"))
+    if not isinstance(data, dict) or data.get("format") != 1 or not isinstance(data.get("themes"), list):
+        raise ValueError("unexpected gallery list")
+    out = []
+    for e in data["themes"][:200]:
+        try:
+            tid = e["id"]
+            if not th.ID_RE.match(tid) or any(x["id"] == tid for x in out):
+                continue
+            paths = [e["file"]] + list(e["preview"].values())
+            if not all(isinstance(p, str) and COMMUNITY_PATH.match(p) and p.startswith(tid + "/") for p in paths):
+                continue
+            if not re.match(r"^[0-9a-f]{64}$", e["sha256"]) or not 0 < int(e["size"]) <= th.MAX_PACK:
+                continue
+            text = lambda v, n: {k: str(v[k])[:n] for k in ("fr", "en") if isinstance(v, dict) and v.get(k)}
+            out.append({"id": tid, "name": text(e.get("name"), 80), "description": text(e.get("description"), 300),
+                        "author": str(e.get("author") or "")[:60], "version": str(e.get("version") or "")[:20],
+                        "file": e["file"], "sha256": e["sha256"], "size": int(e["size"]),
+                        "preview": {k: v for k, v in e["preview"].items() if k in ("fr", "en")}})
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+    return out
+
+
 def device_key(kb):
     """One keyboard on the cable: vendor, product and firmware. An unlock is for this key only."""
     return "%04X:%04X:%04X" % (kb.get("vid", g.VID), kb["pid"], kb.get("version") or 0)
@@ -161,6 +211,13 @@ def error_key(e):
     m = str(e)
     if m.startswith("clock:"):
         return "clock"
+    if m.startswith("theme file:"):
+        return "theme_file"
+    if m.startswith("theme export:") or m.startswith("theme:"):
+        return "theme_user"
+    if m.startswith("community:"):
+        return ("community_mismatch" if "does not match" in m else
+                "community_download" if "download" in m else "community_offline")
     if m.startswith("risk:"):
         return "risk_word"
     if m.startswith("keyboard changed"):
@@ -356,6 +413,10 @@ class Panel:
         self.retry_after = 0.0                # after a failed transfer: the keyboard drops it after 2 s
         self._theme_media_cache = {}
         self.clock = None                     # {"key", "next", "tries", "state"}: what 04 CB answered
+        self.user_themes = os.path.join(state_dir, "themes")   # themes the user imported or installed
+        self._community = None                # {"at", "entries"}: the gallery list, kept 10 minutes
+        self._community_previews = {}
+        self.fetch = fetch_url                # replaced in tests
 
     # ------------------------------------------------------------ log
     def log(self, msg):
@@ -433,7 +494,8 @@ class Panel:
                 "conflicts": conflicts, "reference": ref,
                 "job": job,
                 "home": {"name": home.get("name"), "active": bool(self.state.home_picture())},
-                "themes": [t.info() for t in th.list_themes()],
+                "themes": [t.info() for t in th.list_themes(user_folder=self.user_themes)],
+                "theme_submit": COMMUNITY_SUBMIT,
                 "theme": self.state.theme(),
                 "lighting": self.state.data.get("lighting") or light.DEFAULT_JSON,
                 "effects": [{"key": k, "en": en, "fr": fr} for k, en, fr in light.EFFECTS],
@@ -1028,7 +1090,7 @@ class Panel:
                       clock=None):
         """Builds everything a theme write sends, like a file: what is previewed is what is written."""
         try:
-            theme = th.find(str(theme_id or ""))
+            theme = th.find(str(theme_id or ""), user_folder=self.user_themes)
         except th.ThemeError:
             raise g.RestoreError("unknown theme")
         lang = lang if lang in th.LANGS else "en"
@@ -1066,12 +1128,96 @@ class Panel:
         return {"id": item_id, "kind": "theme", "name": item["name"], "info": item["info"], "clock": bool(blob),
                 "preview": "/api/preview/" + item_id}
 
+    # ------------------------------------------------------------ shared themes
+    def _forget_theme(self, theme_id):
+        self._theme_media_cache = {k: v for k, v in self._theme_media_cache.items() if k[0] != theme_id}
+        self.items = {k: v for k, v in self.items.items() if not (v["kind"] == "theme" and v.get("theme") == theme_id)}
+
+    def import_theme(self, name, data, origin="file", expect=None):
+        try:
+            theme, replaced = th.unpack(data, self.user_themes, expect=expect)
+        except th.ThemeError as e:
+            raise g.RestoreError("theme file: %s" % e)
+        self._forget_theme(theme.id)
+        self.log("theme %s %s from %s (%s, %d bytes, sha256 %s)" % (
+            theme.id, "replaced" if replaced else "installed", origin, os.path.basename(str(name))[:80],
+            len(data), th.sha256(data)[:16]))
+        return {"theme": theme.info(), "replaced": replaced}
+
+    def export_theme(self, theme_id):
+        try:
+            return th.pack(th.find(str(theme_id or ""), user_folder=self.user_themes))
+        except (th.ThemeError, OSError) as e:
+            raise g.RestoreError("theme export: %s" % e)
+
+    def remove_theme(self, theme_id):
+        try:
+            th.remove(theme_id, self.user_themes)
+        except th.ThemeError as e:
+            raise g.RestoreError("theme: %s" % e)
+        self._forget_theme(theme_id)
+        on_kb = self.state.theme()
+        if on_kb and on_kb.get("id") == theme_id:        # its pictures are gone: it can no longer be redrawn
+            on_kb["active"] = False
+            self.state.save()
+        self.log("theme %s removed" % theme_id)
+
+    def community(self, force=False, now=None):
+        """The gallery: fetched when the user opens it, kept 10 minutes."""
+        now = time.time() if now is None else now
+        c = self._community
+        if force or not c or not 0 <= now - c["at"] < COMMUNITY_EVERY_S:
+            try:
+                entries = community_entries(self.fetch(COMMUNITY_INDEX, 1 << 20))
+            except Exception as e:
+                self.log("community gallery: not reachable (%s)" % e)
+                raise g.RestoreError("community: gallery not reachable")
+            c = self._community = {"at": now, "entries": entries}
+            self.log("community gallery: %d theme(s)" % len(entries))
+        builtin = {t.id for t in th.list_themes()}
+        mine = {t.id: t for t in th.list_themes(user_folder=self.user_themes) if t.user}
+        out = []
+        for e in c["entries"]:
+            t = mine.get(e["id"])
+            out.append(dict({k: e[k] for k in ("id", "name", "description", "author", "version", "size")},
+                            installed=bool(t), update=bool(t) and t.meta.get("pack") != e["sha256"],
+                            clash=e["id"] in builtin))
+        return out
+
+    def community_preview(self, theme_id, lang):
+        e = next((x for x in (self._community or {}).get("entries", []) if x["id"] == theme_id), None)
+        if not e:
+            raise g.RestoreError("community: unknown theme")
+        path = e["preview"].get(lang) or e["preview"].get("en") or next(iter(e["preview"].values()), None)
+        if not path:
+            raise g.RestoreError("community: no preview")
+        if path not in self._community_previews:
+            data = self.fetch(COMMUNITY_BASE + path, 512 << 10)
+            if data[:8] != b"\x89PNG\r\n\x1a\n":
+                raise g.RestoreError("community: preview is not a PNG")
+            self._community_previews[path] = data
+        return self._community_previews[path]
+
+    def install_community(self, theme_id):
+        e = next((x for x in (self._community or {}).get("entries", []) if x["id"] == theme_id), None)
+        if not e:
+            raise g.RestoreError("community: unknown theme")
+        try:
+            data = self.fetch(COMMUNITY_BASE + e["file"], th.MAX_PACK)
+        except Exception as ex:
+            self.log("community: download of %s failed (%s)" % (theme_id, ex))
+            raise g.RestoreError("community: download failed")
+        if len(data) != e["size"] or th.sha256(data) != e["sha256"]:
+            self.log("community: %s does not match the gallery list (size or sha256): refused" % theme_id)
+            raise g.RestoreError("community: file does not match the gallery list")
+        return self.import_theme(e["file"], data, origin="the community gallery", expect=theme_id)
+
     def _active_theme(self):
         t = self.state.theme()
         if not t:
             return None
         try:
-            return th.find(t.get("id")), t.get("lang") or "en"
+            return th.find(t.get("id"), user_folder=self.user_themes), t.get("lang") or "en"
         except th.ThemeError:
             return None
 
@@ -1362,9 +1508,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         s.bye_at = None
         return True
 
-    def _body(self, limit):
+    def _body(self, limit, drain=0):
+        """What the page sent, `limit` bytes at most. A file a little too large (up to `drain`) is read all
+        the same before it is refused: the page then gets our answer, not a cut connection."""
         n = int(self.headers.get("Content-Length") or 0)
         if n > limit:
+            left = n if n <= drain else 0
+            while left > 0:
+                chunk = self.rfile.read(min(left, 1 << 20))
+                if not chunk:
+                    break
+                left -= len(chunk)
             raise ValueError("too large")
         return self.rfile.read(n) if n else b""
 
@@ -1405,10 +1559,28 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/api/theme/preview/"):
             lang = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("lang", ["en"])[0]
             try:
-                data = open(th.find(path.rsplit("/", 1)[1]).file("preview", lang), "rb").read()
+                data = open(th.find(path.rsplit("/", 1)[1], user_folder=panel.user_themes).file("preview", lang),
+                            "rb").read()
             except (OSError, th.ThemeError):
                 return self._error(404, "not_found")
             return self._send(200, data, "image/png")
+        if path.startswith("/api/theme/export/"):
+            try:
+                return self._send(200, panel.export_theme(urllib.parse.unquote(path.rsplit("/", 1)[1])), "application/zip")
+            except g.RestoreError as e:
+                return self._error(400, error_key(e), str(e))
+        if path == "/api/community":
+            force = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("force", ["0"])[0] == "1"
+            try:
+                return self._json(200, {"ok": True, "themes": panel.community(force), "submit": COMMUNITY_SUBMIT})
+            except g.RestoreError as e:
+                return self._error(502, "community_offline", str(e))
+        if path.startswith("/api/community/preview/"):
+            lang = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("lang", ["en"])[0]
+            try:
+                return self._send(200, panel.community_preview(path.rsplit("/", 1)[1], lang), "image/png")
+            except Exception:
+                return self._error(404, "not_found")
         if path.startswith("/api/preview/"):
             view = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("view", [None])[0]
             data, ctype = panel.preview(path.rsplit("/", 1)[1], view)
@@ -1436,12 +1608,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if u.path == "/api/file":
                 q = urllib.parse.parse_qs(u.query)
                 name = urllib.parse.unquote(self.headers.get("X-File-Name", "file"))
-                data = self._body(MAX_UPLOAD)
+                data = self._body(MAX_UPLOAD, drain=4 * MAX_UPLOAD)
                 if not data:
                     return self._error(400, "bad_file", "empty file")
                 res = panel.add_file(q.get("kind", [""])[0], name, data, q.get("fill", ["0"])[0] == "1")
                 return self._json(200, dict(res, ok=True))
+            if u.path == "/api/theme/import":
+                name = urllib.parse.unquote(self.headers.get("X-File-Name", "theme"))
+                try:
+                    data = self._body(th.MAX_PACK, drain=MAX_UPLOAD)
+                except ValueError:
+                    return self._error(400, "theme_file", "theme file: larger than %d MB" % (th.MAX_PACK >> 20))
+                if not data:
+                    return self._error(400, "theme_file", "theme file: empty")
+                return self._json(200, dict(panel.import_theme(name, data), ok=True))
             body = json.loads(self._body(1 << 20) or b"{}")
+            if u.path == "/api/theme/remove":
+                panel.remove_theme(body.get("id"))
+                return self._json(200, {"ok": True})
+            if u.path == "/api/community/install":
+                return self._json(200, dict(panel.install_community(body.get("id")), ok=True))
             if u.path == "/api/light":
                 panel.apply_lighting(body)
                 return self._json(200, {"ok": True})

@@ -1,0 +1,42 @@
+name: Share a screen theme / Proposer un thème
+description: Submit a theme for the panel's community gallery. / Proposer un thème pour la galerie de la communauté du panneau.
+title: "Theme: "
+labels: ["theme"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In the panel: **Themes** tab, pick your theme, **Export to share**. Attach the `.gk600theme.zip` file below (drag it into the box).
+        Dans le panneau : onglet **Thèmes**, choisis ton thème, **Exporter pour partager**. Joins le fichier `.gk600theme.zip` ci-dessous (glisse-le dans la case).
+  - type: input
+    id: name
+    attributes:
+      label: Theme name / Nom du thème
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Name to show as author / Nom affiché comme auteur
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Theme file / Fichier du thème
+      description: Drag the .gk600theme.zip file here. A photo of the theme on your keyboard is welcome too. / Glisse le fichier .gk600theme.zip ici. Une photo du thème sur ton clavier est bienvenue.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything to add / Autre chose
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms / Conditions
+      options:
+        - label: "The pictures are my own work (no characters, logos or artwork from games, films or brands). / Les images sont de moi (pas de personnage, logo ou dessin de jeu, film ou marque)."
+          required: true
+        - label: "I share them under CC BY 4.0, so they can be listed in the gallery. / Je les partage sous licence CC BY 4.0, pour qu'ils soient listés dans la galerie."
+          required: true

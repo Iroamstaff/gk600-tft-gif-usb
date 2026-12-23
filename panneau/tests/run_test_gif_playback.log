@@ -1,6 +1,6 @@
 # python -I test_gif_playback.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif
 # anim.gif = zelda_alttp_gk600_160x96.gif (35 frames, 160x96)
-# 2026-12-23T19:10Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
+# 2026-12-23T21:41Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
 PASS your GIF (35 frames)                          35 slot(s),  1400 ms per loop
 PASS mixed times 100 / 200 / 300 / 60 ms            4 slot(s),   660 ms per loop
 PASS slideshow 3 x 2 s (long frames repeated)      12 slot(s),  6000 ms per loop

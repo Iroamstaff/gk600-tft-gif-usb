@@ -1,0 +1,56 @@
+# python -I test_hw.py
+# 2026-12-23T21:47Z, Python 3.13.18, Pillow 13.0.0
+PASS  K1 every script can be read by Python 3.8
+PASS  K1 only gk600/hw talks to hidapi
+PASS  K1 only gk600/hw builds and sends frames
+PASS  K1 gk600/hw needs nothing but the standard library, hidapi and itself
+PASS  K1 nothing in gk600/ touches sys.path
+PASS  K1 no other script writes down where an area of the screen's memory starts or ends
+PASS  K2 memory map: the areas are where they always were
+PASS  K2 a map with an area over another one, out of the chip, empty or there twice is refused
+PASS  K2 the .bat launcher knows the same validated firmwares
+PASS  K2 ... and the same programs to close first
+PASS  K2 what each keyboard needs before a write, and which ones may get 04 CB
+PASS  K3 every error of gk600/hw carries a code, and every code is described
+PASS  K3 the page has a sentence for each, in French and in English
+PASS  K3 the code decides, not the words
+PASS  K4 the names that moved to gk600/hw are still where the older scripts had them
+PASS  K4 ... and are the same objects, not copies
+PASS  K4 same values as before
+PASS  K4 every command still starts
+PASS  K4 a script copied without the gk600 folder says what is missing
+PASS  K5 a keyboard arrives: number 1
+PASS  K5 same number as long as it stays, one watch
+PASS  K5 it leaves: said at once, before anybody looks
+PASS  K5 it comes back, or an identical one does: a new number
+PASS  K5 an identical one takes its place in the same port, between two looks: a new number all the same
+PASS  K5 another HID path: a new number
+PASS  K5 another firmware at the same place: a new number
+PASS  K5 nobody looked for a minute: a new number
+PASS  K5 another program drives it: what is known no longer holds, and the watch lets go
+PASS  K5 two keyboards on the cable: neither is trusted
+PASS  K5 a screen write stopped in the middle: a new number next time
+PASS  K5 while pages are written, the watch is closed, then it comes back
+PASS  K5 ... with the same number
+PASS  K5 ... and it still sees the keyboard leave
+PASS  K5 no watch (Linux): everything works, but such a swap needs a look at the wrong moment to be seen
+PASS  K5 a watch that cannot be opened is no error, and is not tried again at every operation
+PASS  K5 a PC where watches die for nothing: no endless round of new numbers
+PASS  K6 first keyboard read and backed up
+PASS  K6 one handle stays open on it, on the pages' side: nothing is sent through it
+PASS  K6 another GK600, same model, same firmware, same port, same HID path, no look in between: noticed on its own
+PASS  K6 its own keys are backed up before they are replaced
+PASS  K6 its own unknown settings byte is kept
+PASS  K6 the first keyboard got nothing
+PASS  K6 the page is told: a new number
+PASS  K6 a GIF is written with no other handle open, and the watch comes back
+PASS  K6 a swap right after a GIF, then a write at once: backed up too
+PASS  K6 unplugged in the middle of an exchange: said as such
+PASS  K6 ... and the next one starts from nothing
+PASS  K6 unplugged in the middle of a GIF: a stopped write, with what to do
+PASS  K6 an untested keyboard plugged in instead during the restart: nothing is sent to it
+PASS  K6 a keyboard that does not open: said as such
+PASS  K6 two identical keyboards: said as such
+PASS  K6 closing the panel closes everything
+
+52/52 checks passed

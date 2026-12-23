@@ -1,25 +1,25 @@
 # python -I test_reference.py
-# 2026-12-23T19:11Z, Python 3.13.18, Pillow 13.0.0
-PASS  keys, main layer: works, nothing a keyboard would refuse, same bytes twice
-PASS  keys, Fn layer: works, nothing a keyboard would refuse, same bytes twice
-PASS  per-key colours: works, nothing a keyboard would refuse, same bytes twice
-PASS  lighting effects: works, nothing a keyboard would refuse, same bytes twice
-PASS  macros: works, nothing a keyboard would refuse, same bytes twice
-PASS  settings: works, nothing a keyboard would refuse, same bytes twice
-PASS  read everything: works, nothing a keyboard would refuse, same bytes twice
-PASS  apply a profile: works, nothing a keyboard would refuse, same bytes twice
-PASS  GIF: works, nothing a keyboard would refuse, same bytes twice
-PASS  home picture: works, nothing a keyboard would refuse, same bytes twice
-PASS  boot animation: works, nothing a keyboard would refuse, same bytes twice
-PASS  home picture, then boot animation: works, nothing a keyboard would refuse, same bytes twice
-PASS  theme with GIF and boot animation: works, nothing a keyboard would refuse, same bytes twice
-PASS  theme, menus only: works, nothing a keyboard would refuse, same bytes twice
-PASS  theme, own home picture kept: works, nothing a keyboard would refuse, same bytes twice
-PASS  home picture and boot animation over a theme: works, nothing a keyboard would refuse, same bytes twice
-PASS  repair: works, nothing a keyboard would refuse, same bytes twice
-PASS  theme with its clock, then boot animation: works, nothing a keyboard would refuse, same bytes twice
-PASS  clock taken away: works, nothing a keyboard would refuse, same bytes twice
-PASS  clock buttons: works, nothing a keyboard would refuse, same bytes twice
+# 2026-12-23T21:48Z, Python 3.13.18, Pillow 13.0.0
+PASS  keys, main layer: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  keys, Fn layer: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  per-key colours: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  lighting effects: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  macros: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  settings: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  read everything: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  apply a profile: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  GIF: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  home picture: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  boot animation: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  home picture, then boot animation: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  theme with GIF and boot animation: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  theme, menus only: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  theme, own home picture kept: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  home picture and boot animation over a theme: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  repair: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  theme with its clock, then boot animation: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  clock taken away: works, nothing a keyboard would refuse, same bytes through hidapi
+PASS  clock buttons: works, nothing a keyboard would refuse, same bytes through hidapi
 PASS  a theme shared and imported writes the same bytes as the original
 PASS  keys, main layer: same bytes as recorded
 PASS  keys, Fn layer: same bytes as recorded

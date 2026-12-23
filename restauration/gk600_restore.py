@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: CC-BY-4.0
+# SPDX-License-Identifier: MIT
 """
 gk600_restore.py - restore the TFT screen resources (menus, icons) of an
 MSI Forge GK600 TKL Wireless over USB, without opening the keyboard.

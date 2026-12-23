@@ -17,5 +17,5 @@ tab, check the preview, then send it to the keyboard.
 
 <p align="center"><img src="../images/demo-home-preview.png" width="480" alt="Image d'accueil de démonstration : le même coucher de soleil, sans texte / Demo home picture: the same sunset, without text"></p>
 
-Créés pour ce projet, sous la même licence que le dépôt ([CC BY 4.0](../LICENSE)). Made for this
-project, under the same licence as the repository ([CC BY 4.0](../LICENSE)).
+Créés pour ce projet, sous licence [CC BY 4.0](../LICENSE-docs.md). Made for this project, under
+the [CC BY 4.0](../LICENSE-docs.md) licence.

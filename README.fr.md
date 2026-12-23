@@ -11,7 +11,7 @@ fenêtre, sans le logiciel MSI.**
 [![Câble USB](https://img.shields.io/badge/connexion-c%C3%A2ble%20USB-e5322d)](#prerequis)
 [![Rien à installer](https://img.shields.io/badge/installation-aucune-6b46c1)](#demarrage)
 [![Dernier commit](https://img.shields.io/github/last-commit/Iroamstaff/gk600-tft-gif-usb?color=555&label=mis%20%C3%A0%20jour)](CHANGELOG.md)
-[![Licence CC BY 4.0](https://img.shields.io/badge/licence-CC%20BY%204.0-555)](LICENSE)
+[![Code : MIT](https://img.shields.io/badge/code-MIT-555)](LICENSE) [![Docs : CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-555)](LICENSE-docs.md)
 
 **[⬇️ Télécharger](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)** ·
 [Démarrage](#demarrage) · [Fonctions](#fonctions) · [Sécurité](#securite) · [FAQ](#faq) ·
@@ -337,6 +337,6 @@ ou en anglais.
 ---
 
 <sub>Projet communautaire d'Iroamstaff, non affilié à MSI ni approuvé par MSI. « MSI » et « Forge »
-sont des marques de leurs propriétaires respectifs. Utilisation à vos risques. Licence :
-[CC BY 4.0](LICENSE) ; le panneau suit un protocole documenté sous licence MIT (voir
-[panneau/THIRD_PARTY_NOTICES.md](panneau/THIRD_PARTY_NOTICES.md)).</sub>
+sont des marques de leurs propriétaires respectifs. Utilisation à vos risques. Licences : code sous
+[MIT](LICENSE), documentation et images sous [CC BY 4.0](LICENSE-docs.md) ; le panneau suit un
+protocole documenté sous licence MIT (voir [panneau/THIRD_PARTY_NOTICES.md](panneau/THIRD_PARTY_NOTICES.md)).</sub>

@@ -2,6 +2,15 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
+## 23 December 2026 · 23 décembre 2026
+
+- **Licences split.** The code (Python, PowerShell, batch files, the panel's page, the theme
+  sources) is now under the MIT licence; documentation, photos, examples and theme pictures stay
+  under CC BY 4.0. Screenshots of MSI's software and third-party pictures seen on the screen are not
+  covered (see [LICENSE-docs.md](LICENSE-docs.md)). *Licences séparées : le code passe sous licence
+  MIT ; la documentation, les photos, les exemples et les images des thèmes restent sous CC BY 4.0.
+  Les captures du logiciel MSI et les images d'autrui visibles à l'écran ne sont pas couvertes.*
+
 ## 22 December 2026 · 22 décembre 2026 (v1.1.2)
 
 - **New screen theme: Studio.** Matte industrial design: carbon surfaces, crisp white, signal

@@ -10,7 +10,7 @@ macros for the MSI Forge GK600 TKL Wireless. Over USB, in one window, without MS
 [![USB cable](https://img.shields.io/badge/connection-USB%20cable-e5322d)](#requirements)
 [![Nothing to install](https://img.shields.io/badge/setup-nothing%20to%20install-6b46c1)](#quick-start)
 [![Last commit](https://img.shields.io/github/last-commit/Iroamstaff/gk600-tft-gif-usb?color=555)](CHANGELOG.md)
-[![Licence CC BY 4.0](https://img.shields.io/badge/licence-CC%20BY%204.0-555)](LICENSE)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-555)](LICENSE) [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-555)](LICENSE-docs.md)
 
 **[⬇️ Download](https://github.com/Iroamstaff/gk600-tft-gif-usb/releases/latest/download/GK600-Panel.zip)** ·
 [Quick start](#quick-start) · [Features](#features) · [Safety](#safety) · [FAQ](#faq) ·
@@ -330,6 +330,6 @@ are welcome, in English or French.
 ---
 
 <sub>Community project by Iroamstaff, not affiliated with or endorsed by MSI. "MSI" and "Forge" are
-trademarks of their respective owners. Use at your own risk. Licence: [CC BY 4.0](LICENSE); the
-panel follows a protocol documented under the MIT licence (see
-[panneau/THIRD_PARTY_NOTICES.md](panneau/THIRD_PARTY_NOTICES.md)).</sub>
+trademarks of their respective owners. Use at your own risk. Licences: code under [MIT](LICENSE), documentation and
+pictures under [CC BY 4.0](LICENSE-docs.md); the panel follows a protocol documented under the MIT
+licence (see [panneau/THIRD_PARTY_NOTICES.md](panneau/THIRD_PARTY_NOTICES.md)).</sub>

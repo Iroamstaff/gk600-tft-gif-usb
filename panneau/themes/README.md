@@ -16,10 +16,10 @@ icons, every menu (in French or English), home picture, boot animation and GIF, 
 | `studio` — Studio | design industriel mat : carbone, blanc pur, orange signal, touches à voyant, fader de précision pour les jauges ; onde et spectre audio en GIF / *matte industrial design: carbon, crisp white, signal orange, LED keycaps, precision fader for the gauges; sound wave and spectrum as GIF* |
 | `terminal` — Terminal | écran à phosphore vert, cadres ASCII, autotest BIOS au démarrage, pluie hexadécimale / *green phosphor CRT, ASCII frames, BIOS self-test at boot, hexadecimal rain* |
 
-Ce sont des dessins originaux faits pour ce projet, générés par du code, sous la même licence que le
-dépôt. Le code de Terminal, Sakura, Atome et Studio a été écrit avec Gemini à partir de la description du format, puis relu,
+Ce sont des dessins originaux faits pour ce projet, générés par du code : images sous
+[CC BY 4.0](../../LICENSE-docs.md), code source sous [MIT](../../LICENSE). Le code de Terminal, Sakura, Atome et Studio a été écrit avec Gemini à partir de la description du format, puis relu,
 corrigé et vérifié ici comme les autres (barres de sélection, jauges, firmware émulé). *These are
-original artwork made for this project, drawn by code, under the repository's license. Terminal's,
+original artwork made for this project, drawn by code: pictures under CC BY 4.0, source code under MIT. Terminal's,
 Sakura's, Atomic's and Studio's code was written with Gemini from the format description, then reviewed, fixed and checked here like
 the others (selection bars, gauges, emulated firmware).*
 

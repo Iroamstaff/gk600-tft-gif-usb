@@ -135,8 +135,8 @@ Your settings are stored in the keyboard, so they work on any PC, even without t
   written.
 - **Every write is checked.** The keyboard reads back what it stored and returns a checksum; the
   panel only says "sent" when it matches, otherwise it reads the data back and compares.
-- **Automatic backup.** Before the first change, the panel saves what your keyboard holds. One
-  click on "Apply" puts everything back.
+- **Automatic backup.** Before the first change, the panel saves what your keyboard holds, one
+  backup per keyboard. One click on "Apply" puts everything back.
 - **No flashing.** The firmware is never touched. Screen changes can always be undone with the
   repair, from the public backup of a healthy GK600.
 - **Local only.** The panel runs on your PC (127.0.0.1) and only its own window can use it: no

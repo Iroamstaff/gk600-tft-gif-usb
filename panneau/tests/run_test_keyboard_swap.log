@@ -1,0 +1,24 @@
+# python -I test_keyboard_swap.py frieren_v117.bin "Forge gk600 tkl wireless.bin"
+# 2026-12-23T18:46Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
+PASS  W1 first keyboard read, one backup with its keys
+PASS  W1 the keyboard stays the same as long as it is plugged in
+PASS  W2 another keyboard (same model, same firmware): the page is told
+PASS  W2 second keyboard: its keys are backed up before they are replaced
+PASS  W2 the first keyboard's backup is still there, unchanged
+PASS  W3 second keyboard: its own unknown settings byte is kept
+PASS  W3 the setting itself is written
+PASS  W4 its backup is complete: keys, settings, colours, lighting
+PASS  W4 applying it puts the second keyboard back
+PASS  W5 same keyboard switched off and on: nothing new, no extra backup
+PASS  W6 swap while the window was minimised: that keyboard is backed up too
+PASS  W7 keys changed by MSI's software in between: backed up before they are replaced
+PASS  W8 factory keyboard: no colours and no lighting stored
+PASS  W8 its backup does not switch the keyboard to per-key colours that are all black
+PASS  W9 a backup made by an older panel: its empty colours are skipped
+PASS  W10 lighting read from the keyboard: the panel shows that one
+PASS  W11 one GK600 on the cable: one keyboard
+PASS  W11 two identical GK600s on the cable: two keyboards, not one
+PASS  W11 the page asks to keep only one
+PASS  W12 no program over unerased bytes, nothing refused
+
+20/20 checks passed

@@ -139,7 +139,7 @@ panneau.
 - **Chaque envoi est vérifié.** Le clavier relit ce qu'il a enregistré et renvoie une somme de
   contrôle ; le panneau n'affiche « envoyé » que si elle est exacte, sinon il relit et compare.
 - **Sauvegarde automatique.** Avant la première modification, le panneau enregistre le contenu de
-  votre clavier. Un clic sur « Appliquer » remet tout comme avant.
+  votre clavier, une sauvegarde par clavier. Un clic sur « Appliquer » remet tout comme avant.
 - **Aucun flashage.** Le firmware n'est jamais touché. Les changements de l'écran s'annulent
   toujours par la réparation, à partir de la sauvegarde publique d'un GK600 en bon état.
 - **En local.** Le panneau tourne sur votre PC (127.0.0.1) et seule sa propre fenêtre peut s'en

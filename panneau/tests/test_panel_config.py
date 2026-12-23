@@ -68,8 +68,8 @@ st, r = c.post("/api/config/read", {"parts": ["keys", "fnkeys", "colours", "ligh
 check("K2 read everything the keyboard holds", st == 200 and r["ok"] and r["unsupported"] == []
       and r["parsed"]["keys"] == {} and r["parsed"]["settings"]["sleep"] == 2, str(r)[:300])
 profs = c.req("GET", "/api/profiles")[1]["profiles"]
-check("K2 the first read made a backup profile", len(profs) == 1 and profs[0]["backup"]
-      and set(profs[0]["parts"]) >= {"keys", "fnkeys", "colours", "settings", "macros"}, str(profs))
+check("K2 the first read made a backup profile (factory keyboard: no colours or lighting stored)",
+      len(profs) == 1 and profs[0]["backup"] and set(profs[0]["parts"]) == {"keys", "fnkeys", "settings", "macros"}, str(profs))
 
 keys = {"55": {"type": "key", "mods": 0, "code": 0xE0}, "13": {"type": "media", "code": 0xE2},
         "117": {"type": "disabled"}, "41": {"type": "macro", "index": 0, "mode": 1, "count": 3}}

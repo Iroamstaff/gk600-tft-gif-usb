@@ -71,12 +71,12 @@ import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 import gk600_theme as th  # noqa: E402
 
-__version__ = "0.6.2-experimental"
+__version__ = "0.6.3-experimental"
 
 PORT = 47600
 VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: confirmed on a MARS edition
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
-RELEASE = "v1.1.2"                                 # the GitHub release this panel ships in
+RELEASE = "v1.1.3"                                 # the GitHub release this panel ships in
 RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releases/latest"
 UPDATE_EVERY_S = 24 * 3600
 RISK_WORDS = {"risk": ("RISQUE", "RISK"), "replace": ("REMPLACER", "REPLACE")}
@@ -84,6 +84,7 @@ RANK = {None: 0, "risk": 1, "replace": 2}
 PAGES_PER_S = 7.0                                  # measured on a real keyboard
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops
+LOOK_S = 15.0                                      # no look at the USB bus for longer: a swap may go unseen
 WEB = os.path.join(HERE, "web", "index.html")
 STATE_DIR = os.path.join(HERE, "state")
 
@@ -199,9 +200,11 @@ class Backend:
         out = []
         for key, entries in (known or found).items():   # a known keyboard always wins
             vid, pid = g.key_ids(key, entries)
-            ctrl = [e for e in entries if e["usage_page"] == g.USAGE_PAGE_CTRL] or entries
-            out.append({"vid": vid, "pid": pid, "family": g.family(vid, pid), "name": g.device_name(vid, pid),
-                        "product": ctrl[0].get("product_string"), "version": ctrl[0].get("release_number") or 0})
+            # no serial number: two identical keyboards come as one entry with two FF13 collections
+            for c in [e for e in entries if e["usage_page"] == g.USAGE_PAGE_CTRL] or entries[:1]:
+                out.append({"vid": vid, "pid": pid, "family": g.family(vid, pid), "name": g.device_name(vid, pid),
+                            "product": c.get("product_string"), "version": c.get("release_number") or 0,
+                            "ctrl_path": c.get("path")})
         return out
 
     def conflicts(self):
@@ -311,16 +314,21 @@ class Panel:
         self.log_file = os.path.join(HERE, "gk600_panel.log")
         self._reference = reference           # full 16 MiB dump (or None: loaded on demand)
         self._reference_error = None
-        self.kb_copy = {}                     # blocks read from (or written to) the keyboard this session
+        self.plug = 0                         # goes up each time a keyboard is plugged in (see _seen)
+        self.who, self.seen_at = None, 0.0    # the keyboard on the cable, and when it was last seen there
+        self.seen_lock = threading.Lock()
+        self.copies_of = 0                    # the plug-in that the next four belong to
+        self.kb_copy = {}                     # blocks read from (or written to) this keyboard
         self.unsupported = set()              # blocks this firmware cannot read
-        self.backup_file = None               # this session's copy of what the keyboard held
+        self.backup = None                    # what this keyboard held
+        self.backup_file = None               # ... on disk, once it holds something the panel did not know
+        self.kept = set()                     # contents already in a backup, or sent by the panel, this session
         self.risk = None                      # {"key", "level"}: a lock lifted by the user (memory only)
         # "What's new" once after an update: only when the panel was used before (a state file)
         seen = self.state.data.get("seen_release")
         self.show_news = bool(self.state.data) and seen != RELEASE
         if not self.show_news and seen != RELEASE:
             self.state.data["seen_release"] = RELEASE
-        self.backup = None
         self.retry_after = 0.0                # after a failed transfer: the keyboard drops it after 2 s
         self._theme_media_cache = {}
 
@@ -350,11 +358,24 @@ class Panel:
             raise g.RestoreError("the repair needs the full 16 MiB dump (reference image too short)")
         return self._reference[:end]
 
+    # ------------------------------------------------------------ which keyboard
+    def _seen(self, kb):
+        """Called at every look at the USB bus with the keyboard on the cable (None: no keyboard,
+        several, or another program is using it). GK600s have no serial number: two of them look the
+        same from here. What was read from a keyboard is only trusted while it stays in sight."""
+        who = (device_key(kb), kb.get("ctrl_path")) if kb else None
+        now = time.monotonic()
+        with self.seen_lock:
+            if who and (who != self.who or now - self.seen_at > LOOK_S):
+                self.plug += 1
+            self.who, self.seen_at = who, now
+
     # ------------------------------------------------------------ status
     def status(self):
-        kb, err = None, None
+        kb, err, conflicts = None, None, self.backend.conflicts()
         try:
             found = self.backend.keyboards()
+            self._seen(found[0] if len(found) == 1 and not conflicts else None)
             if len(found) == 1:
                 f = found[0]
                 v, fam, key = f["version"], kb_family(f), device_key(f)
@@ -364,7 +385,8 @@ class Panel:
                 kb = {"name": f["name"], "product": f["product"], "firmware": fw_name(v),
                       "vid": "%04X" % f.get("vid", g.VID), "pid": "%04X" % f["pid"], "family": fam,
                       "frieren": fam == "frieren", "validated": v in VALIDATED and fam == "gk600",
-                      "key": key, "needs": needs(f), "risk": self.risk["level"] if self.risk else None,
+                      "key": key, "plug": self.plug,
+                      "needs": needs(f), "risk": self.risk["level"] if self.risk else None,
                       "report_url": self.report_url(f)}
             elif len(found) > 1:
                 err = "several"
@@ -380,14 +402,14 @@ class Panel:
         if job and self.job.keyboard and self.job.phase in ("done", "error"):
             job["report_url"] = self.report_url(self.job.keyboard, self.job)
         return {"app": "gk600-panel", "version": __version__, "keyboard": kb, "keyboard_error": err,
-                "conflicts": self.backend.conflicts(), "reference": ref,
+                "conflicts": conflicts, "reference": ref,
                 "job": job,
                 "home": {"name": home.get("name"), "active": bool(self.state.home_picture())},
                 "themes": [t.info() for t in th.list_themes()],
                 "theme": self.state.theme(),
                 "lighting": self.state.data.get("lighting") or light.DEFAULT_JSON,
                 "effects": [{"key": k, "en": en, "fr": fr} for k, en, fr in light.EFFECTS],
-                "unsupported": sorted(self.unsupported),
+                "unsupported": sorted(self.unsupported) if self.copies_of == self.plug else [],
                 "update": self.update_info(), "news": RELEASE if self.show_news else None}
 
     # ------------------------------------------------------------ new versions
@@ -603,6 +625,10 @@ class Panel:
                 time.sleep(wait)
             info = self.backend.select(self.log)
             self._device_allowed(info)
+            self._seen(info)
+            if self.copies_of != self.plug:      # another keyboard, or the same one plugged in again
+                self.copies_of, self.kb_copy, self.unsupported = self.plug, {}, set()
+                self.backup = self.backup_file = None
             t = self.backend.open(info)
             try:
                 return fn(t)
@@ -612,24 +638,29 @@ class Panel:
             finally:
                 t.close()
 
+    def _content(self, part, data):
+        """What a block means, to compare two of them (a macro block is read with what follows it)."""
+        return part, json.dumps(self._parse(part, data), sort_keys=True)
+
     def _remember(self, part, data):
-        """The first time a block is read in this session, it goes into this session's backup:
-        a profile named "Keyboard backup <date>" (state/profiles), which can be applied to put
-        everything back. The raw bytes are kept in it too."""
-        if part in self.kb_copy:
-            return
+        """Keeps a copy of a block just read. The first time since the keyboard was plugged in, it goes
+        into this keyboard's backup too: a profile named "Keyboard backup <date>" (state/profiles),
+        which can be applied to put everything back. The raw bytes are kept in it as well. The file is
+        only written once it holds something new: the same keyboard, switched off and on, is known."""
+        first = part not in self.kb_copy
         self.kb_copy[part] = data
+        if not first:
+            return
         if self.backup is None:
             stamp = time.strftime("%Y-%m-%d %H:%M")
             self.backup = {"format": "gk600-profile", "version": 1, "backup": True, "saved": stamp,
                            "name": "Keyboard backup %s" % stamp, "raw": {}}
-            self.backup_file = os.path.join(self._profiles_dir(), "backup-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
         b = self.backup
         b["raw"][part] = data.hex()
         parsed = self._parse(part, data)
         if part in ("keys", "fnkeys"):
             b[part] = parsed
-        elif part == "colours":
+        elif part == "colours" and parsed:               # empty: never set (see _without_black)
             b["colours"] = {"colours": parsed, "brightness": (b.get("lighting") or {}).get("brightness", 5)}
         elif part == "lighting" and parsed and parsed.get("effect") is not None:
             b["lighting"] = parsed
@@ -639,12 +670,25 @@ class Panel:
             b["settings"] = parsed
         elif part == "macros":
             b["macros"] = parsed
+        if self.backup_file is None:
+            if self._content(part, data) in self.kept:
+                return
+            self.backup_file = self._new_backup_file()
         try:
             os.makedirs(self._profiles_dir(), exist_ok=True)
             with open(self.backup_file, "w", encoding="utf-8") as f:
                 json.dump(b, f, indent=1, ensure_ascii=False)
+            self.kept.update(self._content(p, bytes.fromhex(raw)) for p, raw in b["raw"].items())
         except OSError as e:
             self.log("could not save the backup: %s" % e)
+
+    def _new_backup_file(self):
+        base, n = os.path.join(self._profiles_dir(), "backup-" + time.strftime("%Y%m%d-%H%M%S")), 1
+        path = base + ".json"
+        while os.path.exists(path):                      # never over the backup of another keyboard
+            n += 1
+            path = "%s-%d.json" % (base, n)
+        return path
 
     def _read(self, t, part):
         """Reads one block (and keeps it as the backup of this session). None if not supported."""
@@ -663,7 +707,8 @@ class Panel:
         if part not in self.kb_copy:                 # keep a copy of what was there before
             self._read(t, part)
         cfg.write_block(t, part, data, log=self.log)
-        self.kb_copy.setdefault(part, data)
+        self.kb_copy[part] = data
+        self.kept.add(self._content(part, data))
 
     @staticmethod
     def _parse(part, data):
@@ -688,10 +733,18 @@ class Panel:
             return {p: self._read(t, p) for p in parts}
         raw = self._with_keyboard(run)
         out = {p: self._parse(p, d) for p, d in raw.items()}
+        now, stored = out.get("lighting"), self.state.data
+        if now and now.get("effect") is not None and now != stored.get("lighting"):
+            stored["lighting"] = now                     # the keyboard has the last word
+            try:
+                self.state.save()
+            except OSError as e:
+                self.log("could not save the panel state: %s" % e)
         self.log("read %s" % ", ".join("%s%s" % (p, "" if raw[p] is not None else " (not supported)")
                                        for p in parts))
         return {"parsed": out, "unsupported": [p for p in parts if raw[p] is None],
-                "cached": {p: self.state.data.get("config", {}).get(p) for p in parts if raw[p] is None}}
+                "cached": {p: stored.get("lighting") if p == "lighting" else stored.get("config", {}).get(p)
+                           for p in parts if raw[p] is None}}
 
     def _build(self, part, data):
         """Page data -> blocks to write, in order."""
@@ -724,13 +777,9 @@ class Panel:
 
         def run(t):
             for name, block in blocks:
-                if name == "settings":
-                    base = self.kb_copy.get("settings")
-                    if base is None:
-                        base = self._read(t, "settings")
-                    block = cfg.build_settings(data, base)
+                if name == "settings":                    # the bytes we do not know stay this keyboard's own
+                    block = cfg.build_settings(data, self._read(t, "settings") or self.kb_copy.get("settings"))
                 self._write(t, name, block)
-                self.kb_copy[name] = block
         self._with_keyboard(run)
         stored = self.state.data.setdefault("config", {})
         stored[part] = data
@@ -751,6 +800,14 @@ class Panel:
             raise ValueError("invalid profile")
         return pid
 
+    @staticmethod
+    def _without_black(p):
+        """A keyboard that never got per-key colours gives an empty table. Sending it would show the
+        per-key colours with every key black, lights off: leave it out (panels up to 0.6.2 saved it)."""
+        if isinstance(p, dict) and isinstance(p.get("colours"), dict) and p["colours"].get("colours") == {}:
+            p = {k: v for k, v in p.items() if k != "colours"}
+        return p
+
     def profiles(self):
         out = []
         folder = self._profiles_dir()
@@ -763,7 +820,7 @@ class Panel:
                 continue
             try:
                 with open(os.path.join(folder, n), encoding="utf-8") as f:
-                    p = json.load(f)
+                    p = self._without_black(json.load(f))
             except (OSError, ValueError):
                 continue
             out.append({"id": n[:-5], "name": p.get("name") or n[:-5], "saved": p.get("saved", ""),
@@ -774,6 +831,7 @@ class Panel:
     @staticmethod
     def _check_profile(p):
         """Every part must build into a valid block before anything is written."""
+        p = Panel._without_black(p)
         if not isinstance(p, dict) or p.get("format") != "gk600-profile":
             raise ValueError("invalid profile")
         try:
@@ -818,7 +876,7 @@ class Panel:
     def profile_get(self, pid):
         try:
             with open(os.path.join(self._profiles_dir(), self._profile_id(pid) + ".json"), encoding="utf-8") as f:
-                return json.load(f)
+                return self._without_black(json.load(f))
         except (OSError, ValueError):
             raise g.RestoreError("unknown profile")
 
@@ -930,9 +988,11 @@ class Panel:
 
     def _present(self):
         try:
-            return bool(self.backend.keyboards())
+            found = self.backend.keyboards()
         except g.RestoreError:
             return False
+        self._seen(found[0] if len(found) == 1 else None)
+        return bool(found)
 
     def _wait_power_cycle(self, job):
         deadline = time.monotonic() + 600

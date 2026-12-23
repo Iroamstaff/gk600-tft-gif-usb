@@ -1,8 +1,8 @@
 # python -I test_panel_config.py frieren_v117.bin "Forge gk600 tkl wireless.bin"
-# 2026-12-20T18:41Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
+# 2026-12-23T18:45Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
 PASS  K1 catalog: ISO 84 keys, ANSI 83, functions listed
 PASS  K2 read everything the keyboard holds
-PASS  K2 the first read made a backup profile
+PASS  K2 the first read made a backup profile (factory keyboard: no colours or lighting stored)
 PASS  K3 main layer written
 PASS  K3 flash: Caps Lock = Ctrl, F12 = mute, Home off (both numbers)
 PASS  K3 read back through the server

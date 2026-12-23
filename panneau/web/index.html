@@ -975,6 +975,7 @@ async function poll() {
     status = await api("/api/status");
     offline = false;
     if (!lightingLoaded) { loadLighting(); applyLang(); }
+    watchPlug();
   } catch (e) {
     offline = true;
   }
@@ -1056,14 +1057,20 @@ let homeWasActive = null;
 /* ------------------------------------------------------------------ new versions, what's new */
 // shown once after an update to this version (the server says when)
 const NEWS = {
-  fr: ["Nouveau thème d'écran : Studio (design industriel mat, carbone, orange signal et onde audio).",
+  fr: ["Corrigé : un profil pouvait enregistrer un autre éclairage que celui du clavier. Si un de tes profils montre le mauvais effet, règle l'éclairage puis enregistre-le de nouveau.",
+       "Corrigé : un deuxième clavier branché sans fermer le panneau a maintenant sa propre sauvegarde, et les onglets montrent ses réglages.",
+       "Corrigé : appliquer une sauvegarde automatique ne peut plus éteindre l'éclairage d'un clavier qui n'avait pas de couleurs par touche.",
+       "Nouveau thème d'écran : Studio (design industriel mat, carbone, orange signal et onde audio).",
        "Nouveau thème d'écran : Atome (tube cathodique années 50, atome, cadrans et radar). Sakura retouché.",
        "Deux nouveaux thèmes d'écran : Terminal (écran à phosphore vert) et Sakura (encre et cerisier).",
        "Firmware pas encore validé ou autre clavier : tu peux passer outre les verrous, à tes risques, depuis le bandeau.",
        "Womier SK80 / SK80 PRO reconnu : GIF, éclairage et onglets du clavier.",
        "Bouton « Signaler sur GitHub » : une issue déjà remplie pour dire si ta version marche.",
        "Le panneau te prévient quand une nouvelle version sort (réglable dans À propos)."],
-  en: ["New screen theme: Studio (matte industrial design, carbon, signal orange and sound wave).",
+  en: ["Fixed: a profile could store another lighting than the keyboard's. If one of your profiles shows the wrong effect, set the lighting and save it again.",
+       "Fixed: a second keyboard plugged in while the panel stays open now gets its own backup, and the tabs show its settings.",
+       "Fixed: applying an automatic backup can no longer turn off the lights of a keyboard that had no per-key colours.",
+       "New screen theme: Studio (matte industrial design, carbon, signal orange and sound wave).",
        "New screen theme: Atomic (1950s CRT, atom, dials and radar). Sakura touched up.",
        "Two new screen themes: Terminal (green phosphor) and Sakura (ink and cherry blossoms).",
        "Firmware not validated yet or another keyboard: you can go past the locks, at your own risk, from the banner.",
@@ -1237,7 +1244,7 @@ function fillEffects() {
 function renderDirection() {
   const box = $("#direction"); box.innerHTML = "";
   for (let i = 0; i < 4; i++) { const b = document.createElement("button"); b.textContent = String(i + 1); b.className = i === direction ? "on" : "";
-    b.addEventListener("click", () => { direction = i; renderDirection(); }); box.append(b); }
+    b.addEventListener("click", () => { direction = i; KB.lightTouched = true; renderDirection(); }); box.append(b); }
 }
 function swatch() {
   const custom = $("#effect").value === "custom";
@@ -1249,27 +1256,43 @@ function swatch() {
   s.style.opacity = String(0.35 + 0.13 * Number($("#brightness").value));
 }
 let lightingLoaded = false;
-function loadLighting() {
-  if (lightingLoaded || !status) return;
-  const l = status.lighting; lightingLoaded = true;
+function showLighting(l) {
   fillEffects(); $("#effect").value = String(l.effect);
   if (l.effect !== "custom") { $("#color").value = l.color || "#ff0000"; $("#multi").checked = !!l.multicolour; $("#speed").value = l.speed || 3; direction = l.direction || 0; }
   $("#brightness").value = l.brightness || 5; renderDirection(); swatch();
+  KB.lightTouched = false;
 }
+function loadLighting() {
+  if (lightingLoaded || !status) return;
+  lightingLoaded = true; showLighting(status.lighting);
+}
+// The lighting the keyboard holds: read from it or just sent to it, never the values this tab starts with.
+// null: no program ever sent it one (an effect chosen on the keyboard itself cannot be read over USB).
+function lightingIs(l) {
+  KB.lighting = l; KB.known.lighting = !!l; KB.stale.lighting = false;
+  if (!l) return;
+  if (l.effect === "custom" && !KB.dirty.colours) KB.brightness = l.brightness || KB.brightness;
+  if (!KB.lightTouched) showLighting(l);
+}
+function lightChanged() { KB.lightTouched = true; swatch(); }
 async function applyLight() {
   const btn = $("#light-go"); btn.disabled = true;
-  const msg = $("#light-msg"); msg.textContent = "";
+  say("#light-msg", "");
+  const custom = $("#effect").value === "custom";
+  const body = custom ? { effect: "custom", brightness: Number($("#brightness").value) } : {
+    effect: Number($("#effect").value), color: $("#color").value, multicolour: $("#multi").checked,
+    brightness: Number($("#brightness").value), speed: Number($("#speed").value), direction };
+  KB.lightTouched = false;                                 // what the tab shows is on its way
   try {
-    const custom = $("#effect").value === "custom";
-    const body = custom ? { effect: "custom", brightness: Number($("#brightness").value) } : {
-      effect: Number($("#effect").value), color: $("#color").value, multicolour: $("#multi").checked,
-      brightness: Number($("#brightness").value), speed: Number($("#speed").value), direction };
-    await api("/api/light", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (status) status.lighting = body;
+    await post("/api/light", body);
     if (custom) KB.brightness = body.brightness;
-    msg.textContent = t("light_ok");
-  } catch (e) { msg.textContent = t("e_" + (e.key || "failed")) + (e.detail ? " (" + e.detail + ")" : ""); }
-  clearTimeout(lightMsgTimer); lightMsgTimer = setTimeout(() => { msg.textContent = ""; }, 6000);
+    lightingIs(body);
+    say("#light-msg", () => t("light_ok"), true);
+  } catch (e) {
+    if (!KB.lightTouched) { showLighting(body); KB.lightTouched = true; }      // still not sent
+    say("#light-msg", () => t("e_" + (e.key || "failed")) + (e.detail ? " (" + e.detail + ")" : ""), false);
+  }
+  clearTimeout(lightMsgTimer); lightMsgTimer = setTimeout(() => say("#light-msg", ""), 6000);
   render();
 }
 
@@ -1414,13 +1437,19 @@ let catalog = null, cachedConfig = {};
 let kbLayout = "fr";
 try { kbLayout = localStorage.getItem("gk600-kbl") || (lang === "fr" ? "fr" : "us"); } catch (e) { kbLayout = lang === "fr" ? "fr" : "us"; }
 const KB = {
+  plug: null,                                 // the server's number for "this keyboard, since it was plugged in"
   read: {},                                   // part -> read attempted this session
   known: {},                                  // part -> the panel holds a meaningful copy
+  stale: {},                                  // part -> read before the keyboard was unplugged: read again
+  lighting: null, lightTouched: false,        // the keyboard's lighting; the tab holds a choice not sent yet
   keys: { main: {}, fn: {} }, colours: {}, brightness: 5, macros: [], settings: null,
   dirty: { keys: false, fnkeys: false, colours: false, macros: false, settings: false },
   layer: "main", selKey: null, editor: null, selMacro: null, busy: false,
 };
-const KB_TABS = { perkey: ["colours", "lighting"], keys: ["keys", "fnkeys"], macros: ["macros"], settings: ["settings"] };
+const KB_TABS = { light: ["lighting"], perkey: ["colours", "lighting"], keys: ["keys", "fnkeys"], macros: ["macros"], settings: ["settings"] };
+const KB_MSG = { light: "#light-msg", perkey: "#pk-msg", keys: "#keys-msg", macros: "#macros-msg", settings: "#settings-msg" };
+const KB_PARTS = ["keys", "fnkeys", "colours", "lighting", "macros", "settings"];
+const unsent = (part) => (part === "lighting" ? KB.lightTouched : !!KB.dirty[part]);
 const PALETTE = ["#e2231a", "#ff7a00", "#ffd400", "#2bd94c", "#00d5ff", "#1f5bff", "#8b3dff", "#ff3dbb", "#ffffff", "#000000"];
 const GROUPS = {
   g_all: null,
@@ -1544,7 +1573,8 @@ function applyRead(part, v, cached) {
     if (cached && cached.brightness) KB.brightness = cached.brightness;
     KB.dirty.colours = false; KB.known.colours = v != null || !!cached;
   } else if (part === "lighting") {
-    if (v && v.effect === "custom") KB.brightness = v.brightness || KB.brightness;
+    const l = v || cached;
+    lightingIs(l && l.effect != null ? l : null);
   } else if (part === "macros") {
     if (v != null) {
       const old = (cachedConfig.macros && cachedConfig.macros.macros) || KB.macros;
@@ -1556,6 +1586,7 @@ function applyRead(part, v, cached) {
     KB.settings = v || cached || KB.settings || { no_win: false, no_alt_f4: false, no_alt_tab: false, fn_toggle: false, sleep: 2, debounce: 2 };
     KB.dirty.settings = false; KB.known.settings = !!(v || cached);
   }
+  KB.stale[part] = false;
   renderKbTab();
 }
 
@@ -1564,7 +1595,7 @@ async function kbWrite(part, data, msgId) {
   KB.busy = true; renderKbButtons(); say(msgId, () => t("sending"));
   try {
     await post("/api/config/write", { part, data });
-    KB.dirty[part] = false; KB.known[part] = true;
+    KB.dirty[part] = false; KB.known[part] = true; KB.stale[part] = false;
     cachedConfig[part] = data;
     say(msgId, () => t("sent_ok"), true);
     return true;
@@ -1573,16 +1604,33 @@ async function kbWrite(part, data, msgId) {
 }
 
 async function ensureKB(tabName) {
-  try { await loadCatalog(); } catch (e) { return; }
   const parts = KB_TABS[tabName];
   if (!parts) return;
-  const todo = parts.filter((p) => !KB.read[p]);
+  try { await loadCatalog(); } catch (e) { return; }
+  const todo = parts.filter((p) => !unsent(p) && (!KB.read[p] || KB.stale[p]));
   if (todo.length && kbReady() && !KB.busy) {
-    await kbRead(todo, "#" + ({ perkey: "pk", keys: "keys", macros: "macros", settings: "settings" })[tabName] + "-msg");
+    await kbRead(todo, KB_MSG[tabName]);
+    if (tabName === "light" && !KB.known.lighting && KB.read.lighting) say("#light-msg", "");   // nothing stored yet
+    if (tab !== tabName) return ensureKB(tab);             // another tab was opened meanwhile
   } else if (todo.length) {
-    todo.forEach((p) => { if (!KB.known[p] && cachedConfig[p]) applyRead(p, null, cachedConfig[p]); });
+    todo.forEach((p) => { if (p !== "lighting" && !KB.known[p] && cachedConfig[p]) applyRead(p, null, cachedConfig[p]); });
   }
   renderKbTab();
+}
+
+// The keyboard was unplugged or switched off, or another program used it: the one on the cable may be another
+// one. What the tabs show is read again, except the changes not sent yet.
+function watchPlug() {
+  const plug = status && status.keyboard ? status.keyboard.plug : null;
+  if (plug == null || plug === KB.plug) return;
+  if (KB.plug != null) KB_PARTS.forEach((p) => { if (KB.read[p] || KB.known[p]) KB.stale[p] = true; });
+  KB.plug = plug;
+  setTimeout(() => refreshTab(3), 2500);                   // a keyboard needs a moment to start
+}
+const behind = () => !document.hidden && (KB_TABS[tab] || []).some((p) => !unsent(p) && (!KB.read[p] || KB.stale[p]));
+async function refreshTab(tries) {
+  if (behind()) await ensureKB(tab);
+  if (tries > 1 && behind()) setTimeout(() => refreshTab(tries - 1), 3000);  // still busy with its boot animation
 }
 
 function renderKbButtons() {
@@ -1591,7 +1639,7 @@ function renderKbButtons() {
   [["#pk-send", "#pk-read", "#pk-why"], ["#keys-send", "#keys-read", "#keys-why"], ["#macros-send", "#macros-read", "#macros-why"],
    ["#settings-send", "#settings-read", "#settings-why"]].forEach(([a, b, w]) => {
     $(a).disabled = !ready; $(b).disabled = !ready; $(w).textContent = why; });
-  $("#prof-backup").disabled = !ready;
+  $("#prof-backup").disabled = !ready; $("#prof-save").disabled = KB.busy;
   $$(".prof .apply").forEach((b) => { b.disabled = !ready; });
 }
 function renderDirty() {
@@ -1648,8 +1696,7 @@ async function sendColours() {
   keysOf().forEach((k) => { colours[String(k.idx)] = KB.colours[String(k.idx)] || "#000000"; });
   KB.colours = Object.assign(KB.colours, colours);
   if (await kbWrite("colours", { colours, brightness: KB.brightness }, "#pk-msg")) {
-    if (status) status.lighting = { effect: "custom", brightness: KB.brightness };
-    lightingLoaded = false; loadLighting();
+    KB.lightTouched = false; lightingIs({ effect: "custom", brightness: KB.brightness });
   }
 }
 
@@ -1971,12 +2018,18 @@ function lightingNow() {
   return { effect: Number(v), color: $("#color").value, multicolour: $("#multi").checked, brightness: Number($("#brightness").value),
     speed: Number($("#speed").value), direction };
 }
+const hasColours = () => Object.keys(KB.colours).length > 0;                // an empty table would turn every key black
+function profileLighting() {
+  if (KB.lightTouched) return lightingNow();                                // chosen in its tab, not sent yet
+  if (KB.dirty.colours && hasColours()) return { effect: "custom", brightness: KB.brightness };   // painted: sending them shows them
+  return KB.known.lighting ? KB.lighting : null;                            // what the keyboard has
+}
 function profileFromPanel(name) {
   const p = { format: "gk600-profile", version: 1, name };
   if (KB.known.keys || KB.dirty.keys) p.keys = KB.keys.main;
   if (KB.known.fnkeys || KB.dirty.fnkeys) p.fnkeys = KB.keys.fn;
-  if (KB.known.colours || KB.dirty.colours) p.colours = { colours: KB.colours, brightness: KB.brightness };
-  const l = lightingNow(); if (l && lightingLoaded) p.lighting = l;
+  if ((KB.known.colours || KB.dirty.colours) && hasColours()) p.colours = { colours: KB.colours, brightness: KB.brightness };
+  const l = profileLighting(); if (l) p.lighting = l;
   if (KB.known.macros || KB.dirty.macros) p.macros = KB.macros;
   if (KB.known.settings || KB.dirty.settings) p.settings = KB.settings;
   return p;
@@ -2005,6 +2058,9 @@ function renderProfiles() {
 }
 async function saveProfile() {
   const name = ($("#prof-name").value || "").trim() || (lang === "fr" ? "Profil" : "Profile");
+  // the keyboard has the last word on its lighting, and on what was read before it was unplugged
+  const again = KB_PARTS.filter((p) => !unsent(p) && (KB.stale[p] || (p === "lighting" && !KB.read[p])));
+  if (again.length && kbReady() && !KB.busy && !(await kbRead(again, "#prof-msg"))) return;
   const p = profileFromPanel(name);
   if (!["keys", "fnkeys", "colours", "lighting", "macros", "settings"].some((k) => p[k] != null)) { say("#prof-msg", () => t("prof_nothing"), false); return; }
   try { await post("/api/profiles/save", { profile: p }); say("#prof-msg", () => t("prof_saved"), true); $("#prof-name").value = ""; }
@@ -2018,7 +2074,7 @@ async function backupKeyboard() {
   const p = { format: "gk600-profile", version: 1, name: (lang === "fr" ? "Clavier le " : "Keyboard on ") + new Date().toLocaleString(lang) };
   const P = r.parsed;
   if (P.keys) p.keys = P.keys; if (P.fnkeys) p.fnkeys = P.fnkeys;
-  if (P.colours) p.colours = { colours: P.colours, brightness: (P.lighting && P.lighting.brightness) || 5 };
+  if (P.colours && Object.keys(P.colours).length) p.colours = { colours: P.colours, brightness: (P.lighting && P.lighting.brightness) || 5 };
   if (P.lighting && P.lighting.effect != null) p.lighting = P.lighting;
   if (P.macros) p.macros = P.macros; if (P.settings) p.settings = P.settings;
   try { await post("/api/profiles/save", { profile: p }); say("#prof-msg", () => t("prof_saved"), true); }
@@ -2042,8 +2098,10 @@ function openProfileData(full, dirty) {
   if (full.colours) { KB.colours = full.colours.colours || {}; KB.brightness = full.colours.brightness || 5; KB.known.colours = true; KB.dirty.colours = dirty; }
   if (full.macros) { KB.macros = full.macros; KB.known.macros = true; KB.dirty.macros = dirty; }
   if (full.settings) { KB.settings = full.settings; KB.known.settings = true; KB.dirty.settings = dirty; }
-  if (full.lighting) { if (status) status.lighting = full.lighting.effect === "custom" ? full.lighting : Object.assign({}, status.lighting, full.lighting); lightingLoaded = false; loadLighting(); }
-  ["keys", "fnkeys", "colours", "macros", "settings"].forEach((k) => { if (full[k]) KB.read[k] = true; });
+  const l = full.lighting || (full.colours && { effect: "custom", brightness: KB.brightness });
+  if (l && dirty) { if (full.lighting) { showLighting(l); KB.lightTouched = true; } }
+  else if (l) { KB.lightTouched = false; lightingIs(l); KB.read.lighting = true; }
+  ["keys", "fnkeys", "colours", "macros", "settings"].forEach((k) => { if (full[k]) { KB.read[k] = true; KB.stale[k] = false; } });
   KB.selKey = null; KB.selMacro = null; renderDirty();
 }
 async function openProfile(p) {
@@ -2091,9 +2149,10 @@ async function loadLog() {
 
 window.addEventListener("beforeunload", (e) => {
   const j = status && status.job;
-  const unsent = Object.values(KB.dirty).some(Boolean);
-  if (unsent || (j && ["write", "check", "cycle_on"].indexOf(j.phase) >= 0)) { e.preventDefault(); e.returnValue = ""; }
+  const changes = Object.values(KB.dirty).some(Boolean);
+  if (changes || (j && ["write", "check", "cycle_on"].indexOf(j.phase) >= 0)) { e.preventDefault(); e.returnValue = ""; }
 });
+document.addEventListener("visibilitychange", () => refreshTab(1));
 window.addEventListener("pagehide", () => { try { navigator.sendBeacon("/api/bye", GK.token); } catch (e) { } });
 
 $$("#nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -2101,7 +2160,7 @@ $$(".lang button").forEach((b) => b.addEventListener("click", () => { lang = b.d
 $$(".drop").forEach(setupDrop);
 $("#gif-fill").addEventListener("change", () => { if (files.gif) upload("gif", files.gif.file); });
 $("#boot-fill").addEventListener("change", () => { if (files.boot) upload("boot", files.boot.file); });
-["#color", "#multi", "#brightness", "#speed"].forEach((s) => $(s).addEventListener("input", swatch));
+["#color", "#multi", "#brightness", "#speed"].forEach((s) => $(s).addEventListener("input", lightChanged));
 $("#light-go").addEventListener("click", applyLight);
 $("#gif-go").addEventListener("click", () => startJob("gif"));
 $("#home-go").addEventListener("click", () => startJob("home"));
@@ -2120,7 +2179,7 @@ $("#risk-ok").addEventListener("click", sendRisk);
 $("#risk-word").addEventListener("keydown", (e) => { if (e.key === "Enter") sendRisk(); else if (e.key === "Escape") closeRisk(); });
 $("#show-log").addEventListener("click", () => { $("#log").classList.toggle("hidden"); loadLog(); });
 $("#ver").textContent = "v" + GK.version;
-$("#effect").addEventListener("change", swatch);
+$("#effect").addEventListener("change", lightChanged);
 $$(".kbdlayout button").forEach((b) => b.addEventListener("click", () => { kbLayout = b.dataset.kl; try { localStorage.setItem("gk600-kbl", kbLayout); } catch (e) { } applyLang(); }));
 window.addEventListener("keydown", (e) => { onCapture(e); onRecord(e); }, true);
 window.addEventListener("keyup", (e) => { onCapture(e); onRecord(e); }, true);
@@ -2149,7 +2208,7 @@ $("#prof-import").addEventListener("click", importProfile);
 (async function start() {
   applyLang();
   try { status = await api("/api/status"); } catch (e) { offline = true; }
-  loadLighting(); applyLang();
+  loadLighting(); applyLang(); watchPlug();
   const j = status && status.job;
   if (j && ["done", "error", "cancelled"].indexOf(j.phase) < 0) showJob(j);
   setTimeout(poll, 1200);

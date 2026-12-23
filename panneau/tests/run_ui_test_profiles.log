@@ -1,0 +1,21 @@
+# python -I ui_test_profiles.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
+# 2026-12-23T18:46Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  Y1 keyboard in per-key colours: the profile says so (brightness 4)
+PASS  Y1 the colours are in it
+PASS  Y1 applied: the keyboard still shows its per-key colours
+PASS  Y2 no tab opened: the lighting is read from the keyboard when the profile is saved
+PASS  Y3 the lighting tab shows the keyboard's own lighting
+PASS  Y4 lighting changed in the tab but not sent: the profile holds what the tab shows
+PASS  Y4 nothing was sent to the keyboard
+PASS  Y4 the unsent choice is still in the tab
+PASS  Y5 once sent, it is the lighting of the keyboard and of the profile
+PASS  Y6 factory keyboard: no lighting stored, so none invented in the profile, and no black colours
+PASS  Y7 first keyboard: F12 = mute shown
+PASS  Y7 second keyboard plugged in: the open tab shows its own keys, read again while it was starting
+PASS  Y8 a profile saved now holds the second keyboard's keys and lighting
+PASS  Y9 back to the first one: the colours painted and not sent are kept, and flagged
+PASS  Y9 a profile saved now: this keyboard's keys, the painted colours, and the mode that shows them
+PASS  Y9 one backup per keyboard, not one per plug-in
+PASS  Y10 no JavaScript error
+
+17/17 checks passed

@@ -2,8 +2,44 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
-## 23 December 2026 · 23 décembre 2026
+## 23 December 2026 · 23 décembre 2026 (v1.1.3)
 
+- **Profiles keep the keyboard's own lighting.** Saving a profile could store the lighting tab's
+  starting values (Rolling, red) instead of the keyboard's lighting. Applying it then replaced
+  per-key colours with that effect, while the [panel](panneau/) said "applied and checked". The
+  lighting now comes from the keyboard, read when its tab is opened and when a profile is saved; a
+  choice made in the tab but not sent yet is still saved as shown. Profiles saved before keep the
+  lighting they stored: set the right one and save them again. *Les profils gardent l'éclairage du
+  clavier. Enregistrer un profil pouvait retenir les valeurs de départ de l'onglet Éclairage
+  (Roulement, rouge) à la place de l'éclairage du clavier. L'appliquer remplaçait alors les couleurs
+  par touche par cet effet, et le panneau annonçait « appliqué et vérifié ». L'éclairage vient
+  maintenant du clavier, lu à l'ouverture de son onglet et à l'enregistrement d'un profil ; un choix
+  fait dans l'onglet mais pas encore envoyé est toujours enregistré tel qu'affiché. Les profils déjà
+  enregistrés gardent leur éclairage : il faut régler le bon et les enregistrer de nouveau.*
+- **A second keyboard is backed up too.** With the panel left open, a keyboard plugged in after
+  another one was changed without a backup, and settings bytes the panel does not know were copied
+  from the first one. GK600s have no serial number, so two of them look the same over USB: the panel
+  now reads everything again each time a keyboard is plugged in, or after MSI's software was open.
+  Each keyboard gets its own backup before its first change and keeps its own settings bytes; the
+  tabs show what it holds, and changes not sent yet are kept. Two identical keyboards on the cable
+  at once are now reported as such. *Un deuxième clavier est sauvegardé lui aussi. Panneau resté
+  ouvert, un clavier branché après un autre était modifié sans sauvegarde, et des octets de réglages
+  que le panneau ne connaît pas étaient recopiés du premier. Les GK600 n'ont pas de numéro de série,
+  deux d'entre eux se ressemblent donc par USB : le panneau relit maintenant tout chaque fois qu'un
+  clavier est branché, ou après l'ouverture du logiciel MSI. Chaque clavier a sa propre sauvegarde
+  avant sa première modification et garde ses propres octets ; les onglets montrent ce qu'il contient,
+  et les changements pas encore envoyés sont conservés. Deux claviers identiques branchés en même
+  temps sont maintenant signalés.*
+- **A backup can no longer turn the lights off.** On a keyboard that never had per-key colours, the
+  automatic backup held an empty colour table: applying it switched the keyboard to per-key colours,
+  all black. That part is left out now, also in backups made by older versions. *Une sauvegarde ne
+  peut plus éteindre l'éclairage. Sur un clavier qui n'avait jamais eu de couleurs par touche, la
+  sauvegarde automatique contenait une table vide : l'appliquer passait le clavier en couleurs par
+  touche, toutes noires. Cette partie est maintenant laissée de côté, même dans les sauvegardes des
+  versions précédentes.*
+- These three fixes were checked against the real firmware code in emulation and in a browser, not
+  on a real keyboard yet. *Ces trois corrections ont été vérifiées avec le vrai code du firmware en
+  émulation et dans un navigateur, pas encore sur un vrai clavier.*
 - **Licences split.** The code (Python, PowerShell, batch files, the panel's page, the theme
   sources) is now under the MIT licence; documentation, photos, examples and theme pictures stay
   under CC BY 4.0. Screenshots of MSI's software and third-party pictures seen on the screen are not

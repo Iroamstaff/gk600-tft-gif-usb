@@ -122,7 +122,11 @@ Bon à savoir :
   (clavier, numéros USB, firmware, dernière écriture) : vous la complétez et l'envoyez vous-même.
 - Onglets du clavier : le panneau **lit d'abord le clavier**. Avant la première modification, il
   enregistre une **sauvegarde automatique** (profil « Sauvegarde du clavier », onglet Profils) :
-  l'appliquer remet le clavier comme avant.
+  l'appliquer remet le clavier comme avant. Chaque clavier a la sienne, même branché après un autre
+  sans fermer le panneau.
+- L'**éclairage** d'un profil est le dernier envoyé au clavier par un logiciel (ce panneau ou celui
+  de MSI). Un effet choisi sur le clavier lui-même, avec son écran ou ses raccourcis Fn, ne se lit
+  pas par USB (vu dans le firmware V1.17).
 - Chaque envoi est **vérifié** : le clavier renvoie la somme de ce qu'il a relu dans sa mémoire,
   et le panneau n'affiche « envoyé » que si elle est exacte (sinon, il relit ce qu'il a envoyé et le
   compare).
@@ -208,7 +212,11 @@ Good to know:
   complete it and send it yourself.
 - Keyboard tabs: the panel **reads the keyboard first**. Before the first change, it saves an
   **automatic backup** (profile "Keyboard backup", Profiles tab): applying it puts the keyboard
-  back as it was.
+  back as it was. Each keyboard gets its own, even one plugged in after another while the panel
+  stays open.
+- The **lighting** in a profile is the last one a program sent to the keyboard (this panel or MSI's
+  software). An effect chosen on the keyboard itself, with its screen or its Fn shortcuts, cannot be
+  read over USB (seen in the V1.17 firmware).
 - Every write is **checked**: the keyboard returns the sum of what it read back from its memory,
   and the panel only says "sent" when it matches (otherwise it reads back what it sent and
   compares).
@@ -256,11 +264,13 @@ emulator (see `../restauration/tests`).
 ```
 python -I tests/test_config.py frieren_v117.bin
 python -I tests/test_panel_config.py frieren_v117.bin "Forge gk600 tkl wireless.bin"
+python -I tests/test_keyboard_swap.py frieren_v117.bin "Forge gk600 tkl wireless.bin"
 python -I tests/test_panel.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
 python -I tests/test_gif_playback.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif
 python -I tests/test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png
 python -I tests/ui_test.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png shots/
 python -I tests/ui_test_keyboard.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
+python -I tests/ui_test_profiles.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
 python -I tests/ui_test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
 python -I tests/test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
 python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png shots/
@@ -277,6 +287,11 @@ python -I tests/ui_test_update.py shots/
   colours, macros and settings written and read back, Fn refused, oversized macros refused,
   profiles saved, applied, refused when broken, kept in their folder; the backup puts the factory
   setup back. Result: [tests/run_test_panel_config.log](tests/run_test_panel_config.log).
+- `test_keyboard_swap.py` (20 checks): several keyboards, one panel left open. Each one backed up
+  before its first change, its unknown settings bytes kept, its backup applied back; the same
+  keyboard switched off and on without a new backup; a swap nobody saw; MSI's software used in
+  between; a factory keyboard whose backup must not turn the lights off; two identical keyboards on
+  the cable. Result: [tests/run_test_keyboard_swap.log](tests/run_test_keyboard_swap.log).
 - `test_panel.py` (39 checks, through the real web server): lighting acknowledged and stored by
   the firmware; GIF slot written exactly, rest of the chip untouched, animation reloaded; home
   picture, boot animation (home picture kept) and repair with the restart step; cancel; MSI's
@@ -287,7 +302,7 @@ python -I tests/ui_test_update.py shots/
   animation code: every frame stays the time announced (your GIF, mixed times, a 3 × 2 s
   slideshow, 20 ms frames), and the header layout MSI's driver uses is shown one frame late.
   Result: [tests/run_test_gif_playback.log](tests/run_test_gif_playback.log).
-- `test_themes.py` (53 checks): every theme loads and their maps tile without overlap; the image
+- `test_themes.py` (65 checks): every theme loads and their maps tile without overlap; the image
   composed for each theme and language equals the reference outside the theme's areas, every
   menu equals its picture, every icon is laid on what the firmware draws under it; the real
   status-screen code (3 switch positions, 2 lock states) draws each icon from the theme, at the
@@ -309,14 +324,16 @@ python -I tests/ui_test_update.py shots/
   releases refused, the request itself (GitHub's "latest release" address, nothing sent), "Later",
   turned off (no request at all), "What's new" once after an update and never on a fresh install.
   Result: [tests/run_test_update.log](tests/run_test_update.log).
-- `ui_test.py` (13 checks), `ui_test_keyboard.py` (27 checks), `ui_test_themes.py` (17 checks),
-  `ui_test_update.py` (9 checks) and `ui_test_risk.py` (16 checks) need Playwright and Chrome: the page in a real browser, every tab,
-  painting keys, capturing a shortcut, recording a macro from the keyboard, profiles, choosing and
-  applying a theme, French and English, AZERTY and QWERTY, the Frieren Edition banner, the locks
+- `ui_test.py` (13 checks), `ui_test_keyboard.py` (27 checks), `ui_test_profiles.py` (17 checks),
+  `ui_test_themes.py` (17 checks), `ui_test_update.py` (9 checks) and `ui_test_risk.py` (16 checks)
+  need Playwright and Chrome: the page in a real browser, every tab,
+  painting keys, capturing a shortcut, recording a macro from the keyboard, profiles (their lighting
+  is the keyboard's; another keyboard plugged in meanwhile), choosing and applying a theme, French and English, AZERTY and QWERTY, the Frieren Edition banner, the locks
   and the "go past the lock" dialog (wrong word, RISQUE, REMPLACER, the report link, locks put
   back, SK80, untested keyboard), a narrow window, no JavaScript error.
   Results: [tests/run_ui_test.log](tests/run_ui_test.log),
   [tests/run_ui_test_keyboard.log](tests/run_ui_test_keyboard.log),
+  [tests/run_ui_test_profiles.log](tests/run_ui_test_profiles.log),
   [tests/run_ui_test_themes.log](tests/run_ui_test_themes.log),
   [tests/run_ui_test_risk.log](tests/run_ui_test_risk.log),
   [tests/run_ui_test_update.log](tests/run_ui_test_update.log).

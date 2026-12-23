@@ -19,6 +19,22 @@
   code de MSI). Écrite avec le thème ; versions jour et nuit, délai, extinction de l'écran, heure réglée
   par le PC. Essayée sur un seul vrai GK600 avec le thème Studio. Avec un firmware MSI, le panneau ne
   l'affiche pas et envoie les mêmes octets qu'avant.*
+- **A keyboard swapped for an identical one is always noticed**, even in the same USB port and between two
+  looks of the panel: nothing read from the first one is ever used for the second. The panel's log says
+  when a keyboard leaves and when one arrives. On Windows, the panel keeps a silent handle open on the
+  keyboard for that; not tried on a real keyboard yet. *Un clavier échangé contre un identique est toujours
+  remarqué, même dans la même prise USB et entre deux coups d'œil du panneau : rien de ce qui a été lu sur le
+  premier ne sert au second. Le journal du panneau note chaque départ et chaque arrivée. Pour cela, sous
+  Windows, le panneau garde un accès ouvert sur le clavier, sans rien envoyer ; pas encore essayé sur un vrai
+  clavier.*
+- **Clearer messages** when two keyboards are plugged in, when the keyboard does not open, and when it is
+  unplugged in the middle of an exchange. *Des messages plus clairs quand deux claviers sont branchés, quand
+  le clavier ne s'ouvre pas et quand il est débranché en plein échange.*
+- **One folder for everything that touches the keyboard**, [gk600/hw](gk600/hw/README.md): USB, commands,
+  memory map, models. The `.bat` files and the commands have not changed and the bytes sent are the same,
+  but a script copied on its own no longer starts: take the whole ZIP. *Un seul dossier pour tout ce qui
+  touche au clavier : USB, commandes, carte mémoire, modèles. Les `.bat` et les commandes n'ont pas changé et
+  les octets envoyés sont les mêmes, mais un script copié seul ne démarre plus : il faut tout le ZIP.*
 - **Tests that need no download**: a fake keyboard made of memory, and recorded fingerprints of everything
   the panel sends. *Des tests sans rien à télécharger : un faux clavier en mémoire, et les empreintes
   enregistrées de tout ce que le panneau envoie.*

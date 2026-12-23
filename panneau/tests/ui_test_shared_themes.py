@@ -59,6 +59,7 @@ os.makedirs(os.path.join(work, "panneau"))
 for n in ("gk600_theme.py", "gk600_clock.py", "themes"):
     src = os.path.join(REPO, "panneau", n)
     (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(work, "panneau", n))
+shutil.copytree(os.path.join(REPO, "gk600"), os.path.join(work, "gk600"))
 kb = fake.FakeKeyboard(clock=True)
 usb, panel, server = fake.new_panel(kb)
 

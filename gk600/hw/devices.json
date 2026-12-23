@@ -1,0 +1,20 @@
+{
+ "about": "The keyboards this project knows. IDs are what USB shows. validated: firmware versions on which a 04 38 write was confirmed on a real keyboard (restauration/gk600_easy.ps1 has the same list). own_art: its screen holds artwork of its own and no backup of it is public, so a 04 38 write would replace it for good. check_collections: other makers use the same IDs, so its two collections must be there too.",
+ "usage_pages": {"commands": "0xFF13", "pages": "0xFF68"},
+ "interfaces": {"commands": 3, "pages": 2},
+ "report_lengths": {"commands_feature": 65, "pages_out": 4097, "pages_in": 65},
+ "keyboards": [
+  {"family": "gk600", "vid": "0x0DB0", "pid": "0xEA47", "name": "MSI FORGE GK600 TKL WIRELESS (USB)",
+   "validated": {"0x0104": "V1.04", "0x0120": "V1.20", "0x0122": "V1.22"}, "clock_firmware": "0x0117"},
+  {"family": "frieren", "vid": "0x0DB0", "pid": "0x54EB", "name": "MSI FORGE TKL FRIEREN EDITION (USB)",
+   "own_art": "Frieren Edition"},
+  {"family": "sk80", "vid": "0x05AC", "pid": "0x024F", "name": "WOMIER SK80 / SK80 PRO (USB)",
+   "own_art": "Womier SK80", "check_collections": true}
+ ],
+ "unknown": {"family": "unknown", "own_art": "unknown keyboard"},
+ "refused": [
+  {"vid": "0x0C45", "pid": "0x8009", "name": "AJAZZ AK820"},
+  {"vid": "0x0C45", "pid": "0x800A", "name": "AJAZZ AK820 PRO"}
+ ],
+ "other_programs": ["DeviceDriver.exe", "OpenRGB.exe", "SignalRgb.exe", "SignalRGB.exe"]
+}

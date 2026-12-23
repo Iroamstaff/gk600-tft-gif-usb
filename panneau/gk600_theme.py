@@ -35,13 +35,14 @@ import tempfile
 import zipfile
 
 import gk600_clock as gc
+from gk600.hw import memmap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 THEMES_DIR = os.path.join(HERE, "themes")
-HOME_ADDR, HOME_W, HOME_H = 0x17A1CE, 160, 65
+HOME_ADDR, HOME_W, HOME_H = memmap.HOME.start, 160, 65         # 0x17A1CE
 HOME_SIZE = HOME_W * HOME_H * 2
-AREA_END = 0x180000           # every themed resource and the home picture end before this
-MENUS_END = 0x1A0000          # boot animation header
+AREA_END = memmap.page_end(memmap.HOME.end)   # 0x180000: every themed resource and the home picture end before this
+MENUS_END = memmap.BOOT.start                 # 0x1A0000: boot animation header
 LANGS = ("fr", "en")
 
 # where the firmware blits the home screen (draw calls of the platform's firmware)

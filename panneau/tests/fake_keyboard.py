@@ -9,6 +9,9 @@ that a GK600 would not expect is written down in `faults`, which must stay empty
 Everything it receives goes into `sent`, one line per command, and into a SHA-256: two runs that
 send the same bytes have the same fingerprint (test_reference.py).
 
+new_panel() plugs it into a panel, either directly (FakeUsb) or, with hidapi=True, through the real
+gk600/hw code and a fake hidapi (fake_hid.py).
+
 The tests that check the firmware itself keep using its real code (emu_backend.py, emu_flash.py).
 """
 
@@ -31,6 +34,8 @@ import gk600_clock as gc  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_panel as P  # noqa: E402
 import gk600_restore as g  # noqa: E402
+import fake_hid  # noqa: E402
+from gk600 import hw  # noqa: E402
 
 READ = {b.read: b for b in cfg.BLOCKS.values()}
 WRITE = {b.write: b for b in cfg.BLOCKS.values()}
@@ -226,18 +231,46 @@ class FakeKeyboard:
             struct.pack_into("<HH3B", r, 20, c.idle_s, c.off_s, c.night_on, c.night_off, c.lead_s)
 
 
+class FakeWatch:
+    """hw.usb.Watch without its thread: FakeUsb ends it when the keyboard leaves."""
+
+    def __init__(self, on_end):
+        self.gone, self.false_alarm, self.closed, self._on_end = False, False, False, on_end
+
+    def close(self, wait=0.0):
+        self.closed = True
+
+    def end(self, false_alarm=False):
+        if not self.closed:
+            self.gone, self.false_alarm = True, false_alarm
+            self._on_end(self)
+
+
 class FakeUsb:
-    """The keyboards on the cable, as gk600_panel.Backend shows them. `restarts`: the user switches the
+    """The keyboards on the cable, as gk600.hw.UsbBackend shows them. `restarts`: the user switches the
     keyboard off and on when a job asks for it."""
 
     def __init__(self, *keyboards, restarts=True):
         self.plugged, self.conf, self.restarts, self.panel = list(keyboards), [], restarts, None
+        self.watches = []
+
+    def plug(self, *keyboards):
+        """Whatever was on the cable leaves, these keyboards take its place."""
+        self.plugged = list(keyboards)
+        gone, self.watches = self.watches, []
+        for w in gone:
+            w.end()
+
+    def watch(self, info, on_end):
+        self.watches.append(FakeWatch(on_end))
+        return self.watches[-1]
 
     def keyboards(self):
         job = self.panel.job if self.panel else None
         if self.restarts and job and job.phase == "cycle_off":
             for kb in self.plugged:
                 kb.restart()
+            self.plug(*self.plugged)
             return []
         return [dict(kb.info, ctrl_path=b"fake-%d" % i) for i, kb in enumerate(self.plugged)]
 
@@ -246,11 +279,12 @@ class FakeUsb:
 
     def select(self, log):
         if self.conf:
-            raise g.RestoreError("close %s first (also from the system tray)" % ", ".join(self.conf))
+            raise g.RestoreError("close %s first (also from the system tray)" % ", ".join(self.conf), "conflict")
         found = self.keyboards()
         if len(found) != 1:
             raise g.RestoreError("more than one matching keyboard" if found else
-                                 "no GK600 / Frieren / Womier SK80 keyboard found in wired USB mode")
+                                 "no GK600 / Frieren / Womier SK80 keyboard found in wired USB mode",
+                                 "several" if found else "no_keyboard")
         return found[0]
 
     def open(self, info):
@@ -263,10 +297,31 @@ def no_wait(job, seconds):
         raise P.Cancelled()
 
 
-def new_panel(*keyboards, **options):
-    """(usb, panel, server): a panel never used before, on its own port, with these keyboards plugged in."""
-    usb = FakeUsb(*keyboards, **options)
-    panel = P.Panel(usb, tempfile.mkdtemp(prefix="gk600_state_"), reference=REFERENCE)
+class Transport(hw.HidTransport):
+    def sleep(self, seconds):
+        pass
+
+
+class RealBackend(hw.UsbBackend):
+    """The real one, without the waiting, and with its watch on Linux too."""
+
+    def open(self, info):
+        return Transport(info)
+
+    def watch(self, info, on_end):
+        return hw.usb.Watch(info, on_end)
+
+
+def new_panel(*keyboards, hidapi=False, **options):
+    """(usb, panel, server): a panel never used before, on its own port, with these keyboards plugged in.
+    hidapi: usb is a fake hidapi, driven by the real gk600/hw code."""
+    if hidapi:
+        usb = sys.modules["hid"] = fake_hid.FakeHid()
+        for i, kb in enumerate(keyboards):
+            usb.plug(kb, port=i + 1)
+    else:
+        usb = FakeUsb(*keyboards, **options)
+    panel = P.Panel(RealBackend() if hidapi else usb, tempfile.mkdtemp(prefix="gk600_state_"), reference=REFERENCE)
     panel.log_file = os.devnull
     usb.panel = panel
     panel._wait = no_wait

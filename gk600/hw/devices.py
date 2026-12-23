@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: MIT
+"""devices.py - which keyboards exist, and what may be written to each (devices.json).
+
+A keyboard is described by a dict, as usb.UsbBackend.keyboards() gives it: vid, pid, family, name, product,
+version (bcdDevice) and ctrl_path (its HID path, which changes with the USB port)."""
+
+import json
+import os
+
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "devices.json"), encoding="utf-8") as _f:
+    DATA = json.load(_f)
+
+
+def _hex(s):
+    return int(s, 16)
+
+
+USAGE_PAGE_CTRL = _hex(DATA["usage_pages"]["commands"])       # 64-byte feature reports (commands)
+USAGE_PAGE_DATA = _hex(DATA["usage_pages"]["pages"])          # 4096-byte output reports + 64-byte input (ACK)
+INTERFACES = (DATA["interfaces"]["commands"], DATA["interfaces"]["pages"])
+KEYBOARDS = {(_hex(k["vid"]), _hex(k["pid"])): k for k in DATA["keyboards"]}
+VENDORS = sorted({vid for vid, _ in KEYBOARDS})
+VID = _hex(DATA["keyboards"][0]["vid"])                       # MSI
+REFUSED = {(_hex(k["vid"]), _hex(k["pid"])): k["name"] for k in DATA["refused"]}
+OWN_ART = {k["family"]: k["own_art"] for k in DATA["keyboards"] + [DATA["unknown"]] if k.get("own_art")}
+VALIDATED = {_hex(v): name for k in DATA["keyboards"] for v, name in k.get("validated", {}).items()}
+OTHER_PROGRAMS = tuple(DATA["other_programs"])
+
+
+def family(vid, pid):
+    """'gk600', 'frieren', 'sk80', or 'unknown' (same commands, never tested)."""
+    return KEYBOARDS.get((vid, pid), DATA["unknown"])["family"]
+
+
+def device_name(vid, pid):
+    known = KEYBOARDS.get((vid, pid))
+    return known["name"] if known else "UNKNOWN KEYBOARD %04X:%04X (same command set, untested)" % (vid, pid)
+
+
+def firmware_name(version):
+    return "V%X.%02X" % (version >> 8, version & 0xFF)
+
+
+def kb_family(kb):
+    return kb.get("family") or family(kb.get("vid", VID), kb["pid"])
+
+
+def device_key(kb):
+    """Vendor, product and firmware. Two keyboards of the same model have the same key: see link.py."""
+    return "%04X:%04X:%04X" % (kb.get("vid", VID), kb["pid"], kb.get("version") or 0)
+
+
+def validated(kb):
+    """04 38 writes were confirmed on a real keyboard with this firmware."""
+    k = KEYBOARDS.get((kb.get("vid", VID), kb["pid"])) or {}
+    return kb_family(kb) == k.get("family") and (kb.get("version") or 0) in {_hex(v) for v in k.get("validated", {})}
+
+
+def may_have_clock(kb):
+    """Only then is 04 CB sent: the clock firmware shows the version of the one it was made from."""
+    k = KEYBOARDS.get((kb.get("vid", VID), kb["pid"])) or {}
+    return bool(k.get("clock_firmware")) and kb.get("version") == _hex(k["clock_firmware"])
+
+
+def needs(kb):
+    """What the user must accept on this keyboard. 'all': before any command (untested device);
+    'screen': before a 04 38 write. None, 'risk' or 'replace' (the write replaces its own artwork)."""
+    fam = kb_family(kb)
+    return {"all": "risk" if fam == "unknown" else None,
+            "screen": "replace" if fam in OWN_ART else None if validated(kb) else "risk"}

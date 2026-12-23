@@ -1,6 +1,6 @@
 # Third-party notices
 
-`gk600_lighting.py` and `gk600_gif.py` follow the lighting and GIF upload protocol documented by
+`gk600_lighting.py`, `gk600_gif.py` and `../gk600/hw/protocol.py` follow the lighting and GIF upload protocol documented by
 [MSI-Forge-GK600-Software](https://github.com/ahmettahaklc/MSI-Forge-GK600-Software)
 (effect numbers, settings layout, `04 13` / `04 72` sequences). Its licence:
 

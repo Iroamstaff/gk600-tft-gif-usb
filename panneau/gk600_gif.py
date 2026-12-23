@@ -30,21 +30,21 @@ import argparse
 import hashlib
 import os
 import sys
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "restauration"))
 import gk600_restore as g  # noqa: E402
 import gk600_boot_animation as ba  # noqa: E402
+from gk600.hw import memmap, protocol  # noqa: E402
 
 __version__ = "0.2-experimental"
 
-SLOT_ADDR = g.USER_GIF                  # 0x3C0000
-SLOT_NUMBER = 1                         # byte 2 of 04 72, as sent by MSI's driver
-HDR_SIZE = 0x100
+SLOT_ADDR = memmap.GIF.start            # 0x3C0000
+SLOT_NUMBER = protocol.AREAS["gif"].slot   # byte 2 of 04 72: 1, as sent by MSI's driver
+HDR_SIZE = memmap.GIF.header            # 256 bytes
 FRAME_SIZE = ba.FRAME_SIZE              # 160 x 96 x 2
 MAX_FRAMES = 255                        # byte 0 of the header; MSI's gif_maxframes
-CHIP_END = 16 << 20
+CHIP_END = memmap.GIF.end               # 16 MiB
 TICK_MS = 2                             # firmware animation tick (0x11428, every 2 ms)
 MIN_TICKS, MAX_TICKS = 16, 255          # the firmware plays 15 or less as 25 ticks (50 ms)
 FIRST_MS = 50                           # frame 0 right after a reload
@@ -133,37 +133,8 @@ def save_preview(stream, path, scale=3):
 
 def gif_write(t, stream, ack_timeout=2.0, log=print, progress=None):
     """Writes `stream` to the GIF slot with 04 72. Stops at the first anomaly."""
-    pages = check_stream(stream)
-    log("[1/4] 04 18 handshake")
-    g.handshake(t, log=log)
-
-    log("[2/4] 04 72 GIF upload to 0x%06X, %d pages" % (SLOT_ADDR, pages))
-    r = g.command(t, 0x72, SLOT_NUMBER, pages, log=log)
-    if r[0] != 0x04 or r[1] != 0x72 or r[3] != 0x01:
-        raise g.RestoreError("04 72 refused (reply %s). No page was sent. Switch the keyboard off "
-                             "and on before trying again." % r[:10].hex(" "))
-    early = t.read_ack(0.1)
-    if early:
-        log("  note: report before the first page: %s" % bytes(early[:8]).hex(" "))
-
-    log("[3/4] sending %d pages (each must be acknowledged with 01 5A 02)" % pages)
-    t0 = time.time()
-    for i in range(pages):
-        t.write_page(stream[i * g.PAGE:(i + 1) * g.PAGE])
-        a = t.read_ack(ack_timeout)
-        if a is None or bytes(a[:3]) != g.ACK:
-            raise g.RestoreError(
-                "page %d/%d: %s. STOP. Unplug the cable, switch the keyboard off and on, then send "
-                "the GIF again." % (i + 1, pages, "no ACK" if a is None else "bad ACK " + bytes(a[:8]).hex(" ")))
-        if progress:
-            progress(i + 1, pages, time.time() - t0)
-
-    log("[4/4] 04 02 close")
-    r = g.command(t, 0x02, log=log)
-    if r[3] != 0x01:
-        raise g.RestoreError("04 02 not acknowledged (reply %s). The pages were written; switch the "
-                             "keyboard off and on and check the screen." % r[:8].hex(" "))
-    return pages
+    check_stream(stream)
+    return protocol.send_pages(t, "gif", stream, ack_timeout, log=log, progress=progress)
 
 
 def main(argv=None):

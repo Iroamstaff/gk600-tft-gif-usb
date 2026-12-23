@@ -83,7 +83,8 @@ contient pas : vous téléchargez le dump, l'outil vérifie son empreinte avant 
 
 - Windows 10 ou 11, le câble USB, le clavier en **mode filaire**.
 - Python 3.8 ou plus récent, puis dans une invite de commandes : `pip install hidapi`
-- `gk600_restore.py` (ce dossier).
+- `gk600_restore.py` (ce dossier), **avec le reste du ZIP** : il a besoin du dossier `gk600`, à côté de
+  `restauration`.
 - Le dump de référence : fichier `Forge gk600 tkl wireless.bin` du dépôt
   <https://github.com/Flonfli/Forge-gk600-tkl-wireless.bin>, à placer **à côté de** `gk600_restore.py`.
   Empreinte SHA-256 attendue :

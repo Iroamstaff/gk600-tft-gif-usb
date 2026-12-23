@@ -240,9 +240,8 @@ def fake(entries):
 
 
 SIG = (0x0001, 0xFF68, 0xFF13)
-saved = g._hid
 try:
-    g._hid = lambda: fake(family_set((0x05AC, 0x024F, SIG)))
+    sys.modules["hid"] = fake(family_set((0x05AC, 0x024F, SIG)))
     info = g.select_keyboard(lambda *a: None)
     check("R11 CLI: a Womier SK80 is selected and named", info["family"] == "sk80" and info["vid"] == 0x05AC)
     try:
@@ -254,7 +253,7 @@ try:
     g.check_screen_write(info, True)
     check("R11 CLI: allowed with it", True)
 
-    g._hid = lambda: fake(family_set((0x05AC, 0x024F, (0x0001, 0x000C))))
+    sys.modules["hid"] = fake(family_set((0x05AC, 0x024F, (0x0001, 0x000C))))
     try:
         g.select_keyboard(lambda *a: None)
         apple = False
@@ -262,7 +261,7 @@ try:
         apple = "no GK600" in str(e)
     check("R11 a real Apple keyboard (05AC:024F without FF13 / FF68) is never taken for an SK80", apple)
 
-    g._hid = lambda: fake(family_set((0x1234, 0x5678, SIG)))
+    sys.modules["hid"] = fake(family_set((0x1234, 0x5678, SIG)))
     try:
         g.select_keyboard(lambda *a: None)
         cli_unknown = False
@@ -272,11 +271,11 @@ try:
     check("R11 an unknown device of the family: ignored by the CLI, offered to the panel as 'unknown'",
           cli_unknown and info["family"] == "unknown" and info["vid"] == 0x1234)
 
-    g._hid = lambda: fake(family_set((0x1234, 0x5678, SIG), (0x0DB0, 0xEA47, SIG)))
+    sys.modules["hid"] = fake(family_set((0x1234, 0x5678, SIG), (0x0DB0, 0xEA47, SIG)))
     info = g.select_keyboard(lambda *a: None, include_unknown=True)
     check("R11 a GK600 and an unknown device plugged: the GK600 is chosen", info["pid"] == 0xEA47)
 
-    g._hid = lambda: fake(family_set((0x0C45, 0x800A, SIG)))
+    sys.modules["hid"] = fake(family_set((0x0C45, 0x800A, SIG)))
     try:
         g.select_keyboard(lambda *a: None, include_unknown=True)
         ak = False
@@ -284,12 +283,12 @@ try:
         ak = "AK820" in str(e) and "128 x 128" in str(e) and P.error_key(e) == "incompatible"
     check("R11 an AJAZZ AK820 (128 x 128 screen) is refused by name, even in the panel", ak)
 
-    g._hid = lambda: fake(family_set((0x05AC, 0x024F, SIG)))
+    sys.modules["hid"] = fake(family_set((0x05AC, 0x024F, SIG)))
     kbs = P.Backend().keyboards()
     check("R11 panel backend lists the SK80 with its family and vendor", len(kbs) == 1 and kbs[0]["family"] == "sk80"
           and kbs[0]["vid"] == 0x05AC)
 finally:
-    g._hid = saved
+    del sys.modules["hid"]
 
 n_ok = sum(1 for _, ok, _ in results if ok)
 print("\n%d/%d passed in %.0f s" % (n_ok, len(results), time.time() - t_start))

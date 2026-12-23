@@ -19,8 +19,8 @@ Copyright (c) 2026 Iroamstaff (Greg Wisniewski)
 
 ## Not covered · Non couvert
 
-- **Third-party code:** `panneau/gk600_lighting.py` and `panneau/gk600_gif.py` follow a protocol
-  documented by an MIT-licensed project; its licence is kept in
+- **Third-party code:** `panneau/gk600_lighting.py`, `panneau/gk600_gif.py` and `gk600/hw/protocol.py`
+  follow a protocol documented by an MIT-licensed project; its licence is kept in
   [panneau/THIRD_PARTY_NOTICES.md](panneau/THIRD_PARTY_NOTICES.md).
 - **Screenshots of MSI's software** (`images/02-config-fix.png`, `images/03-driver-send-to-keyboard.png`,
   `images/install-folder.png`, `images/software-*`): MSI's interface belongs to MSI; they are shown

@@ -2,8 +2,9 @@
 """
 test_reference.py - the safety net of the refactoring: the panel must keep sending the same bytes.
 
-Every operation of the panel runs on a fake keyboard (fake_keyboard.py: no hardware, no MSI file, no
-dump to download) and gives a SHA-256 of everything that was sent. They are compared with the ones
+Every operation of the panel runs twice on a fake keyboard (fake_keyboard.py: no hardware, no MSI file,
+no dump to download), the second time through the real gk600/hw code and a fake hidapi (fake_hid.py),
+and gives a SHA-256 of everything that was sent. They are compared with the ones
 recorded in reference.json. A refactoring changes none of them; when a change is meant to send
 something else, the operations it touches are recorded again, and the diff of reference.json shows
 which ones.
@@ -67,9 +68,9 @@ HOME = open(home, "rb").read()
 
 # ---------------------------------------------------------------- one session: a new panel, a fake keyboard
 class Session:
-    def __init__(self, **kb):
+    def __init__(self, hidapi=False, **kb):
         self.kb = fake.FakeKeyboard(**kb)
-        self.usb, self.panel, self.server = fake.new_panel(self.kb)
+        self.usb, self.panel, self.server = fake.new_panel(self.kb, hidapi=hidapi)
 
     def job(self, kind, item, keep_home=False):
         """A write, run to its end (the fake keyboard is switched off and on when the panel asks)."""
@@ -238,8 +239,8 @@ def commands(kb):
     return ", ".join(c if n == 1 else "%d times %s" % (n, c) for c, n in out)
 
 
-def run(op, kb):
-    s = Session(**kb)
+def run(op, kb, hidapi=False):
+    s = Session(hidapi, **kb)
     try:
         op(s)
         return s.kb, None
@@ -253,10 +254,11 @@ def run(op, kb):
 got = {}
 for name, op, kb in OPERATIONS:
     k, error = run(op, kb)
-    k2, _ = run(op, kb)
+    k2, error2 = run(op, kb, hidapi=True)
     got[name] = {"sha256": k.fingerprint, "commands": commands(k)}
-    check("%s: works, nothing a keyboard would refuse, same bytes twice" % name,
-          not error and not k.faults and k.fingerprint == k2.fingerprint, "%s %s" % (error, k.faults[:3]))
+    check("%s: works, nothing a keyboard would refuse, same bytes through hidapi" % name,
+          not error and not error2 and not k.faults and not k2.faults and k.fingerprint == k2.fingerprint,
+          "%s %s | %s %s" % (error, k.faults[:3], error2, k2.faults[:3]))
 
 # a shared copy of a theme must write exactly what the theme writes
 s = Session()

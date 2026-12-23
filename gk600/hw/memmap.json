@@ -1,0 +1,15 @@
+{
+ "about": "The screen's flash memory, from the public dump of a GK600. Every screen address used by the project comes from here. header: bytes before the first picture.",
+ "size": "0x1000000",
+ "page": 4096,
+ "screen": {"width": 160, "height": 96, "bytes_per_pixel": 2},
+ "regions": [
+  {"id": "menus", "start": "0x000000", "end": "0x17A1CE", "what": "background, icons and menus: 82 pictures, listed in panneau/themes/*/map.json"},
+  {"id": "home", "start": "0x17A1CE", "end": "0x17F30E", "what": "home picture, 160 x 65"},
+  {"id": "free", "start": "0x17F30E", "end": "0x187000", "what": "free on the GK600; the Frieren Edition has a picture at 0x183FCE"},
+  {"id": "clock", "start": "0x187000", "end": "0x1A0000", "what": "standby clock (clock firmware only)"},
+  {"id": "boot", "start": "0x1A0000", "end": "0x3C0000", "header": 256, "what": "boot animation, 72 pictures at most"},
+  {"id": "gif", "start": "0x3C0000", "end": "0x1000000", "header": 256, "what": "the user's GIF, 255 pictures at most"}
+ ],
+ "home_icons": {"start": "0x007800", "end": "0x010806", "what": "battery, connection and lock icons, inside menus"}
+}

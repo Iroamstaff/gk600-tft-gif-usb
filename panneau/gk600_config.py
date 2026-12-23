@@ -3,15 +3,9 @@
 gk600_config.py - EXPERIMENTAL - keys, macros, per-key colours, keyboard settings and clock of the
 MSI Forge GK600 TKL Wireless, over USB, without MSI's software.
 
-Every block is written the way MSI's own software writes it (DeviceDriver.exe of the "MSI FORGE
-GK600 Driver 1.0.0.8"), on the command interface (64-byte feature reports, usage page FF13):
-
-    04 18  (04 19 for macros)        open                acknowledged: byte 3 = 01
-    04 <block>, byte 8 = packets     select the block    acknowledged
-    packets x 64 bytes               data                not acknowledged one by one
-    04 02                            store and close     acknowledged; bytes 4-7 = sum of the bytes
-                                                         the keyboard read back from its own flash
-    04 F0                            refresh, after keys, colours and lighting (as MSI does)
+What the bytes of each block mean. Sending and reading the blocks, the way MSI's own software does
+(DeviceDriver.exe of the "MSI FORGE GK600 Driver 1.0.0.8") and with a check of every write, is in
+gk600/hw/blocks.py; those names are repeated here for the scripts that used them.
 
     block               write  read  packets  MCU flash (Frieren V1.17)
     keys, main layer     11     10     9      0x9400   4 bytes per key at key number x 4
@@ -21,12 +15,6 @@ GK600 Driver 1.0.0.8"), on the command interface (64-byte feature reports, usage
     settings             17     16     1      0x9000
     macros               15     14    <=48    0xA000   opened with 04 19
     clock                28      -     1      (RAM and clock chip; the TKL firmware never draws it)
-
-The panel checks the sum of every write against the data it sent (MSI's software ignores it): a
-write only counts as done when the keyboard read back exactly what was sent. If the sum does not
-match, the block is read back and compared instead. Reads follow MSI's own read (04 F5): select,
-read the acknowledgement, then one GET_FEATURE per packet, then 04 02. Each read is done twice and
-compared.
 
 Limits the panel enforces (checked on the Frieren V1.17 firmware in an emulator):
   - macros: 48 packets at most. The firmware accepts 49, but the 49th packet erases the first
@@ -42,7 +30,6 @@ Usage (gk600_restore.py in ../restauration):
 """
 
 import argparse
-import datetime
 import json
 import os
 import sys
@@ -53,175 +40,17 @@ sys.path.insert(0, os.path.join(HERE, "..", "restauration"))
 sys.path.insert(0, HERE)
 import gk600_restore as g  # noqa: E402
 import gk600_layout as lay  # noqa: E402
+from gk600.hw.blocks import BLOCKS, MACRO_PACKETS, ORDER, READ_DELAY, TABLE, Block  # noqa: E402,F401
+from gk600.hw.blocks import read_block, write_block  # noqa: E402,F401
+from gk600.hw.errors import NotSupported  # noqa: E402
+from gk600.hw.protocol import CLOSE, DATA_DELAY, OPEN, OPEN_MACROS, PACKET, REFRESH  # noqa: E402,F401
+from gk600.hw.protocol import SET_TIME as CLOCK, set_time as set_clock  # noqa: E402,F401
 
-__version__ = "0.1-experimental"
+__version__ = "0.2-experimental"
 
-PACKET = 64
-OPEN, CLOSE, REFRESH, OPEN_MACROS, CLOCK = 0x18, 0x02, 0xF0, 0x19, 0x28
-DATA_DELAY = 0.035          # between data packets (MSI: cmd_delaytime 35 ms)
-READ_DELAY = 0.02           # between read packets (MSI: 3 ms)
-TABLE = 576                 # keys and colours: 144 entries x 4 bytes, AA 55 at 574
-MACRO_PACKETS = 48          # never more (see above)
 MACRO_SLOTS = 100           # directory: 100 x 4 bytes
 MACRO_DIR = MACRO_SLOTS * 4
 MAX_INDEX = 142             # entry 143 holds the AA 55 end mark
-
-
-class Block:
-    def __init__(self, name, write, read, packets, open_op=OPEN, select_b2=0, refresh=False):
-        self.name, self.write, self.read, self.packets = name, write, read, packets
-        self.open_op, self.select_b2, self.refresh = open_op, select_b2, refresh
-
-
-BLOCKS = {
-    "keys": Block("keys", 0x11, 0x10, 9, refresh=True),
-    "fnkeys": Block("fnkeys", 0x27, 0x26, 9, refresh=True),
-    "lighting": Block("lighting", 0x13, 0x12, 1, refresh=True),
-    "colours": Block("colours", 0x23, 0x22, 9, refresh=True),
-    "settings": Block("settings", 0x17, 0x16, 1, select_b2=1),
-    "macros": Block("macros", 0x15, 0x14, MACRO_PACKETS, open_op=OPEN_MACROS),
-}
-ORDER = ("macros", "keys", "fnkeys", "colours", "lighting", "settings")     # MSI's order
-
-
-class NotSupported(g.RestoreError):
-    pass
-
-
-# ---------------------------------------------------------------- transactions
-def _acked(r, op):
-    return len(r) >= 4 and r[0] == 0x04 and r[1] == op and r[3] == 0x01
-
-
-def _trailer_ok(name, data):
-    if name in ("keys", "fnkeys", "colours"):
-        return len(data) == TABLE and data[574:576] == b"\xAA\x55"
-    if name == "lighting":
-        return len(data) == PACKET and data[14:16] == b"\xAA\x55"
-    if name in ("settings", "clock"):
-        return len(data) == PACKET and data[62:64] == b"\xAA\x55"
-    if name == "macros":
-        return 0 < len(data) <= MACRO_PACKETS * PACKET and data[-2:] == b"\xAA\x55"
-    return False
-
-
-def write_block(t, name, data, log=print):
-    """Writes one block and checks the keyboard's read-back sum. Raises RestoreError."""
-    data = bytes(data)
-    blk = BLOCKS[name]
-    if len(data) % PACKET or not _trailer_ok(name, data):
-        raise g.RestoreError("invalid %s block (size %d or end mark)" % (name, len(data)))
-    n = len(data) // PACKET
-    if n > blk.packets:
-        raise g.RestoreError("invalid %s block: %d packets, %d at most" % (name, n, blk.packets))
-    log("write %s: %d bytes, %d packets" % (name, len(data), n))
-    r = g.command(t, blk.open_op, log=log)
-    if not _acked(r, blk.open_op):
-        raise g.RestoreError("the keyboard is busy (reply %s): switch it off and on, then try again"
-                             % r[:8].hex(" "))
-    r = g.command(t, blk.write, blk.select_b2, n, log=log)
-    if not _acked(r, blk.write) or (r[8] | (r[9] << 8)) != n:
-        g.command(t, CLOSE, log=log)
-        raise g.RestoreError("%s block refused (reply %s)" % (name, r[:10].hex(" ")))
-    for i in range(n):
-        t.sleep(DATA_DELAY)
-        t.set_feature(data[i * PACKET:(i + 1) * PACKET])
-    r = g.command(t, CLOSE, log=log)
-    if not _acked(r, CLOSE):
-        raise g.RestoreError("%s not stored: 04 02 refused (reply %s)" % (name, r[:8].hex(" ")))
-    got, want = int.from_bytes(r[4:8], "little"), sum(data)
-    if blk.refresh:
-        r = g.command(t, REFRESH, log=log)
-        if not _acked(r, REFRESH):
-            log("  note: 04 F0 not acknowledged (%s)" % r[:8].hex(" "))
-    if got == want:
-        log("write %s: done, checked (sum %d)" % (name, got))
-        return
-    # MSI's software ignores this sum. A firmware that does not give it (or gives another one) is
-    # checked by reading the block back instead; a corrupted write fails both checks.
-    log("  note: the keyboard's sum is %d, sent %d: reading the block back" % (got, want))
-    t.sleep(0.2)
-    try:
-        back = read_block(t, name, packets=n, log=log)
-    except NotSupported:
-        raise g.RestoreError("%s check failed: sum %d, sent %d, and this firmware cannot read it back"
-                             % (name, got, want))
-    if back[:len(data)] != data:
-        raise g.RestoreError("%s check failed: the keyboard holds different data" % name)
-    log("write %s: done, checked by reading it back" % name)
-
-
-def _read_once(t, blk, n, log):
-    r = g.command(t, OPEN, log=log)
-    if not _acked(r, OPEN):
-        raise g.RestoreError("the keyboard is busy (reply %s): switch it off and on, then try again"
-                             % r[:8].hex(" "))
-    r = g.command(t, blk.read, 0, n, log=log)
-    if not _acked(r, blk.read):
-        g.command(t, CLOSE, log=log)
-        raise NotSupported("reading %s is not supported by this firmware (reply %s)"
-                           % (blk.name, r[:10].hex(" ")))
-    pages = []
-    for _ in range(n):
-        t.sleep(READ_DELAY)
-        p = bytes(t.get_feature())
-        if len(p) < PACKET:
-            raise g.RestoreError("short read packet")
-        pages.append(p[:PACKET])
-    r = g.command(t, CLOSE, log=log)
-    if not _acked(r, CLOSE):
-        raise g.RestoreError("read %s: 04 02 refused (reply %s)" % (blk.name, r[:8].hex(" ")))
-    return b"".join(pages)
-
-
-def read_block(t, name, packets=None, log=print):
-    """Reads one block twice and returns it when both reads agree."""
-    blk = BLOCKS[name]
-    n = packets or blk.packets
-    if not 1 <= n <= blk.packets:
-        raise g.RestoreError("invalid read size")
-    try:
-        first = _read_once(t, blk, n, log)
-    except NotSupported:
-        # A transfer left unfinished (by another program) is dropped by the keyboard after 2 s
-        # without a command: wait for that once, then ask again.
-        t.sleep(2.2)
-        first = _read_once(t, blk, n, log)
-    for _ in range(2):
-        again = _read_once(t, blk, n, log)
-        if again == first:
-            log("read %s: %d bytes, read twice, identical" % (name, len(first)))
-            return first
-        log("read %s: the two reads differ, reading again" % name)
-        first = again
-    raise g.RestoreError("read %s: the keyboard gave different data each time" % name)
-
-
-def set_clock(t, when=None, log=print):
-    """Sets the keyboard clock, like MSI's "Time Syns" button. The GK600 TKL firmware stores it
-    (RAM 0x200001F3, clock chip) and redraws the home screen, but has no code to draw it."""
-    now = when or datetime.datetime.now()
-    p = bytearray(PACKET)
-    p[1] = 1                     # MSI: index of the screen view + 1
-    p[2] = 0x5A                  # checked by the firmware
-    p[3], p[4], p[5] = now.year % 100, now.month, now.day
-    p[6], p[7], p[8] = now.hour, now.minute, now.second
-    p[10] = now.isoweekday() % 7  # Sunday = 0, like Windows
-    p[62:64] = b"\xAA\x55"
-    r = g.command(t, OPEN, log=log)
-    if not _acked(r, OPEN):
-        raise g.RestoreError("the keyboard is busy (reply %s)" % r[:8].hex(" "))
-    r = g.command(t, CLOCK, 0, 1, log=log)
-    if not _acked(r, CLOCK):
-        g.command(t, CLOSE, log=log)
-        raise g.RestoreError("clock refused (reply %s)" % r[:10].hex(" "))
-    t.sleep(DATA_DELAY)
-    t.set_feature(bytes(p))
-    r = g.command(t, CLOSE, log=log)
-    if not _acked(r, CLOSE):
-        raise g.RestoreError("clock not set: 04 02 refused (reply %s)" % r[:8].hex(" "))
-    log("clock set to %s" % now.strftime("%Y-%m-%d %H:%M:%S"))
-    return now
 
 
 # ---------------------------------------------------------------- key entries

@@ -9,6 +9,7 @@ browser). Every request must come from that page: the server checks the Host and
 and a random token given to the page at start-up, so no website can drive the keyboard.
 
 What it uses:
+  the keyboard   ../gk600/hw        USB, commands, memory map, models, and which keyboard is on the cable
   GIF            gk600_gif.py       04 72, the GIF slot at 0x3C0000, like MSI's software
   RGB effects    gk600_lighting.py  04 13, one effect for the whole keyboard
   keys, Fn layer, per-key colours, macros, settings
@@ -46,6 +47,7 @@ or by hand:  python gk600_panel.py   (Python 3.8+, pip install hidapi pillow, th
 ../restauration).
 """
 
+import contextlib
 import datetime
 import http.server
 import io
@@ -79,16 +81,16 @@ import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 import gk600_theme as th  # noqa: E402
 import gk600_clock as gc  # noqa: E402
+from gk600 import hw  # noqa: E402
+from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
 __version__ = "0.7.0-phase2"
 
 PORT = 47600
-VALIDATED = {0x0104: "V1.04", 0x0120: "V1.20", 0x0122: "V1.22"}   # V1.22: confirmed on a MARS edition
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
 RELEASE = "v1.1.3"                                 # the GitHub release this panel ships in
 RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releases/latest"
 UPDATE_EVERY_S = 24 * 3600
-CLOCK_FW = 0x0117                                  # the clock firmware is a modified V1.17: only then is 04 CB sent
 CLOCK_CHECK_S = 3600                               # the keyboard's time is compared with the PC's that often
 # community themes: a list kept in the repository, read only when the user opens the gallery
 COMMUNITY_BASE = "https://raw.githubusercontent.com/Iroamstaff/gk600-tft-gif-usb/main/community-themes/"
@@ -100,17 +102,12 @@ RANK = {None: 0, "risk": 1, "replace": 2}
 PAGES_PER_S = 7.0                                  # measured on a real keyboard
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops
-LOOK_S = 15.0                                      # no look at the USB bus for longer: a swap may go unseen
 WEB = os.path.join(HERE, "web", "index.html")
 STATE_DIR = os.path.join(HERE, "state")
 
 
 class Cancelled(Exception):
     pass
-
-
-def fw_name(version):
-    return "V%X.%02X" % (version >> 8, version & 0xFF)
 
 
 def version_tuple(tag):
@@ -175,24 +172,6 @@ def community_entries(raw):
     return out
 
 
-def device_key(kb):
-    """One keyboard on the cable: vendor, product and firmware. An unlock is for this key only."""
-    return "%04X:%04X:%04X" % (kb.get("vid", g.VID), kb["pid"], kb.get("version") or 0)
-
-
-def kb_family(kb):
-    return kb.get("family") or g.family(kb.get("vid", g.VID), kb["pid"])
-
-
-def needs(kb):
-    """What the user must accept on this keyboard. 'all': before any command (untested device);
-    'screen': before a 04 38 write. None, 'risk' or 'replace' (the write replaces its own artwork)."""
-    fam = kb_family(kb)
-    screen = ("replace" if fam in g.FOREIGN_ART
-              else None if (kb.get("version") in VALIDATED and fam == "gk600") else "risk")
-    return {"all": "risk" if fam == "unknown" else None, "screen": screen}
-
-
 def clock_options(c):
     """Clock settings from the page or the state file -> gk600_clock options, or None (no clock)."""
     if not c:
@@ -208,7 +187,13 @@ def clock_options(c):
 
 
 def error_key(e):
+    """The page's word for an error. gk600/hw gives a code with each of its errors; the ones of the panel's
+    own files are still told apart by their text."""
+    if getattr(e, "code", None):
+        return e.code
     m = str(e)
+    if m.startswith("busy:"):
+        return "busy"
     if m.startswith("clock:"):
         return "clock"
     if m.startswith("theme file:"):
@@ -230,78 +215,16 @@ def error_key(e):
         return "file_again"
     if m.startswith("invalid") or m.startswith("unknown"):
         return "bad_request"
-    if "no GK600" in m:
-        return "no_keyboard"
-    if "128 x 128" in m:
-        return "incompatible"
-    if m.startswith("close "):
-        return "conflict"
-    if "not idle" in m or "busy" in m:
-        return "not_idle"
     if "reference image" in m or "dump" in m:
         return "no_reference"
     if "Pillow" in m or "not a picture" in m or "no frame" in m:
         return "bad_file"
-    if "not supported" in m:
-        return "not_supported"
-    if "check failed" in m or "different data" in m:
-        return "check_failed"
     if "too long" in m or "too many" in m:
         return "too_long"
-    if "page " in m or "ACK" in m or "04 38" in m or "04 72" in m or "04 02" in m or "refused" in m:
-        return "write_failed"
     return "failed"
 
 
-# ---------------------------------------------------------------- device access
-def running_conflicts():
-    """Windows: programs that also talk to the keyboard (MSI's software, OpenRGB, SignalRGB).
-    Reads tasklist as bytes, so its code page (accents, separators) can never break the check."""
-    if os.name != "nt":
-        return []
-    try:
-        out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, timeout=10,
-                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
-    except Exception:
-        return []
-    text = out.decode("latin-1").lower()
-    return [p for p in g.CONFLICTING if '"%s"' % p.lower() in text]
-
-
-class Backend:
-    """The real keyboard, through hidapi (gk600_restore.py)."""
-
-    def __init__(self):
-        self._conflicts = (0.0, [])
-
-    def keyboards(self):
-        found = g.enumerate_keyboards(include_unknown=True)
-        known = {k: v for k, v in found.items() if len(k) == 2}
-        out = []
-        for key, entries in (known or found).items():   # a known keyboard always wins
-            vid, pid = g.key_ids(key, entries)
-            # no serial number: two identical keyboards come as one entry with two FF13 collections
-            for c in [e for e in entries if e["usage_page"] == g.USAGE_PAGE_CTRL] or entries[:1]:
-                out.append({"vid": vid, "pid": pid, "family": g.family(vid, pid), "name": g.device_name(vid, pid),
-                            "product": c.get("product_string"), "version": c.get("release_number") or 0,
-                            "ctrl_path": c.get("path")})
-        return out
-
-    def conflicts(self):
-        now = time.monotonic()
-        if now - self._conflicts[0] > 5:
-            self._conflicts = (now, running_conflicts())
-        return self._conflicts[1]
-
-    def select(self, log):
-        busy = running_conflicts()
-        if busy:
-            raise g.RestoreError("close %s first (also from the system tray): it talks to the keyboard "
-                                 "and would mix its commands with ours" % ", ".join(busy))
-        return g.select_keyboard(log, include_unknown=True)
-
-    def open(self, info):
-        return g.HidTransport(info)
+Backend = hw.UsbBackend                            # the real keyboard; the tests plug in others
 
 
 # ---------------------------------------------------------------- state kept between sessions
@@ -386,6 +309,8 @@ class Job:
 class Panel:
     def __init__(self, backend=None, state_dir=STATE_DIR, reference=None):
         self.backend = backend or Backend()
+        self.link = hw.Link(self.backend)     # which keyboard is on the cable: link.plug, link.on_change
+        self.link.on_change(self._keyboard_changed)
         self.state = State(state_dir)
         self.work = tempfile.mkdtemp(prefix="gk600_panel_")
         self.items = {}
@@ -395,10 +320,7 @@ class Panel:
         self.log_file = os.path.join(HERE, "gk600_panel.log")
         self._reference = reference           # full 16 MiB dump (or None: loaded on demand)
         self._reference_error = None
-        self.plug = 0                         # goes up each time a keyboard is plugged in (see _seen)
-        self.who, self.seen_at = None, 0.0    # the keyboard on the cable, and when it was last seen there
-        self.seen_lock = threading.Lock()
-        self.copies_of = 0                    # the plug-in that the next four belong to
+        self.copies_of = 0                    # the link.plug that the next four belong to
         self.kb_copy = {}                     # blocks read from (or written to) this keyboard
         self.unsupported = set()              # blocks this firmware cannot read
         self.backup = None                    # what this keyboard held
@@ -412,7 +334,7 @@ class Panel:
             self.state.data["seen_release"] = RELEASE
         self.retry_after = 0.0                # after a failed transfer: the keyboard drops it after 2 s
         self._theme_media_cache = {}
-        self.clock = None                     # {"key", "next", "tries", "state"}: what 04 CB answered
+        self.clock = None                     # {"plug", "next", "tries", "state"}: what 04 CB answered
         self.user_themes = os.path.join(state_dir, "themes")   # themes the user imported or installed
         self._community = None                # {"at", "entries"}: the gallery list, kept 10 minutes
         self._community_previews = {}
@@ -445,40 +367,36 @@ class Panel:
         return self._reference[:end]
 
     # ------------------------------------------------------------ which keyboard
-    def _seen(self, kb):
-        """Called at every look at the USB bus with the keyboard on the cable (None: no keyboard,
-        several, or another program is using it). GK600s have no serial number: two of them look the
-        same from here. What was read from a keyboard is only trusted while it stays in sight."""
-        who = (device_key(kb), kb.get("ctrl_path")) if kb else None
-        now = time.monotonic()
-        with self.seen_lock:
-            if who and (who != self.who or now - self.seen_at > LOOK_S):
-                self.plug += 1
-            self.who, self.seen_at = who, now
+    def _keyboard_changed(self, event):
+        """Nothing to clean up here: what was read from a keyboard is kept with its number (link.plug), and
+        dropped by _with_keyboard when another number is on the cable."""
+        if event.kind == "plugged":
+            kb = event.keyboard
+            self.log("keyboard no. %d on the cable: %s, firmware %s" % (event.plug, kb.get("name"),
+                                                                       fw_name(kb.get("version") or 0)))
+        else:
+            self.log("keyboard no. %d gone (%s): %s" % (event.plug, event.reason, hw.link.REASONS[event.reason]))
 
     # ------------------------------------------------------------ status
     def status(self):
         kb, err, conflicts = None, None, self.backend.conflicts()
         try:
-            found = self.backend.keyboards()
-            self._seen(found[0] if len(found) == 1 and not conflicts else None)
+            found = self.link.look()
             if len(found) == 1:
                 f = found[0]
                 v, fam, key = f["version"], kb_family(f), device_key(f)
                 if self.risk and self.risk["key"] != key:     # another keyboard: its locks are back
                     self.log("risk mode ended: the keyboard changed")
                     self.risk = None
-                clock = self._clock_state(f)
+                clock = self._clock_state(f) if self.link.keyboard else None
                 kb = {"name": f["name"], "product": f["product"], "firmware": fw_name(v),
                       "vid": "%04X" % f.get("vid", g.VID), "pid": "%04X" % f["pid"], "family": fam,
-                      "frieren": fam == "frieren", "validated": v in VALIDATED and fam == "gk600",
-                      "key": key, "plug": self.plug,
+                      "frieren": fam == "frieren", "validated": validated(f),
+                      "key": key, "plug": self.link.plug,
                       "needs": needs(f), "risk": self.risk["level"] if self.risk else None,
                       "report_url": self.report_url(f), "clock": clock}
             elif len(found) > 1:
                 err = "several"
-            if len(found) != 1:
-                self.clock = None                          # ask again when it comes back
         except g.RestoreError as e:
             err = str(e)
         try:
@@ -499,26 +417,28 @@ class Panel:
                 "theme": self.state.theme(),
                 "lighting": self.state.data.get("lighting") or light.DEFAULT_JSON,
                 "effects": [{"key": k, "en": en, "fr": fr} for k, en, fr in light.EFFECTS],
-                "unsupported": sorted(self.unsupported) if self.copies_of == self.plug else [],
+                "unsupported": sorted(self.unsupported) if self.link.holds(self.copies_of) else [],
                 "update": self.update_info(), "news": RELEASE if self.show_news else None}
 
     # ------------------------------------------------------------ standby clock
     def _clock_state(self, kb):
         """What the clock firmware says (None: no such firmware). Asked when the keyboard arrives, then
         once an hour; its time is set again when it is wrong. Never while something is being written."""
-        if kb_family(kb) != "gk600" or kb.get("version") != CLOCK_FW:
+        if not hw.devices.may_have_clock(kb):
             return None
-        key, now = device_key(kb), time.monotonic()
+        plug, now = self.link.plug, time.monotonic()
         c = self.clock
-        if not c or c["key"] != key:
-            c = self.clock = {"key": key, "next": now, "tries": 0, "state": None}
+        if not c or c["plug"] != plug:
+            c = self.clock = {"plug": plug, "next": now, "tries": 0, "state": None}
         if now < c["next"] or now < self.retry_after or (self.job and self.job.active) \
                 or not self.lock.acquire(blocking=False):
             return c["state"]
         try:
-            t = self.backend.open(self.backend.select(lambda m: None))
+            info = self.backend.select(lambda m: None)
+            t = self.backend.open(info)
             try:
-                self._clock_refresh(t)
+                if self.link.hold(info) == plug:           # otherwise: another keyboard, asked next time
+                    self._clock_refresh(t)
             finally:
                 t.close()
         except g.RestoreError as e:
@@ -528,6 +448,11 @@ class Panel:
         c["tries"] = 0 if c["state"] else c["tries"] + 1
         c["next"] = time.monotonic() + (10 if not c["state"] and c["tries"] < 3 else CLOCK_CHECK_S)
         return c["state"]
+
+    def _clock_now(self):
+        """The last answer of the clock firmware, if the keyboard on the cable is the one that gave it."""
+        c = self.clock
+        return c["state"] if c and self.link.holds(c["plug"]) else None
 
     def _clock_refresh(self, t, force=False):
         s = gc.ask(t)
@@ -540,12 +465,14 @@ class Panel:
 
     def clock_action(self, action):
         """Buttons of the page: the clock now (day / night pictures), back, set the time."""
-        if not (self.clock and self.clock["state"]):
+        if not self._clock_now():
             raise g.RestoreError("clock: this keyboard's firmware has no clock")
         if action not in ("day", "night", "hide", "sync"):
             raise ValueError("invalid clock action")
 
         def run(t):
+            if not self._clock_now():
+                raise g.RestoreError("clock: another keyboard is on the cable")
             if action == "sync":
                 ok = self._clock_refresh(t, force=True)
             elif action == "hide":
@@ -779,18 +706,30 @@ class Panel:
                 time.sleep(wait)
             info = self.backend.select(self.log)
             self._device_allowed(info)
-            self._seen(info)
-            if self.copies_of != self.plug:      # another keyboard, or the same one plugged in again
-                self.copies_of, self.kb_copy, self.unsupported = self.plug, {}, set()
-                self.backup = self.backup_file = None
             t = self.backend.open(info)
             try:
+                plug = self.link.hold(info)
+                if self.copies_of != plug:       # another keyboard, or the same one plugged in again
+                    self.copies_of, self.kb_copy, self.unsupported = plug, {}, set()
+                    self.backup = self.backup_file = None
                 return fn(t)
-            except g.RestoreError:
+            except g.RestoreError as e:
+                if e.code == "lost":
+                    self._present()              # a look now, while it is away
                 self.retry_after = time.monotonic() + 2.5
                 raise
             finally:
                 t.close()
+
+    @contextlib.contextmanager
+    def _writing_pages(self, info):
+        """The keyboard, open for a screen write. Nothing else of ours stays open on it meanwhile."""
+        t = self.backend.open(info)
+        try:
+            with self.link.alone(info):
+                yield t
+        finally:
+            t.close()
 
     def _content(self, part, data):
         """What a block means, to compare two of them (a macro block is read with what follows it)."""
@@ -1105,7 +1044,7 @@ class Panel:
             end = hp.END
             if blob:
                 end = gc.BASE + -(-len(blob) // g.PAGE) * g.PAGE
-            elif self.clock and self.clock["state"]:
+            elif self._clock_now():
                 end = gc.BASE + g.PAGE                         # clears the header: the old clock goes away
             payload = (ba.build_payload(image, ba.build_boot_area(self._theme_media(theme, "boot")))
                        if boot else image[:end])
@@ -1245,11 +1184,9 @@ class Panel:
 
     def _present(self):
         try:
-            found = self.backend.keyboards()
+            return bool(self.link.look())
         except g.RestoreError:
             return False
-        self._seen(found[0] if len(found) == 1 else None)
-        return bool(found)
 
     def _wait_power_cycle(self, job):
         deadline = time.monotonic() + 600
@@ -1272,6 +1209,7 @@ class Panel:
             try:
                 with self.lock:
                     info = self.backend.select(self.log)
+                    self._device_allowed(info, job)        # it may be another one now: nothing before the go-ahead
                     t = self.backend.open(info)
                     try:
                         g.handshake(t, log=self.log)
@@ -1279,6 +1217,8 @@ class Panel:
                         t.close()
                 return info
             except g.RestoreError as e:
+                if job.error:
+                    raise
                 last = e
                 self.log("check %d/5: %s" % (attempt + 1, e))
                 self._wait(job, 3.0)
@@ -1340,13 +1280,10 @@ class Panel:
                 with self.lock:
                     info = self.backend.select(self.log)
                     self._device_allowed(info, job)
-                    t = self.backend.open(info)
-                    try:
+                    with self._writing_pages(info) as t:
                         job.phase, job.t0 = "write", time.time()
                         gif.gif_write(t, stream, log=self.log,
                                       progress=lambda d, n, e: self._progress(job, d, n, e))
-                    finally:
-                        t.close()
                 self.state.data["gif"] = {"name": job.item["name"], "time": time.strftime("%Y-%m-%d %H:%M")}
             else:
                 payload = self._payload(job)
@@ -1355,14 +1292,10 @@ class Panel:
                 self._wait_power_cycle(job)
                 info = self._check_idle(job)
                 self._screen_write_allowed(job, info)          # same keyboard after the restart
-                with self.lock:
-                    t = self.backend.open(info)
-                    try:
-                        job.phase, job.t0 = "write", time.time()
-                        g.raw_write(t, payload, log=self.log,
-                                    progress=lambda d, n, e: self._progress(job, d, n, e))
-                    finally:
-                        t.close()
+                with self.lock, self._writing_pages(info) as t:
+                    job.phase, job.t0 = "write", time.time()
+                    g.raw_write(t, payload, log=self.log,
+                                progress=lambda d, n, e: self._progress(job, d, n, e))
             job.phase = "done"
             self.log("job %s done" % job.id)
             try:
@@ -1387,12 +1320,9 @@ class Panel:
         with self.lock:
             info = self.backend.select(self.log)
             self._device_allowed(info, job)
-            t = self.backend.open(info)
-            try:
+            with self._writing_pages(info) as t:
                 job.t0 = time.time()
                 gif.gif_write(t, stream, log=self.log, progress=lambda d, n, e: setattr(job, "done", d))
-            finally:
-                t.close()
 
     def _run_theme(self, job):
         """GIF first (04 72), then one restart and one 04 38 write: icons, menus, home picture
@@ -1415,14 +1345,10 @@ class Panel:
         self._wait_power_cycle(job)
         info = self._check_idle(job)
         self._screen_write_allowed(job, info)
-        with self.lock:
-            t = self.backend.open(info)
-            try:
-                job.phase, job.t0 = "write", time.time() - job.written_s
-                g.raw_write(t, payload, log=self.log,
-                            progress=lambda d, n, e: setattr(job, "done", gif_pages + d))
-            finally:
-                t.close()
+        with self.lock, self._writing_pages(info) as t:
+            job.phase, job.t0 = "write", time.time() - job.written_s
+            g.raw_write(t, payload, log=self.log,
+                        progress=lambda d, n, e: setattr(job, "done", gif_pages + d))
 
     def _after_write(self, job):
         stamp = time.strftime("%Y-%m-%d %H:%M")
@@ -1451,6 +1377,7 @@ class Panel:
                 self.state.data["home"]["active"] = False
 
     def close(self):
+        self.link.close()
         shutil.rmtree(self.work, ignore_errors=True)
 
 
@@ -1678,7 +1605,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             m = str(e)
             self._error(400, "too_long" if ("too long" in m or "too many" in m) else "bad_request", m)
         except g.RestoreError as e:
-            self._error(400, "busy" if str(e).startswith("busy") else error_key(e), str(e))
+            self._error(400, error_key(e), str(e))
         except Exception as e:
             panel.log("request error:\n%s" % traceback.format_exc())
             self._error(500, "internal", "%s: %s" % (type(e).__name__, e))

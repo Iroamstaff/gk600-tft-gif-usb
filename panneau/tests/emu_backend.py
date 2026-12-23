@@ -41,9 +41,9 @@ class EmuBackend:
 
     def select(self, log):
         if self.conf:
-            raise g.RestoreError("close %s first (also from the system tray)" % ", ".join(self.conf))
+            raise g.RestoreError("close %s first (also from the system tray)" % ", ".join(self.conf), "conflict")
         if not self.present:
-            raise g.RestoreError("no GK600 / Frieren / Womier SK80 keyboard found in wired USB mode")
+            raise g.RestoreError("no GK600 / Frieren / Womier SK80 keyboard found in wired USB mode", "no_keyboard")
         return self._info()
 
     def open(self, info):

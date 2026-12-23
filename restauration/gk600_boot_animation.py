@@ -44,15 +44,16 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gk600_restore as g  # noqa: E402
+from gk600.hw import memmap  # noqa: E402
 
 __version__ = "0.2-experimental"
 
-HDR_ADDR = g.MENUS_END                 # 0x1A0000: boot animation header
-HDR_SIZE = 0x100
+HDR_ADDR = memmap.BOOT.start           # 0x1A0000: boot animation header
+HDR_SIZE = memmap.BOOT.header          # 256 bytes
 FRAMES_ADDR = HDR_ADDR + HDR_SIZE      # 0x1A0100: first frame
-W, H = 160, 96
-FRAME_SIZE = W * H * 2                 # 30 720 bytes (0x7800)
-MAX_FRAMES = (g.USER_GIF - FRAMES_ADDR) // FRAME_SIZE   # 72: the last one ends at 0x3BC100
+W, H = memmap.SCREEN_W, memmap.SCREEN_H
+FRAME_SIZE = memmap.FRAME              # 160 x 96 x 2 = 30 720 bytes (0x7800)
+MAX_FRAMES = (memmap.BOOT.end - FRAMES_ADDR) // FRAME_SIZE   # 72: the last one ends at 0x3BC100
 
 TICK_MS = 2                            # firmware animation tick (0x11428, every 2 ms)
 MIN_TICKS, MAX_TICKS = 16, 255         # 15 or less is replaced by 25 ticks by the firmware

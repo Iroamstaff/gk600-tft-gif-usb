@@ -642,6 +642,9 @@ const T = {
     cancel: "Annuler", close: "Fermer", details: "Détails",
     e_no_keyboard: "Clavier introuvable : branche le câble USB et mets l'interrupteur sur filaire.",
     e_conflict: "Ferme d'abord le logiciel MSI (pense à la zone de notification, près de l'horloge).",
+    e_several: "Plusieurs claviers compatibles sont branchés : n'en garde qu'un.",
+    e_in_use: "Le clavier est branché mais ne s'ouvre pas : ferme les autres logiciels qui le pilotent, ou débranche puis rebranche le câble.",
+    e_lost: "Le clavier a été débranché ou éteint en cours de route : rebranche-le, puis recommence.",
     e_not_idle: "Le clavier est occupé : éteins-le 10 secondes, rallume-le, puis recommence.",
     e_no_reference: "Sauvegarde de référence introuvable : lance le panneau avec GK600-Panel.bat, qui la télécharge.",
     e_bad_file: "Ce fichier n'est pas une image ou une animation lisible.",
@@ -872,6 +875,9 @@ const T = {
     cancel: "Cancel", close: "Close", details: "Details",
     e_no_keyboard: "Keyboard not found: plug the USB cable in and set the switch to wired.",
     e_conflict: "Close MSI's software first (check the system tray, next to the clock).",
+    e_several: "Several compatible keyboards are plugged in: keep only one.",
+    e_in_use: "The keyboard is plugged in but cannot be opened: close the other programs that drive it, or unplug the cable and plug it back in.",
+    e_lost: "The keyboard was unplugged or switched off meanwhile: plug it back in, then try again.",
     e_not_idle: "The keyboard is busy: switch it off for 10 seconds, switch it on, then try again.",
     e_no_reference: "Reference backup not found: start the panel with GK600-Panel.bat, which downloads it.",
     e_bad_file: "This file is not a picture or an animation that can be read.",
@@ -1727,7 +1733,7 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 function opt(value, text, selected) { const o = el("option", null, text); o.value = String(value); if (selected) o.selected = true; return o; }
 function kbReady() { return !offline && status && status.keyboard && kbOpen(status.keyboard, "all") && !(status.conflicts && status.conflicts.length) && !(status.job && ["done", "error", "cancelled"].indexOf(status.job.phase) < 0); }
 function kbWhy() { return kbReady() ? "" : (offline ? t("ban_offline") : status && status.keyboard && !kbOpen(status.keyboard, "all") ? t("why_unknown") : t("not_ready")); }
-function errText(e) { return t("e_" + (e.key || "failed")) + (e.detail && ["failed", "internal", "write_failed", "bad_request", "theme_file"].indexOf(e.key) >= 0 ? " (" + e.detail + ")" : ""); }
+function errText(e) { return t("e_" + (e.key || "failed")) + (e.detail && ["failed", "internal", "write_failed", "in_use", "bad_request", "theme_file"].indexOf(e.key) >= 0 ? " (" + e.detail + ")" : ""); }
 // text may be a function: it is called again when the language changes
 function say(id, text, ok) {
   const m = $(id); if (!m) return;

@@ -34,13 +34,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gk600_restore as g  # noqa: E402
+from gk600.hw import memmap  # noqa: E402
 
 __version__ = "0.3-experimental"
 
-PIC_ADDR = 0x17A1CE           # right after the last small icon (0x179E6E, 27 x 16)
+PIC_ADDR = memmap.HOME.start  # 0x17A1CE, right after the last small icon (0x179E6E, 27 x 16)
 PIC_W, PIC_H = 160, 65
 PIC_SIZE = PIC_W * PIC_H * 2  # 20 800 bytes, ends at 0x17F30E
-END = 0x180000                # next page boundary: 384 pages from 0x000000
+END = memmap.page_end(memmap.HOME.end)   # 0x180000, next page boundary: 384 pages from 0x000000
 
 # home-screen icons drawn over / under the picture (address, w, h, x, y), from the dump
 OVERLAYS = [(0x84B2, 25, 13, 131, 10),    # battery

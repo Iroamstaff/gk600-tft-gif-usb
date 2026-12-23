@@ -283,13 +283,18 @@ python gk600_config.py backup backup.json               # keys, colours, macros,
 The protocol (blocks, read-back sum, key and macro formats) is in
 [TECHNICAL.md](../TECHNICAL.md#keys-macros-colours-and-settings).
 
+These scripts and the ones of `../restauration` need the `../gk600` folder: take the whole ZIP or clone the
+repository, a script copied on its own does not start.
+
 ## Tests
 
 **Rapides, sans rien à télécharger** : un faux clavier en mémoire (`tests/fake_keyboard.py`), plus
-sévère qu'un vrai ; à lancer après chaque changement. **Quick, nothing to download**: a fake keyboard
-made of memory (`tests/fake_keyboard.py`), stricter than a real one; to run after every change.
+sévère qu'un vrai, et un faux hidapi (`tests/fake_hid.py`) ; à lancer après chaque changement. **Quick,
+nothing to download**: a fake keyboard made of memory (`tests/fake_keyboard.py`), stricter than a real one,
+and a fake hidapi (`tests/fake_hid.py`); to run after every change.
 
 ```
+python -I tests/test_hw.py
 python -I tests/test_reference.py
 python -I tests/test_clock.py
 python -I tests/test_shared_themes.py
@@ -299,9 +304,16 @@ python -I tests/ui_test_shared_themes.py shots/
 python -I tests/ui_test_update.py shots/
 ```
 
+- `test_hw.py` (52 checks): the hardware layer, [gk600/hw](../gk600/hw/README.md). Its rules (nothing else
+  imports hidapi, builds frames or writes down an address of the screen's memory; Python 3.8), its data (the
+  map without overlap, the same lists as the `.bat` launcher), its errors (a code each, a sentence each in
+  both languages), the names the older scripts keep, and **which keyboard is on the cable**: unplugged,
+  swapped for an identical one in the same USB port between two looks, during a GIF, during the restart,
+  two at once, MSI's software in between. Result: [tests/run_test_hw.log](tests/run_test_hw.log).
 - `test_reference.py` (54 checks): **the panel must keep sending the same bytes.** 20 operations (keys,
   colours, lighting, macros, settings, profile, GIF, home picture, boot animation, themes, repair,
-  clock) run twice; the SHA-256 of everything sent is compared with `tests/reference.json`, and so is
+  clock) run twice, straight on the fake keyboard then through the real USB code and the fake hidapi; the
+  SHA-256 of everything sent is compared with `tests/reference.json`, and so is
   what each theme writes. A refactoring changes none of them. When other bytes are wanted,
   `--update` records them again and the diff of `reference.json` shows which operations changed.
   Result: [tests/run_test_reference.log](tests/run_test_reference.log).
@@ -403,17 +415,18 @@ python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" 
 | File | Role |
 |---|---|
 | `GK600-Panel.bat` | double-click: sets up and starts the panel (through `../restauration/gk600_easy.ps1`) |
-| `gk600_panel.py` | the local web server: device access, previews, writes, profiles, protections |
+| `../gk600/hw/` | the keyboard itself: USB, commands, memory map, models, which one is on the cable ([README](../gk600/hw/README.md)) |
+| `gk600_panel.py` | the local web server: previews, writes, profiles, protections |
 | `gk600_gif.py` | GIF to the screen's GIF slot (04 72) |
 | `gk600_lighting.py` | lighting effects (04 13) |
-| `gk600_config.py` | keys, Fn layer, per-key colours, macros, settings: write, check, read back |
+| `gk600_config.py` | keys, Fn layer, per-key colours, macros, settings: what their bytes mean |
 | `gk600_layout.py` | the keyboard picture (AZERTY ISO, QWERTY ANSI) and what a key can do |
 | `gk600_theme.py` | screen themes: load and check a theme, compose what 04 38 writes, home-screen preview; import and export |
-| `gk600_clock.py` | the standby clock: format, checks, drawing (the same arithmetic as the clock firmware), 04 CB |
+| `gk600_clock.py` | the standby clock: format, checks, drawing (the same arithmetic as the clock firmware) |
 | `themes/` | the themes (Néon, Grimoire, Terminal, Sakura, Atome, Studio) and their format |
 | `../community-themes/` | the gallery of shared themes, and the tool that adds one |
 | `web/index.html` | the panel's page (French and English) |
-| `tests/` | the fake keyboard, the recorded fingerprints, emulated-keyboard tests, browser tests, their logs |
+| `tests/` | the fake keyboard and the fake hidapi, the recorded fingerprints, emulated-keyboard tests, browser tests, their logs |
 | `THIRD_PARTY_NOTICES.md` | licence of the code this panel builds on |
 
 ## Crédits / credits

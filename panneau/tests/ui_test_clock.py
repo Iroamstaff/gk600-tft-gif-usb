@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     except ValueError as e:
         there = str(e)
     check("L4 theme written with its clock and these choices", there == want and "L'horloge viendra" in said, "%s %s" % (there, said))
-    panel.clock, panel.retry_after = None, 0.0               # as when the panel is opened again
+    # the write restarted the keyboard: the panel asks it again on its own
     page.wait_for_function("document.querySelector('#clock-state').textContent.includes('Heure du clavier')", timeout=20000)
     now = datetime.datetime.now()
     text = page.inner_text("#clock-state")

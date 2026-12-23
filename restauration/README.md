@@ -181,8 +181,8 @@ line, `--replace-frieren-art` is required on this keyboard.
 - English: [RESTORE_MENUS.md](RESTORE_MENUS.md)
 - Technical reference: [../TECHNICAL.md](../TECHNICAL.md)
 
-Manual use (Python 3.8+ and `pip install hidapi`, the dump `Forge gk600 tkl wireless.bin` next to
-the scripts):
+Manual use (Python 3.8+ and `pip install hidapi`, the whole repository or ZIP: the scripts need the
+`../gk600` folder; the dump `Forge gk600 tkl wireless.bin` next to the scripts):
 
 ```
 python gk600_restore.py check                         # no write
@@ -207,6 +207,7 @@ python gk600_boot_animation.py anim.gif --fill --write   # crop to fill the scre
 | `GK600-Boot-Animation.bat` | drop a GIF on it: boot animation / animation de démarrage |
 | `gk600_easy.ps1` | what the three `.bat` files run: downloads (SHA-256 checked), prompts |
 | `gk600_restore.py` | the restore tool (check, probe, unprobe, restore) |
+| `../gk600/hw/` | what all the tools share: USB, commands, memory map ([README](../gk600/hw/README.md)) |
 | `gk600_home_picture.py` | the home-screen picture tool |
 | `gk600_boot_animation.py` | the boot animation tool |
 | `images/reference_screens_0_1A0000.png` | the 41 original menu screens, to compare after a repair |

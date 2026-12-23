@@ -239,6 +239,7 @@ os.makedirs(os.path.join(store, "panneau"))
 for n in ("gk600_theme.py", "gk600_clock.py", "themes"):
     src = os.path.join(REPO, "panneau", n)
     (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(store, "panneau", n))
+shutil.copytree(os.path.join(REPO, "gk600"), os.path.join(store, "gk600"))
 
 
 def tool(*args):

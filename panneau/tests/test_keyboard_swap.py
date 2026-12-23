@@ -158,10 +158,8 @@ check("W5 same keyboard switched off and on: nothing new, no extra backup", st =
 
 # ---------------------------------------------------------------- a swap nobody saw
 C = keyboard(keys=cfg.build_keys(media(44, 0xE2)))
-before = panel.plug if hasattr(panel, "plug") else None
 backend.emu = C                                         # window minimised: no status request for a while
-if hasattr(panel, "seen_at"):
-    panel.seen_at -= 60
+panel.link.seen_at -= 60
 st, r = c.post("/api/config/write", {"part": "keys", "data": {"actions": media(45, 0xE9)}})
 check("W6 swap while the window was minimised: that keyboard is backed up too",
       st == 200 and media(44, 0xE2) in [b.get("keys") for b in c.backups()], str([b.get("keys") for b in c.backups()]))
@@ -216,7 +214,7 @@ class FakeHid:
         return [hid_entry(p, page, i) for p in cls.ports for page, i in ((0xFF13, 3), (0xFF68, 2))]
 
 
-real, g._hid = g._hid, lambda: FakeHid
+sys.modules["hid"] = FakeHid                            # what hidapi would list
 usb = P.Backend()
 check("W11 one GK600 on the cable: one keyboard", len(usb.keyboards()) == 1, str(usb.keyboards()))
 FakeHid.ports = (1, 2)
@@ -224,7 +222,6 @@ check("W11 two identical GK600s on the cable: two keyboards, not one", len(usb.k
 backend.keyboards = usb.keyboards
 check("W11 the page asks to keep only one", c.get("/api/status")["keyboard_error"] == "several",
       str(c.get("/api/status")["keyboard_error"]))
-g._hid = real
 
 check("W12 no program over unerased bytes, nothing refused", not any(k.overprogram or k.refused for k in (A, B, C, F)))
 server.shutdown()

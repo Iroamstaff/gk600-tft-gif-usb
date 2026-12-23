@@ -82,7 +82,8 @@ does not ship them: you download the dump and the tool checks its fingerprint be
 
 - Windows 10 or 11, the USB cable, the keyboard in **wired mode**.
 - Python 3.8 or newer, then in a command prompt: `pip install hidapi`
-- `gk600_restore.py` (this folder).
+- `gk600_restore.py` (this folder), **with the rest of the ZIP**: it needs the `gk600` folder next to
+  `restauration`.
 - The reference dump: `Forge gk600 tkl wireless.bin` from
   <https://github.com/Flonfli/Forge-gk600-tkl-wireless.bin>, placed **next to** `gk600_restore.py`.
   Expected SHA-256: `d3a7359a69692e2d25994b8c886cdd87444342b509eaf505cb197664ab671b50`

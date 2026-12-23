@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-gk600_clock.py - EXPERIMENTAL - the standby clock of a screen theme: format, builder, reference renderer,
-and the 04 CB command of the clock firmware (a modified V1.17: no official firmware draws a clock).
+gk600_clock.py - EXPERIMENTAL - the standby clock of a screen theme: format, builder, reference renderer
+(only a modified V1.17 draws it: no official firmware has a clock). The 04 CB command that talks to that
+firmware is in gk600/hw/protocol.py; its names are repeated here for the scripts that used them.
 
 The resource sits in the keyboard's screen flash at 0x187000, between the home picture and the
 start-up animation, and is written with the rest of a theme. The clock firmware reads it; the
@@ -26,11 +27,17 @@ Layout (little endian):
   words: 51 widths, 1 byte of padding, then the sprites (7 days, 31 numbers, 12 months, "not set")
   trailer: "C6KG"
 """
-import datetime
+import os
 import struct
+import sys
 
-BASE, ROOM = 0x187000, 0x19000
-MAGIC, TRAILER, VERSION, HEAD = b"GK6C", b"C6KG", 1, 96
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from gk600.hw import memmap  # noqa: E402
+from gk600.hw.protocol import CLOCK as OP, CLOCK_FORMAT, CLOCK_MODES as MODES  # noqa: E402,F401
+from gk600.hw.protocol import HIDE, SHOW, STATE, ask_clock as ask  # noqa: E402,F401
+
+BASE, ROOM = memmap.CLOCK.start, memmap.CLOCK.size             # 0x187000, 100 KB
+MAGIC, TRAILER, VERSION, HEAD = b"GK6C", b"C6KG", CLOCK_FORMAT, 96
 W, H = 160, 96
 WORDS = 51
 GROUPS = ("digits", "colon", "words", "bar", "orn")
@@ -91,33 +98,6 @@ def with_options(blob, **options):
     struct.pack_into("<HH3B", b, 16, o["idle_s"], o["off_s"], o["night_on"], o["night_off"], o["lead_s"])
     struct.pack_into("<H", b, 94, sum(b[:94]) & 0xFFFF)
     return bytes(b)
-
-
-# ---------------------------------------------------------------- the keyboard (04 CB, clock firmware only)
-OP = 0xCB
-STATE, SHOW, HIDE = 0, 1, 2
-MODES = {"auto": 0, "day": 1, "night": 2}
-
-
-def ask(t, action=STATE, mode="auto"):
-    """One 04 CB exchange. None when the firmware has no clock, or refuses."""
-    p = bytearray(64)
-    p[0], p[1], p[4], p[5] = 0x04, OP, action, MODES[mode]
-    t.set_feature(bytes(p))
-    t.sleep(0.05)
-    r = bytes(t.get_feature())
-    if len(r) < 27 or r[0] != 0x04 or r[1] != OP or r[3] != 0x01 or r[4] != VERSION:
-        return None
-    s = {"resource": bool(r[5] & 1), "shown": bool(r[5] & 2), "screen_off": bool(r[5] & 4), "usb": bool(r[5] & 8),
-         "chip": bool(r[5] & 16), "time": None}
-    if r[6]:
-        try:
-            s["time"] = datetime.datetime(2000 + r[8], r[9], r[10], r[11], r[12], r[13])
-        except ValueError:
-            pass
-    if s["resource"]:
-        s.update(zip(("idle_s", "off_s", "night_on", "night_off", "lead_s"), struct.unpack_from("<HH3B", r, 20)))
-    return s
 
 
 def pack(layout, art, lang="fr", **options):

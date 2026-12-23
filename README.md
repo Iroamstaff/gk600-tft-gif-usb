@@ -297,6 +297,7 @@ All the details (hardware, USB protocol, formats, tests): **[TECHNICAL.md](TECHN
 | Path | What it is |
 |---|---|
 | [panneau/](panneau/README.md) | The panel (French and English) |
+| [gk600/hw/](gk600/hw/README.md) | The keyboard layer they all share: USB, commands, memory map |
 | [restauration/](restauration/README.md) | Screen tools on their own: repair, home picture, boot animation |
 | [traduction-fr/](traduction-fr/README.md) | French translation of MSI's software, one-click installer |
 | [tutorial-gk600-gif-usb.md](tutorial-gk600-gif-usb.md) · [tuto-gk600-gif-usb.md](tuto-gk600-gif-usb.md) | MSI's software over USB, step by step (English · French) |

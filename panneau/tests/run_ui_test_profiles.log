@@ -1,5 +1,5 @@
 # python -I ui_test_profiles.py frieren_v117.bin "Forge gk600 tkl wireless.bin" shots/
-# 2026-12-24T01:58Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-24T17:35Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  Y1 keyboard in per-key colours: the profile says so (brightness 4)
 PASS  Y1 the colours are in it
 PASS  Y1 applied: the keyboard still shows its per-key colours

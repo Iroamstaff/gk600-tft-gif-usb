@@ -1,5 +1,5 @@
 # python -I test_settings.py
-# 2026-12-24T01:58Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-24T17:34Z, Python 3.13.18, Pillow 13.0.0
 PASS  S1 the 320 possible settings come back as they were sent
 PASS  S1 nothing chosen: MSI's own block
 PASS  S1 each setting in its byte

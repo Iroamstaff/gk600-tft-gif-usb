@@ -1,5 +1,5 @@
 # python -I ui_test_features.py shots/
-# 2026-12-24T01:58Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-24T17:35Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  F1 a folder dropped in gk600/features gives a tab, in its group and at its place
 PASS  F2 its form is drawn from its settings, and filled with what the keyboard holds
 PASS  F2 no other folder was touched, and nothing was written
@@ -22,6 +22,15 @@ PASS  F9 the badge went with it
 PASS  F10 its end refused by the keyboard: said as a failure, although every page was acknowledged
 PASS  F10 the theme is still waiting
 PASS  F11 in English too
+PASS  F13 a feature of the keyboard: one more section in the settings, with its own buttons
+PASS  F13 its change waits; what failed before it comes first in the strip
+PASS  F13 that one dropped: the strip counts what is left
+PASS  F13 and is sent on its own
+PASS  F14 the features of the screen: one more tab each
+PASS  F14 however many they are, the row of tabs keeps its place
+PASS  F14 a view that breaks says so in its own tab
+PASS  F14 the others go on: a form drawn from the settings, that sends nothing by itself
+PASS  F14 and its change waits for the next theme
 PASS  F12 no JavaScript error in the page, and nothing the keyboard did not expect
 
-23/23 checks passed
+32/32 checks passed

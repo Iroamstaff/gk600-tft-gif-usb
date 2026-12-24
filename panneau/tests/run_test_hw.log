@@ -1,5 +1,5 @@
 # python -I test_hw.py
-# 2026-12-24T01:59Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-24T17:35Z, Python 3.13.18, Pillow 13.0.0
 PASS  K1 every script can be read by Python 3.8
 PASS  K1 only gk600/hw talks to hidapi
 PASS  K1 only gk600/hw builds and sends frames

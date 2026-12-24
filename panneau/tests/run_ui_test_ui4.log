@@ -1,0 +1,123 @@
+# python -I ui_test_ui4.py shots/
+# 2026-12-24T17:37Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  A01 four destinations in one bar, the editor first
+PASS  A01 at 1180 x 860: bar 72, scene 796, inspector 384
+PASS  A01 the keyboard: 728 x 278, a key of 36 every 40, 16 from the edge
+PASS  A01 the frame of the preview, for 320 x 192: twice the screen
+PASS  the state of the cable and the firmware, on the right
+PASS  nothing is waiting: no strip, no dot
+PASS  at rest: the panel is asked where it stands every 1.5 s, by one loop, and nothing else is asked
+PASS  no key of the session in an address
+PASS  the question mark opens About
+PASS  Macros: still in the older interface, and it says so
+PASS  Profils: still in the older interface, and it says so
+PASS  A19 read when somebody looks at them, and not again (one read is two, that must agree)
+PASS  two sections, with their names
+PASS  A19 two changes: they wait, the strip says how many and where
+PASS  a round orange dot of 8 on the destination and on its tab
+PASS  with the strip, 716 are left for the rest
+PASS  read again: what was changed stays, and is compared with what the keyboard holds now
+PASS  to drop them, a question first
+PASS  Escape: nothing is dropped, the focus is back on the button
+PASS  yes: the keyboard's own values are back, nothing is waiting
+PASS  an answer older than the last change does not bring the old value back
+PASS  A22 sent once, even on a double click, and the strip says the keyboard confirmed it
+PASS  A19 the right bytes, and the one nobody knows is still there
+PASS  the button that was used keeps the focus
+PASS  two seconds later the strip goes away
+PASS  refused by the keyboard: said in the strip and beside the button, and it is still waiting
+PASS  the list says what went wrong
+PASS  A19 language: at once, everywhere, the focus stays
+PASS  no word is missing in the page
+PASS  A19 layout: at once too, 83 keys and the screen
+PASS  and from the editor: 84 keys
+PASS  A19 none of it counts as a change, or goes to the keyboard
+PASS  A20 a square on every key that has a colour, from what the keyboard holds, black included
+PASS  A20 8 x 8, 4 from the top and from the right, square, of the light's own colour
+PASS  A20 two thin edges around it, one dark and one light
+PASS  A20 only painted: no outline, no underline
+PASS  A20 selected too: its background, an outline of 2 inside, its name underlined, and the square is still there
+PASS  A20 with the focus: a light ring outside, besides the rest
+PASS  A20 said as well as shown
+PASS  the colour of the chosen key, in the inspector
+PASS  the squares only show where lights are looked at, the selection stays
+PASS  one stop for the Tab key in the whole picture
+PASS  the arrows go where they point, whatever the width of the keys
+PASS  every key can be reached with them, and no row is jumped over, in both layouts
+PASS  Enter chooses: the ISO key, whose outline follows its shape
+PASS  tabs: End goes to the last one and opens it
+PASS  a key chosen from the screen's tab: the keys open
+PASS  the small screen opens the screen's tab
+PASS  Fn has its padlock
+PASS  A03 the clock the keyboard has, and its time
+PASS  A03 no theme ready: choose one first
+PASS  that opens the themes
+PASS  a theme chosen: prepared, waiting, the GIF left alone, nothing sent
+PASS  the small screen shows the same picture
+PASS  the theme's clock, in the words of the theme
+PASS  board 01: three changes, one for the theme and two for the clock
+PASS  the theme was prepared again with them, once for the last wish
+PASS  A04 the moon of the inspector only changes the preview: not a word to the keyboard
+PASS  A04 the button under the keyboard acts on the keyboard: 04 CB, and nothing else
+PASS  A04 the time is set at once (04 28), still nothing written
+PASS  A03 'never' is accepted for both
+PASS  A03 without the clock: its settings fold, and the page says the one on the keyboard will go
+PASS  dropped: the clock's changes only
+PASS  the screen cannot be sent from here yet: the button says why, and does nothing
+PASS  really nothing
+PASS  a theme that cannot be prepared again: tried once, and said under the preview
+PASS  the next change prepares it, and the message goes away
+PASS  dropped while it was being prepared again: it does not come back
+PASS  the theme can be dropped too
+PASS  dropped for good: no picture of it stays, and the clock asks for a theme again
+PASS  A16 board 26: five features, six changes counted, the macros still to check
+PASS  one line for each thing that is sent on its own
+PASS  the title has the focus, the strip closes the list
+PASS  no button there sends anything
+PASS  closed: back where we were, the focus on what opened it
+PASS  a line opens the place of its feature
+PASS  a part that is still in the older interface can be dropped from here
+PASS  unplugged: said at the top and beside the buttons, which wait; what was changed stays
+PASS  A13 another keyboard: look at what is waiting again, nothing goes by itself
+PASS  A13 read by itself, compared with this one
+PASS  once looked at, the strip counts again
+PASS  a long write: the strip says which step and how far, the buttons wait
+PASS  the page follows it to its end
+PASS  A22 the panel is gone: said, the last state stays, the buttons wait
+PASS  A22 only the state is asked again, no command is sent a second time
+PASS  nothing the keyboards did not expect
+PASS  A02 the clock has not answered yet: no trace of it
+PASS  A02 nor with the keyboard: End stops at the last tab that shows
+PASS  A02 a theme chosen meanwhile is prepared without it
+PASS  A02 it answers: it is there, and the tab that was chosen stays
+PASS  and prepared again with it, as this keyboard has it, once it has answered
+PASS  unplugged and plugged in again: the clock's tab is back, and the theme that waits is still the same
+PASS  the clock's tab goes with its keyboard: the themes open, the focus follows, and it is said
+PASS  and the theme that waits is prepared again without the clock: this keyboard has none
+PASS  A02 V1.20 without the clock firmware: nothing of it anywhere, even asked for by address
+PASS  A02 nor in the settings
+PASS  A03 none installed: said so, only the time can be set
+PASS  A03 a button that waits does nothing
+PASS  A03 a theme that has no clock: choose another one
+PASS  A03 a theme without a clock, on a keyboard that has one: it will be taken away, and that is said
+PASS  a value that is not in the list is kept as it is
+PASS  A03 off when it should show: said under the field, and not given to the panel
+PASS  put right: both go together
+PASS  no keyboard: the settings say that these values are not its own
+PASS  nor is there a clock, although its changes are still waiting
+PASS  and no key is said to be without a colour
+PASS  the list says why something cannot be counted
+PASS  an address that means nothing does no harm
+PASS  a theme prepared in the usual interface is left to it: it can still send what it shows
+PASS  and the new one shows the same settings
+PASS  A01 fr: at every width the whole fits, a key is 32 at least, and what sends is in sight
+PASS  A01 en: at every width the whole fits, a key is 32 at least, and what sends is in sight
+PASS  narrow: the inspector is closed, the keyboard has the whole width
+PASS  a key opens it, over the scene
+PASS  closed: the focus is back on the key
+PASS  to the older interface: the same window, no question, what is waiting is still there
+PASS  the theme chosen again there, as the new one says: prepared with the clock settings that were made here
+PASS  leaving with something waiting: the browser asks, then the panel is told, once, that the page is gone
+PASS  no error in the page, and nothing the keyboard did not expect
+
+119/119 checks passed

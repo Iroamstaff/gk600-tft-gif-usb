@@ -5,6 +5,7 @@
     feature.py          what its bytes mean
     fr.json, en.json    its words
     view.js             its view, when the form drawn from its settings is not enough
+    view4.js            the same for the interface of step 4, as long as there are two of them
 
 gk600/features/README.md says what goes in them. The core never names a feature: it is given a package and takes
 every folder of it that holds a feature.json. One that is not well made is left out, the reason goes to the log,
@@ -62,7 +63,9 @@ class Feature:
         self.texts = {lang: self._json(lang + ".json") for lang in LANGS}
         if set(self.texts["fr"]) != set(self.texts["en"]) or "title" not in self.texts["en"]:
             raise ValueError("fr.json and en.json: the same words in both, title at least")
-        self.has_view = os.path.isfile(os.path.join(folder, "view.js"))
+        self.sections = self._sections(m.get("sections"))
+        self.views = {n: "/features/%s/%s.js" % (self.id, n) for n in ("view", "view4")
+                      if os.path.isfile(os.path.join(folder, n + ".js"))}
         self.code = importlib.import_module("%s.%s.feature" % (package, self.id))
         needed = KINDS[self.kind] + (("act",) if self.actions else ()) + (("picture",) if self.pictures else ())
         if self.kind == "layer" and self.greets:
@@ -78,11 +81,21 @@ class Feature:
             raise ValueError("%s: an object is expected" % name)
         return data
 
+    def _sections(self, sections):
+        """How a form puts the settings together: every one of them in one section, or no section at all."""
+        if sections is None:
+            return []
+        if (sorted(n for s in sections for n in s["settings"]) != sorted(self.settings)
+                or any("section." + s["id"] not in self.texts["en"] for s in sections)):
+            raise ValueError("sections: every setting once, and a word section.<id> for each of them")
+        return [{"id": s["id"], "icon": s.get("icon"), "settings": list(s["settings"])} for s in sections]
+
     def info(self):
         """For the page."""
         return {"id": self.id, "kind": self.kind, "group": self.group, "order": self.order, "settings": self.settings,
-                "actions": list(self.actions), "pictures": list(self.pictures), "icon": self.meta.get("icon"),
-                "texts": self.texts, "view": "/features/%s/view.js" % self.id if self.has_view else None}
+                "sections": self.sections, "actions": list(self.actions), "pictures": list(self.pictures),
+                "icon": self.meta.get("icon"), "texts": self.texts, "view": self.views.get("view"),
+                "view4": self.views.get("view4")}
 
     def greet(self, t, log):
         return self.code.greet(t, log)

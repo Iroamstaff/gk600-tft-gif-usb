@@ -86,10 +86,11 @@ import gk600_layout as lay  # noqa: E402
 import gk600_parts as parts  # noqa: E402
 import gk600_theme as th  # noqa: E402
 from gk600 import core, features, hw  # noqa: E402
+from gk600.app import page as step4  # noqa: E402
 from gk600.core import BadData, CoreError, Layer, code_of as error_key  # noqa: E402
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.3"                     # the third step of phase 2
+__version__ = "0.7.0-phase2.4.1"                   # the first part of step 4 of phase 2
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
@@ -113,7 +114,6 @@ PAGES_PER_S = 7.0                                  # measured on a real keyboard
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops
 WEB = os.path.join(HERE, "web", "index.html")
-APP_WEB = os.path.join(ROOT, "gk600", "app", "web")            # what every page of the panel shares
 STATE_DIR = os.path.join(HERE, "state")
 
 
@@ -356,12 +356,16 @@ class Panel:
                 "update": self.update_info(), "news": RELEASE if self.show_news else None}
 
     def feature_state(self, name):
-        """One feature, with its data. For a layer of the screen, also what the theme ready to be written has of it:
-        its pictures are drawn from those very bytes."""
+        """One feature, with its data, and the number of the keyboard it is about (plug). For a layer of the screen,
+        also the theme ready to be written, how it was prepared, and what it has of this layer: its pictures are drawn
+        from those very bytes."""
         out, f = self.board.full(name), self.features[name]
+        out["plug"] = self.link.plug if self.link.keyboard else None
         if f.kind == "layer":
             item = next((i for i in self.items.values() if i["kind"] == "theme"), None)
-            out["theme"] = {"item": item["id"], "has": name in item["art"], "ready": bool(item["layers"].get(name))} if item else None
+            out["theme"] = dict({k: item[k] for k in ("theme", "name", "lang", "boot", "keep_home")}, item=item["id"],
+                                gif=bool(item["stream"]), has=name in item["art"], ready=bool(item["layers"].get(name)),
+                                settings=item["wanted"].get(name)) if item else None
         return out
 
     def feature_picture(self, name, view):
@@ -458,6 +462,15 @@ class Panel:
     def _waits(self, item):
         """A file that was chosen waits until it is written."""
         self.board.draft(item["kind"], {"item": item["id"], "name": item["name"]})
+
+    def draft(self, name, data):
+        """A change that is not sent yet. None drops it, and the file (or the theme) that was chosen with it."""
+        self.board.draft(name, data)
+        if data is None and any(i["kind"] == name for i in self.items.values()):
+            self.items = {k: v for k, v in self.items.items() if v["kind"] != name}
+            for f in self.features.folders():
+                if f.kind == "layer":                       # what it says of the theme that was ready is no longer true
+                    self.board.touch(f.id)
 
     def add_file(self, kind, name, data, fill=False):
         if kind not in ("gif", "home", "boot"):
@@ -805,10 +818,8 @@ class Panel:
     # ------------------------------------------------------------ shared themes
     def _forget_theme(self, theme_id):
         self._theme_media_cache = {k: v for k, v in self._theme_media_cache.items() if k[0] != theme_id}
-        gone = [k for k, v in self.items.items() if v["kind"] == "theme" and v.get("theme") == theme_id]
-        self.items = {k: v for k, v in self.items.items() if k not in gone}
-        if gone:
-            self.board.draft("theme", None)
+        if any(i["kind"] == "theme" and i["theme"] == theme_id for i in self.items.values()):
+            self.draft("theme", None)
 
     def import_theme(self, name, data, origin="file", expect=None):
         theme, replaced = th.unpack(data, self.user_themes, expect=expect)
@@ -995,7 +1006,8 @@ class Panel:
 
 
 # ---------------------------------------------------------------- web server
-STATIC = re.compile(r"^/app/([a-z][a-z0-9_-]{0,40}\.js)$|^/features/([a-z][a-z0-9_]{1,23})/view\.js$")
+STATIC = re.compile(r"^/app/([a-z][a-z0-9_-]{0,40}\.(?:js|css))$|^/features/([a-z][a-z0-9_]{1,23})/(view4?)\.js$")
+STEP4_ERRORS = OSError, ValueError, LookupError, TypeError           # a file is missing, or is not what it should be
 FEATURE = re.compile(r"^/api/features/([a-z][a-z0-9_]{1,23})(?:/([a-z]+))?$")
 
 
@@ -1074,18 +1086,32 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get(name, [default])[0]
 
     def _static(self, match):
-        """The page's modules: code of the panel, the same for everybody. A module cannot send the token."""
-        name, feature = match.groups()
+        """The page's modules and style sheets: the same for everybody. The browser asks for them without the token."""
+        name, feature, view = match.groups()
+        found = None
         if feature:
-            f = next((x for x in self.server.panel.features.folders() if x.id == feature and x.has_view), None)
-            path = os.path.join(f.folder, "view.js") if f else None
+            f = next((x for x in self.server.panel.features.folders() if x.id == feature and view in x.views), None)
+            try:
+                with open(os.path.join(f.folder, view + ".js") if f else "", "rb") as file:
+                    found = file.read(), step4.TYPES[".js"]
+            except OSError:
+                pass
         else:
-            path = os.path.join(APP_WEB, name)
-        try:
-            with open(path or "", "rb") as f:
-                self._send(200, f.read(), "text/javascript; charset=utf-8")
-        except OSError:
-            self._error(404, "not_found")
+            try:
+                found = step4.static(name)
+            except STEP4_ERRORS:
+                return self._error(500, "missing_page")
+        if not found:
+            return self._error(404, "not_found")
+        self._send(200, *found)
+
+    def _page(self):
+        """The panel's page. /?ui=4: the interface of step 4, until it does all that the older one does."""
+        if self._query("ui") == "4":
+            return step4.page(self.server.token, __version__)
+        with open(WEB, encoding="utf-8") as f:
+            html = f.read()
+        return html.replace("__GK600_TOKEN__", self.server.token).replace("__GK600_VERSION__", __version__).encode("utf-8")
 
     def do_GET(self):
         """Nothing here talks to the keyboard: what a GET shows is what the last exchange learnt."""
@@ -1094,11 +1120,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not self._allowed(need_token=False):
                 return
             try:
-                page = open(WEB, encoding="utf-8").read()
-            except OSError:
+                html = self._page()
+            except STEP4_ERRORS:
                 return self._error(500, "missing_page")
-            page = page.replace("__GK600_TOKEN__", self.server.token).replace("__GK600_VERSION__", __version__)
-            return self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+            return self._send(200, html, "text/html; charset=utf-8")
         if path == "/favicon.ico":
             if self._allowed(need_token=False):
                 self._send(204, b"", "image/x-icon")
@@ -1166,7 +1191,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """POST /api/features/<id>/<verb>. The answer is where the feature stands afterwards."""
         panel = self.server.panel
         if verb == "draft":
-            panel.board.draft(name, body.get("data"))
+            panel.draft(name, body.get("data"))
         elif verb == "read":
             panel.board.read([name], keep=bool(body.get("keep")))
         elif verb == "send":

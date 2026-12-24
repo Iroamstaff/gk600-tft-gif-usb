@@ -95,6 +95,11 @@ _KEYS = [
     ("right", 102, 0x4F, 16.5, 5.25, 1, 1, "*", "→", "→"),
 ]
 
+# Shorter legends, for a picture where a key is 36 pixels wide: id -> (US, French). The space bar has a line instead.
+SHORT = {"esc": ("Esc", "Éch"), "backspace": ("←", "←"), "insert": ("Ins", "Ins"), "home": ("Hom", "Déb"),
+         "delete": ("Del", "Sup"), "end": ("End", "Fin"), "pgup": ("Pg ↑", "Pg ↑"), "pgdn": ("Pg ↓", "Pg ↓"),
+         "caps": ("Caps", "Verr. M."), "enter": ("↵", "↵"), "space": ("", "")}
+
 LAYOUTS = ("iso", "ansi")
 NOT_REMAPPABLE = {96}            # Fn: the keyboard needs it to reach its own functions
 
@@ -110,7 +115,8 @@ def keys(layout="iso"):
             continue
         out.append({"id": kid, "idx": idx, "code": code, "x": x, "y": y, "w": w, "h": h,
                     "shape": "iso-enter" if (kid == "enter" and layout == "iso") else "",
-                    "us": us, "fr": fr, "remap": idx not in NOT_REMAPPABLE})
+                    "us": us, "fr": fr, "short": dict(zip(("us", "fr"), SHORT.get(kid, (us, fr)))),
+                    "remap": idx not in NOT_REMAPPABLE})
     return out
 
 

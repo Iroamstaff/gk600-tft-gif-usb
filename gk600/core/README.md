@@ -63,9 +63,9 @@ accept first (`risk`, `replace`). `rev` changes with any of this, and with the d
 | Request | |
 |---|---|
 | `GET /api/features` | what each feature is, with its words |
-| `GET /api/features/<id>` | where it stands, with its data: `data`, `held`, `live`, `readable`, `theme` |
+| `GET /api/features/<id>` | where it stands, with its data: `data`, `held`, `live`, `readable`, `theme`, and `plug`: the number of the keyboard it is about |
 | `GET /api/features/<id>/picture?view=<name>` | PNG of a layer that is ready to be written |
-| `POST /api/features/<id>/draft` | `{"data": {...}}` keeps a change, `null` forgets it |
+| `POST /api/features/<id>/draft` | `{"data": {...}}` keeps a change, `null` forgets it (and the file or the theme that was chosen) |
 | `POST /api/features/<id>/read` | `{"keep": true}` keeps what is waiting |
 | `POST /api/features/<id>/send` | writes what is waiting |
 | `POST /api/features/<id>/act` | `{"action": "..."}` |

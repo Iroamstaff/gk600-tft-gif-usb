@@ -66,7 +66,8 @@ do not work, the other rules remain.
 - **A command**: a function in `protocol.py` that takes the transport `t`. Frames read in a firmware or in MSI's
   software get tried on the emulated firmware first (`restauration/tests`), then on a keyboard.
 - **Something a keyboard may or may not be able to do**: a word in `devices.abilities()`, for the `needs` of the features.
-- **An error**: a code in `errors.py`, and its sentence in both languages in `panneau/web/index.html` (`e_` + code).
+- **An error**: a code in `errors.py`, and its sentence (`e_` + code) in both languages, for each interface: in
+  `panneau/web/index.html`, and in `gk600/app/fr.json` and `en.json`.
 
 Checked by [`panneau/tests/test_hw.py`](../../panneau/tests/test_hw.py) (rules, data, errors, which keyboard) and
 [`test_reference.py`](../../panneau/tests/test_reference.py) (same bytes as before).

@@ -21,5 +21,10 @@
  "debounce.4": "Wired: about 13-14 ms, 2.4 GHz: 15-17 ms, Bluetooth: 23-24 ms.",
  "debounce.5": "Wired: about 17-18 ms, 2.4 GHz: 19-21 ms, Bluetooth: 27-28 ms.",
  "debounce.note": "Too low, some switches type twice: go up one level if that happens.",
- "send": "Send the settings"
+ "send": "Send the settings",
+ "section.power": "Sleep and debounce",
+ "section.locks": "Locks and Fn key",
+ "sleep.short": "Keyboard sleep",
+ "debounce.short": "Key debounce",
+ "scope": "This sends sleep, debounce, locks and the Fn mode."
 }

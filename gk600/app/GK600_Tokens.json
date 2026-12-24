@@ -1,0 +1,335 @@
+{
+  "nom": "GK600 Panel",
+  "statut": "Proposition UI et UX · phase 2",
+  "revision": "1.0",
+  "date": "2026-12-23",
+  "couleur": {
+    "fond": "#101216",
+    "panneau": "#191C21",
+    "controle": "#252930",
+    "survol": "#323740",
+    "separateur": "#383E47",
+    "contour": "#828C99",
+    "texte": "#F5F6F8",
+    "secondaire": "#C0C7D0",
+    "discret": "#A3ADBA",
+    "accent": "#FF8547",
+    "accentSurvol": "#FF9B68",
+    "accentPresse": "#ED753A",
+    "selection": "#39271F",
+    "surAccent": "#151312",
+    "focus": "#F5F6F8"
+  },
+  "police": {
+    "interface": [
+      "Inter",
+      "Segoe UI",
+      "sans-serif"
+    ],
+    "mesures": [
+      "DM Mono",
+      "Consolas",
+      "monospace"
+    ]
+  },
+  "textePx": {
+    "titre": [
+      28,
+      36,
+      700
+    ],
+    "section": [
+      20,
+      28,
+      700
+    ],
+    "bouton": [
+      15,
+      20,
+      700
+    ],
+    "corps": [
+      15,
+      22,
+      400
+    ],
+    "aide": [
+      13,
+      18,
+      400
+    ],
+    "mesure": [
+      13,
+      18,
+      400
+    ],
+    "touche": [
+      12,
+      16,
+      700
+    ]
+  },
+  "ordreTextePx": [
+    "corps",
+    "interligne",
+    "graisse"
+  ],
+  "espacementPx": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "rayonPx": {
+    "touche": 6,
+    "champ": 8,
+    "groupe": 12
+  },
+  "ciblePx": {
+    "commande": 40,
+    "action": 48,
+    "toucheMin": 32
+  },
+  "contourPx": {
+    "selection": 2,
+    "focus": 2,
+    "ecartFocus": 2
+  },
+  "surfacePx": {
+    "barre": 72,
+    "inspecteur": 384,
+    "seuilDoubleColonne": 1120,
+    "seuilCompact": 840,
+    "largeurMax": 1680
+  },
+  "dureeMs": {
+    "survol": 90,
+    "selection": 120,
+    "inspecteur": 180,
+    "confirmation": 2000,
+    "progressionMax": 160,
+    "mouvementReduit": 0
+  },
+  "courbe": [
+    0.2,
+    0,
+    0,
+    1
+  ],
+  "tft": {
+    "tramePx": [
+      160,
+      96
+    ],
+    "format": "RGB565",
+    "zoom": [
+      1,
+      2,
+      3
+    ],
+    "origine": "Haut gauche, coordonnées entières à partir de zéro",
+    "rectanglesPx": "[x, y, largeur, hauteur]",
+    "accueilPx": [
+      0,
+      0,
+      160,
+      65
+    ],
+    "batteriePx": [
+      131,
+      10,
+      25,
+      13
+    ],
+    "exclusionBatterieProposeePx": [
+      128,
+      7,
+      31,
+      19
+    ],
+    "bandeEtatPx": [
+      0,
+      65,
+      160,
+      31
+    ],
+    "iconesPx": {
+      "systeme": [
+        4,
+        71,
+        21,
+        20
+      ],
+      "liaison": [
+        26,
+        71,
+        64,
+        20
+      ],
+      "verrou": [
+        92,
+        71,
+        21,
+        20
+      ],
+      "maj": [
+        113,
+        71,
+        21,
+        20
+      ],
+      "num": [
+        135,
+        71,
+        21,
+        20
+      ]
+    },
+    "limitesImages": {
+      "gifEncode": 255,
+      "demarrage": 72
+    },
+    "reglesProposees": {
+      "margePx": 4,
+      "valeurPx": [
+        24,
+        32
+      ],
+      "secondairePx": [
+        12,
+        16
+      ],
+      "capitalesMinPx": 10,
+      "epaisseurEssentielleMinPx": 2,
+      "espacementLignesMinPx": 4,
+      "informationsLibresMax": 3,
+      "libellesMenuSimultanesMax": 4,
+      "contrasteTexteMin": 7,
+      "contrasteSymboleMin": 4.5,
+      "stabiliteMs": 2000,
+      "rafraichissementValeurMaxHz": 1,
+      "informationsAccueilHorsIconesMax": 1,
+      "decalageCentrageMaxPx": 1,
+      "espaceAvantTraitPx": [
+        1,
+        4
+      ]
+    },
+    "paletteRendue": {
+      "fond": "#101010",
+      "texte": "#F6F6FF",
+      "secondaire": "#C5C6D5",
+      "accent": "#FF8541"
+    },
+    "contrasteRenduSurFond": {
+      "texte": 17.71,
+      "secondaire": 11.25,
+      "accent": 7.87
+    },
+    "apercu": {
+      "echellesEditeur": [
+        1,
+        2
+      ],
+      "agrandissementOptionnel": 3,
+      "lissage": false,
+      "memeTramePourLesDeuxVues": true,
+      "statut": "Simulation locale",
+      "guidesExportes": false
+    },
+    "traitsEffetsPx": [
+      [
+        36,
+        46,
+        20,
+        3
+      ],
+      [
+        108,
+        46,
+        20,
+        3
+      ],
+      [
+        36,
+        80,
+        20,
+        3
+      ],
+      [
+        108,
+        80,
+        20,
+        3
+      ]
+    ],
+    "tolerance": "Les rapports de contraste sont calculés après conversion RGB565. La lisibilité sur la dalle doit être validée en situation."
+  },
+  "roles": {
+    "primaire": {
+      "fond": "accent",
+      "texte": "surAccent",
+      "survol": "accentSurvol",
+      "pression": "accentPresse"
+    },
+    "focusClavier": {
+      "contour": "focus",
+      "espace": "fond"
+    },
+    "toucheSelectionnee": {
+      "fond": "selection",
+      "texte": "accent",
+      "contour": "accent",
+      "repere": "soulignement"
+    },
+    "touchePeinte": {
+      "repere": "carré en haut à droite",
+      "couleur": "contenu choisi par la personne"
+    },
+    "progression": {
+      "barre": "accent",
+      "valeur": "texte",
+      "affichage": "pages reçues / pages de l’étape, si le total est connu"
+    },
+    "succes": {
+      "icone": "coche",
+      "texte": "texte",
+      "confirmation": "retour final uniquement"
+    },
+    "erreur": {
+      "icone": "triangle",
+      "texte": "texte",
+      "action": "décrire la cause et le prochain geste sans masquer le brouillon"
+    },
+    "verrou": {
+      "icone": "cadenas",
+      "texte": "secondaire",
+      "fond": "controle",
+      "explication": "visible près de la commande"
+    },
+    "aide": {
+      "texte": "discret",
+      "fond": "panneau"
+    }
+  },
+  "contrasteSRGB": {
+    "texteMin": 4.5,
+    "contourUtileMin": 3,
+    "pairesCalculees": {
+      "texte/fond": 17.34,
+      "discret/panneau": 7.52,
+      "surAccent/accent": 7.67,
+      "accent/selection": 5.86,
+      "contour/controle": 4.28
+    }
+  },
+  "usages": {
+    "ecran": "GIF, accueil, démarrage et thèmes",
+    "clavier": "Touches et Fn, éclairage, macros et réglages",
+    "profilLocal": "Configuration clavier uniquement, hors médias TFT",
+    "extras": "Les modules indépendants au-delà des quatre destinations rejoignent Plus."
+  }
+}

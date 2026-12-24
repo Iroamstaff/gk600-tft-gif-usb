@@ -10,7 +10,10 @@
      lang()                          "fr" or "en"
      text(key), error(e)             the page's own words, and its sentence for an error
      why()                           "" when the keyboard can be talked to, or the reason why it cannot
-     changed(def, state, before)     the server has just said where a feature stands (before: null the first time)
+     changed(def, state, before, mine)   the server has just said where a feature stands (before: null the first time);
+                                     mine: it answers something this page did
+     view(def)                       optional: the view of a feature, when it is not view.js or the form of form.js
+     done(def, verb, ok)             optional: an exchange with the keyboard is over
 
    Nothing about a feature is decided here: a change goes to the panel at once, and what the views show is what the
    panel answers. */
@@ -52,17 +55,20 @@ export class Features {
   }
 
   fill(v) {
-    for (const e of v.el.querySelectorAll("[data-w]")) e.textContent = this.t(v.def, e.dataset.w);
+    for (const place of v.places) for (const e of place.querySelectorAll("[data-w]")) e.textContent = this.t(v.def, e.dataset.w);
   }
 
   /* ---------------------------------------------------------------- views */
-  async mount(id, el) {
-    const def = this.list.find((d) => d.id === id);
+  /* more: what the page adds to ctx (elements in it are other places the view draws in). own: { def, view } for a part of
+     the panel that has no folder yet. */
+  async mount(id, el, more = {}, own = {}) {
+    const def = own.def || this.list.find((d) => d.id === id);
     const v = { id, def, el, view: null, state: null, known: null, rev: null, busy: false, message: null, ok: null,
-                sig: "", queued: null, saving: null, loading: false, tries: 0, notBefore: 0, seen: false };
+                sig: "", queued: null, saving: null, asked: 0, tries: 0, notBefore: 0, seen: false,
+                places: [el, ...Object.values(more).filter((x) => x instanceof Element)] };
     try {
-      v.view = def.view ? await import(def.view) : form();
-      v.view.mount(el, this.ctx(v));
+      v.view = own.view || await (this.host.view ? this.host.view(def) : def.view ? import(def.view) : form());
+      v.view.mount(el, Object.assign(this.ctx(v), more));
       this.views.set(id, v);
       this.fill(v);
     } catch (e) {                                          // this one only: the rest of the page goes on
@@ -81,7 +87,8 @@ export class Features {
       has: (key) => key in v.def.texts.en,
       draft: (data) => this.draft(v, data),
       send: () => this.exchange(v, "send", {}, "sending", () => "sent_ok"),
-      read: () => this.exchange(v, "read", { keep: false }, "reading", (s) => (s.readable ? "read_ok" : "read_unsupported")),
+      read: (keep) => this.exchange(v, "read", { keep: keep === true }, "reading", (s) => (s.readable ? "read_ok" : "read_unsupported")),
+      drop: () => this.exchange(v, "draft", { data: null }, null, () => null),
       act: (action) => this.exchange(v, "act", { action }, "sending", () => null),
       picture: async (name) => URL.createObjectURL(await this.host.get(`${api}/picture?view=${encodeURIComponent(name)}`)),
     };
@@ -89,9 +96,9 @@ export class Features {
 
   paint(v) {
     if (!v.state) return;
-    const why = this.host.why();
+    const why = this.host.why(), kb = this.last && this.last.keyboard;
     const state = Object.assign({}, v.state, { ready: !why && !v.busy, why: v.busy ? "" : why, busy: v.busy,
-      message: v.message ? v.message() : "", ok: v.ok, lang: this.host.lang() });
+      here: !!kb && kb.plug === v.state.plug, message: v.message ? v.message() : "", ok: v.ok, lang: this.host.lang() });
     const sig = JSON.stringify(state);
     if (sig === v.sig) return;
     v.sig = sig;
@@ -100,14 +107,14 @@ export class Features {
 
   say(v, message, ok) { v.message = message; v.ok = ok == null ? null : ok; this.paint(v); }
 
-  got(v, state) {
+  got(v, state, mine = false) {
     if (v.queued) return;                                  // the user has already changed something else
     const before = v.known;
     v.state = v.known = this.states[v.id] = state;
     v.rev = state.rev;
     v.seen = v.seen || state.held != null;
     this.paint(v);
-    this.host.changed(v.def, state, before);
+    this.host.changed(v.def, state, before, mine);
   }
 
   /* ---------------------------------------------------------------- what the page tells */
@@ -130,9 +137,12 @@ export class Features {
   async refresh(id) {
     const v = this.views.get(id);
     if (!v || v.loading || v.saving) return;
-    v.loading = true;
-    try { this.got(v, (await this.host.get("/api/features/" + id)).state); } catch (e) { /* the next status */ }
-    v.loading = false;
+    const mine = v.loading = ++v.asked;
+    try {
+      const { state } = await this.host.get("/api/features/" + id);
+      if (mine === v.asked) this.got(v, state);            // something newer was asked meanwhile: this answer is too old
+    } catch (e) { /* the next status */ }
+    v.loading = 0;
     this.ensure(v);
   }
 
@@ -171,28 +181,35 @@ export class Features {
     while (v.queued) {
       const body = v.queued;
       let state = null;
+      v.asked += 1;
       try { state = (await this.host.post(`/api/features/${v.id}/draft`, body)).state; }
       catch (e) { this.say(v, () => this.sentence(v.def, e), false); }
-      if (v.queued === body) { v.queued = null; if (state) this.got(v, state); }
+      if (v.queued === body) { v.queued = null; if (state) this.got(v, state, true); }
     }
     v.saving = null;
   }
 
+  /* Until the panel has every change the user made. */
+  async saved() { for (const v of this.views.values()) while (v.saving) await v.saving; }
+
   async exchange(v, verb, body, doing, done) {
     if (v.busy) return false;
     v.busy = true;
-    this.say(v, () => this.t(v.def, doing));
+    this.say(v, doing && (() => this.t(v.def, doing)));
     try {
       if (v.saving) await v.saving;
+      v.asked += 1;
       const state = (await this.host.post(`/api/features/${v.id}/${verb}`, body)).state, key = done(state);
       v.busy = false;
       v.message = key ? () => this.t(v.def, key) : null; v.ok = key ? key !== "read_unsupported" || null : null;
-      this.got(v, state);
+      this.got(v, state, true);
+      if (this.host.done) this.host.done(v.def, verb, true);
       return true;
     } catch (e) {
       v.busy = false;
       this.say(v, () => this.sentence(v.def, e), false);
       this.refresh(v.id);
+      if (this.host.done) this.host.done(v.def, verb, false);
       return false;
     }
   }

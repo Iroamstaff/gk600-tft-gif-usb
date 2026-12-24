@@ -21,5 +21,10 @@
  "debounce.4": "Filaire : 13-14 ms environ, 2,4 GHz : 15-17 ms, Bluetooth : 23-24 ms.",
  "debounce.5": "Filaire : 17-18 ms environ, 2,4 GHz : 19-21 ms, Bluetooth : 27-28 ms.",
  "debounce.note": "Trop bas, certains switchs doublent des frappes : remonte d'un niveau si ça arrive.",
- "send": "Envoyer les réglages"
+ "send": "Envoyer les réglages",
+ "section.power": "Veille et anti-rebond",
+ "section.locks": "Verrous et touche Fn",
+ "sleep.short": "Mise en veille du clavier",
+ "debounce.short": "Anti-rebond des touches",
+ "scope": "L’envoi concerne la veille, l’anti-rebond, les verrous et le mode Fn."
 }

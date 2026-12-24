@@ -11,6 +11,7 @@ JavaScript) and [`badge`](../../panneau/tests/demo/badge) (a layer of the screen
 | `feature.py` | what its bytes mean |
 | `fr.json`, `en.json` | its words, the same ones in both |
 | `view.js` | optional: its view. Without it, a form is drawn from the settings |
+| `view4.js` | optional: its view in the interface of step 4 (`/?ui=4`), as long as there are two: see [gk600/app](../app/README.md) |
 | `test_<id>.py` | its test, on the fake keyboard (`panneau/tests/fake_keyboard.py`) |
 
 A folder that is not well made is left out and the reason goes to the panel's log; the others work.
@@ -29,7 +30,11 @@ A folder that is not well made is left out and the reason goes to the panel's lo
   "no_win": {"type": "bool", "default": false},
   "sleep": {"type": "choice", "values": [0, 1, 2, 3], "default": 2},
   "debounce": {"type": "number", "min": 1, "max": 5, "default": 2}
- }
+ },
+ "sections": [
+  {"id": "power", "icon": "clock", "settings": ["sleep", "debounce"]},
+  {"id": "locks", "icon": "lock", "settings": ["no_win"]}
+ ]
 }
 ```
 
@@ -42,6 +47,7 @@ A folder that is not well made is left out and the reason goes to the panel's lo
 | `region` | for a layer: a region of [`memmap.json`](../hw/memmap.json) |
 | `needs` | what the keyboard must be able to do: `blocks`, `gif.write`, `screen.write`, `fw.clock`. Otherwise the feature is "absent" on it |
 | `settings` | what the user chooses: `bool`, `choice` (`values`), `number` (`min`, `max`; `offer`: the values a form proposes). Always a `default` |
+| `sections` | optional: how the form of step 4 puts the settings together. Every setting once; `icon`: a name of `gk600/app/web/icons.js` |
 | `actions` | buttons that do something at once: see `act()` |
 | `greet_every_s` | after the greeting (`greet()`), how often to greet again: 60 at least |
 | `pictures` | what a layer can show before it is written: see `picture()` |
@@ -70,8 +76,9 @@ sends what stays in RAM.
 ## The words
 
 `title` is required; `nav` is the shorter one for the tab. A form uses `<name>` for each setting, `<name>.<value>` for the
-values of a `choice` (or a remark on a `number`), `<name>.note`, `lead`, `card` and `send` when they are there. Everything
-else is for the view. The page's own words (`dirty`, `read_kb`, `sent_ok`...) can be used without repeating them.
+values of a `choice` (or a remark on a `number`), `<name>.note`, `lead`, `card` and `send` when they are there. The form of
+step 4 also uses `section.<id>`, `<name>.short` (instead of `<name>`) and `scope` (what its button sends). Everything
+else is for the view. The page's own words (`read_kb`, `sent_ok`...) can be used without repeating them.
 
 ## view.js
 
@@ -89,7 +96,8 @@ export function update(state) { }       // each time something about the feature
 | `ctx.t(key, params)`, `ctx.has(key)` | a word (`{n}` is replaced by `params.n`); is there one? |
 | `ctx.def` | `feature.json`, as the page got it |
 | `ctx.draft(data)` | the user changed something: the panel keeps it, nothing is sent. Call it as often as you like |
-| `ctx.send()`, `ctx.read()` | write what is waiting (a block); read the keyboard again and forget what was waiting |
+| `ctx.send()`, `ctx.read()` | write what is waiting (a block); read the keyboard again and forget what was waiting (`ctx.read(true)` keeps it) |
+| `ctx.drop()` | forget what was waiting, without a word to the keyboard |
 | `ctx.act(action)` | a button of `actions` |
 | `ctx.picture(name)` | a promise of an address for an `<img>`; call `URL.revokeObjectURL` when it is loaded |
 
@@ -100,7 +108,8 @@ export function update(state) { }       // each time something about the feature
 | `status`, `pending`, `changes`, `error`, `locked` | where the feature stands: see [gk600/core](../core/README.md) |
 | `live` | the last answer of `greet()` or `act()`; `null` when there is none |
 | `readable` | `false`: this firmware cannot give the block back |
-| `theme` | for a layer: the theme ready to be written (`has`: it has a file for this feature; `ready`: the layer is in it), or `null` |
+| `theme` | for a layer: the theme ready to be written, or `null`. `has`: it has a file for this feature; `ready`: the layer is in it; `settings`: the ones of this feature it was prepared with, `null`: without them; `theme`, `name`, `lang`, `boot`, `gif`, `keep_home`: which one it is and how it was prepared |
+| `here` | `false`: this is about a keyboard that has just left |
 | `ready`, `why`, `busy` | can the keyboard be talked to; if not, the sentence that says why; an exchange is going on |
 | `message`, `ok` | the last thing to tell the user (`ok`: `true`, `false` or `null`) |
 | `lang` | `fr` or `en` |

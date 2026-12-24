@@ -7,7 +7,8 @@
     core        what every feature needs once: the keyboard one operation at a time, what is waiting to be sent, how
                 far a long write is, the screen's layers put together
     features    one folder for each feature. So far: the keyboard's settings and the standby clock
-    app         the page. So far: what it shares (web/features.js, web/form.js)
+    app         the page. So far: the first part of the new interface (/?ui=4), and what both interfaces share. The
+                older one, that opens by default, is panneau/web/index.html
 
 What has not moved yet is in panneau/. The scripts of panneau/ and restauration/ keep their names and commands.
 

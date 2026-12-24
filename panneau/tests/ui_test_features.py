@@ -4,7 +4,8 @@ ui_test_features.py - the features in a real browser (headless Chrome, Playwrigh
 copy of the panel, and nothing else is changed: one without a view (its form is drawn from its settings), one with a
 view of its own, one whose view is broken. Then: a change waits, survives a reload and an unplugged keyboard, the tabs
 show what is waiting as the panel sees it, and a long write counts its pages step by step and only says it is done at
-the end. On a fake keyboard: no hardware, no MSI file.
+the end. The same folders are then looked at in the interface of step 4 (/?ui=4), which was not told about them either.
+On a fake keyboard: no hardware, no MSI file.
 
 Usage:  python ui_test_features.py <out dir> [chrome]
 """
@@ -30,8 +31,9 @@ meta = json.load(open(os.path.join(FEATURES, "broken", "feature.json"), encoding
 json.dump(dict(meta, id="broken", order=95), open(os.path.join(FEATURES, "broken", "feature.json"), "w", encoding="utf-8"))
 for lang in ("fr", "en"):
     json.dump({"title": "Broken", "on": "x"}, open(os.path.join(FEATURES, "broken", lang + ".json"), "w", encoding="utf-8"))
-with open(os.path.join(FEATURES, "broken", "view.js"), "w", encoding="utf-8") as f:
-    f.write("export function mount() { throw new Error('on purpose'); }\nexport function update() {}\n")
+for name in ("view.js", "view4.js"):
+    with open(os.path.join(FEATURES, "broken", name), "w", encoding="utf-8") as f:
+        f.write("export function mount() { throw new Error('on purpose'); }\nexport function update() {}\n")
 
 sys.path.insert(0, os.path.join(COPY, "panneau", "tests"))
 from playwright.sync_api import sync_playwright  # noqa: E402
@@ -212,6 +214,41 @@ with sync_playwright() as pw:
     page.click("nav button[data-tab=gamemode]")
     check("F11 in English too", page.inner_text("#title") == "Game mode" and "one folder" in page.inner_text(MODE + ".lead")
           and page.inner_text("nav button[data-tab=gamemode]") == "Game mode")
+    page.close()
+
+    # ---------------------------------------------------------------- the same folders in the interface of step 4
+    page = browser.new_page(viewport={"width": 1180, "height": 860}, locale="fr-FR")
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(url + "?ui=4#settings")
+    page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
+    check("F13 a feature of the keyboard: one more section in the settings, with its own buttons", until(page, lambda: "Relu" in page.inner_text("#says-gamemode"))
+          and [h.inner_text() for h in page.locator("#prefs h2:visible").all()] == ["Mode jeu", "Veille et anti-rebond", "Verrous et touche Fn"]
+          and page.locator("[data-do=send]:visible").count() == 2 and page.is_checked("[data-field=on] input") and page.input_value("[data-field=response] select") == "3",
+          str([h.inner_text() for h in page.locator("#prefs h2:visible").all()]))
+    page.select_option("[data-field=response] select", "1")
+    check("F13 its change waits; what failed before it comes first in the strip", until(page, lambda: standing("gamemode")["changes"] == 1) and page.is_visible("[data-place=settings] .dot")
+          and page.inner_text(".strip").startswith("Échec de l’envoi"), page.inner_text(".strip"))
+    page.evaluate("location.hash = '#editor/screen/theme'")
+    page.click("[data-drop=theme]")
+    page.click("dialog [data-do=yes]")
+    check("F13 that one dropped: the strip counts what is left", until(page, lambda: "Mode jeu · 1" in page.inner_text(".strip")) and "1 modification en attente" in page.inner_text(".strip"), page.inner_text(".strip"))
+    page.click("[data-place=settings]")
+    page.screenshot(path=os.path.join(out, "f04_step4_settings.png"))
+    page.click(MODE + "[data-do=send]")
+    check("F13 and is sent on its own", until(page, lambda: kb.blocks["settings"][:9].hex() == "000101010100030001") and until(page, lambda: "Envoi confirmé" in page.inner_text(".strip")), kb.blocks["settings"][:9].hex())
+    page.click("[data-place=editor]")
+    tabs = [b.inner_text().split("\n")[0] for b in page.locator("[role=tab][data-tab]:visible").all()]
+    check("F14 the features of the screen: one more tab each", tabs[3:] == ["GIF", "Thèmes", "Accueil", "Démarrage", "Badge", "Broken"], str(tabs))
+    row = page.evaluate("(() => { const r = document.querySelector('.inspector .tabs').getBoundingClientRect(), p = document.querySelector('.inspector .panel').getBoundingClientRect(); return [r.right <= p.right + 1, document.documentElement.scrollWidth <= innerWidth]; })()")
+    check("F14 however many they are, the row of tabs keeps its place", row == [True, True], str(row))
+    page.click(".inspector [data-tab=broken]")
+    check("F14 a view that breaks says so in its own tab", "erreur" in page.inner_text("#sub"), page.inner_text("#sub"))
+    page.click(".inspector [data-tab=badge]")
+    check("F14 the others go on: a form drawn from the settings, that sends nothing by itself", page.is_visible("#sub [data-field=on]") and page.is_visible("#sub [data-field=colour]")
+          and page.locator("#sub [data-do=send], #sub [data-do=read]").count() == 0)
+    page.click("#sub [data-field=colour] label:has-text('blue')")
+    check("F14 and its change waits for the next theme", until(page, lambda: standing("badge")["pending"]) and until(page, lambda: "Badge" in page.inner_text(".strip")), str(standing("badge")))
+    page.screenshot(path=os.path.join(out, "f05_step4_badge.png"))
     browser.close()
 server.shutdown()
 panel.close()

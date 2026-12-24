@@ -4,6 +4,13 @@
 
 ## Not released yet · Pas encore publié (`phase2`)
 
+- **A new interface, first part.** It opens at `http://127.0.0.1:47600/?ui=4` while the panel runs; the usual one is still
+  the one that opens by default. Four destinations at the top, one strip that says what is waiting to be sent, a picture of
+  the keyboard with the light of each key, the keyboard's settings and the standby clock. The rest leads back to the usual
+  interface until its turn comes. *Une nouvelle interface, première partie. Elle s'ouvre à `http://127.0.0.1:47600/?ui=4`
+  pendant que le panneau tourne ; l'interface habituelle reste celle qui s'ouvre par défaut. Quatre destinations en haut,
+  un bandeau qui dit ce qui attend d'être envoyé, un dessin du clavier avec la LED de chaque touche, les réglages du clavier
+  et l'horloge de veille. Le reste renvoie à l'interface habituelle en attendant son tour.*
 - **Sharing themes.** The panel's Themes tab imports and exports themes as one `.gk600theme.zip` file
   and opens a [gallery of community themes](community-themes/), empty for now. A shared theme holds
   pictures and its clock, no program; everything in it is checked before it is installed, and it can only
@@ -22,12 +29,11 @@
 - **A keyboard swapped for an identical one is always noticed**, even in the same USB port and between two
   looks of the panel: nothing read from the first one is ever used for the second. The panel's log says
   when a keyboard leaves and when one arrives. On Windows, the panel keeps a silent handle open on the
-  keyboard for that: it works on one real GK600, but unplugging and plugging back quickly in the same USB port
-  has not been confirmed yet. *Un clavier échangé contre un identique est toujours
+  keyboard for that: it works on one real GK600, even unplugged and plugged back within two seconds. *Un clavier échangé contre un identique est toujours
   remarqué, même dans la même prise USB et entre deux coups d'œil du panneau : rien de ce qui a été lu sur le
   premier ne sert au second. Le journal du panneau note chaque départ et chaque arrivée. Pour cela, sous
   Windows, le panneau garde un accès ouvert sur le clavier, sans rien envoyer : cela marche sur un vrai GK600,
-  mais débrancher et rebrancher vite dans la même prise n'est pas encore confirmé.*
+  même débranché puis rebranché en deux secondes.*
 - **Clearer messages** when two keyboards are plugged in, when the keyboard does not open, and when it is
   unplugged in the middle of an exchange. *Des messages plus clairs quand deux claviers sont branchés, quand
   le clavier ne s'ouvre pas et quand il est débranché en plein échange.*

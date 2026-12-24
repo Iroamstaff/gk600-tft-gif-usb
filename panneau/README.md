@@ -48,6 +48,13 @@ macros, settings, profiles).
   five other clocks still have to be tried. It needs the **clock firmware**, a modified V1.17 that is
   not distributed here because it holds MSI's code; with MSI's own firmware the panel does not
   mention it and sends nothing more.
+- **Nouvelle interface** : en construction, essayée avec un clavier simulé seulement. Le panneau ouvre toujours
+  l'interface habituelle ; pour voir l'autre, laissez-le ouvert et allez à `http://127.0.0.1:47600/?ui=4` dans
+  Edge ou Chrome. Pour l'instant : le cadre, ce qui attend d'être envoyé, les réglages du clavier et l'horloge de
+  veille. Le reste renvoie à l'interface habituelle. **New interface**: being built, tried with a simulated keyboard
+  only. The panel still opens the usual one; to see the other, leave it open and go to
+  `http://127.0.0.1:47600/?ui=4` in Edge or Chrome. So far: the frame, what is waiting to be sent, the keyboard's
+  settings and the standby clock. Everything else leads back to the usual one.
 - **Partage de thèmes** : nouveau, vérifié avec un clavier simulé et dans un navigateur.
   **Sharing themes**: new, checked with a simulated keyboard and in a browser.
 - **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur ; elle

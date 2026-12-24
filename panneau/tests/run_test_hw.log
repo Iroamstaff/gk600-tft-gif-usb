@@ -1,5 +1,5 @@
 # python -I test_hw.py
-# 2026-12-23T21:47Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-24T01:59Z, Python 3.13.18, Pillow 13.0.0
 PASS  K1 every script can be read by Python 3.8
 PASS  K1 only gk600/hw talks to hidapi
 PASS  K1 only gk600/hw builds and sends frames
@@ -13,7 +13,7 @@ PASS  K2 ... and the same programs to close first
 PASS  K2 what each keyboard needs before a write, and which ones may get 04 CB
 PASS  K3 every error of gk600/hw carries a code, and every code is described
 PASS  K3 the page has a sentence for each, in French and in English
-PASS  K3 the code decides, not the words
+PASS  K3 the code decides, never the words
 PASS  K4 the names that moved to gk600/hw are still where the older scripts had them
 PASS  K4 ... and are the same objects, not copies
 PASS  K4 same values as before
@@ -45,6 +45,9 @@ PASS  K6 the first keyboard got nothing
 PASS  K6 the page is told: a new number
 PASS  K6 a GIF is written with no other handle open, and the watch comes back
 PASS  K6 a swap right after a GIF, then a write at once: backed up too
+PASS  K6 Windows still shows for a moment the one that has just left (seen on a real one): no false alarm, the next one is watched at once
+PASS  K6 a handle that dies for nothing, the keyboard still being there: a new number once, then no watch for a while
+PASS  K6 ... and nothing is opened any more to find out why once pages are written
 PASS  K6 unplugged in the middle of an exchange: said as such
 PASS  K6 ... and the next one starts from nothing
 PASS  K6 unplugged in the middle of a GIF: a stopped write, with what to do
@@ -53,4 +56,4 @@ PASS  K6 a keyboard that does not open: said as such
 PASS  K6 two identical keyboards: said as such
 PASS  K6 closing the panel closes everything
 
-52/52 checks passed
+55/55 checks passed

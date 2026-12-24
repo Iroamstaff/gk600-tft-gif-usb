@@ -1,5 +1,5 @@
 # python -I test_clock.py
-# 2026-12-23T21:47Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-24T01:58Z, Python 3.13.18, Pillow 13.0.0
 PASS  H1 atome: valid in both languages, every date fits, the night version is dark
 PASS  H1 grimoire: valid in both languages, every date fits, the night version is dark
 PASS  H1 neon: valid in both languages, every date fits, the night version is dark
@@ -10,17 +10,24 @@ PASS  H2 delays and night hours changed, the pictures kept
 PASS  H2 settings out of range refused
 PASS  H3 a changed byte, a cut file, another file: refused
 PASS  H3 400 clocks with random changes and right sums: refused cleanly, or safe to draw (40 drawn)
-PASS  H4 MSI's firmware: no clock offered, 04 CB never sent
+PASS  H4 MSI's firmware: no clock on this keyboard, 04 CB never sent
 PASS  H4 the clock buttons are refused, nothing sent
+PASS  H4 a theme is prepared without its clock
+PASS  H5 asking for the state of the panel sends nothing: the keyboard has not been asked yet
 PASS  H5 clock firmware recognised, its wrong time set right
 PASS  H5 then left alone (asked again after an hour)
 PASS  H5 nothing to show yet: said so
-PASS  H6 settings out of range refused
+PASS  H6 settings out of range, or that do not go together, refused
+PASS  H6 settings chosen: they wait for the theme
 PASS  H6 theme prepared with its clock, day and night pictures shown
 PASS  H6 written with the theme, with the chosen delays
-PASS  H6 the panel reads those choices back from the keyboard
+PASS  H6 the panel reads those choices back from the keyboard, nothing is waiting any more
+PASS  H6 another delay: one change is waiting; the same as the keyboard's again: none
 PASS  H7 buttons: day, night, back, set the time
 PASS  H7 an unknown button is refused
+PASS  H7 the button sets the time even when it looks right
+PASS  H8 a layer that does not exist is refused
+PASS  H8 a theme without its clock: one change is waiting, then the old clock is gone from the keyboard
 PASS  H7 the fake keyboard never got anything it did not expect
 
-22/22 checks passed
+29/29 checks passed

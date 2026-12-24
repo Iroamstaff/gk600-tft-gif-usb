@@ -1,0 +1,27 @@
+# python -I test_settings.py
+# 2026-12-24T01:58Z, Python 3.13.18, Pillow 13.0.0
+PASS  S1 the 320 possible settings come back as they were sent
+PASS  S1 nothing chosen: MSI's own block
+PASS  S1 each setting in its byte
+PASS  S1 the bytes nobody knows stay this keyboard's own
+PASS  S1 a damaged block means nothing, odd values are shown as the usual ones
+PASS  S1 values out of range refused
+PASS  S1 the older script still has them
+PASS  S2 no keyboard was looked at yet: nothing known, the defaults shown
+PASS  S2 read: what the keyboard holds
+PASS  S2 two settings changed: they wait, the page is told how many, nothing is sent
+PASS  S2 the status says it too, for the page's marks
+PASS  S2 put back by hand: nothing is waiting any more
+PASS  S2 a value the keyboard does not know is refused, and changes nothing
+PASS  S2 nothing to send: said so
+PASS  S3 unplugged: the change stays, what the keyboard held is forgotten
+PASS  S3 plugged in again and read: compared with it again
+PASS  S3 another keyboard that already has these settings: nothing to send to it
+PASS  S3 sent: saved, and its own unknown byte is kept
+PASS  S3 the first keyboard got nothing
+PASS  S4 the keyboard refuses the end of the write: not saved, the change is still waiting, with the reason
+PASS  S4 refused before anything was sent (MSI's software): said so; then sent
+PASS  S4 a firmware that cannot give the block back: said so, and what it was sent last is shown
+PASS  S4 the fake keyboards never got anything they did not expect
+
+23/23 checks passed

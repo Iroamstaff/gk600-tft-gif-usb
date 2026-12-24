@@ -1,0 +1,92 @@
+# python -I test_core.py
+# 2026-12-24T01:58Z, Python 3.13.18, Pillow 13.0.0
+PASS  C1 one way only: features use core and hw, core uses hw, no feature uses another one
+PASS  C1 in the panel, only the core's session opens the keyboard or writes to it
+PASS  C1 the core never names a feature
+PASS  C2 every error raised anywhere has a code
+PASS  C2 every code is described where it belongs
+PASS  C2 the page has a sentence for each, in French and in English
+PASS  C2 no decision is taken from the words of an error
+PASS  C3 what the page sends is completed and checked
+PASS  C3 another type, another value, an unknown name: refused
+PASS  C3 a description that makes no sense is refused
+PASS  C4 the features of the repository are all in order
+PASS  C4 one that is not well made is left out, with the reason in the log; the others work
+PASS  C4 two features cannot have the same name
+PASS  C5 the 36 addresses that can be read, three times each, on a keyboard whose clock is wrong: not one byte sent
+PASS  C5 they all answered
+PASS  C5 the clock is set by the session, once the keyboard has arrived
+PASS  C5 modules can be loaded without the token, and nothing else
+PASS  C5 ... but not by another website
+PASS  C6 a keyboard is on the cable when the panel starts: its clock is set, without any request
+PASS  C6 once, then it is left alone
+PASS  C6 the window is minimised, the page asks nothing any more: somebody still looks before the keyboard counts as a new one
+PASS  C6 an identical one takes its place: that one is asked too
+PASS  C6 asked again an hour later, not before
+PASS  C6 an hour later the time is right: one question, nothing is set again
+PASS  C6 no answer yet, it may still be starting: asked again a little later, for 20 s at least, and set then
+PASS  C6 the restart in the middle of a write is an arrival too: the clock waits for the end of the write
+PASS  C6 ... and any other exchange is refused meanwhile
+PASS  C6 the one that was there first is asked at once; one that has just come has 2 s to start, and a ghost is never asked
+PASS  C6 ... then it is asked
+PASS  C6 ... and the log says what the clock answered
+PASS  C6 an untested keyboard is not asked anything
+PASS  C6 ... not even by a feature for every keyboard, nor by the page, before the user accepts the risk
+PASS  C6 never while the user is asked to switch the keyboard off and on: only once the write is over
+PASS  C6 what a keyboard answered is forgotten as soon as it leaves
+PASS  C6 it was changed in between and nobody knew: the new one is left alone for 2 s too
+PASS  C6 after a failed exchange, the keyboard is left alone for 2.5 s; not after a simple refusal
+PASS  C6 one exchange at a time, whoever asks (322 of them)
+PASS  C6 a bug in what it does is written in the log, the panel goes on
+PASS  C6 old news does not take the place of the last keyboard
+PASS  C7 each step counts its own pages, one by one, from zero
+PASS  C7 the steps are done one after the other
+PASS  C7 nothing says success before the end
+PASS  C7 what was chosen was waiting, and is not any more
+PASS  C7 every page of the screen acknowledged, then its end refused: not a success
+PASS  C7 ... and it is still waiting, with the reason
+PASS  C7 every page of the GIF acknowledged, then its end refused: not a success
+PASS  C7 ... and it is still waiting, with the reason
+PASS  C7 cancelled before any page: nothing written, nothing failed, still waiting
+PASS  C7 one long write at a time
+PASS  C7 a Frieren Edition comes back instead of it after the restart: its screen is left alone
+PASS  C7 a cancel accepted at the last moment is kept: the pages never start
+PASS  C7 once pages are on their way, a cancel is refused
+PASS  C7 a bug during a write: said as such, never a success
+PASS  C8 the status says where every part stands
+PASS  C8 none is known before it was read
+PASS  C8 read: they show what the keyboard holds
+PASS  C8 changes are counted: keys, colours (a black key is a dark key), macros
+PASS  C8 the whole list of what is waiting, for one mark on the page
+PASS  C8 more macros than the keyboard can hold: known before anything is sent
+PASS  C8 sent: not waiting any more, the others still are
+PASS  C8 the keyboard was switched off and on: changes stay, what it held must be read again
+PASS  C8 read again: one key is waiting
+PASS  C8 a change made while the keyboard was being read is not lost
+PASS  C8 nonsense is refused
+PASS  C8 a file chosen is waiting until it is written
+PASS  C8 the same one written again, and it goes wrong: it is waiting again
+PASS  C8 a keyboard that cannot do what a feature needs: absent
+PASS  C8 the keyboard's own locks: none here
+PASS  C8 a keyboard with artwork of its own: what writes its screen is locked, and says how
+PASS  C8 an untested one: everything is
+PASS  C8 the user accepts: open, and `rev` tells the page to look again
+PASS  C9 two keyboards, two themes: each one gets its own back
+PASS  C9 the same model with another firmware starts from there: it was probably just updated
+PASS  C9 another model starts from nothing
+PASS  C9 the file still reads as an older panel expects: the keyboard used last at the top
+PASS  C9 a file of an older version: for the keyboard on the cable; its home picture follows it
+PASS  C9 a damaged file: an empty state, no crash
+PASS  C10 one layer: the backup up to the end of its last page, with the layer in its place
+PASS  C10 the order in which they come does not matter
+PASS  C10 an empty layer puts the backup back over what was there, one page of it
+PASS  C10 without a backup of the boot animation, one can still be written
+PASS  C10 two layers in one place, too large, elsewhere, over the GIF, none, no backup, empty: refused
+PASS  C11 the example of the README does what it says
+PASS  C12 two folders dropped in gk600/features of a copy: found, nothing else was changed
+PASS  C12 a block feature: read, changed, counted, sent, the other bytes kept
+PASS  C12 another feature on the same block sees it at once
+PASS  C12 a layer feature: waiting, then written with the theme, in the same 04 38
+PASS  C12 taken away with the next one
+
+88/88 checks passed

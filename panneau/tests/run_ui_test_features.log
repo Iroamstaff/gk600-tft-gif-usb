@@ -1,0 +1,27 @@
+# python -I ui_test_features.py shots/
+# 2026-12-24T01:58Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  F1 a folder dropped in gk600/features gives a tab, in its group and at its place
+PASS  F2 its form is drawn from its settings, and filled with what the keyboard holds
+PASS  F2 no other folder was touched, and nothing was written
+PASS  F3 two changes: they wait in the panel, nothing is sent
+PASS  F3 the page says so, and marks the tab
+PASS  F4 the page opened again: the change is still there
+PASS  F5 keyboard unplugged: the change stays, the buttons wait and say why
+PASS  F5 plugged in again: read again by itself, the change is still waiting
+PASS  F6 sent and checked by the keyboard: nothing is waiting any more
+PASS  F6 the settings tab, on the same block, shows it too
+PASS  F7 a view that breaks says so in its own tab
+PASS  F7 the others go on: a view.js of its own gets its state
+PASS  F8 a key changed in the older tab: the panel knows, one change
+PASS  F8 the page opened again: it is still there, in the older tab too
+PASS  F8 read again instead: it is dropped on both sides
+PASS  F9 the GIF counted its own pages; the screen starts again from zero
+PASS  F9 every page acknowledged: not done yet, the keyboard still has to accept the whole
+PASS  F9 then, and only then, it is done
+PASS  F9 the badge went with it
+PASS  F10 its end refused by the keyboard: said as a failure, although every page was acknowledged
+PASS  F10 the theme is still waiting
+PASS  F11 in English too
+PASS  F12 no JavaScript error in the page, and nothing the keyboard did not expect
+
+23/23 checks passed

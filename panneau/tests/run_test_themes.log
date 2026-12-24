@@ -1,6 +1,6 @@
 # python -I test_themes.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png
 # picture.png = 320x130 test picture
-# 2026-12-23T21:39Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
+# 2026-12-24T01:55Z, Python 3.13.18, Pillow 13.0.0, unicorn 2.1.4
 PASS  U1 every theme found (atome, grimoire, neon, sakura, studio, terminal), each with both menu languages, home picture, GIF, boot animation and preview
 PASS  U1 same 82 screen resources (80 pictures, 2 selection-bar strips) + the home picture in every theme, background at 0x000000
 PASS  U1 atome/fr: [0, 0x1A0000) = the reference outside the theme's areas (font, unused pictures)
@@ -54,6 +54,7 @@ PASS  T1 unknown theme refused, a theme job needs a prepared theme
 PASS  T2 theme prepared: pages = screen + boot animation + GIF, home-screen preview as the firmware draws it
 PASS  T3 the theme's GIF goes first, without a restart; then the panel waits for the restart
 PASS  T3 after the restart, one 04 38 write: icons, menus, home picture and boot animation = expected bytes
+PASS  T3 each step counted its own pages: the GIF's, then the screen's
 PASS  T3 nothing else touched: dump up to the GIF slot, the theme's GIF in it, dump after it
 PASS  T3 panel remembers the theme (Néon, French menus)
 PASS  T4 home picture preview shows the theme's icons, battery redrawn on the picture
@@ -67,4 +68,4 @@ PASS  T7 cancelled while waiting for the restart: the GIF is sent (and said so),
 PASS  T8 Frieren Edition and unvalidated firmware: theme refused before anything is sent (GIF included)
 PASS  T9 repair: original screen back (= dump up to 0x3C0000), panel forgets the theme and the picture
 
-65/65 passed in 253 s
+66/66 passed in 354 s

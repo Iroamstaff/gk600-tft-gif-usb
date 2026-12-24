@@ -60,7 +60,7 @@ with sync_playwright() as pw:
 
     # ---------------------------------------------------------------- MSI's own firmware
     kb = fake.FakeKeyboard()
-    usb, panel, server = fake.new_panel(kb)
+    usb, panel, server = fake.new_panel(kb, thread=True)
     page = opened(browser, server)
     check("L1 MSI's firmware: no clock box, no clock card, nothing asked to the keyboard",
           page.is_hidden("#clock-row") and page.is_hidden("#clock-card") and page.is_hidden("#clock-pics") and not kb.sent, str(kb.sent))
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     # ---------------------------------------------------------------- the clock firmware
     kb = fake.FakeKeyboard(clock=True)
     kb.set_time(datetime.datetime.now() - datetime.timedelta(hours=5))
-    usb, panel, server = fake.new_panel(kb)
+    usb, panel, server = fake.new_panel(kb, thread=True)
     page = opened(browser, server)
     page.wait_for_selector("#clock-day img", timeout=20000)
     check("L2 clock firmware: the theme's clock is offered, day and night pictures shown",
@@ -82,11 +82,11 @@ with sync_playwright() as pw:
     for box, value in (("#clock-idle", "120"), ("#clock-off", "0"), ("#clock-night", "23-7")):
         page.select_option(box, value)
     want = {"idle_s": 120, "off_s": 0, "night_on": 23, "night_off": 7}
-    check("L3 the delays and night hours chosen are the ones prepared", until(page, lambda: prepared(usb).get("clock") == want, "the choices"),
-          str(prepared(usb).get("clock")))
+    check("L3 the delays and night hours chosen are the ones prepared", until(page, lambda: prepared(usb)["wanted"].get("clock") == dict(want, on=True), "the choices"),
+          str(prepared(usb)["wanted"]))
     page.uncheck("#theme-clock")
     page.wait_for_selector("#clock-pics", state="hidden", timeout=20000)
-    check("L3 box unticked: theme prepared without a clock", until(page, lambda: not prepared(usb).get("clock"), "no clock")
+    check("L3 box unticked: theme prepared without a clock", until(page, lambda: not prepared(usb)["layers"].get("clock"), "no clock")
           and page.is_hidden("#clock-opts"))
     page.check("#theme-clock")
     page.wait_for_selector("#clock-pics", state="visible", timeout=20000)
@@ -128,7 +128,6 @@ with sync_playwright() as pw:
     page.screenshot(path=os.path.join(out, "l02_written.png"), full_page=True)
     page.close()
 
-    panel.clock, panel.retry_after = None, 0.0
     page = opened(browser, server, "en-GB")
     page.wait_for_selector("#clock-day img", timeout=20000)
     check("L6 opened again, in English: the keyboard's own choices are the ones shown",

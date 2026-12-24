@@ -1,0 +1,23 @@
+{
+ "title": "Standby clock",
+ "on": "The theme's standby clock",
+ "idle_s": "Shows with no key pressed for",
+ "off_s": "Screen off (USB) after",
+ "night": "Dark version",
+ "never": "Never",
+ "s": "{n} s",
+ "min": "{n} min",
+ "hours": "{a}:00 → {b}:00",
+ "picture.day": "The clock by day",
+ "picture.night": "By night",
+ "act.day": "Show day",
+ "act.night": "Show night",
+ "act.hide": "Back",
+ "act.sync": "Set the time",
+ "at": "Keyboard time: {time} (set from this PC as soon as the keyboard is plugged in). In wireless mode the clock comes 15 s before the keyboard sleeps. Any key sends it away.",
+ "unset": "The keyboard does not have the time yet.",
+ "none": "No clock on the keyboard: apply a theme with its \"standby clock\" box ticked.",
+ "waiting": "These choices will be sent with the theme.",
+ "done": "The clock will come as soon as you leave the keyboard alone.",
+ "e_clock": "The keyboard refused: no clock written, a menu is open or the screen is off. Press a key and try again."
+}

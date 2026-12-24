@@ -82,9 +82,9 @@ def plan(frames, max_frames=MAX_FRAMES):
 def build_stream(slots):
     n = len(slots)
     if not 1 <= n <= MAX_FRAMES:
-        raise g.RestoreError("1 to %d frames, got %d" % (MAX_FRAMES, n))
+        raise g.RestoreError("1 to %d frames, got %d" % (MAX_FRAMES, n), "internal")
     if any(len(data) != FRAME_SIZE for data, _ in slots):
-        raise g.RestoreError("internal error: frame size")
+        raise g.RestoreError("internal error: frame size", "internal")
     hdr = bytearray(HDR_SIZE)
     hdr[0] = n
     for k in range(1, n):
@@ -93,21 +93,21 @@ def build_stream(slots):
     stream = bytes(hdr) + b"".join(data for data, _ in slots)
     stream += bytes(-len(stream) % g.PAGE)
     if SLOT_ADDR + len(stream) > CHIP_END:
-        raise g.RestoreError("internal layout check failed (would run past the end of the chip)")
+        raise g.RestoreError("internal layout check failed (would run past the end of the chip)", "internal")
     return stream
 
 
 def check_stream(stream):
     """Last check before anything reaches the keyboard. Returns the number of pages."""
     if not stream or len(stream) % g.PAGE:
-        raise g.RestoreError("the GIF data must be a non-empty multiple of 4096 bytes")
+        raise g.RestoreError("the GIF data must be a non-empty multiple of 4096 bytes", "internal")
     n = stream[0]
     if not 1 <= n <= MAX_FRAMES:
-        raise g.RestoreError("frame count must be 1 to %d (header says %d)" % (MAX_FRAMES, n))
+        raise g.RestoreError("frame count must be 1 to %d (header says %d)" % (MAX_FRAMES, n), "internal")
     if len(stream) != -(-(HDR_SIZE + n * FRAME_SIZE) // g.PAGE) * g.PAGE:
-        raise g.RestoreError("GIF data size does not match its %d frames" % n)
+        raise g.RestoreError("GIF data size does not match its %d frames" % n, "internal")
     if any(stream[1 + i] == 0 for i in range(n)):
-        raise g.RestoreError("a frame time of 0 is not allowed")
+        raise g.RestoreError("a frame time of 0 is not allowed", "internal")
     return len(stream) // g.PAGE
 
 
@@ -151,7 +151,7 @@ def main(argv=None):
     log("gk600_gif %s (gk600_restore %s)" % (__version__, g.__version__))
     try:
         if args.delay is not None and not 32 <= args.delay <= 10000:
-            raise g.RestoreError("--delay must be between 32 and 10000 ms")
+            raise g.RestoreError("--delay must be between 32 and 10000 ms", "bad_request")
         frames = ba.load_animation(args.animation, args.fill, args.delay)
         slots, used = plan(frames)
         stream = build_stream(slots)

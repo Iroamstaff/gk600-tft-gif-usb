@@ -1,0 +1,12 @@
+{
+ "id": "gamemode",
+ "group": "keyboard",
+ "order": 55,
+ "kind": "block",
+ "block": "settings",
+ "needs": ["blocks"],
+ "settings": {
+  "on": {"type": "bool", "default": false},
+  "response": {"type": "number", "min": 1, "max": 5, "offer": [1, 2, 3], "default": 2}
+ }
+}

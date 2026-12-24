@@ -26,14 +26,14 @@ macros, settings, profiles).
   from the panel to the same V1.20 on 23 November (384 and 784 pages, each one acknowledged by the
   keyboard); they show and the menus stay intact (photos and video on the main page).
 - **Thèmes de l'écran** (Néon, Grimoire, Terminal, Sakura, Atome, Studio) : **nouveaux** ; Studio
-  essayé sur un vrai clavier le 23 décembre 2026 (firmware horloge), Terminal, Sakura et Atome pas
+  et Sakura essayés sur un vrai clavier le 23 décembre 2026 (firmware horloge), Terminal et Atome pas
   encore. Premier essai sur un vrai GK600 en V1.20
   (Néon) : le thème s'écrit et s'affiche, mais les menus n'avaient pas de titre et la barre de
   sélection tombait à côté des éléments ; corrigé (les places de la barre sont relevées dans le code
   du firmware), nouvel essai à faire. Ils écrivent les mêmes zones que l'image d'accueil et
   l'animation de démarrage, avec la même commande. **Screen themes** (Neon, Grimoire, Terminal,
-  Sakura, Atomic, Studio): **new**; Studio tried on a real keyboard on 23 December 2026 (clock firmware),
-  Terminal, Sakura and Atomic not yet.
+  Sakura, Atomic, Studio): **new**; Studio and Sakura tried on a real keyboard on 23 December 2026 (clock firmware),
+  Terminal and Atomic not yet.
   First try on a real GK600 running V1.20 (Neon): the theme is written and shows, but the menus had
   no title and the selection bar fell beside the items; fixed (the bar's places are read from the
   firmware's code), to be tried again. They write the same areas as the home picture and the boot
@@ -123,7 +123,7 @@ Bon à savoir :
 - **Horloge de veille** (firmware horloge seulement) : la case « Horloge de veille du thème » l'écrit
   avec le thème, sans redémarrage de plus. Le délai, l'extinction de l'écran en USB et les heures de
   la version sombre se choisissent avant d'appliquer ; les changer demande de réappliquer le thème.
-  Le panneau met le clavier à l'heure du PC à l'ouverture, puis la vérifie toutes les heures.
+  Le panneau met le clavier à l'heure du PC dès qu'il est branché, puis vérifie l'heure toutes les heures.
 - **Firmware non validé** (ni V1.04, ni V1.20, ni V1.22) : le GIF et l'éclairage marchent ; l'image
   d'accueil, l'animation, les thèmes et la réparation sont verrouillés. Lancez d'abord
   `restauration\GK600-Repair.bat`, qui fait un test réversible.
@@ -151,6 +151,8 @@ Bon à savoir :
 - Chaque envoi est **vérifié** : le clavier renvoie la somme de ce qu'il a relu dans sa mémoire,
   et le panneau n'affiche « envoyé » que si elle est exacte (sinon, il relit ce qu'il a envoyé et le
   compare).
+- Un **point orange** sur un onglet : quelque chose y a été changé et pas encore envoyé au clavier. Rouvrir
+  la page ne le perd pas, tant que le panneau tourne.
 - Comme avec le logiciel MSI, le clavier ne garde **qu'une configuration** : les profils restent
   sur ce PC (dossier `panneau\state\profiles`).
 - La touche **Fn** ne peut pas être changée. Une touche laissée « normale » garde aussi ses
@@ -220,7 +222,7 @@ Good to know:
 - **Standby clock** (clock firmware only): the "theme's standby clock" box writes it with the theme,
   no extra restart. The delay, the screen turning off on USB and the hours of the dark version are
   chosen before applying; changing them means applying the theme again. The panel sets the keyboard's
-  time from the PC when it opens, then checks it every hour.
+  time from the PC as soon as it is plugged in, then checks it every hour.
 - **Firmware not validated** (not V1.04, V1.20 or V1.22): the GIF and the lighting work; the home
   picture, the boot animation, the themes and the repair are locked. Run
   `restauration\GK600-Repair.bat` first, it runs a reversible test.
@@ -248,6 +250,8 @@ Good to know:
 - Every write is **checked**: the keyboard returns the sum of what it read back from its memory,
   and the panel only says "sent" when it matches (otherwise it reads back what it sent and
   compares).
+- An **orange dot** on a tab: something was changed there and not sent to the keyboard yet. Opening the page
+  again does not lose it, as long as the panel runs.
 - Like with MSI's software, the keyboard holds **one setup**: profiles stay on this PC
   (`panneau\state\profiles` folder).
 - The **Fn** key cannot be changed. A key left "normal" also keeps its factory Fn shortcuts
@@ -295,21 +299,31 @@ and a fake hidapi (`tests/fake_hid.py`); to run after every change.
 
 ```
 python -I tests/test_hw.py
+python -I tests/test_core.py
 python -I tests/test_reference.py
-python -I tests/test_clock.py
+python -I ../gk600/features/settings/test_settings.py
+python -I ../gk600/features/clock/test_clock.py
 python -I tests/test_shared_themes.py
 python -I tests/test_update.py
+python -I tests/ui_test_features.py shots/
 python -I tests/ui_test_clock.py shots/
 python -I tests/ui_test_shared_themes.py shots/
 python -I tests/ui_test_update.py shots/
 ```
 
-- `test_hw.py` (52 checks): the hardware layer, [gk600/hw](../gk600/hw/README.md). Its rules (nothing else
+- `test_hw.py` (55 checks): the hardware layer, [gk600/hw](../gk600/hw/README.md). Its rules (nothing else
   imports hidapi, builds frames or writes down an address of the screen's memory; Python 3.8), its data (the
   map without overlap, the same lists as the `.bat` launcher), its errors (a code each, a sentence each in
   both languages), the names the older scripts keep, and **which keyboard is on the cable**: unplugged,
   swapped for an identical one in the same USB port between two looks, during a GIF, during the restart,
-  two at once, MSI's software in between. Result: [tests/run_test_hw.log](tests/run_test_hw.log).
+  still shown by Windows after it left, two at once, MSI's software in between. Result: [tests/run_test_hw.log](tests/run_test_hw.log).
+- `test_core.py` (88 checks): [gk600/core](../gk600/core/README.md). Its rules (it names no feature; only the
+  session opens the keyboard), the settings a `feature.json` describes, the layers of the screen, a folder that is
+  not well made left out; **nothing is sent to the keyboard because the page asks for something**, a keyboard that
+  arrives is greeted once, never during a long write; what is waiting to be sent, for every part of the panel; a long
+  write counted step by step, done only once the keyboard accepted its end; what the panel remembers of each keyboard;
+  and **two features added to a copy of the panel with one folder each** ([tests/demo](tests/demo)), no other file changed.
+  Result: [tests/run_test_core.log](tests/run_test_core.log).
 - `test_reference.py` (54 checks): **the panel must keep sending the same bytes.** 20 operations (keys,
   colours, lighting, macros, settings, profile, GIF, home picture, boot animation, themes, repair,
   clock) run twice, straight on the fake keyboard then through the real USB code and the fake hidapi; the
@@ -317,18 +331,24 @@ python -I tests/ui_test_update.py shots/
   what each theme writes. A refactoring changes none of them. When other bytes are wanted,
   `--update` records them again and the diff of `reference.json` shows which operations changed.
   Result: [tests/run_test_reference.log](tests/run_test_reference.log).
-- `test_clock.py` (22 checks): the six clocks in both languages, at dates chosen to be the widest;
+- `test_settings.py` (23 checks): what the 64 bytes of settings mean, the ones nobody knows left as this keyboard
+  has them; a change waiting, sent, refused, still there when the keyboard comes back. Result:
+  [tests/run_test_settings.log](tests/run_test_settings.log).
+- `test_clock.py` (29 checks): the six clocks in both languages, at dates chosen to be the widest;
   400 clocks with random changes, refused cleanly or safe to draw; nothing sent to MSI's own
-  firmware; time set when wrong; the clock written with its theme, its settings read back, its
-  buttons. Result: [tests/run_test_clock.log](tests/run_test_clock.log).
+  firmware; time set when a keyboard arrives with a wrong one; the clock written with its theme, its settings
+  read back, its buttons. Result: [tests/run_test_clock.log](tests/run_test_clock.log).
 - `test_shared_themes.py` (69 checks): what an exported theme holds; an imported one writes the same
   bytes as the original; 33 kinds of bad files refused before anything is installed; the gallery,
   with no network, a list or a file that does not match, updates; the maintainer's tool; the page
   closed while the server answers.
   Result: [tests/run_test_shared_themes.log](tests/run_test_shared_themes.log).
-- `ui_test_clock.py` (12 checks) and `ui_test_shared_themes.py` (16 checks) need Playwright and Chrome:
-  the same in the real page, plus the page itself (no function, value or element declared twice, every
-  text in both languages). Results: [tests/run_ui_test_clock.log](tests/run_ui_test_clock.log),
+- `ui_test_features.py` (23 checks), `ui_test_clock.py` (12 checks) and `ui_test_shared_themes.py` (16 checks) need
+  Playwright and Chrome: the same in the real page (the tab drawn from a folder, the two features of `tests/demo`, the
+  dot on the tabs where something is waiting, the page opened again), plus the page itself (no function, value or
+  element declared twice, every text in both languages). Results:
+  [tests/run_ui_test_features.log](tests/run_ui_test_features.log),
+  [tests/run_ui_test_clock.log](tests/run_ui_test_clock.log),
   [tests/run_ui_test_shared_themes.log](tests/run_ui_test_shared_themes.log).
 
 **Complets, avec le vrai code du firmware** Frieren V1.17 en émulation, toujours sans clavier (voir
@@ -374,7 +394,7 @@ python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" 
   animation code: every frame stays the time announced (your GIF, mixed times, a 3 × 2 s
   slideshow, 20 ms frames), and the header layout MSI's driver uses is shown one frame late.
   Result: [tests/run_test_gif_playback.log](tests/run_test_gif_playback.log).
-- `test_themes.py` (65 checks): every theme loads and their maps tile without overlap; the image
+- `test_themes.py` (66 checks): every theme loads and their maps tile without overlap; the image
   composed for each theme and language equals the reference outside the theme's areas, every
   menu equals its picture, every icon is laid on what the firmware draws under it; the real
   status-screen code (3 switch positions, 2 lock states) draws each icon from the theme, at the
@@ -396,8 +416,8 @@ python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" 
   releases refused, the request itself (GitHub's "latest release" address, nothing sent), "Later",
   turned off (no request at all), "What's new" once after an update and never on a fresh install.
   Result: [tests/run_test_update.log](tests/run_test_update.log).
-- `ui_test.py` (13 checks), `ui_test_keyboard.py` (27 checks), `ui_test_profiles.py` (17 checks),
-  `ui_test_themes.py` (17 checks), `ui_test_update.py` (9 checks) and `ui_test_risk.py` (16 checks)
+- `ui_test.py` (13 checks), `ui_test_keyboard.py` (28 checks), `ui_test_profiles.py` (17 checks),
+  `ui_test_themes.py` (18 checks), `ui_test_update.py` (9 checks) and `ui_test_risk.py` (16 checks)
   need Playwright and Chrome: the page in a real browser, every tab,
   painting keys, capturing a shortcut, recording a macro from the keyboard, profiles (their lighting
   is the keyboard's; another keyboard plugged in meanwhile), choosing and applying a theme, French and English, AZERTY and QWERTY, the Frieren Edition banner, the locks
@@ -416,13 +436,17 @@ python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" 
 |---|---|
 | `GK600-Panel.bat` | double-click: sets up and starts the panel (through `../restauration/gk600_easy.ps1`) |
 | `../gk600/hw/` | the keyboard itself: USB, commands, memory map, models, which one is on the cable ([README](../gk600/hw/README.md)) |
+| `../gk600/core/` | what every feature needs once: one exchange at a time, what is waiting, how far a write is, the locks ([README](../gk600/core/README.md)) |
+| `../gk600/features/` | one folder for each feature: settings, standby clock. **To add one, start with its [README](../gk600/features/README.md)** |
+| `../gk600/app/web/` | what every page of the panel shares: the views of the features, the form drawn from their settings |
 | `gk600_panel.py` | the local web server: previews, writes, profiles, protections |
+| `gk600_parts.py` | the parts that have no folder yet, shown to the core as if they had one |
 | `gk600_gif.py` | GIF to the screen's GIF slot (04 72) |
 | `gk600_lighting.py` | lighting effects (04 13) |
-| `gk600_config.py` | keys, Fn layer, per-key colours, macros, settings: what their bytes mean |
+| `gk600_config.py` | keys, Fn layer, per-key colours, macros: what their bytes mean |
 | `gk600_layout.py` | the keyboard picture (AZERTY ISO, QWERTY ANSI) and what a key can do |
 | `gk600_theme.py` | screen themes: load and check a theme, compose what 04 38 writes, home-screen preview; import and export |
-| `gk600_clock.py` | the standby clock: format, checks, drawing (the same arithmetic as the clock firmware) |
+| `gk600_clock.py` | the standby clock under its older name: it is now in `../gk600/features/clock/` |
 | `themes/` | the themes (Néon, Grimoire, Terminal, Sakura, Atome, Studio) and their format |
 | `../community-themes/` | the gallery of shared themes, and the tool that adds one |
 | `web/index.html` | the panel's page (French and English) |

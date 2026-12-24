@@ -2,7 +2,7 @@
 
 The lowest layer of the panel. It is the only code that imports `hidapi`, builds `04 xx` frames or
 knows an address of the screen's memory. It knows nothing of GIFs, themes, profiles or web pages: raw
-bytes go in and out. Everything above it (`panneau/`, `restauration/`) goes through it.
+bytes go in and out. Everything above it ([gk600/core](../core/README.md), `panneau/`, `restauration/`) goes through it.
 
 | File | What it holds |
 |---|---|
@@ -47,10 +47,15 @@ stopped in the middle, and when the watch ended.
 The **watch** is a second handle on the keyboard, kept open between operations and read by a thread of its own.
 Nothing is sent through it. Windows ends it for good when the keyboard leaves, so a swap is seen even if it
 happens between two looks, in the same port, with an identical keyboard. It is closed while pages are being
-written (`link.alone`): nothing else is open on the keyboard then, as in every version so far. On Linux and
-macOS, or on a PC where it does not work, the other rules remain.
+written (`link.alone`): nothing else is open on the keyboard then, as in every version so far. When it ends, the
+number goes up at once. If the keyboard then never stopped being there for 1.5 seconds, the watch had ended for
+nothing: none is opened for 30 seconds, so that the page does not read everything again and again. (Windows may show
+for a moment a keyboard that has just left: that is not a false alarm.) On Linux and macOS, or on a PC where watches
+do not work, the other rules remain.
 
 ## Adding something
+
+(To the panel: see [gk600/features](../features/README.md). Here, only what is about the keyboard itself.)
 
 - **A validated firmware**: one line in `devices.json`, and the same in `restauration/gk600_easy.ps1` (a test
   compares them). Only after a real screen write on a real keyboard.
@@ -60,6 +65,7 @@ macOS, or on a PC where it does not work, the other rules remain.
   address from `hw.memmap`.
 - **A command**: a function in `protocol.py` that takes the transport `t`. Frames read in a firmware or in MSI's
   software get tried on the emulated firmware first (`restauration/tests`), then on a keyboard.
+- **Something a keyboard may or may not be able to do**: a word in `devices.abilities()`, for the `needs` of the features.
 - **An error**: a code in `errors.py`, and its sentence in both languages in `panneau/web/index.html` (`e_` + code).
 
 Checked by [`panneau/tests/test_hw.py`](../../panneau/tests/test_hw.py) (rules, data, errors, which keyboard) and

@@ -37,7 +37,7 @@ Event = collections.namedtuple("Event", "kind plug keyboard reason")      # kind
 
 class Link:
     SILENCE_S = 15.0                 # no look at the USB bus for longer: what happened meanwhile is not known
-    REST_S = 30.0                    # a watch that does not open, or ends for nothing: none for that long
+    REST_S = 30.0                    # after a watch that does not open, or that ended for nothing: none for that long
 
     def __init__(self, backend):
         self.backend = backend
@@ -46,6 +46,7 @@ class Link:
         self.seen_at = 0.0
         self._who = None
         self._watch, self._watch_after = None, 0.0
+        self._ended_watch, self._ended_at = None, 0.0  # the last one that ended by itself: was it for nothing?
         self._lock = threading.Lock()                 # never held while calling anybody
         self._listeners = []
 
@@ -69,11 +70,16 @@ class Link:
         """To call with the keyboard just opened, before using anything known about it. Returns its number.
         From then on a watch tells when it leaves (usb.Watch), however short that is.
 
+        On a PC where watches end for nothing, none is opened for a while: every operation would otherwise bring a
+        new number, and the page would read everything again and again.
+
         The order matters. A keyboard needs a tenth of a second at least to come back on the bus, and the watch
         ends as soon as it leaves: if the watch is still alive once the keyboard is open, it is the same one."""
         self._seen(info)
         with self._lock:
             plug, opener = self.plug, getattr(self.backend, "watch", None)
+            if self._ended_watch and self._ended_watch.false_alarm:
+                self._watch_after, self._ended_watch = self._ended_at + self.REST_S, None
             if self._watch or not opener or time.monotonic() < self._watch_after:
                 return plug
         try:
@@ -99,10 +105,7 @@ class Link:
         on the keyboard, and comes back at the end while the keyboard is still open. If the write stops in the
         middle, nobody was watching: whatever answers next counts as a new keyboard."""
         self._seen(info)
-        with self._lock:
-            watch, self._watch = self._watch, None
-        if watch:
-            watch.close(wait=2.0)
+        self._let_go()
         try:
             yield
         except BaseException:
@@ -113,10 +116,15 @@ class Link:
         self.hold(info)
 
     def close(self):
+        self._let_go()
+
+    def _let_go(self):
+        """No watch any more, and the last one that ended opens nothing either to find out why."""
         with self._lock:
-            watch, self._watch = self._watch, None
-        if watch:
-            watch.close(wait=2.0)
+            watches = [w for w in (self._watch, self._ended_watch) if w]
+            self._watch = None
+        for w in watches:
+            w.close(wait=2.0)
 
     # ------------------------------------------------------------ what follows from it
     def _seen(self, kb, reason=None):
@@ -135,12 +143,8 @@ class Link:
         self._tell(events)
 
     def _ended(self, watch):
-        """From the watch's own thread: the keyboard left just now. After a false alarm the number goes up all
-        the same, but no other watch is tried for a while: on a PC where they do not work, every operation
-        would otherwise bring a new number, and the page would read everything again and again."""
+        """From the watch's own thread: the keyboard left just now."""
         with self._lock:
-            if watch.false_alarm:
-                self._watch_after = time.monotonic() + self.REST_S
             events = self._leave("ended") if watch is self._watch else []
         self._tell(events)
 
@@ -150,7 +154,10 @@ class Link:
             return []
         gone, self.keyboard, self._who = self.keyboard, None, None
         if self._watch:
-            self._watch.close()
+            if self._watch.gone:
+                self._ended_watch, self._ended_at = self._watch, time.monotonic()
+            else:
+                self._watch.close()
             self._watch = None
         return [Event("unplugged", self.plug, gone, reason)]
 

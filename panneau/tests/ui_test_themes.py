@@ -24,7 +24,7 @@ chrome = sys.argv[4] if len(sys.argv) > 4 else "/usr/bin/google-chrome"
 os.makedirs(out, exist_ok=True)
 emu_backend.fw = open(fw_path, "rb").read()
 emu_backend.ref = open(dump_path, "rb").read()
-emu, backend, panel, server = emu_backend.new_panel()
+emu, backend, panel, server = emu_backend.new_panel(thread=True)
 url = "http://127.0.0.1:%d/" % server.port
 errors, results = [], []
 
@@ -92,7 +92,7 @@ with sync_playwright() as pw:
     page.wait_for_selector("#overlay:not(.hidden)", timeout=10000)
     page.wait_for_function("document.querySelector('#job-steps').innerText.includes('Envoyer le GIF du thème')", timeout=30000)
     check("job window: Grimoire, the GIF step first, then the restart", page.inner_text("#job-title") == "Thème Grimoire"
-          and page.inner_text("#job-steps").split("\n")[1] == "Envoyer le GIF du thème")
+          and page.inner_text("#job-steps").split("\n")[1].startswith("Envoyer le GIF du thème"))
     page.wait_for_function("document.querySelector('#job-howto').innerText.includes('Envoi du GIF')", timeout=60000)
     check("while the GIF goes: progress bar, no cancel button", page.is_visible("#job-progress")
           and not page.is_visible("#job-cancel"))
@@ -108,6 +108,10 @@ with sync_playwright() as pw:
     done = page.inner_text("#job-result")
     check("done: style message, boot animation and GIF hints", "style Grimoire" in done
           and "animation de démarrage" in done and "GIF du thème" in done)
+    steps = page.eval_on_selector_all("#job-steps li", "l => l.map((li) => li.lastChild.textContent)")
+    info = panel.job.item["info"]
+    check("each step had its own count of pages, all sent", steps[0] == "Envoyer le GIF du thème · %d / %d pages" % ((info["gif_pages"],) * 2)
+          and steps[3] == "Écrire · %d / %d pages" % ((info["screen_pages"],) * 2) and len(steps) == 5)
     shot("t06_job_done")
     page.click("#job-close")
 

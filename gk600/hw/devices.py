@@ -45,6 +45,10 @@ def kb_family(kb):
     return kb.get("family") or family(kb.get("vid", VID), kb["pid"])
 
 
+def usb_ids(kb):
+    return "%04X:%04X" % (kb.get("vid", VID), kb["pid"])
+
+
 def device_key(kb):
     """Vendor, product and firmware. Two keyboards of the same model have the same key: see link.py."""
     return "%04X:%04X:%04X" % (kb.get("vid", VID), kb["pid"], kb.get("version") or 0)
@@ -68,3 +72,9 @@ def needs(kb):
     fam = kb_family(kb)
     return {"all": "risk" if fam == "unknown" else None,
             "screen": "replace" if fam in OWN_ART else None if validated(kb) else "risk"}
+
+
+def abilities(kb):
+    """What this keyboard can be asked, in the words a feature's "needs" uses. "fw.clock" is a maybe: its version
+    says so, and only the answer to 04 CB makes it sure."""
+    return {"blocks", "gif.write", "screen.write"} | ({"fw.clock"} if may_have_clock(kb) else set())

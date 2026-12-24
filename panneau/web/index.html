@@ -26,6 +26,7 @@
   nav button svg { width: 18px; height: 18px; flex: none; }
   nav button:hover { background: #20242c; color: var(--text); }
   nav button.active { background: #2a1415; color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+  nav button.waiting::after { content: ""; width: 8px; height: 8px; border-radius: 50%; margin-left: auto; background: var(--warn); }
   .side-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 12px; }
   .lang { display: flex; gap: 6px; }
   .lang button { flex: 1; padding: 5px 0; border-radius: 7px; border: 1px solid var(--line); background: transparent; cursor: pointer; color: var(--muted); }
@@ -102,11 +103,6 @@
   .tcard .thumb img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
   .tcard .tname { font-weight: 600; margin-top: 4px; }
   .tcard .tdesc { color: var(--muted); font-size: 13px; }
-  .clockopts { display: grid; gap: 8px; margin: 0 0 12px 28px; }
-  .clockopts label { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
-  .clockpics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 480px; margin-top: 14px; }
-  .clockpics .note { margin-top: 6px; }
-  #clock-card { max-width: 480px; margin-top: 14px; }
   .ttools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   .ttools .msg { font-size: 13px; }
   .ccard { cursor: default; }
@@ -222,12 +218,13 @@
       <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav_home"></span></button>
       <button data-tab="boot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v9M7 6.5a8 8 0 1 0 10 0"/></svg><span data-t="nav_boot"></span></button>
       <button data-tab="repair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.6-.6-.6-2.6z"/></svg><span data-t="nav_repair"></span></button>
+      <span data-nav="screen"></span>
       <div class="nav-group" data-t="grp_keyboard"></div>
       <button data-tab="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span data-t="nav_light"></span></button>
       <button data-tab="perkey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor"/></svg><span data-t="nav_perkey"></span></button>
       <button data-tab="keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span data-t="nav_keys"></span></button>
       <button data-tab="macros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M4 12h7M4 18h10M17 9l4 3-4 3z"/></svg><span data-t="nav_macros"></span></button>
-      <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="nav_settings"></span></button>
+      <span data-nav="keyboard"></span>
       <button data-tab="profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span data-t="nav_profiles"></span></button>
       <div class="nav-group"></div>
       <button data-tab="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span data-t="nav_about"></span></button>
@@ -292,14 +289,6 @@
           <label class="check"><input type="checkbox" id="theme-boot" checked><span data-t="theme_boot"></span></label>
           <label class="check"><input type="checkbox" id="theme-gif" checked><span data-t="theme_gif"></span></label>
           <label class="check hidden" id="theme-keep-row"><input type="checkbox" id="theme-keep"><span id="theme-keep-text"></span></label>
-          <div class="hidden" id="clock-row">
-            <label class="check"><input type="checkbox" id="theme-clock" checked><span data-t="theme_clock"></span></label>
-            <div class="clockopts" id="clock-opts">
-              <label><span data-t="clock_idle"></span><select id="clock-idle"></select></label>
-              <label><span data-t="clock_off"></span><select id="clock-off"></select></label>
-              <label><span data-t="clock_night"></span><select id="clock-night"></select></label>
-            </div>
-          </div>
           <dl class="facts" id="theme-facts"></dl>
           <div class="actions"><button class="btn" id="theme-go" disabled data-t="theme_go"></button>
             <button class="btn ghost small hidden" id="theme-export" data-t="theme_export"></button>
@@ -309,13 +298,7 @@
         </div>
         <div><div class="screen" id="theme-screen"><div class="empty" data-t="theme_empty"></div></div>
           <p class="note" data-t="theme_screen_note"></p>
-          <div class="clockpics hidden" id="clock-pics"><div><div class="screen" id="clock-day"></div><p class="note" data-t="clock_day"></p></div>
-            <div><div class="screen" id="clock-dark"></div><p class="note" data-t="clock_dark"></p></div></div>
-          <div class="card hidden" id="clock-card">
-            <h2 data-t="clock_title"></h2><p class="note" id="clock-state"></p>
-            <div class="actions"><button class="btn ghost" data-ck="day" data-t="clock_show_day"></button><button class="btn ghost" data-ck="night" data-t="clock_show_night"></button><button class="btn ghost" data-ck="hide" data-t="clock_hide"></button><button class="btn ghost" data-ck="sync" data-t="clock_sync"></button></div>
-            <div class="why" id="clock-why"></div>
-          </div></div>
+          <div data-feature="clock"></div></div>
       </div>
     </section>
 
@@ -448,26 +431,6 @@
           <p class="note" data-t="macros_note"></p>
         </div>
         <div class="card" id="macro-editor"></div>
-      </div>
-    </section>
-
-    <!-- settings -->
-    <section class="tab hidden" id="tab-settings">
-      <p class="lead" data-t="settings_lead"></p>
-      <div class="grid2">
-        <div class="card">
-          <h2 data-t="set_locks"></h2>
-          <label class="check"><input type="checkbox" id="set-no-win"><span data-t="set_no_win"></span></label>
-          <label class="check"><input type="checkbox" id="set-no-altf4"><span data-t="set_no_altf4"></span></label>
-          <label class="check"><input type="checkbox" id="set-no-alttab"><span data-t="set_no_alttab"></span></label>
-          <div class="field"><div class="field-head"><span data-t="set_fn"></span></div><div class="seg" id="set-fn"></div></div>
-          <div class="field"><div class="field-head"><span data-t="set_sleep"></span></div><div class="seg" id="set-sleep"></div></div>
-          <div class="field"><div class="field-head"><span data-t="set_debounce"></span><b id="set-debounce-v"></b></div><input type="range" id="set-debounce" min="1" max="5" step="1" value="2"><div class="note" id="set-debounce-note"></div></div>
-          <div class="dirty" id="settings-dirty"></div>
-          <div class="actions"><button class="btn" id="settings-send" data-t="send_settings"></button><button class="btn ghost" id="settings-read" data-t="read_kb"></button></div>
-          <div class="why" id="settings-why"></div>
-          <div class="note" id="settings-msg"></div>
-        </div>
       </div>
     </section>
 
@@ -633,6 +596,7 @@ const T = {
     howto_cycle: "<b>Redémarre le clavier :</b><ol><li>débranche le câble USB ;</li><li>éteins le clavier avec son interrupteur et attends 10 secondes ;</li><li>rallume-le et rebranche le câble (mode filaire).</li></ol>",
     cycle_off: "En attente : débranche le câble…", cycle_on: "Clavier débranché. Attends 10 secondes, rallume-le et rebranche le câble…",
     checking: "Vérification du clavier…", writing: "Ne débranche rien. L'écran du clavier affiche sa progression (LOADING).",
+    closing: "Le clavier termine l'écriture…",
     count: "{d} / {t} pages", eta: "encore {n}",
     done_gif: "C'est envoyé : l'écran joue ton GIF. Fn + ← / → passe de l'écran d'accueil au GIF.",
     done_home: "C'est écrit : le clavier redessine l'écran d'accueil avec ton image.",
@@ -678,14 +642,6 @@ const T = {
     theme_boot: "Animation de démarrage du thème", theme_gif: "GIF du thème (à la place du tien)",
     theme_keep: "Garder mon image d'accueil ({name}) à la place de celle du thème",
     ban_clockfw: "Firmware horloge (V1.17 modifié) : l'écriture de l'écran n'a été essayée que sur un seul vrai clavier avec cette version. Pour appliquer un thème et son horloge, passe outre, à tes risques.",
-    theme_clock: "Horloge de veille du thème", clock_title: "Horloge de veille",
-    clock_idle: "S'affiche sans frappe après", clock_off: "Écran éteint (USB) après", clock_night: "Version sombre",
-    clock_never: "Jamais", clock_hours: "{a} h → {b} h", clock_day: "L'horloge, le jour", clock_dark: "La nuit",
-    clock_show_day: "Voir le jour", clock_show_night: "Voir la nuit", clock_hide: "Revenir", clock_sync: "Mettre à l'heure",
-    clock_at: "Heure du clavier : {time} (mise à l'heure du PC à l'ouverture du panneau). En sans-fil, l'horloge vient 15 s avant la veille du clavier. N'importe quelle touche la fait partir.",
-    clock_unset: "Le clavier n'a pas encore l'heure.", clock_none: "Aucune horloge sur le clavier : applique un thème avec sa case « Horloge de veille ».",
-    done_theme_clock: " L'horloge viendra dès que tu laisseras le clavier au repos.",
-    e_clock: "Le clavier a refusé : aucune horloge écrite, menu ouvert ou écran éteint. Appuie sur une touche et réessaie.",
     theme_go: "Appliquer le thème", theme_on_kb: "sur le clavier",
     theme_empty: "Choisis un thème pour voir ton écran d'accueil",
     theme_screen_note: "Ton écran d'accueil, tel que le clavier le dessinera.",
@@ -701,8 +657,8 @@ const T = {
     cancelled_gif: "Annulé après l'envoi du GIF : le GIF du thème est sur le clavier, pas encore les menus. Relance le thème pour finir.",
     gif_was_sent: "Le GIF du thème, lui, a bien été envoyé.",
     grp_screen: "Écran", grp_keyboard: "Clavier",
-    nav_perkey: "Couleurs par touche", nav_keys: "Touches", nav_macros: "Macros", nav_settings: "Réglages", nav_profiles: "Profils",
-    title_perkey: "Couleurs par touche", title_keys: "Touches", title_macros: "Macros", title_settings: "Réglages du clavier", title_profiles: "Profils",
+    nav_perkey: "Couleurs par touche", nav_keys: "Touches", nav_macros: "Macros", nav_profiles: "Profils",
+    title_perkey: "Couleurs par touche", title_keys: "Touches", title_macros: "Macros", title_profiles: "Profils",
     effect_custom: "Couleurs par touche (voir l'onglet dédié)",
     custom_note: "Le clavier affiche les couleurs choisies dans l'onglet Couleurs par touche.",
     perkey_lead: "Une couleur par touche, gardée par le clavier. Clique ou glisse sur les touches pour les peindre, puis envoie au clavier.",
@@ -745,19 +701,7 @@ const T = {
     st_down: "Appuie {k}", st_up: "Relâche {k}", st_mdown: "Appuie clic {b}", st_mup: "Relâche clic {b}", st_delay: "Pause (ms)", st_raw: "Étape inconnue ({b})",
     b_left: "gauche", b_right: "droit", b_middle: "milieu",
     macro_used_by: "Utilisée par : {keys}", macro_del_used: "Des touches utilisent cette macro ({keys}) : elles ne feront plus rien. Vider quand même ?",
-    settings_lead: "Les réglages gardés par le clavier, comme dans le logiciel MSI.",
-    set_locks: "Touches et veille",
-    set_no_win: "Désactiver la touche Windows", set_no_altf4: "Désactiver Alt + F4", set_no_alttab: "Désactiver Alt + Tab",
-    set_fn: "Touche Fn", fn_hold: "Maintien", fn_toggle: "Bascule",
-    set_sleep: "Mise en veille", sleep_0: "Jamais", sleep_1: "1 min", sleep_2: "5 min", sleep_3: "30 min",
-    set_debounce: "Temps de réponse des touches : niveau",
-    deb_1: "Filaire : 2-3 ms environ, 2,4 GHz : 5-6 ms, Bluetooth : 12-13 ms.",
-    deb_2: "Filaire : 5-6 ms environ, 2,4 GHz : 7-9 ms, Bluetooth : 15-16 ms.",
-    deb_3: "Filaire : 8-9 ms environ, 2,4 GHz : 10-12 ms, Bluetooth : 18-19 ms.",
-    deb_4: "Filaire : 13-14 ms environ, 2,4 GHz : 15-17 ms, Bluetooth : 23-24 ms.",
-    deb_5: "Filaire : 17-18 ms environ, 2,4 GHz : 19-21 ms, Bluetooth : 27-28 ms.",
-    deb_tip: "Trop bas, certains switchs doublent des frappes : remonte d'un niveau si ça arrive.",
-    send_settings: "Envoyer les réglages",
+    send_kb: "Envoyer au clavier",
     profiles_lead: "Comme dans le logiciel MSI, les profils restent sur ce PC : le clavier ne garde qu'une configuration à la fois. Appliquer un profil l'envoie au clavier.",
     prof_save_title: "Enregistrer un profil", prof_save: "Enregistrer", prof_name_ph: "Nom du profil (ex. Jeux)",
     prof_save_note: "Enregistre ce que le panneau contient : touches, couche Fn, couleurs, éclairage, macros et réglages (les parties lues ou modifiées).",
@@ -774,7 +718,7 @@ const T = {
     not_ready: "Branche le clavier en filaire (et ferme le logiciel MSI) pour relire ou envoyer.",
     confirm_layer_reset: "Remettre toutes les touches de cette couche par défaut ? Il faudra ensuite envoyer la couche.",
     unsent_title: "Modifications non envoyées",
-    e_not_supported: "Ce firmware ne sait pas relire cette partie.",
+    e_not_supported: "Ce firmware ne sait pas le faire.",
     e_check_failed: "Le clavier n'a pas relu les mêmes données : recommence. Si ça se répète, éteins-le 10 secondes.",
     e_too_long: "Les macros sont trop longues pour la place du clavier.",
   },
@@ -866,6 +810,7 @@ const T = {
     howto_cycle: "<b>Restart the keyboard:</b><ol><li>unplug the USB cable;</li><li>switch the keyboard off and wait 10 seconds;</li><li>switch it back on and plug the cable in (wired mode).</li></ol>",
     cycle_off: "Waiting: unplug the cable…", cycle_on: "Keyboard unplugged. Wait 10 seconds, switch it on and plug the cable back in…",
     checking: "Checking the keyboard…", writing: "Don't unplug anything. The keyboard screen shows its own progress (LOADING).",
+    closing: "The keyboard is finishing…",
     count: "{d} / {t} pages", eta: "{n} left",
     done_gif: "Sent: the screen plays your GIF. Fn + ← / → switches between the home screen and the GIF.",
     done_home: "Written: the keyboard redraws the home screen with your picture.",
@@ -911,14 +856,6 @@ const T = {
     theme_boot: "The theme's boot animation", theme_gif: "The theme's GIF (instead of yours)",
     theme_keep: "Keep my home picture ({name}) instead of the theme's",
     ban_clockfw: "Clock firmware (modified V1.17): writing the screen has only been tried on one real keyboard with this version. To apply a theme and its clock, override the lock at your own risk.",
-    theme_clock: "The theme's standby clock", clock_title: "Standby clock",
-    clock_idle: "Shows with no key pressed for", clock_off: "Screen off (USB) after", clock_night: "Dark version",
-    clock_never: "Never", clock_hours: "{a}:00 → {b}:00", clock_day: "The clock by day", clock_dark: "By night",
-    clock_show_day: "Show day", clock_show_night: "Show night", clock_hide: "Back", clock_sync: "Set the time",
-    clock_at: "Keyboard time: {time} (set from this PC when the panel opens). In wireless mode the clock comes 15 s before the keyboard sleeps. Any key sends it away.",
-    clock_unset: "The keyboard does not have the time yet.", clock_none: "No clock on the keyboard: apply a theme with its \"standby clock\" box ticked.",
-    done_theme_clock: " The clock will come as soon as you leave the keyboard alone.",
-    e_clock: "The keyboard refused: no clock written, a menu is open or the screen is off. Press a key and try again.",
     theme_go: "Apply the theme", theme_on_kb: "on the keyboard",
     theme_empty: "Choose a theme to see your home screen",
     theme_screen_note: "Your home screen, as the keyboard will draw it.",
@@ -934,8 +871,8 @@ const T = {
     cancelled_gif: "Cancelled after the GIF: the theme's GIF is on the keyboard, the menus are not yet. Apply the theme again to finish.",
     gif_was_sent: "The theme's GIF was sent, though.",
     grp_screen: "Screen", grp_keyboard: "Keyboard",
-    nav_perkey: "Per-key colours", nav_keys: "Keys", nav_macros: "Macros", nav_settings: "Settings", nav_profiles: "Profiles",
-    title_perkey: "Per-key colours", title_keys: "Keys", title_macros: "Macros", title_settings: "Keyboard settings", title_profiles: "Profiles",
+    nav_perkey: "Per-key colours", nav_keys: "Keys", nav_macros: "Macros", nav_profiles: "Profiles",
+    title_perkey: "Per-key colours", title_keys: "Keys", title_macros: "Macros", title_profiles: "Profiles",
     effect_custom: "Per-key colours (see its own tab)",
     custom_note: "The keyboard shows the colours chosen in the Per-key colours tab.",
     perkey_lead: "One colour per key, kept by the keyboard. Click or drag over the keys to paint them, then send them to the keyboard.",
@@ -978,19 +915,7 @@ const T = {
     st_down: "Press {k}", st_up: "Release {k}", st_mdown: "Press {b} button", st_mup: "Release {b} button", st_delay: "Pause (ms)", st_raw: "Unknown step ({b})",
     b_left: "left", b_right: "right", b_middle: "middle",
     macro_used_by: "Used by: {keys}", macro_del_used: "Some keys use this macro ({keys}): they will do nothing. Empty it anyway?",
-    settings_lead: "The settings kept by the keyboard, as in MSI's software.",
-    set_locks: "Keys and sleep",
-    set_no_win: "Disable the Windows key", set_no_altf4: "Disable Alt + F4", set_no_alttab: "Disable Alt + Tab",
-    set_fn: "Fn key", fn_hold: "Momentary", fn_toggle: "Toggle",
-    set_sleep: "Sleep", sleep_0: "Never", sleep_1: "1 min", sleep_2: "5 min", sleep_3: "30 min",
-    set_debounce: "Key response time: level",
-    deb_1: "Wired: about 2-3 ms, 2.4 GHz: 5-6 ms, Bluetooth: 12-13 ms.",
-    deb_2: "Wired: about 5-6 ms, 2.4 GHz: 7-9 ms, Bluetooth: 15-16 ms.",
-    deb_3: "Wired: about 8-9 ms, 2.4 GHz: 10-12 ms, Bluetooth: 18-19 ms.",
-    deb_4: "Wired: about 13-14 ms, 2.4 GHz: 15-17 ms, Bluetooth: 23-24 ms.",
-    deb_5: "Wired: about 17-18 ms, 2.4 GHz: 19-21 ms, Bluetooth: 27-28 ms.",
-    deb_tip: "Too low, some switches type twice: go up one level if that happens.",
-    send_settings: "Send the settings",
+    send_kb: "Send to the keyboard",
     profiles_lead: "As in MSI's software, profiles stay on this PC: the keyboard holds one setup at a time. Applying a profile sends it to the keyboard.",
     prof_save_title: "Save a profile", prof_save: "Save", prof_name_ph: "Profile name (e.g. Games)",
     prof_save_note: "Saves what the panel holds: keys, Fn layer, colours, lighting, macros and settings (the parts read or changed).",
@@ -1007,7 +932,7 @@ const T = {
     not_ready: "Plug the keyboard in (wired) and close MSI's software to read or send.",
     confirm_layer_reset: "Reset every key of this layer? You will then have to send the layer.",
     unsent_title: "Changes not sent",
-    e_not_supported: "This firmware cannot read this part back.",
+    e_not_supported: "This firmware cannot do that.",
     e_check_failed: "The keyboard did not read back the same data: try again. If it happens again, switch it off for 10 seconds.",
     e_too_long: "The macros are too long for the keyboard's space.",
   }
@@ -1050,6 +975,7 @@ function applyLang() {
   if (TH.sel && themeLang() !== TH.prepared) prepareTheme();      // menus follow the panel's language
   if (catalog) renderKbTab();
   if (tab === "profiles") renderProfiles();
+  if (FX) FX.applyLang();
   resay();
 }
 
@@ -1063,6 +989,7 @@ function showTab(name) {
   if (name !== "keys") stopCapture();
   if (name !== "macros") stopRecording();
   if (KB_TABS[name]) ensureKB(name);
+  if (FX) FX.show(name);
   if (name === "profiles") { loadCatalog().catch(() => {}); loadProfiles(); }
 }
 
@@ -1100,7 +1027,8 @@ function render() {
     else if (kb.family === "unknown") { banner = t("ban_unknown", { ids }); acts = ["unlock"]; }
     else if (kb.family === "frieren") { banner = t("ban_frieren") + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
     else if (kb.family === "sk80") { banner = t("ban_sk80") + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
-    else if (!kb.validated) { banner = kb.clock ? t("ban_clockfw") : t("ban_unvalidated", { fw: kb.firmware }) + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
+    else if (!kb.validated && standing("clock").status !== "reading") {        // reading: which firmware it is will be known in a moment
+      banner = clockHere() ? t("ban_clockfw") : t("ban_unvalidated", { fw: kb.firmware }) + " " + t("ban_can_unlock"); acts = ["unlock", "report"]; }
   }
   ban.classList.toggle("hidden", !banner);
   if (banner) renderBanner(ban, banner, level, acts);
@@ -1146,9 +1074,10 @@ function render() {
   $("#theme-keep-row").classList.toggle("hidden", !home.active);
   if (home.active) $("#theme-keep-text").textContent = t("theme_keep", { name: home.name || "" });
   renderThemes(false);
-  renderClock(busy);
   renderKbButtons();
   renderUpdate();
+  renderPending();
+  if (FX) FX.update(status);
 }
 let homeWasActive = null;
 
@@ -1342,7 +1271,7 @@ function fillEffects() {
 function renderDirection() {
   const box = $("#direction"); box.innerHTML = "";
   for (let i = 0; i < 4; i++) { const b = document.createElement("button"); b.textContent = String(i + 1); b.className = i === direction ? "on" : "";
-    b.addEventListener("click", () => { direction = i; KB.lightTouched = true; renderDirection(); }); box.append(b); }
+    b.addEventListener("click", () => { direction = i; KB.lightTouched = true; renderDirection(); renderDirty(); }); box.append(b); }
 }
 function swatch() {
   const custom = $("#effect").value === "custom";
@@ -1372,7 +1301,7 @@ function lightingIs(l) {
   if (l.effect === "custom" && !KB.dirty.colours) KB.brightness = l.brightness || KB.brightness;
   if (!KB.lightTouched) showLighting(l);
 }
-function lightChanged() { KB.lightTouched = true; swatch(); }
+function lightChanged() { KB.lightTouched = true; swatch(); renderDirty(); }
 async function applyLight() {
   const btn = $("#light-go"); btn.disabled = true;
   say("#light-msg", "");
@@ -1386,6 +1315,7 @@ async function applyLight() {
     if (custom) KB.brightness = body.brightness;
     lightingIs(body);
     say("#light-msg", () => t("light_ok"), true);
+    renderDirty();
   } catch (e) {
     if (!KB.lightTouched) { showLighting(body); KB.lightTouched = true; }      // still not sent
     say("#light-msg", () => t("e_" + (e.key || "failed")) + (e.detail ? " (" + e.detail + ")" : ""), false);
@@ -1529,8 +1459,7 @@ async function prepareTheme() {
   screen.innerHTML = `<div class="empty"><span class="spin" style="display:inline-block;vertical-align:middle"></span> ${t("preparing")}</div>`;
   TH.prepared = themeLang();
   const body = { id: TH.sel, lang: themeLang(), boot: $("#theme-boot").checked, gif: $("#theme-gif").checked,
-                 keep_home: !$("#theme-keep-row").classList.contains("hidden") && $("#theme-keep").checked,
-                 clock: clockWanted() };
+                 keep_home: !$("#theme-keep-row").classList.contains("hidden") && $("#theme-keep").checked };
   let res = null, blob = null, err = null;
   try {
     res = await api("/api/theme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -1544,60 +1473,54 @@ async function prepareTheme() {
   } else {
     if (files.theme && files.theme.url) URL.revokeObjectURL(files.theme.url);
     const url = URL.createObjectURL(blob);
-    files.theme = { id: res.id, info: res.info, url, clock: res.clock };
-    for (const [id, view] of res.clock ? [["#clock-day", "clock_day"], ["#clock-dark", "clock_night"]] : []) {
-      api(res.preview + "?view=" + view).then((b) => { const i = document.createElement("img"); i.alt = ""; i.src = URL.createObjectURL(b);
-        i.onload = () => URL.revokeObjectURL(i.src); $(id).innerHTML = ""; $(id).append(i); }).catch(() => {});
-    }
+    files.theme = { id: res.id, info: res.info, url };
     screen.innerHTML = ""; const img = document.createElement("img"); img.src = url; img.alt = ""; screen.append(img);
   }
   renderFacts(); render();
+  if (FX) FX.list.forEach((d) => { if (d.kind === "layer") FX.refresh(d.id); });          // its pictures come from this theme
 }
 
-/* ------------------------------------------------------------------ standby clock (clock firmware only) */
-const CK = { sig: "", idle: 60, off: 1800, night: "22-7", had: false };
-function clockHere() { return !!(status && status.keyboard && status.keyboard.clock); }
-function clockWanted() {
-  if (!clockHere() || !$("#theme-clock").checked) return null;
-  const [on, off] = CK.night.split("-").map(Number);
-  return { idle_s: CK.idle, off_s: CK.off, night_on: on, night_off: off };
+/* ------------------------------------------------------------------ features (gk600/features, one folder each) */
+let FX = null;                                             // gk600/app/web/features.js, once it is loaded
+const standing = (id) => (status && status.features && status.features[id]) || {};       // where one stands, says the panel
+const clockHere = () => ["reading", "absent", "unread", undefined].indexOf(standing("clock").status) < 0;
+
+function addTab(def) {
+  const at = $(`[data-nav="${def.group}"]`), b = document.createElement("button"), section = document.createElement("section");
+  b.dataset.tab = def.id;
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path/></svg><span data-t="nav_${def.id}"></span>`;
+  b.querySelector("path").setAttribute("d", def.icon || "M4 6h16M4 12h16M4 18h16");
+  b.addEventListener("click", () => showTab(def.id));
+  at.before(b);
+  section.className = "tab hidden"; section.id = "tab-" + def.id; section.dataset.feature = def.id;
+  $("main").append(section);
+  return section;
 }
-function fillClock() {
-  const min = (n) => n + " min", put = (id, list, v) => {
-    const el = $(id); el.innerHTML = "";
-    for (const [val, text] of list) { const o = document.createElement("option"); o.value = val; o.textContent = text; el.append(o); }
-    el.value = String(v);
-  };
-  put("#clock-idle", [[30, t("sec", { n: 30 })], [60, min(1)], [120, min(2)], [300, min(5)], [600, min(10)]], CK.idle);
-  put("#clock-off", [[900, min(15)], [1800, min(30)], [3600, min(60)], [7200, min(120)], [0, t("clock_never")]], CK.off);
-  put("#clock-night", ["21-7", "22-7", "23-7", "0-7", "0-0"].map((v) =>
-    [v, v === "0-0" ? t("clock_never") : t("clock_hours", { a: v.split("-")[0], b: v.split("-")[1] })]), CK.night);
-}
-function renderClock(busy) {
-  const here = clockHere(), c = here ? status.keyboard.clock : null;
-  if (here && !CK.had) {                                   // the choices already on the keyboard
-    CK.had = true;
-    if (c.resource) { CK.idle = c.idle_s; CK.off = c.off_s; CK.night = c.night_on + "-" + c.night_off; }
-    CK.sig = "";
-    if (TH.sel) prepareTheme();
+
+async function startFeatures() {
+  const { Features } = await import("/app/features.js"), fx = new Features({
+    get: (path) => api(path), post, lang: () => lang, text: (k) => t(k), error: errText,
+    why: () => (KB.busy ? t("not_ready") : kbWhy()),
+    changed(def, now, before) {
+      if (status && status.features) status.features[def.id] = now;
+      renderPending();
+      const goes = (s) => (s && s.live ? JSON.stringify(s.data) : "");
+      if (def.kind === "layer" && TH.sel && goes(now) !== goes(before)) prepareTheme();      // a theme is prepared with its layers
+    },
+  });
+  for (const def of await fx.load()) {
+    for (const l of ["fr", "en"]) Object.assign(T[l], { ["nav_" + def.id]: def.texts[l].nav || def.texts[l].title, ["title_" + def.id]: def.texts[l].title });
+    await fx.mount(def.id, $(`[data-feature="${def.id}"]`) || addTab(def));
   }
-  if (CK.sig !== lang) { CK.sig = lang; fillClock(); }
-  const cur = (status.themes || []).find((x) => x.id === TH.sel);
-  $("#clock-row").classList.toggle("hidden", !here || !(cur && cur.clock));
-  $("#clock-opts").classList.toggle("hidden", !$("#theme-clock").checked);
-  $("#clock-card").classList.toggle("hidden", !here);
-  $("#clock-pics").classList.toggle("hidden", !(files.theme && files.theme.clock));
-  if (!here) return;
-  $("#clock-state").textContent = !c.resource ? t("clock_none") : c.time ? t("clock_at", { time: c.time.slice(0, 5) }) : t("clock_unset");
-  $$("#clock-card [data-ck]").forEach((b) => { b.disabled = busy || (b.dataset.ck !== "sync" && !c.resource); });
+  FX = fx;
+  applyLang();
 }
-async function clockAction(action) {
-  $("#clock-why").textContent = "";
-  try {
-    const r = await api("/api/clock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
-    if (status && status.keyboard) status.keyboard.clock = r.clock;
-  } catch (e) { $("#clock-why").textContent = t("e_" + (e.key || "failed")); }
-  render();
+
+/* A dot on the tabs that hold something not sent yet, as the panel sees it. */
+const TAB_PARTS = { gif: ["gif"], themes: ["theme", "clock"], home: ["home"], boot: ["boot"], light: ["lighting"], perkey: ["colours"],
+                    keys: ["keys", "fnkeys"], macros: ["macros"] };
+function renderPending() {
+  $$("#nav button").forEach((b) => b.classList.toggle("waiting", (TAB_PARTS[b.dataset.tab] || [b.dataset.tab]).some((id) => standing(id).pending)));
 }
 
 /* ------------------------------------------------------------------ jobs */
@@ -1618,16 +1541,12 @@ function showJob(job) {
   $("#overlay").classList.remove("hidden");
   $("#job-title").textContent = t("job_" + job.kind, { name: job.name || "" });
   const cycle = job.kind !== "gif", withGif = job.kind === "theme" && job.gif;
-  const order = (withGif ? ["gif"] : []).concat(cycle ? ["cycle", "check", "write", "done"] : ["check", "write", "done"]);
-  const phaseStep = { starting: withGif ? "gif" : cycle ? "cycle" : "check", gif: "gif", cycle_off: "cycle", cycle_on: "cycle", check: "check", write: "write", done: "done" };
-  const cur = phaseStep[job.phase];
-  const curIdx = cur ? order.indexOf(cur) : -1;
+  const words = { gif: cycle ? "gif" : "write", restart: "cycle", check: "check", screen: "write", done: "done" };
   const ul = $("#job-steps"); ul.innerHTML = "";
-  order.forEach((s, i) => {
-    const li = document.createElement("li"), m = document.createElement("span"), l = document.createElement("span");
-    m.className = "mark"; l.textContent = t("s_" + s);
-    const ok = job.phase === "done" || (curIdx > i);
-    li.className = ok ? "ok" : (i === curIdx ? "now" : "");
+  (job.steps || []).concat({ id: "done", state: job.phase === "done" ? "done" : "waiting" }).forEach((s, i) => {
+    const li = document.createElement("li"), m = document.createElement("span"), l = document.createElement("span"), ok = s.state === "done";
+    m.className = "mark"; l.textContent = t("s_" + words[s.id]) + (s.total && s.state !== "waiting" ? " · " + t("count", { d: s.done, t: s.total }) : "");
+    li.className = ok ? "ok" : s.state === "running" ? "now" : "";
     m.textContent = ok ? "✓" : String(i + 1); li.append(m, l); ul.append(li);
   });
   const howto = $("#job-howto");
@@ -1642,17 +1561,19 @@ function showJob(job) {
   const prog = $("#job-progress");
   if (job.phase === "write" || job.phase === "gif" || (job.phase === "done" && job.total)) {
     prog.classList.remove("hidden");
-    const pct = job.total ? Math.round(100 * job.done / job.total) : 0;
-    $("#job-bar").style.width = (job.phase === "done" ? 100 : pct) + "%";
+    // the pages of this step the keyboard has acknowledged; all of them is not the end, it still has to accept the whole
+    $("#job-bar").style.width = (job.total ? Math.floor(100 * job.done / job.total) : 0) + "%";
     let c = t("count", { d: job.done, t: job.total });
-    if ((job.phase === "write" || job.phase === "gif") && job.eta != null) c += " · " + t("eta", { n: job.eta >= 60 ? Math.floor(job.eta / 60) + " min " + (job.eta % 60) + " s" : job.eta + " s" });
+    if (job.phase !== "done" && job.total && job.done === job.total) c += " · " + t("closing");
+    else if (job.phase !== "done" && job.eta != null) c += " · " + t("eta", { n: job.eta >= 60 ? Math.floor(job.eta / 60) + " min " + (job.eta % 60) + " s" : job.eta + " s" });
     $("#job-count").textContent = c;
   } else prog.classList.add("hidden");
 
   const res = $("#job-result"), det = $("#job-details");
   if (job.phase === "done") {
     res.className = "result ok"; res.textContent = t("done_" + job.kind, { name: job.name || "" });
-    if (job.kind === "theme") res.textContent += (job.boot ? t("done_theme_boot") : "") + (job.gif ? t("done_theme_gif") : "") + (job.clock ? t("done_theme_clock") : "");
+    if (job.kind === "theme") res.textContent += (job.boot ? t("done_theme_boot") : "") + (job.gif ? t("done_theme_gif") : "");
+    if (FX) (job.layers || []).forEach((id) => { const d = FX.list.find((x) => x.id === id); if (d && "done" in d.texts.en) res.textContent += " " + FX.t(d, "done"); });
   }
   else if (job.phase === "error") { res.className = "result bad"; res.textContent = t("e_" + (job.error || "failed")) + (job.gif_sent ? " " + t("gif_was_sent") : ""); }
   else if (job.phase === "cancelled") { res.className = "result bad"; res.textContent = t(job.gif_sent ? "cancelled_gif" : "cancelled"); }
@@ -1681,13 +1602,13 @@ const KB = {
   known: {},                                  // part -> the panel holds a meaningful copy
   stale: {},                                  // part -> read before the keyboard was unplugged: read again
   lighting: null, lightTouched: false,        // the keyboard's lighting; the tab holds a choice not sent yet
-  keys: { main: {}, fn: {} }, colours: {}, brightness: 5, macros: [], settings: null,
-  dirty: { keys: false, fnkeys: false, colours: false, macros: false, settings: false },
+  keys: { main: {}, fn: {} }, colours: {}, brightness: 5, macros: [],
+  dirty: { keys: false, fnkeys: false, colours: false, macros: false },
   layer: "main", selKey: null, editor: null, selMacro: null, busy: false,
 };
-const KB_TABS = { light: ["lighting"], perkey: ["colours", "lighting"], keys: ["keys", "fnkeys"], macros: ["macros"], settings: ["settings"] };
-const KB_MSG = { light: "#light-msg", perkey: "#pk-msg", keys: "#keys-msg", macros: "#macros-msg", settings: "#settings-msg" };
-const KB_PARTS = ["keys", "fnkeys", "colours", "lighting", "macros", "settings"];
+const KB_TABS = { light: ["lighting"], perkey: ["colours", "lighting"], keys: ["keys", "fnkeys"], macros: ["macros"] };
+const KB_MSG = { light: "#light-msg", perkey: "#pk-msg", keys: "#keys-msg", macros: "#macros-msg" };
+const KB_PARTS = ["keys", "fnkeys", "colours", "lighting", "macros"];
 const unsent = (part) => (part === "lighting" ? KB.lightTouched : !!KB.dirty[part]);
 const PALETTE = ["#e2231a", "#ff7a00", "#ffd400", "#2bd94c", "#00d5ff", "#1f5bff", "#8b3dff", "#ff3dbb", "#ffffff", "#000000"];
 const GROUPS = {
@@ -1821,10 +1742,7 @@ function applyRead(part, v, cached) {
     } else if (cached && cached.macros) KB.macros = cached.macros;
     KB.dirty.macros = false; KB.known.macros = v != null || !!cached;
     if (KB.selMacro != null && !KB.macros[KB.selMacro]) KB.selMacro = null;
-  } else if (part === "settings") {
-    KB.settings = v || cached || KB.settings || { no_win: false, no_alt_f4: false, no_alt_tab: false, fn_toggle: false, sleep: 2, debounce: 2 };
-    KB.dirty.settings = false; KB.known.settings = !!(v || cached);
-  }
+  } else return;                                           // a feature: its view asks the panel
   KB.stale[part] = false;
   renderKbTab();
 }
@@ -1875,8 +1793,7 @@ async function refreshTab(tries) {
 function renderKbButtons() {
   const ready = kbReady() && !KB.busy;
   const why = KB.busy ? "" : kbWhy();
-  [["#pk-send", "#pk-read", "#pk-why"], ["#keys-send", "#keys-read", "#keys-why"], ["#macros-send", "#macros-read", "#macros-why"],
-   ["#settings-send", "#settings-read", "#settings-why"]].forEach(([a, b, w]) => {
+  [["#pk-send", "#pk-read", "#pk-why"], ["#keys-send", "#keys-read", "#keys-why"], ["#macros-send", "#macros-read", "#macros-why"]].forEach(([a, b, w]) => {
     $(a).disabled = !ready; $(b).disabled = !ready; $(w).textContent = why; });
   $("#prof-backup").disabled = !ready; $("#prof-save").disabled = KB.busy;
   $$(".prof .apply").forEach((b) => { b.disabled = !ready; });
@@ -1885,10 +1802,36 @@ function renderDirty() {
   $("#pk-dirty").textContent = KB.dirty.colours ? t("dirty") : "";
   $("#keys-dirty").textContent = (KB.dirty.keys || KB.dirty.fnkeys) ? t("dirty") + " (" + [KB.dirty.keys ? t("layer_main") : "", KB.dirty.fnkeys ? t("layer_fn") : ""].filter(Boolean).join(", ") + ")" : "";
   $("#macros-dirty").textContent = KB.dirty.macros ? t("dirty") : "";
-  $("#settings-dirty").textContent = KB.dirty.settings ? t("dirty") : "";
+  clearTimeout(tellTimer); tellTimer = setTimeout(tellDrafts, 300);
+}
+
+/* What is waiting in these tabs is told to the panel: it alone says what is pending (R6), for them as for the features. */
+let tellTimer = null;
+const told = {};
+const DRAFTS = { keys: () => ({ actions: KB.keys.main }), fnkeys: () => ({ actions: KB.keys.fn }), macros: () => ({ macros: KB.macros }),
+                 colours: () => ({ colours: KB.colours, brightness: KB.brightness }), lighting: () => lightingNow() };
+async function tellDrafts() {
+  for (const part of KB_PARTS) {
+    const data = unsent(part) ? DRAFTS[part]() : null, sig = JSON.stringify(data);
+    if (sig === (told[part] || "null")) continue;
+    told[part] = sig;
+    try { const r = await post(`/api/features/${part}/draft`, { data }); if (status && status.features) status.features[part] = r.state; }
+    catch (e) { delete told[part]; }                       // told again at the next change
+  }
+  renderPending();
+}
+/* The page was opened again: what was waiting in these tabs comes back from the panel. */
+async function recoverDrafts() {
+  const parts = KB_PARTS.filter((p) => standing(p).pending), full = {};
+  if (!parts.length) return;
+  await loadCatalog();
+  for (const p of parts) {
+    const d = (await api("/api/features/" + p)).state.data;
+    full[p] = d.actions || d.macros || d;
+  }
+  openProfileData(full, true);
 }
 function renderKbTab() {
-  if (tab === "settings") { renderSettings(); renderDirty(); renderKbButtons(); return; }
   if (!catalog) return;
   if (tab === "perkey") renderPerkey();
   else if (tab === "keys") { renderKeys(); renderEditor(); }
@@ -2231,23 +2174,6 @@ function deleteMacro() {
 }
 async function sendMacros() { stopRecording(); await kbWrite("macros", { macros: KB.macros }, "#macros-msg"); }
 
-/* --- settings */
-function renderSettings() {
-  const s = KB.settings || { no_win: false, no_alt_f4: false, no_alt_tab: false, fn_toggle: false, sleep: 2, debounce: 2 };
-  KB.settings = s;
-  $("#set-no-win").checked = !!s.no_win; $("#set-no-altf4").checked = !!s.no_alt_f4; $("#set-no-alttab").checked = !!s.no_alt_tab;
-  const fn = $("#set-fn"); fn.innerHTML = "";
-  [[false, "fn_hold"], [true, "fn_toggle"]].forEach(([v, l]) => { const b = el("button", !!s.fn_toggle === v ? "on" : "", t(l));
-    b.addEventListener("click", () => { s.fn_toggle = v; settingsChanged(); }); fn.append(b); });
-  const sl = $("#set-sleep"); sl.innerHTML = "";
-  [0, 1, 2, 3].forEach((v) => { const b = el("button", s.sleep === v ? "on" : "", t("sleep_" + v));
-    b.addEventListener("click", () => { s.sleep = v; settingsChanged(); }); sl.append(b); });
-  $("#set-debounce").value = s.debounce; $("#set-debounce-v").textContent = s.debounce;
-  $("#set-debounce-note").textContent = t("deb_" + s.debounce) + " " + t("deb_tip");
-}
-function settingsChanged() { if (!KB.settings) renderSettings(); KB.dirty.settings = true; KB.known.settings = true; renderSettings(); renderDirty(); }
-async function sendSettings() { await kbWrite("settings", KB.settings, "#settings-msg"); }
-
 /* --- profiles */
 let profiles = [];
 function lightingNow() {
@@ -2270,7 +2196,8 @@ function profileFromPanel(name) {
   if ((KB.known.colours || KB.dirty.colours) && hasColours()) p.colours = { colours: KB.colours, brightness: KB.brightness };
   const l = profileLighting(); if (l) p.lighting = l;
   if (KB.known.macros || KB.dirty.macros) p.macros = KB.macros;
-  if (KB.known.settings || KB.dirty.settings) p.settings = KB.settings;
+  const s = FX && FX.views.get("settings");                               // no copy of them in this page
+  if (s && s.state && (s.state.held || s.state.pending)) p.settings = s.state.data;
   return p;
 }
 async function loadProfiles() {
@@ -2300,6 +2227,7 @@ async function saveProfile() {
   // the keyboard has the last word on its lighting, and on what was read before it was unplugged
   const again = KB_PARTS.filter((p) => !unsent(p) && (KB.stale[p] || (p === "lighting" && !KB.read[p])));
   if (again.length && kbReady() && !KB.busy && !(await kbRead(again, "#prof-msg"))) return;
+  if (FX) await FX.need("settings");
   const p = profileFromPanel(name);
   if (!["keys", "fnkeys", "colours", "lighting", "macros", "settings"].some((k) => p[k] != null)) { say("#prof-msg", () => t("prof_nothing"), false); return; }
   try { await post("/api/profiles/save", { profile: p }); say("#prof-msg", () => t("prof_saved"), true); $("#prof-name").value = ""; }
@@ -2336,11 +2264,11 @@ function openProfileData(full, dirty) {
   if (full.fnkeys) { KB.keys.fn = full.fnkeys; KB.known.fnkeys = true; KB.dirty.fnkeys = dirty; }
   if (full.colours) { KB.colours = full.colours.colours || {}; KB.brightness = full.colours.brightness || 5; KB.known.colours = true; KB.dirty.colours = dirty; }
   if (full.macros) { KB.macros = full.macros; KB.known.macros = true; KB.dirty.macros = dirty; }
-  if (full.settings) { KB.settings = full.settings; KB.known.settings = true; KB.dirty.settings = dirty; }
+  if (full.settings && dirty && FX) FX.propose("settings", full.settings);
   const l = full.lighting || (full.colours && { effect: "custom", brightness: KB.brightness });
   if (l && dirty) { if (full.lighting) { showLighting(l); KB.lightTouched = true; } }
   else if (l) { KB.lightTouched = false; lightingIs(l); KB.read.lighting = true; }
-  ["keys", "fnkeys", "colours", "macros", "settings"].forEach((k) => { if (full[k]) { KB.read[k] = true; KB.stale[k] = false; } });
+  ["keys", "fnkeys", "colours", "macros"].forEach((k) => { if (full[k]) { KB.read[k] = true; KB.stale[k] = false; } });
   KB.selKey = null; KB.selMacro = null; renderDirty();
 }
 async function openProfile(p) {
@@ -2388,7 +2316,7 @@ async function loadLog() {
 
 window.addEventListener("beforeunload", (e) => {
   const j = status && status.job;
-  const changes = Object.values(KB.dirty).some(Boolean);
+  const changes = Object.values(KB.dirty).some(Boolean) || (FX && [...FX.views.values()].some((v) => v.def.kind === "block" && v.state && v.state.pending));
   if (changes || (j && ["write", "check", "cycle_on"].indexOf(j.phase) >= 0)) { e.preventDefault(); e.returnValue = ""; }
 });
 document.addEventListener("visibilitychange", () => refreshTab(1));
@@ -2418,10 +2346,7 @@ $("#boot-go").addEventListener("click", () => startJob("boot"));
 $("#repair-go").addEventListener("click", () => startJob("repair"));
 $("#theme-go").addEventListener("click", () => startJob("theme"));
 $$("#theme-lang button").forEach((b) => b.addEventListener("click", () => { TH.lang = b.dataset.tl; renderThemes(false); prepareTheme(); }));
-for (const [id, key, num] of [["#clock-idle", "idle", 1], ["#clock-off", "off", 1], ["#clock-night", "night", 0]])
-  $(id).addEventListener("change", (e) => { CK[key] = num ? Number(e.target.value) : e.target.value; prepareTheme(); });
-$$("#clock-card [data-ck]").forEach((b) => b.addEventListener("click", () => clockAction(b.dataset.ck)));
-["#theme-boot", "#theme-gif", "#theme-keep", "#theme-clock"].forEach((id) => $(id).addEventListener("change", prepareTheme));
+["#theme-boot", "#theme-gif", "#theme-keep"].forEach((id) => $(id).addEventListener("change", prepareTheme));
 $("#job-cancel").addEventListener("click", () => api("/api/job/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {}));
 $("#job-close").addEventListener("click", () => { $("#overlay").classList.add("hidden"); jobShownId = null; });
 $("#risk-cancel").addEventListener("click", closeRisk);
@@ -2449,11 +2374,6 @@ $("#macro-new").addEventListener("click", newMacro);
 $("#macro-del").addEventListener("click", deleteMacro);
 $("#macros-send").addEventListener("click", sendMacros);
 $("#macros-read").addEventListener("click", () => kbRead(["macros"], "#macros-msg"));
-[["#set-no-win", "no_win"], ["#set-no-altf4", "no_alt_f4"], ["#set-no-alttab", "no_alt_tab"]].forEach(([id, key]) =>
-  $(id).addEventListener("change", () => { if (!KB.settings) renderSettings(); KB.settings[key] = $(id).checked; settingsChanged(); }));
-$("#set-debounce").addEventListener("input", () => { if (!KB.settings) renderSettings(); KB.settings.debounce = Number($("#set-debounce").value); settingsChanged(); });
-$("#settings-send").addEventListener("click", sendSettings);
-$("#settings-read").addEventListener("click", () => kbRead(["settings"], "#settings-msg"));
 $("#prof-save").addEventListener("click", saveProfile);
 $("#prof-backup").addEventListener("click", backupKeyboard);
 $("#prof-import").addEventListener("click", importProfile);
@@ -2465,6 +2385,8 @@ $("#prof-import").addEventListener("click", importProfile);
   const j = status && status.job;
   if (j && ["done", "error", "cancelled"].indexOf(j.phase) < 0) showJob(j);
   setTimeout(poll, 1200);
+  startFeatures().catch((e) => console.error("features", e));
+  recoverDrafts().catch(() => {});
 })();
 </script>
 </body>

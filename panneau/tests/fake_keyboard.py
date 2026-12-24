@@ -35,7 +35,7 @@ import gk600_config as cfg  # noqa: E402
 import gk600_panel as P  # noqa: E402
 import gk600_restore as g  # noqa: E402
 import fake_hid  # noqa: E402
-from gk600 import hw  # noqa: E402
+from gk600 import core, hw  # noqa: E402
 
 READ = {b.read: b for b in cfg.BLOCKS.values()}
 WRITE = {b.write: b for b in cfg.BLOCKS.values()}
@@ -123,7 +123,7 @@ class FakeKeyboard:
     def _command(self, p):
         op, n = p[1], p[8] | p[9] << 8
         r = bytearray(64)
-        r[0], r[1], r[8], r[9] = 0x04, op, p[8], p[9]
+        r[0], r[1], r[2], r[8], r[9] = 0x04, op, p[2], p[8], p[9]        # what a real one repeats
         ok = getattr(self, "_op_%02x" % op, None)
         if ok is None and (op in READ or op in WRITE):
             ok = self._read if op in READ else self._write
@@ -291,10 +291,10 @@ class FakeUsb:
         return self.plugged[0]
 
 
-def no_wait(job, seconds):
-    """Panel._wait without the waiting: the fake keyboard is always ready."""
-    if job.cancel.is_set():
-        raise P.Cancelled()
+def no_wait(task, seconds):
+    """Session.wait without the waiting: the fake keyboard is always ready."""
+    if task.cancel.is_set():
+        raise core.Cancelled()
 
 
 class Transport(hw.HidTransport):
@@ -312,9 +312,10 @@ class RealBackend(hw.UsbBackend):
         return hw.usb.Watch(info, on_end)
 
 
-def new_panel(*keyboards, hidapi=False, **options):
+def new_panel(*keyboards, hidapi=False, thread=False, **options):
     """(usb, panel, server): a panel never used before, on its own port, with these keyboards plugged in.
-    hidapi: usb is a fake hidapi, driven by the real gk600/hw code."""
+    hidapi: usb is a fake hidapi, driven by the real gk600/hw code. thread: the session's own thread runs, as in the
+    real panel; without it, a test calls panel.session.catch_up() when it wants its work done."""
     if hidapi:
         usb = sys.modules["hid"] = fake_hid.FakeHid()
         for i, kb in enumerate(keyboards):
@@ -324,7 +325,9 @@ def new_panel(*keyboards, hidapi=False, **options):
     panel = P.Panel(RealBackend() if hidapi else usb, tempfile.mkdtemp(prefix="gk600_state_"), reference=REFERENCE)
     panel.log_file = os.devnull
     usb.panel = panel
-    panel._wait = no_wait
+    panel.session.wait, panel.session.START_S = no_wait, 0.0
+    if thread:
+        panel.start()
     server = P.Server(panel, 0)
     threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
     return usb, panel, server

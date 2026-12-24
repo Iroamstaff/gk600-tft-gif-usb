@@ -1,0 +1,90 @@
+# gk600/core: the panel without its page and without its features
+
+It knows [the keyboard layer](../hw/README.md) and nothing above it: no web page, no name of a feature. It holds what every
+feature needs once.
+
+| File | What it holds |
+|---|---|
+| `session.py` | the only code that opens the keyboard for the panel, one operation at a time; the two long writes, step by step; a thread that greets a keyboard when it arrives |
+| `board.py` | where each feature stands: what the keyboard holds, what is waiting, how the last write went |
+| `tasks.py` | a long write: its steps, the pages of each one, how it ends |
+| `copies.py` | the blocks of the keyboard on the cable, as last read or written |
+| `locks.py` | what the user must accept before a write, and what he accepted |
+| `screen.py` | one image of the screen's memory out of several layers, for one `04 38` and one restart |
+| `registry.py`, `schema.py` | the folders of [gk600/features](../features/README.md), and the settings they describe |
+| `store.py` | `state/state.json`: what the panel wrote last to each keyboard, by model and firmware |
+| `errors.py` | the codes. A decision is taken from the code, never from the words |
+
+```python
+from gk600 import core, features, hw
+
+session = core.Session(hw.UsbBackend(), print)
+registry = core.Registry(features, print)
+board = core.Board(registry, session, print)
+session.start()                                            # greets the keyboards that arrive
+
+session.look()                                             # lists what USB shows, sends nothing
+board.read(["settings"])
+board.draft("settings", dict(board.full("settings")["data"], sleep=3))
+print(board.state("settings"))                             # {'status': 'pending', 'pending': True, 'changes': 1, ...}
+board.send("settings")
+```
+
+## Asking for something never talks to the keyboard
+
+What the panel shows is what the last exchange learnt. The clock used to be asked, and set, from inside
+`GET /api/status`: now a keyboard that arrives (`plugged`, from `hw.Link`) is noted, and the session's thread greets it once it
+had 2 s to start and nothing else is going on, never in the middle of a long write. No answer: again after 3 s, then 8 s, then
+15 s. After that, `greet_every_s`. The page's button still sets the time at once.
+
+## What is waiting
+
+`GET /api/status` gives, for every part of the panel, the ones that have no folder yet included:
+
+```json
+"features": {"settings": {"status": "pending", "pending": true, "changes": 2, "error": null, "locked": null, "rev": "3.7.12.pending.None"}},
+"pending": ["settings"]
+```
+
+| `status` | |
+|---|---|
+| `absent` | this keyboard cannot do it |
+| `unread`, `reading` | the panel does not know what the keyboard holds; it is being read |
+| `saved` | nothing is waiting: what is shown is what the keyboard holds |
+| `pending` | something was changed and not sent |
+| `sending` | it is being written |
+| `failed` | the last write went wrong, `error` says how; what was changed is still waiting |
+
+`changes` counts the settings, keys, colours or macros that differ from what the keyboard holds (`null`: not known yet).
+Put back by hand, a change is not one any more. It stays when the keyboard leaves, and is compared again once the keyboard
+is back and read. `error` also says why a change cannot be sent as it is (`too_long` for macros). `locked` is what the user must
+accept first (`risk`, `replace`). `rev` changes with any of this, and with the data: ask `GET /api/features/<id>` then.
+
+| Request | |
+|---|---|
+| `GET /api/features` | what each feature is, with its words |
+| `GET /api/features/<id>` | where it stands, with its data: `data`, `held`, `live`, `readable`, `theme` |
+| `GET /api/features/<id>/picture?view=<name>` | PNG of a layer that is ready to be written |
+| `POST /api/features/<id>/draft` | `{"data": {...}}` keeps a change, `null` forgets it |
+| `POST /api/features/<id>/read` | `{"keep": true}` keeps what is waiting |
+| `POST /api/features/<id>/send` | writes what is waiting |
+| `POST /api/features/<id>/act` | `{"action": "..."}` |
+
+Each POST answers with the state that follows, or with `error` (a code) and `detail`.
+
+## How far a long write is
+
+`job` in `GET /api/status`:
+
+```json
+{"kind": "theme", "state": "running", "step": "screen", "done": 259, "total": 672, "eta": 59, "error": null,
+ "steps": [{"id": "gif", "state": "done", "done": 361, "total": 361}, {"id": "restart", "state": "done"},
+           {"id": "check", "state": "done"}, {"id": "screen", "state": "running", "done": 259, "total": 672}]}
+```
+
+`done` and `total` are pages of the current step only; `done` goes up when the keyboard has acknowledged one. A step is `waiting`,
+`running`, `done`, `failed` or `cancelled`. All its pages acknowledged and still `running`: the keyboard has not accepted the end of
+the transfer yet. `state` becomes `done` only when everything came back without an error (otherwise `error` or `cancelled`).
+During `restart`, `wait` says what the user has to do: `off`, then `on`.
+
+Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py).

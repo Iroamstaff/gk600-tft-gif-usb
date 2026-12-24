@@ -71,7 +71,7 @@ def _pil():
         return Image
     except ImportError:
         raise g.RestoreError("Pillow is needed for GIF / PNG / JPG files and previews "
-                             "(pip install pillow)")
+                             "(pip install pillow)", "bad_file")
 
 
 # ---------------------------------------------------------------- frames
@@ -115,7 +115,7 @@ def load_animation(path, fill=False, delay_ms=None):
         im = Image.open(path)
         im.load()
     except Exception as e:
-        raise g.RestoreError("%s: not a picture or animation Pillow can read (%s)" % (path, e))
+        raise g.RestoreError("%s: not a picture or animation Pillow can read (%s)" % (path, e), "bad_file")
     frames = []
     for fr in ImageSequence.Iterator(im):
         ms = delay_ms if delay_ms else fr.info.get("duration", 0) or 0
@@ -123,7 +123,7 @@ def load_animation(path, fill=False, delay_ms=None):
             ms = DEFAULT_MS
         frames.append((to_rgb565(_fit(_flatten(fr, Image), Image, fill)), int(ms)))
     if not frames:
-        raise g.RestoreError("%s: no frame found" % path)
+        raise g.RestoreError("%s: no frame found" % path, "bad_file")
     return frames
 
 
@@ -180,7 +180,7 @@ def plan(frames, lead_in_ms=LEAD_IN_MS):
             return slots, used
         count -= max(1, len(slots) - MAX_FRAMES)
         if count < 1:
-            raise g.RestoreError("animation cannot fit in %d frames" % MAX_FRAMES)
+            raise g.RestoreError("animation cannot fit in %d frames" % MAX_FRAMES, "internal")
 
 
 def ticks(ms):
@@ -190,14 +190,14 @@ def ticks(ms):
 def build_boot_area(slots):
     n = len(slots)
     if not 1 <= n <= MAX_FRAMES:
-        raise g.RestoreError("1 to %d frames, got %d" % (MAX_FRAMES, n))
+        raise g.RestoreError("1 to %d frames, got %d" % (MAX_FRAMES, n), "internal")
     hdr = bytearray(HDR_SIZE)
     hdr[0] = n
     for i in range(1, n - 1):                # slot 0 and the last slot: fixed by the firmware
         hdr[i] = ticks(slots[i][1])
     body = b"".join(data for data, _ in slots)
     if any(len(data) != FRAME_SIZE for data, _ in slots):
-        raise g.RestoreError("internal error: frame size")
+        raise g.RestoreError("internal error: frame size", "internal")
     return bytes(hdr) + body
 
 
@@ -223,16 +223,16 @@ def playback(slots):
 def build_payload(reference, boot_area, home=None):
     payload = bytearray(reference[:HDR_ADDR])
     if len(payload) != HDR_ADDR:
-        raise g.RestoreError("reference image too short")
+        raise g.RestoreError("reference image too short", "no_reference")
     if home is not None:
         import gk600_home_picture as hp
         if len(home) != hp.PIC_SIZE or not hp.PIC_ADDR + hp.PIC_SIZE <= HDR_ADDR:
-            raise g.RestoreError("home picture must be %d bytes" % hp.PIC_SIZE)
+            raise g.RestoreError("home picture must be %d bytes" % hp.PIC_SIZE, "internal")
         payload[hp.PIC_ADDR:hp.PIC_ADDR + hp.PIC_SIZE] = home
     payload += boot_area
     payload += bytes(-len(payload) % g.PAGE)        # zeros up to the page, like the dump
     if len(payload) > g.USER_GIF:
-        raise g.RestoreError("internal layout check failed (would reach the user GIF)")
+        raise g.RestoreError("internal layout check failed (would reach the user GIF)", "internal")
     return bytes(payload)
 
 
@@ -295,9 +295,9 @@ def main(argv=None):
 
     try:
         if args.delay is not None and not 32 <= args.delay <= 510:
-            raise g.RestoreError("--delay must be between 32 and 510 ms")
+            raise g.RestoreError("--delay must be between 32 and 510 ms", "bad_request")
         if not 0 <= args.lead_in <= 2000:
-            raise g.RestoreError("--lead-in must be between 0 and 2000 ms")
+            raise g.RestoreError("--lead-in must be between 0 and 2000 ms", "bad_request")
         frames = load_animation(args.animation, args.fill, args.delay)
         slots, used = plan(frames, args.lead_in)
         home = None

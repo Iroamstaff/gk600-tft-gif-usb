@@ -126,11 +126,11 @@ check("X2 imported: installed among the themes, with its author and its clock", 
 again = files(c.req("GET", "/api/theme/export/aurora")[1])
 check("X2 exported again: the same files", {k: v for k, v in again.items() if k != "theme.json"} ==
       {k: v for k, v in base.items() if k != "theme.json"} and json.loads(again["theme.json"])["author"] == {"name": "Sam"})
-opts = {"id": "aurora", "lang": "fr", "clock": {"idle_s": 60, "off_s": 900, "night_on": 22, "night_off": 7}}
+opts = {"id": "aurora", "lang": "fr", "layers": {"clock": {"idle_s": 60, "off_s": 900, "night_on": 22, "night_off": 7}}}
 mine = c.req("POST", "/api/theme", opts)[1]
 one = panel.items[mine["id"]]["payload"]
 other = c.req("POST", "/api/theme", dict(opts, id="neon"))[1]
-check("X2 it writes exactly what the original writes, clock included", mine["clock"] and one == panel.items[other["id"]]["payload"])
+check("X2 it writes exactly what the original writes, clock included", mine["layers"] == ["clock"] and one == panel.items[other["id"]]["payload"])
 st, r = send(theme(clock=None, gif=None, boot=None))
 check("X2 clock, GIF and boot animation are optional", st == 200 and r["replaced"] and not r["theme"]["clock"]
       and not r["theme"]["gif"] and not r["theme"]["boot"], str(r)[:200])

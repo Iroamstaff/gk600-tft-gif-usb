@@ -61,7 +61,7 @@ for n in ("gk600_theme.py", "gk600_clock.py", "themes"):
     (shutil.copytree if os.path.isdir(src) else shutil.copy)(src, os.path.join(work, "panneau", n))
 shutil.copytree(os.path.join(REPO, "gk600"), os.path.join(work, "gk600"))
 kb = fake.FakeKeyboard(clock=True)
-usb, panel, server = fake.new_panel(kb)
+usb, panel, server = fake.new_panel(kb, thread=True)
 
 
 def fetch(url, limit):

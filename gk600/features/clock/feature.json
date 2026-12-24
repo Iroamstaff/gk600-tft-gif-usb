@@ -1,0 +1,19 @@
+{
+ "id": "clock",
+ "group": "screen",
+ "order": 50,
+ "kind": "layer",
+ "region": "clock",
+ "needs": ["screen.write", "fw.clock"],
+ "settings": {
+  "on": {"type": "bool", "default": true},
+  "idle_s": {"type": "number", "min": 5, "max": 3600, "offer": [30, 60, 120, 300, 600], "default": 60},
+  "off_s": {"type": "number", "min": 0, "max": 65535, "offer": [900, 1800, 3600, 7200, 0], "default": 1800},
+  "night_on": {"type": "number", "min": 0, "max": 24, "default": 22},
+  "night_off": {"type": "number", "min": 0, "max": 24, "default": 7}
+ },
+ "greet_every_s": 3600,
+ "actions": ["day", "night", "hide", "sync"],
+ "pictures": ["day", "night"],
+ "icon": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 3"
+}

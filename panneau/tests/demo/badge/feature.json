@@ -1,0 +1,12 @@
+{
+ "id": "badge",
+ "group": "screen",
+ "order": 90,
+ "kind": "layer",
+ "region": "free",
+ "needs": ["screen.write"],
+ "settings": {
+  "on": {"type": "bool", "default": false},
+  "colour": {"type": "choice", "values": ["red", "blue"], "default": "red"}
+ }
+}

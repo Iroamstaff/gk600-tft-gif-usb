@@ -58,7 +58,7 @@ def _pil():
         return Image
     except ImportError:
         raise g.RestoreError("Pillow is needed for PNG / JPG pictures and previews "
-                             "(pip install pillow)")
+                             "(pip install pillow)", "bad_file")
 
 
 def trim_borders(im, tolerance=40, margin=2):
@@ -85,7 +85,7 @@ def load_picture(path):
         im = Image.open(path)
         im.load()
     except Exception as e:
-        raise g.RestoreError("%s: not a picture Pillow can read (%s)" % (path, e))
+        raise g.RestoreError("%s: not a picture Pillow can read (%s)" % (path, e), "bad_file")
     if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
         im = im.convert("RGBA")
         flat = Image.new("RGB", im.size)
@@ -127,9 +127,9 @@ def save_preview(reference, picture, path, scale=4):
 
 def build_payload(reference, picture):
     if len(picture) != PIC_SIZE:
-        raise g.RestoreError("picture must be %d bytes" % PIC_SIZE)
+        raise g.RestoreError("picture must be %d bytes" % PIC_SIZE, "internal")
     if not (PIC_ADDR + PIC_SIZE <= END <= g.MENUS_END and END % g.PAGE == 0):
-        raise g.RestoreError("internal layout check failed")
+        raise g.RestoreError("internal layout check failed", "internal")
     payload = bytearray(reference[:END])
     payload[PIC_ADDR:PIC_ADDR + PIC_SIZE] = picture
     return bytes(payload)

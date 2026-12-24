@@ -35,6 +35,7 @@ import tempfile
 import zipfile
 
 import gk600_clock as gc
+from gk600.core.errors import CoreError
 from gk600.hw import memmap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,15 +55,16 @@ HOME_ICONS = {
 }
 
 
-class ThemeError(Exception):
-    pass
+class ThemeError(CoreError):
+    def __init__(self, message="", code="theme_file"):
+        super().__init__(message, code)
 
 
 def _pil():
     try:
         from PIL import Image
     except ImportError as e:
-        raise ThemeError("Pillow is needed for themes (pip install pillow)") from e
+        raise ThemeError("Pillow is needed for themes (pip install pillow)", "bad_file") from e
     return Image
 
 
@@ -195,7 +197,7 @@ def find(theme_id, folder=THEMES_DIR, user_folder=None):
     for t in list_themes(folder, user_folder):
         if t.id == theme_id:
             return t
-    raise ThemeError("unknown theme")
+    raise ThemeError("unknown theme", "bad_request")
 
 
 # ---------------------------------------------------------------- sharing (.gk600theme.zip)
@@ -415,7 +417,7 @@ def compose(reference, theme, lang, picture=None, clock=None):
     (raw RGB565 160 x 65; None = the theme's own picture) and the standby clock, if any."""
     Image = _pil()
     if len(reference) < MENUS_END:
-        raise ThemeError("reference image too short")
+        raise ThemeError("reference image too short", "no_reference")
     lang = lang if lang in LANGS else "en"
     atlas = Image.open(theme.file("atlas", lang)).convert("RGBA")
     picture = theme.home_picture() if picture is None else picture

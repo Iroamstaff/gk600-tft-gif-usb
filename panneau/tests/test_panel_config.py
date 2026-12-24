@@ -126,8 +126,8 @@ st, r = c.post("/api/config/write", {"part": "settings", "data": {"no_win": True
                                                                   "sleep": 0, "debounce": 1}})
 check("K8 settings written, unknown bytes kept from the keyboard", st == 200
       and emu.iflash(0x9000, 9).hex() == "000001000100000001", emu.iflash(0x9000, 9).hex())
-st, r = c.post("/api/clock", {"action": "sync"})
-check("K8 clock refused: MSI's own firmware never draws one", st == 400 and r["error"] == "clock", str((st, r)))
+st, r = c.post("/api/features/clock/act", {"action": "sync"})
+check("K8 clock refused: MSI's own firmware never draws one", st == 400 and r["error"] == "not_supported", str((st, r)))
 
 prof = {"format": "gk600-profile", "version": 1, "name": "Jeux",
         "keys": {"57": {"type": "key", "mods": 0, "code": 0x52}}, "fnkeys": {"2": {"type": "media", "code": 0xCD}},

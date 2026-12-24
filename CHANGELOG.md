@@ -13,23 +13,46 @@
   l'installation, et il ne peut écrire que là où les thèmes intégrés écrivent.*
 - **Standby clock in every theme**, for keyboards running the clock firmware (a modified V1.17, not
   distributed here: it holds MSI's code). Written with the theme; day and night versions, delay, screen
-  off, time set from the PC. Tried on one real GK600 with the Studio theme. With MSI's own firmware the
+  off, time set from the PC. Tried on one real GK600 with the Studio and Sakura themes. With MSI's own firmware the
   panel does not show it and sends the same bytes as before. *Horloge de veille dans chaque thème, pour les
   claviers qui font tourner le firmware horloge (une V1.17 modifiée, pas distribuée ici : elle contient le
   code de MSI). Écrite avec le thème ; versions jour et nuit, délai, extinction de l'écran, heure réglée
-  par le PC. Essayée sur un seul vrai GK600 avec le thème Studio. Avec un firmware MSI, le panneau ne
+  par le PC. Essayée sur un seul vrai GK600 avec les thèmes Studio et Sakura. Avec un firmware MSI, le panneau ne
   l'affiche pas et envoie les mêmes octets qu'avant.*
 - **A keyboard swapped for an identical one is always noticed**, even in the same USB port and between two
   looks of the panel: nothing read from the first one is ever used for the second. The panel's log says
   when a keyboard leaves and when one arrives. On Windows, the panel keeps a silent handle open on the
-  keyboard for that; not tried on a real keyboard yet. *Un clavier échangé contre un identique est toujours
+  keyboard for that: it works on one real GK600, but unplugging and plugging back quickly in the same USB port
+  has not been confirmed yet. *Un clavier échangé contre un identique est toujours
   remarqué, même dans la même prise USB et entre deux coups d'œil du panneau : rien de ce qui a été lu sur le
   premier ne sert au second. Le journal du panneau note chaque départ et chaque arrivée. Pour cela, sous
-  Windows, le panneau garde un accès ouvert sur le clavier, sans rien envoyer ; pas encore essayé sur un vrai
-  clavier.*
+  Windows, le panneau garde un accès ouvert sur le clavier, sans rien envoyer : cela marche sur un vrai GK600,
+  mais débrancher et rebrancher vite dans la même prise n'est pas encore confirmé.*
 - **Clearer messages** when two keyboards are plugged in, when the keyboard does not open, and when it is
   unplugged in the middle of an exchange. *Des messages plus clairs quand deux claviers sont branchés, quand
   le clavier ne s'ouvre pas et quand il est débranché en plein échange.*
+- **What was not sent yet is marked.** An orange dot on a tab says that something was changed there and that the
+  keyboard does not have it. It is still there when the page is opened again, or when the keyboard is unplugged and
+  comes back, as long as the panel runs. *Ce qui n'est pas encore envoyé est signalé. Un point orange sur un onglet dit
+  que quelque chose y a été changé et que le clavier ne l'a pas encore. Rouvrir la page ou débrancher puis rebrancher
+  le clavier ne le perd pas, tant que le panneau tourne.*
+- **Writes are counted step by step**: the GIF, then the screen, each with its own pages. "Done" only shows once the
+  keyboard accepted the end of the transfer. *Les écritures sont comptées étape par étape : le GIF, puis l'écran, chacun
+  avec ses pages. « Terminé » ne s'affiche qu'une fois la fin du transfert acceptée par le clavier.*
+- **The panel remembers what it wrote to each keyboard**, by model and firmware. Before, the theme, the home picture and
+  the GIF of one keyboard were shown for the next one. Two identical keyboards with the same firmware still share it: they
+  cannot be told apart. *Le panneau retient ce qu'il a écrit sur chaque clavier, par modèle et firmware. Avant, le thème,
+  l'image d'accueil et le GIF d'un clavier s'affichaient aussi pour le suivant. Deux claviers identiques avec le même
+  firmware partagent toujours ces informations : rien ne permet de les distinguer.*
+- **The clock is set when the keyboard arrives**, not because the page asked how the panel was doing. Its options, its
+  pictures and its buttons are now in one place, in the Themes tab. *L'horloge est mise à l'heure quand le clavier arrive,
+  et plus parce que la page demandait l'état du panneau. Ses options, ses images et ses boutons sont maintenant au même
+  endroit, dans l'onglet Thèmes.*
+- **A feature is a folder.** The keyboard's settings and the standby clock are the first two in
+  [gk600/features](gk600/features/README.md); what they need once is in [gk600/core](gk600/core/README.md). The others will
+  follow. The bytes sent are the same. *Une fonction, c'est un dossier. Les réglages du clavier et l'horloge de veille sont
+  les deux premières dans `gk600/features` ; ce dont elles ont besoin en commun est dans `gk600/core`. Les autres suivront.
+  Les octets envoyés sont les mêmes.*
 - **One folder for everything that touches the keyboard**, [gk600/hw](gk600/hw/README.md): USB, commands,
   memory map, models. The `.bat` files and the commands have not changed and the bytes sent are the same,
   but a script copied on its own no longer starts: take the whole ZIP. *Un seul dossier pour tout ce qui

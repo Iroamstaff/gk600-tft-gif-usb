@@ -272,15 +272,16 @@ class Watch(threading.Thread):
     Nothing is sent to the keyboard: the handle waits for reports that nobody sends between two operations. It
     is read and closed by this thread alone, because Windows ties a read to the thread that asked for it.
 
-    on_end(watch) is called from this thread when the handle ended by itself, and not after close()."""
+    on_end(watch) is called from this thread as soon as the handle ended by itself, and not after close()."""
 
     WAIT_MS = 500
+    DOUBT_S, DOUBT_EVERY_S = 1.5, 0.05
 
     def __init__(self, info, on_end=None):
         super().__init__(name="gk600-watch", daemon=True)
         self.gone = False                                 # the handle ended: the keyboard left
-        self.false_alarm = False                          # it ended, yet the keyboard can be opened at once: a real
-        #                                                   one needs a tenth of a second at least to come back
+        self.false_alarm = False                          # it ended, yet the keyboard never stopped being there: this
+        #                                                   is only known DOUBT_S later
         self._closing, self._on_end = threading.Event(), on_end
         self._path = info["data_path"]
         try:
@@ -300,13 +301,23 @@ class Watch(threading.Thread):
         except Exception:
             pass
         if self.gone:
-            try:
-                _opened(self._path).close()
-                self.false_alarm = True
-            except (OSError, ValueError):
-                pass
             if self._on_end:
                 self._on_end(self)
+            self.false_alarm = self._still_there()
+
+    def _still_there(self):
+        """True when the keyboard could be opened all the time after its handle ended. One look is not enough: Windows
+        may still show for a moment a keyboard that has just left (seen on a real GK600). One that comes back, or takes
+        its place, was away for a tenth of a second at least."""
+        end = time.monotonic() + self.DOUBT_S
+        while time.monotonic() < end:
+            try:
+                _opened(self._path).close()
+            except (OSError, ValueError):
+                return False
+            if self._closing.wait(self.DOUBT_EVERY_S):
+                return False
+        return True
 
     def close(self, wait=0.0):
         """Ends the watch, half a second later at most. wait: seconds to wait for that."""

@@ -54,7 +54,7 @@ class Session:
     """A panel that has never been used (no state file), a keyboard on the cable, and its page."""
 
     def __init__(self, browser, emu):
-        _, self.backend, self.panel, self.server = emu_backend.new_panel(flash_model=True)
+        _, self.backend, self.panel, self.server = emu_backend.new_panel(flash_model=True, thread=True)
         self.backend.emu = emu
         self.page = page = browser.new_page(viewport={"width": 1180, "height": 860}, locale="fr-FR")
         page.on("pageerror", lambda e: errors.append(str(e)))

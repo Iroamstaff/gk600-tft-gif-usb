@@ -5,7 +5,8 @@ It copies what the panel relies on, as read in the sources of hidapi 0.15 for Wi
   - a handle belongs to the keyboard it was opened on. Once that one left, every exchange fails, for good, whatever
     is plugged in afterwards;
   - every handle gets its own copy of the reports the keyboard sends (the ACKs of the pages);
-  - read and get_feature_report raise OSError when they fail, write and send_feature_report return -1.
+  - read and get_feature_report raise OSError when they fail, write and send_feature_report return -1;
+  - a keyboard that has just left may still be listed, and opened, for a moment (seen on a real one).
 
 Usage:  usb = FakeHid(); usb.plug(keyboard); sys.modules["hid"] = usb"""
 
@@ -31,7 +32,7 @@ class Stay:
 class FakeHid(types.ModuleType):
     def __init__(self):
         super().__init__("hid")
-        self.stays, self.handles, self.refuse = {}, [], False
+        self.stays, self.handles, self.refuse, self.opened = {}, [], False, 0
         self.next = None                                        # plugged in after a restart instead of the same one
         self.panel, self.bus = None, threading.Condition()
 
@@ -40,12 +41,29 @@ class FakeHid(types.ModuleType):
         with self.bus:
             self.stays[port] = Stay(keyboard, port)
 
-    def unplug(self, port=1):
+    def unplug(self, port=1, ghost=0.0):
+        """ghost: for how many seconds Windows still shows it, although nothing answers any more."""
         with self.bus:
-            stay = self.stays.pop(port, None)
+            stay = self.stays.get(port)
             if stay:
                 stay.there = False
             self.bus.notify_all()                               # whoever is reading learns it now
+        if stay and ghost:
+            threading.Timer(ghost, self._vanish, (port, stay)).start()
+        elif stay:
+            self._vanish(port, stay)
+
+    def _vanish(self, port, stay):
+        with self.bus:
+            if self.stays.get(port) is stay:
+                del self.stays[port]
+
+    def fail(self):
+        """Every open handle dies, although the keyboard has not moved."""
+        with self.bus:
+            for h in self.handles:
+                h.dead = True
+            self.bus.notify_all()
 
     def swap(self, keyboard, port=1):
         """Out, and another one in the same port, before anybody looks at the bus. USB itself waits a tenth of a
@@ -78,7 +96,7 @@ class FakeHid(types.ModuleType):
 
 class Handle:
     def __init__(self, usb):
-        self.usb, self.stay, self.interface = usb, None, None
+        self.usb, self.stay, self.interface, self.dead = usb, None, None, False
         self.reports = collections.deque(maxlen=64)
 
     def open_path(self, path):
@@ -88,6 +106,7 @@ class Handle:
                     if s.path(interface) == path and not self.usb.refuse:
                         self.stay, self.interface = s, interface
                         self.usb.handles.append(self)
+                        self.usb.opened += 1
                         return
         raise OSError("open failed")
 
@@ -103,7 +122,7 @@ class Handle:
     def _there(self):
         if self.stay is None:
             raise ValueError("not open")
-        return self.stay.there
+        return self.stay.there and not self.dead
 
     def send_feature_report(self, data):
         if not self._there():

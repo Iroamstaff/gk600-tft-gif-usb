@@ -1,0 +1,111 @@
+# gk600/features: one folder for each feature
+
+Adding something to the panel means adding a folder here. Nothing else changes: the panel finds the folder, gives it
+a tab, keeps what the user changed until it is sent, and says where it stands. A feature computes bytes; it never opens
+the keyboard. Two examples made for the tests: [`gamemode`](../../panneau/tests/demo/gamemode) (four small files, no
+JavaScript) and [`badge`](../../panneau/tests/demo/badge) (a layer of the screen, with a view of its own).
+
+| File | What it holds |
+|---|---|
+| `feature.json` | what the feature is, and its settings |
+| `feature.py` | what its bytes mean |
+| `fr.json`, `en.json` | its words, the same ones in both |
+| `view.js` | optional: its view. Without it, a form is drawn from the settings |
+| `test_<id>.py` | its test, on the fake keyboard (`panneau/tests/fake_keyboard.py`) |
+
+A folder that is not well made is left out and the reason goes to the panel's log; the others work.
+
+## feature.json
+
+```json
+{
+ "id": "settings",
+ "group": "keyboard",
+ "order": 60,
+ "kind": "block",
+ "block": "settings",
+ "needs": ["blocks"],
+ "settings": {
+  "no_win": {"type": "bool", "default": false},
+  "sleep": {"type": "choice", "values": [0, 1, 2, 3], "default": 2},
+  "debounce": {"type": "number", "min": 1, "max": 5, "default": 2}
+ }
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `id` | the name of the folder: small letters, digits, `_` |
+| `group`, `order` | where it goes: `screen` or `keyboard`, then a number |
+| `kind` | `block`: a block of the keyboard's own memory. `layer`: a part of the screen's memory, written with the theme. `live`: nothing is kept, it only asks and acts (no settings; the widgets of step 5 will say more) |
+| `block` | for a block: `keys`, `fnkeys`, `colours`, `lighting`, `macros` or `settings` |
+| `region` | for a layer: a region of [`memmap.json`](../hw/memmap.json) |
+| `needs` | what the keyboard must be able to do: `blocks`, `gif.write`, `screen.write`, `fw.clock`. Otherwise the feature is "absent" on it |
+| `settings` | what the user chooses: `bool`, `choice` (`values`), `number` (`min`, `max`; `offer`: the values a form proposes). Always a `default` |
+| `actions` | buttons that do something at once: see `act()` |
+| `greet_every_s` | after the greeting (`greet()`), how often to greet again: 60 at least |
+| `pictures` | what a layer can show before it is written: see `picture()` |
+| `icon` | the `d` of an SVG path, 24 x 24, drawn as a line |
+
+## feature.py
+
+It may use `gk600.core` and `gk600.hw`, the standard library and Pillow. Never another feature.
+
+| Function | For | What it does |
+|---|---|---|
+| `parse(raw)` | block | what the bytes mean: a dict with the names of `settings`, or `None` when they mean nothing |
+| `build(data, base)` | block | the bytes to write. `base`: what this keyboard holds, read just before; keep the bytes you do not know. `None`: not known. Raise `core.errors.BadData` when it cannot be done |
+| `layer(data, ctx)` | layer | the bytes from the start of its region, or `None`: nothing to write, what was there is taken away. `ctx.lang`; `ctx.asset(name)`: a file of the theme being written, or `None` |
+| `held(answer)` | layer with `greet` | the settings the keyboard holds, from its answer. `None`: it holds none |
+| `means(data)` | layer, optional | what counts when two settings are compared; `data` may be `None` |
+| `picture(blob, name)` | with `pictures` | a Pillow image of the screen, from the very bytes that are ready to be written |
+| `check(data)` | optional | the settings were checked one by one; this checks that they go together. Returns them, or raises `BadData` |
+| `greet(t, log)` | optional | called when a keyboard arrives, nothing else going on: ask it what only it knows, tell it what it must know. Returns what the page may show (JSON), or `None` if this keyboard does not know the feature |
+| `act(t, action, log)` | with `actions` | what a button does. Returns the same as `greet()`. Refused by the keyboard: `raise CoreError("why", "<code>")`, with a sentence `e_<code>` in `fr.json` and `en.json` |
+
+`t` is the keyboard, already open: pass it to `gk600.hw.protocol`. Only `greet()` and `act()` get it. A block is read,
+written and checked by the core. Nothing here may write the keyboard's flash on its own or again and again: `greet()` only
+sends what stays in RAM.
+
+## The words
+
+`title` is required; `nav` is the shorter one for the tab. A form uses `<name>` for each setting, `<name>.<value>` for the
+values of a `choice` (or a remark on a `number`), `<name>.note`, `lead`, `card` and `send` when they are there. Everything
+else is for the view. The page's own words (`dirty`, `read_kb`, `sent_ok`...) can be used without repeating them.
+
+## view.js
+
+A module without framework, build step or global variable, with two functions:
+
+```js
+export function mount(el, ctx) { }      // draws the view in el, once
+export function update(state) { }       // each time something about the feature changes
+```
+
+`data-w="name"` on an element: the panel writes that word in it, in the right language.
+
+| `ctx` | |
+|---|---|
+| `ctx.t(key, params)`, `ctx.has(key)` | a word (`{n}` is replaced by `params.n`); is there one? |
+| `ctx.def` | `feature.json`, as the page got it |
+| `ctx.draft(data)` | the user changed something: the panel keeps it, nothing is sent. Call it as often as you like |
+| `ctx.send()`, `ctx.read()` | write what is waiting (a block); read the keyboard again and forget what was waiting |
+| `ctx.act(action)` | a button of `actions` |
+| `ctx.picture(name)` | a promise of an address for an `<img>`; call `URL.revokeObjectURL` when it is loaded |
+
+| `state` | |
+|---|---|
+| `data` | what to show: what is waiting, or what the keyboard holds, or the defaults |
+| `held` | what the keyboard holds; `null` when it is not known |
+| `status`, `pending`, `changes`, `error`, `locked` | where the feature stands: see [gk600/core](../core/README.md) |
+| `live` | the last answer of `greet()` or `act()`; `null` when there is none |
+| `readable` | `false`: this firmware cannot give the block back |
+| `theme` | for a layer: the theme ready to be written (`has`: it has a file for this feature; `ready`: the layer is in it), or `null` |
+| `ready`, `why`, `busy` | can the keyboard be talked to; if not, the sentence that says why; an exchange is going on |
+| `message`, `ok` | the last thing to tell the user (`ok`: `true`, `false` or `null`) |
+| `lang` | `fr` or `en` |
+
+The view never decides what is saved or waiting: it shows what `state` says.
+
+Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py) (rules, registry, the two examples dropped in a copy
+of the panel) and [`ui_test_features.py`](../../panneau/tests/ui_test_features.py) (the same in a browser).

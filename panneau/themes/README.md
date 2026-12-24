@@ -56,7 +56,7 @@ is redrawn over the new picture.*
 | `home.png` | image d'accueil, 160 × 65 / *home picture, 160 × 65* |
 | `screen.gif` | GIF de l'écran / *screen GIF* |
 | `boot.gif` | animation de démarrage / *boot animation* |
-| `clock_fr.dat`, `clock_en.dat` | horloge de veille, jour et nuit (format dans [`gk600_clock.py`](../gk600_clock.py)) / *standby clock, day and night (format in `gk600_clock.py`)* |
+| `clock_fr.dat`, `clock_en.dat` | horloge de veille, jour et nuit (format dans [`resource.py`](../../gk600/features/clock/resource.py)) / *standby clock, day and night (format in `resource.py`)* |
 | `preview_fr.png`, `preview_en.png` | aperçu de la galerie (488 × 96) / *gallery preview (488 × 96)* |
 
 `screen.gif`, `boot.gif` et l'horloge sont facultatifs. Un thème partagé (`.gk600theme.zip`) contient

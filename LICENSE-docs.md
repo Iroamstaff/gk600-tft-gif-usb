@@ -1,7 +1,7 @@
 # Licences of this repository · Licences de ce dépôt
 
-**Code — MIT** ([LICENSE](LICENSE)): every program and script, that is the `.py`, `.ps1`, `.bat`
-and `.html` files, the theme sources in `panneau/themes/source/` included. *Code : licence MIT,
+**Code — MIT** ([LICENSE](LICENSE)): every program and script, that is the `.py`, `.js`, `.ps1`, `.bat`
+and `.html` files and the `.json` files of `gk600/`, the theme sources in `panneau/themes/source/` included. *Code : licence MIT,
 pour tous les programmes et scripts, sources des thèmes comprises.*
 
 **Documentation and pictures — CC BY 4.0**: the guides and README files, `TECHNICAL.md`,

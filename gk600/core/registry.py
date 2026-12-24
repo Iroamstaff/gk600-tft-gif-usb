@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: MIT
+"""registry.py - the features of the panel: one folder each, found by itself.
+
+    feature.json        what it is: kind, settings, what the keyboard must be able to do
+    feature.py          what its bytes mean
+    fr.json, en.json    its words
+    view.js             its view, when the form drawn from its settings is not enough
+
+gk600/features/README.md says what goes in them. The core never names a feature: it is given a package and takes
+every folder of it that holds a feature.json. One that is not well made is left out, the reason goes to the log,
+and the others work."""
+
+import importlib
+import itertools
+import json
+import os
+import re
+
+from .. import hw
+from . import schema
+
+LANGS = ("fr", "en")
+KINDS = {"block": ("parse", "build"), "layer": ("layer",), "live": ()}        # and the functions each one must have
+ABILITIES = {"blocks", "gif.write", "screen.write", "fw.clock"}               # hw.devices.abilities
+ID = re.compile(r"^[a-z][a-z0-9_]{1,23}$")
+
+
+def changes(a, b):
+    """How many entries differ between two values: keys of a table, settings of a form, macros of a list."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return sum(a.get(k) != b.get(k) for k in set(a) | set(b))
+    if isinstance(a, list) and isinstance(b, list):
+        return sum(x != y for x, y in itertools.zip_longest(a, b))
+    return int(a != b)
+
+
+class Feature:
+    """One folder. The board (board.py) only uses the methods at the end, so that anything with the same ones can
+    stand beside the folders: the parts of the older panel that are not folders yet do."""
+
+    def __init__(self, folder, package):
+        self.folder, self.id = folder, os.path.basename(folder)
+        m = self.meta = self._json("feature.json")
+        if m.get("id") != self.id or not ID.match(self.id):
+            raise ValueError("id: %r, in a folder called %s" % (m.get("id"), self.id))
+        self.kind, self.group, self.order = m.get("kind"), m.get("group"), m.get("order", 100)
+        if self.kind not in KINDS or self.group not in ("screen", "keyboard") or not isinstance(self.order, int):
+            raise ValueError("kind (%s), group (screen, keyboard) or order (a number)" % ", ".join(sorted(KINDS)))
+        self.block, self.region = m.get("block"), m.get("region")
+        if (self.block in hw.blocks.BLOCKS) != (self.kind == "block") or (self.region in hw.memmap.REGIONS) != (self.kind == "layer"):
+            raise ValueError("a block feature names its block, a layer feature its region of the memory map, no other does")
+        self.needs = set(m.get("needs", ()))
+        if self.needs - ABILITIES:
+            raise ValueError("needs: %s" % ", ".join(sorted(self.needs - ABILITIES)))
+        self.settings, self.actions, self.pictures = m.get("settings", {}), tuple(m.get("actions", ())), tuple(m.get("pictures", ()))
+        schema.check(self.settings)
+        if self.kind == "live" and self.settings:
+            raise ValueError("a live feature has no settings: the keyboard would not keep them")
+        self.every_s = m.get("greet_every_s")
+        if self.every_s is not None and not (isinstance(self.every_s, int) and self.every_s >= 60):
+            raise ValueError("greet_every_s: 60 at least")
+        self.texts = {lang: self._json(lang + ".json") for lang in LANGS}
+        if set(self.texts["fr"]) != set(self.texts["en"]) or "title" not in self.texts["en"]:
+            raise ValueError("fr.json and en.json: the same words in both, title at least")
+        self.has_view = os.path.isfile(os.path.join(folder, "view.js"))
+        self.code = importlib.import_module("%s.%s.feature" % (package, self.id))
+        needed = KINDS[self.kind] + (("act",) if self.actions else ()) + (("picture",) if self.pictures else ())
+        if self.kind == "layer" and self.greets:
+            needed += ("held",)                          # its settings, as the keyboard says them
+        missing = [n for n in needed if not hasattr(self.code, n)]
+        if missing:
+            raise ValueError("feature.py has no %s()" % ", ".join(missing))
+
+    def _json(self, name):
+        with open(os.path.join(self.folder, name), encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            raise ValueError("%s: an object is expected" % name)
+        return data
+
+    def info(self):
+        """For the page."""
+        return {"id": self.id, "kind": self.kind, "group": self.group, "order": self.order, "settings": self.settings,
+                "actions": list(self.actions), "pictures": list(self.pictures), "icon": self.meta.get("icon"),
+                "texts": self.texts, "view": "/features/%s/view.js" % self.id if self.has_view else None}
+
+    def greet(self, t, log):
+        return self.code.greet(t, log)
+
+    @property
+    def greets(self):
+        return hasattr(self.code, "greet")
+
+    # ------------------------------------------------------------ what the board asks
+    def check(self, data):
+        """What the page sent, or BadData."""
+        data = schema.clean(self.settings, data)
+        return self.code.check(data) if hasattr(self.code, "check") else data
+
+    def verify(self, data):
+        """Raises BadData when it cannot be written. More patient than check(): it is also asked about profiles
+        that were saved by an older panel."""
+        self.code.build(data, None)
+
+    def held(self, copies, live):
+        """What the keyboard holds, as the page shows it. None when it is not known, or when it holds nothing."""
+        if self.kind == "block":
+            raw = copies.get(self.block)
+            return None if raw is None else self.code.parse(raw)
+        return self.code.held(live) if live and hasattr(self.code, "held") else live
+
+    def known(self, copies, live):
+        return copies.get(self.block) is not None if self.kind == "block" else bool(live) or not self.greets
+
+    def difference(self, data, copies, live):
+        """How many settings of `data` are not what the keyboard holds. None when that cannot be told yet."""
+        if not self.known(copies, live):
+            return None
+        if self.kind == "block":
+            raw = copies.get(self.block)
+            return changes(self.code.parse(self.code.build(data, raw)), self.code.parse(raw))
+        means = getattr(self.code, "means", lambda d: d)
+        new, old, nothing = means(data), means(self.held(copies, live)), means(None)
+        return int(new != old) if nothing in (new, old) else changes(new, old)
+
+    def same(self, a, b):
+        """Only asked when `a` is already what the keyboard holds: would the page show the same thing with `b`?"""
+        means = getattr(self.code, "means", lambda d: d)
+        return self.kind == "block" or not changes(means(a), means(b))
+
+    def write(self, t, copies, data):
+        """Sends it, with the keyboard open. The block is read again first: the bytes this feature does not know
+        stay the keyboard's own, whatever another program did to them meanwhile."""
+        base = copies.read(t, self.block) or copies.get(self.block)
+        copies.write(t, self.block, self.code.build(data, base))
+
+    def reads(self):
+        """The blocks to read from the keyboard to know what it holds."""
+        return (self.block,) if self.kind == "block" else ()
+
+
+class Registry:
+    def __init__(self, package=None, log=lambda m: None):
+        self._features, self.errors = {}, {}
+        for folder in getattr(package, "__path__", ()):
+            for name in sorted(os.listdir(folder)):
+                path = os.path.join(folder, name)
+                if not os.path.isfile(os.path.join(path, "feature.json")):
+                    continue
+                try:
+                    self.add(Feature(path, package.__name__))
+                except Exception as e:                   # whatever is wrong with it, the panel starts
+                    self.errors[name] = "%s: %s" % (type(e).__name__, e)
+                    log("feature %s left out: %s" % (name, self.errors[name]))
+
+    def add(self, feature):
+        if feature.id in self._features:
+            raise ValueError("there is already a feature called %s" % feature.id)
+        self._features[feature.id] = feature
+
+    def __iter__(self):
+        return iter(sorted(self._features.values(), key=lambda f: (f.group, f.order, f.id)))
+
+    def __contains__(self, name):
+        return name in self._features
+
+    def __getitem__(self, name):
+        return self._features[name]
+
+    def folders(self):
+        """The ones that are a folder of gk600/features."""
+        return [f for f in self if isinstance(f, Feature)]

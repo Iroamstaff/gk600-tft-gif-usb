@@ -89,7 +89,7 @@ check("K1 only gk600/hw builds and sends frames", not bad, str(bad))
 allowed = {"collections", "contextlib", "ctypes", "datetime", "hid", "json", "os", "struct", "subprocess", "threading", "time"}
 bad = ["%s: %s" % (n, m) for n, t in inside.items() for m in imports(t) if not m.startswith(".") and m.split(".")[0] not in allowed]
 check("K1 gk600/hw needs nothing but the standard library, hidapi and itself", not bad, str(bad))
-bad = [n for n, t in trees.items() if n.startswith("gk600/") for node in ast.walk(t)
+bad = [n for n, t in trees.items() if n.startswith("gk600/") and "/test_" not in n for node in ast.walk(t)
        if isinstance(node, ast.Attribute) and node.attr == "path" and getattr(node.value, "id", "") == "sys"]
 check("K1 nothing in gk600/ touches sys.path", not bad, str(bad))
 edges = {r.start for r in hw.memmap.REGIONS.values()} | {r.end for r in hw.memmap.REGIONS.values()}
@@ -154,12 +154,10 @@ check("K3 every error of gk600/hw carries a code, and every code is described", 
       and raised | {"not_supported"} == set(hw.CODES), "%s %s" % (without, raised ^ set(hw.CODES)))
 page = read("panneau", "web", "index.html")
 texts = [part for part in (page[page.index("fr: {"):page.index("\n  en: {")], page[page.index("\n  en: {"):page.index("\n};")])]
-keys = set(hw.CODES) | set(re.findall(r'(?:return|job\.error =) "([a-z_]+)"', sources["panneau/gk600_panel.py"][
-    sources["panneau/gk600_panel.py"].index("def error_key"):]))
-missing = [(lang, k) for lang, part in zip(("fr", "en"), texts) for k in sorted(keys) if not re.search(r"\be_%s: " % k, part)]
+missing = [(lang, k) for lang, part in zip(("fr", "en"), texts) for k in sorted(hw.CODES) if not re.search(r"\be_%s: " % k, part)]
 check("K3 the page has a sentence for each, in French and in English", not missing, str(missing))
-check("K3 the code decides, not the words", P.error_key(hw.HwError("theme: refused page", "lost")) == "lost"
-      and P.error_key(hw.NotSupported("x")) == "not_supported" and P.error_key(g.RestoreError("theme file: x")) == "theme_file")
+check("K3 the code decides, never the words", P.error_key(hw.HwError("busy: a refused page", "lost")) == "lost"
+      and P.error_key(hw.NotSupported("x")) == "not_supported" and P.error_key(g.RestoreError("busy: no code")) == "failed")
 
 # ---------------------------------------------------------------- K4 the older scripts repeat the names they had
 RELAYS = {
@@ -350,7 +348,7 @@ check("K6 the first keyboard got nothing", A.blocks["keys"] == cfg.build_keys(ke
 check("K6 the page is told: a new number", panel.status()["keyboard"]["plug"] == 2)
 
 stream = gif.build_stream([(bytes(gif.FRAME_SIZE), 100)] * 3)
-item = {"name": "a.gif", "stream": stream}
+item = {"id": "a", "kind": "gif", "name": "a.gif", "stream": stream}
 
 
 def job(kind, item):
@@ -366,6 +364,45 @@ C = fake.FakeKeyboard(keys=cfg.build_keys(key(44, 0xE2)))
 usb.swap(C)
 panel.config_write("keys", {"actions": key(45, 0xE9)})     # at once: the watch may not even have said it yet
 check("K6 a swap right after a GIF, then a write at once: backed up too", key(44, 0xE2) in [b["keys"] for b in backups(panel)])
+
+
+def watches():
+    return [t.name for t in threading.enumerate()].count("gk600-watch")
+
+
+D, number = fake.FakeKeyboard(keys=cfg.build_keys(key(46, 0xE2))), panel.link.plug
+usb.unplug(ghost=0.4)
+over = until(lambda: not panel.link.holds(number))
+ghost = panel.status()["keyboard"]
+until(lambda: not usb.stays)
+usb.plug(D)
+panel.session.retry_after, got = 0.0, panel.config_read(["keys"])["parsed"]["keys"]
+number = panel.link.plug
+usb.swap(C)
+check("K6 Windows still shows for a moment the one that has just left (seen on a real one): no false alarm, the next one is watched at once",
+      over and ghost and got == key(46, 0xE2) and until(lambda: not panel.link.holds(number)), "%s %s %s" % (over, got, panel.lines[-4:]))
+doubt, hw.usb.Watch.DOUBT_S = hw.usb.Watch.DOUBT_S, 0.3
+panel.config_read(["keys"])
+number = panel.link.plug
+usb.fail()
+until(lambda: not panel.link.holds(number))
+panel.status()
+until(lambda: not watches())
+for _ in range(3):
+    panel.config_read(["keys"])
+check("K6 a handle that dies for nothing, the keyboard still being there: a new number once, then no watch for a while",
+      panel.link.plug == number + 1 and not watches() and doubt >= 1.0, "%d %d" % (panel.link.plug - number, watches()))
+panel.link._watch_after = 0.0
+panel.config_read(["keys"])
+hw.usb.Watch.DOUBT_S, hw.usb.Watch.DOUBT_EVERY_S, back, opened = 5.0, 0.001, (doubt, hw.usb.Watch.DOUBT_EVERY_S), []
+C.write_page = lambda page: (opened.append(usb.opened), time.sleep(0.01), type(C).write_page(C, page))
+usb.fail()
+until(lambda: not panel.link.holds(number + 1))
+j = job("gif", item)
+check("K6 ... and nothing is opened any more to find out why once pages are written", j.phase == "done" and not C.faults
+      and len(opened) > 3 and len(set(opened)) == 1, "%s %s %s" % (j.detail, C.faults[:1], opened))
+hw.usb.Watch.DOUBT_S, hw.usb.Watch.DOUBT_EVERY_S = back
+del C.write_page
 
 
 class Leaves(fake.FakeKeyboard):
@@ -387,7 +424,7 @@ class Leaves(fake.FakeKeyboard):
         if self.pages_left is not None:
             self.pages_left -= 1
             if self.pages_left == 0:
-                threading.Thread(target=usb.unplug).start()
+                usb.unplug()
 
 
 def error(fn, *args):
@@ -404,7 +441,7 @@ got = error(panel.config_read, ["keys"])
 check("K6 unplugged in the middle of an exchange: said as such", got == "lost" and not panel.link.holds(number), str(got))
 D2 = fake.FakeKeyboard()
 usb.plug(D2)
-panel.retry_after = 0.0
+panel.session.retry_after = 0.0
 check("K6 ... and the next one starts from nothing", panel.config_read(["keys"])["parsed"]["keys"] == {} and panel.link.plug == number + 1)
 usb.swap(Leaves(pages=7))
 j = job("gif", item)
@@ -412,13 +449,13 @@ check("K6 unplugged in the middle of a GIF: a stopped write, with what to do", j
       and not panel.link.keyboard, "%s %s" % (j.error, j.detail))
 usb.plug(fake.FakeKeyboard())
 usb.next = fake.FakeKeyboard(vid=0x1234, pid=0x5678)
-panel.retry_after = 0.0
+panel.session.retry_after = 0.0
 j = job("repair", None)
 check("K6 an untested keyboard plugged in instead during the restart: nothing is sent to it", j.phase == "error"
       and j.error == "risk_needed" and not usb.next.sent, "%s %s" % (j.error, usb.next.sent[:3]))
 usb.unplug()
 usb.plug(fake.FakeKeyboard())
-panel.retry_after, usb.refuse = 0.0, True
+panel.session.retry_after, usb.refuse = 0.0, True
 check("K6 a keyboard that does not open: said as such", error(panel.config_read, ["keys"]) == "in_use")
 usb.refuse = False
 usb.plug(fake.FakeKeyboard(), port=2)

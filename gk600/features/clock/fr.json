@@ -1,0 +1,23 @@
+{
+ "title": "Horloge de veille",
+ "on": "Horloge de veille du thème",
+ "idle_s": "S'affiche sans frappe après",
+ "off_s": "Écran éteint (USB) après",
+ "night": "Version sombre",
+ "never": "Jamais",
+ "s": "{n} s",
+ "min": "{n} min",
+ "hours": "{a} h → {b} h",
+ "picture.day": "L'horloge, le jour",
+ "picture.night": "La nuit",
+ "act.day": "Voir le jour",
+ "act.night": "Voir la nuit",
+ "act.hide": "Revenir",
+ "act.sync": "Mettre à l'heure",
+ "at": "Heure du clavier : {time} (réglée sur celle du PC dès que le clavier est branché). En sans-fil, l'horloge vient 15 s avant la veille du clavier. N'importe quelle touche la fait partir.",
+ "unset": "Le clavier n'a pas encore l'heure.",
+ "none": "Aucune horloge sur le clavier : applique un thème avec sa case « Horloge de veille ».",
+ "waiting": "Ces choix partiront avec le thème.",
+ "done": "L'horloge viendra dès que tu laisseras le clavier au repos.",
+ "e_clock": "Le clavier a refusé : aucune horloge écrite, menu ouvert ou écran éteint. Appuie sur une touche et réessaie."
+}

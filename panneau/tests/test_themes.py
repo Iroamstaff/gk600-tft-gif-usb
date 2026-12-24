@@ -454,8 +454,11 @@ backend.present = True
 j = c.wait_job()
 mem = flash()
 check("T3 after the restart, one 04 38 write: icons, menus, home picture and boot animation = expected bytes",
-      j["phase"] == "done" and j["done"] == j["total"] == (len(exp3) + len(stream_neon)) // 4096
-      and mem[:len(exp3)] == exp3)
+      j["phase"] == "done" and mem[:len(exp3)] == exp3)
+check("T3 each step counted its own pages: the GIF's, then the screen's", j["done"] == j["total"] == len(exp3) // 4096
+      and [(s["id"], s["state"], s.get("done"), s.get("total")) for s in j["steps"]] == [
+          ("gif", "done", len(stream_neon) // 4096, len(stream_neon) // 4096), ("restart", "done", None, None),
+          ("check", "done", None, None), ("screen", "done", len(exp3) // 4096, len(exp3) // 4096)], str(j["steps"]))
 check("T3 nothing else touched: dump up to the GIF slot, the theme's GIF in it, dump after it",
       mem[len(exp3):gif.SLOT_ADDR] == ref[len(exp3):gif.SLOT_ADDR]
       and mem[gif.SLOT_ADDR:gif.SLOT_ADDR + len(stream_neon)] == stream_neon

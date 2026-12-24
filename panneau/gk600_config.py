@@ -5,7 +5,8 @@ MSI Forge GK600 TKL Wireless, over USB, without MSI's software.
 
 What the bytes of each block mean. Sending and reading the blocks, the way MSI's own software does
 (DeviceDriver.exe of the "MSI FORGE GK600 Driver 1.0.0.8") and with a check of every write, is in
-gk600/hw/blocks.py; those names are repeated here for the scripts that used them.
+gk600/hw/blocks.py, and the settings are a feature of their own, gk600/features/settings; their names are
+repeated here for the scripts that used them.
 
     block               write  read  packets  MCU flash (Frieren V1.17)
     keys, main layer     11     10     9      0x9400   4 bytes per key at key number x 4
@@ -43,6 +44,8 @@ import gk600_layout as lay  # noqa: E402
 from gk600.hw.blocks import BLOCKS, MACRO_PACKETS, ORDER, READ_DELAY, TABLE, Block  # noqa: E402,F401
 from gk600.hw.blocks import read_block, write_block  # noqa: E402,F401
 from gk600.hw.errors import NotSupported  # noqa: E402
+from gk600.core.errors import TooLong  # noqa: E402
+from gk600.features.settings.feature import SLEEP, build as build_settings, parse as parse_settings  # noqa: E402,F401
 from gk600.hw.protocol import CLOSE, DATA_DELAY, OPEN, OPEN_MACROS, PACKET, REFRESH  # noqa: E402,F401
 from gk600.hw.protocol import SET_TIME as CLOCK, set_time as set_clock  # noqa: E402,F401
 
@@ -160,7 +163,7 @@ def build_keys(actions):
 def parse_keys(data):
     """576-byte layer -> {key number: setting} for every key that is not default."""
     if len(data) < TABLE:
-        raise g.RestoreError("short key table")
+        raise g.RestoreError("short key table", "internal")
     out = {}
     for idx in range(1, MAX_INDEX + 1):
         e = data[idx * 4:idx * 4 + 4]
@@ -203,7 +206,7 @@ def build_colours(colours):
 def parse_colours(data):
     """576-byte table -> {key number: "#rrggbb"} for the entries the keyboard holds."""
     if len(data) < TABLE:
-        raise g.RestoreError("short colour table")
+        raise g.RestoreError("short colour table", "internal")
     out = {}
     for idx in range(1, MAX_INDEX + 1):
         e = data[idx * 4:idx * 4 + 4]
@@ -232,36 +235,6 @@ def parse_lighting(data):
         return {"effect": None}
     return {"effect": e, "color": "#%02x%02x%02x" % tuple(data[1:4]), "multicolour": bool(data[8]),
             "brightness": data[9] or 5, "speed": data[10] or 3, "direction": data[11] & 3}
-
-
-# ---------------------------------------------------------------- settings
-SLEEP = (0, 1, 2, 3)            # never, 1 min, 5 min, 30 min
-
-
-def build_settings(s, base=None):
-    """Settings block. Bytes the panel does not know are kept from `base` (what the keyboard
-    holds); without it, MSI's own block is used (byte 1 = 1)."""
-    if base and len(base) >= PACKET and base[62:64] == b"\xAA\x55":
-        p = bytearray(base[:PACKET])
-    else:
-        p = bytearray(PACKET)
-        p[1] = 1
-    p[2] = 1 if s.get("no_alt_tab") else 0
-    p[3] = 1 if s.get("no_alt_f4") else 0
-    p[4] = 1 if s.get("no_win") else 0
-    p[5] = 1 if s.get("fn_toggle") else 0
-    p[6] = _int(s.get("sleep", 2), 0, 3, "sleep time")
-    p[8] = _int(s.get("debounce", 2), 1, 5, "key response")
-    p[62:64] = b"\xAA\x55"
-    return bytes(p)
-
-
-def parse_settings(data):
-    if len(data) < PACKET or data[62:64] != b"\xAA\x55":
-        return None
-    return {"no_alt_tab": bool(data[2]), "no_alt_f4": bool(data[3]), "no_win": bool(data[4]),
-            "fn_toggle": bool(data[5]), "sleep": data[6] if data[6] in SLEEP else 2,
-            "debounce": data[8] if 1 <= data[8] <= 5 else 2}
 
 
 # ---------------------------------------------------------------- macros
@@ -325,7 +298,7 @@ def _macro_actions(steps):
 def build_macros(macros):
     """List of macros ({"name", "steps"}) -> the macro block. Macro number = position."""
     if len(macros) > MACRO_SLOTS:
-        raise ValueError("too many macros (%d at most)" % MACRO_SLOTS)
+        raise TooLong("too many macros (%d at most)" % MACRO_SLOTS)
     buf = bytearray(MACRO_PACKETS * PACKET)
     buf[:MACRO_DIR] = b"\xFF" * MACRO_DIR      # every unused slot marked empty, as MSI marks an empty macro
     off = MACRO_DIR
@@ -336,7 +309,7 @@ def build_macros(macros):
             continue
         need = 8 + 4 * len(acts)
         if off + need > len(buf):
-            raise ValueError("macros too long")
+            raise TooLong("macros too long")
         buf[i * 4:i * 4 + 4] = bytes([off & 0xFF, off >> 8, 0, 0])
         buf[off] = len(acts) & 0xFF
         buf[off + 1] = len(acts) >> 8
@@ -345,7 +318,7 @@ def build_macros(macros):
         off += need
     packets = off // PACKET + (1 if off % PACKET == 0 else 2)     # MSI's count: room for AA 55
     if packets > MACRO_PACKETS:
-        raise ValueError("macros too long: %d bytes, %d at most" % (off, macro_capacity()))
+        raise TooLong("macros too long: %d bytes, %d at most" % (off, macro_capacity()))
     data = buf[:packets * PACKET]
     data[-2:] = b"\xAA\x55"
     return bytes(data)

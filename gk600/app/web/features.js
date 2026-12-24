@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: MIT
+/* features.js - puts the features of gk600/features/ in a page, whatever that page looks like.
+
+   A view is a module with two functions: mount(el, ctx), called once, and update(state), called each time something
+   about its feature changes. gk600/features/README.md says what ctx and state hold. A feature without a view.js gets
+   the form drawn from its settings (form.js).
+
+   The page is the host. It gives:
+     get(path), post(path, body)     requests to the panel; an error has .key (its code) and .detail
+     lang()                          "fr" or "en"
+     text(key), error(e)             the page's own words, and its sentence for an error
+     why()                           "" when the keyboard can be talked to, or the reason why it cannot
+     changed(def, state, before)     the server has just said where a feature stands (before: null the first time)
+
+   Nothing about a feature is decided here: a change goes to the panel at once, and what the views show is what the
+   panel answers. */
+
+import { form } from "/app/form.js";
+
+const STARTING_MS = 2500;            // a keyboard that has just been plugged in needs a moment
+const TRIES = 3, AGAIN_MS = 3000;    // a read that failed: it may still be playing its boot animation
+
+export class Features {
+  constructor(host) {
+    this.host = host;
+    this.list = [];                  // what each feature is (feature.json and its words), in order
+    this.states = {};                // id -> where it stands, for every part of the panel, without its data
+    this.views = new Map();          // id -> the ones that are on the page
+    this.plug = null;                // the number of the keyboard on the cable
+  }
+
+  async load() {
+    this.list = (await this.host.get("/api/features")).features;
+    return this.list;
+  }
+
+  /* ---------------------------------------------------------------- words */
+  t(def, key, params) {
+    const words = def.texts[this.host.lang()] || {};
+    let s = key in words ? words[key] : key in def.texts.en ? def.texts.en[key] : this.host.text(key);
+    for (const [name, value] of Object.entries(params || {})) s = s.split("{" + name + "}").join(value);
+    return s;
+  }
+
+  sentence(def, e) {
+    const key = "e_" + (e.key || "failed");
+    return key in def.texts.en ? this.t(def, key) : this.host.error(e);
+  }
+
+  applyLang() {
+    for (const v of this.views.values()) { this.fill(v); this.paint(v); }
+  }
+
+  fill(v) {
+    for (const e of v.el.querySelectorAll("[data-w]")) e.textContent = this.t(v.def, e.dataset.w);
+  }
+
+  /* ---------------------------------------------------------------- views */
+  async mount(id, el) {
+    const def = this.list.find((d) => d.id === id);
+    const v = { id, def, el, view: null, state: null, known: null, rev: null, busy: false, message: null, ok: null,
+                sig: "", queued: null, saving: null, loading: false, tries: 0, notBefore: 0, seen: false };
+    try {
+      v.view = def.view ? await import(def.view) : form();
+      v.view.mount(el, this.ctx(v));
+      this.views.set(id, v);
+      this.fill(v);
+    } catch (e) {                                          // this one only: the rest of the page goes on
+      console.error("feature " + id, e);
+      el.textContent = this.host.text("e_internal");
+      return;
+    }
+    await this.refresh(id);
+  }
+
+  ctx(v) {
+    const api = "/api/features/" + v.id;
+    return {
+      def: v.def,
+      t: (key, params) => this.t(v.def, key, params),
+      has: (key) => key in v.def.texts.en,
+      draft: (data) => this.draft(v, data),
+      send: () => this.exchange(v, "send", {}, "sending", () => "sent_ok"),
+      read: () => this.exchange(v, "read", { keep: false }, "reading", (s) => (s.readable ? "read_ok" : "read_unsupported")),
+      act: (action) => this.exchange(v, "act", { action }, "sending", () => null),
+      picture: async (name) => URL.createObjectURL(await this.host.get(`${api}/picture?view=${encodeURIComponent(name)}`)),
+    };
+  }
+
+  paint(v) {
+    if (!v.state) return;
+    const why = this.host.why();
+    const state = Object.assign({}, v.state, { ready: !why && !v.busy, why: v.busy ? "" : why, busy: v.busy,
+      message: v.message ? v.message() : "", ok: v.ok, lang: this.host.lang() });
+    const sig = JSON.stringify(state);
+    if (sig === v.sig) return;
+    v.sig = sig;
+    try { v.view.update(state); } catch (e) { console.error("feature " + v.id, e); }
+  }
+
+  say(v, message, ok) { v.message = message; v.ok = ok == null ? null : ok; this.paint(v); }
+
+  got(v, state) {
+    if (v.queued) return;                                  // the user has already changed something else
+    const before = v.known;
+    v.state = v.known = this.states[v.id] = state;
+    v.rev = state.rev;
+    v.seen = v.seen || state.held != null;
+    this.paint(v);
+    this.host.changed(v.def, state, before);
+  }
+
+  /* ---------------------------------------------------------------- what the page tells */
+  update(status) {
+    if (status !== this.last) {
+      this.last = status;
+      const plug = status.keyboard ? status.keyboard.plug : null;
+      if (plug !== null && plug !== this.plug) {           // another keyboard, or the same one plugged in again
+        for (const v of this.views.values()) { v.tries = 0; v.notBefore = this.plug === null ? 0 : performance.now() + STARTING_MS; }
+        this.plug = plug;
+      }
+      this.states = Object.assign({}, status.features);
+      for (const v of this.views.values()) if (this.states[v.id] && this.states[v.id].rev !== v.rev) this.refresh(v.id);
+    }
+    for (const v of this.views.values()) { this.paint(v); this.ensure(v); }
+  }
+
+  show(id) { const v = this.views.get(id); if (v) this.ensure(v); }
+
+  async refresh(id) {
+    const v = this.views.get(id);
+    if (!v || v.loading || v.saving) return;
+    v.loading = true;
+    try { this.got(v, (await this.host.get("/api/features/" + id)).state); } catch (e) { /* the next status */ }
+    v.loading = false;
+    this.ensure(v);
+  }
+
+  /* A block of the keyboard's memory is read when somebody looks at it, not before. What was changed and not sent yet
+     stays, and is compared with what was read. */
+  ensure(v) {
+    const s = v.state, now = performance.now();
+    if (!s || v.def.kind !== "block" || s.held != null || !s.readable || v.busy || this.host.why() || document.hidden
+        || !v.el.offsetParent || v.tries >= TRIES || now < v.notBefore) return;
+    v.tries += 1; v.notBefore = now + AGAIN_MS;
+    this.exchange(v, "read", { keep: true }, "reading", (r) => (r.readable ? "read_ok" : "read_unsupported"));
+  }
+
+  /* Asked by the page: read again what was already shown once, if the keyboard left in between. */
+  async need(id) {
+    const v = this.views.get(id);
+    if (v && v.seen && v.state.held == null && !v.state.pending && !this.host.why()) await this.exchange(v, "read", { keep: true }, "reading", () => "read_ok");
+  }
+
+  /* Asked by the page: a profile was opened, its settings are now changes not sent yet. */
+  propose(id, data) {
+    const v = this.views.get(id);
+    if (v) this.draft(v, Object.assign({}, v.state.data, Object.fromEntries(Object.entries(data).filter(([k]) => k in v.def.settings))));
+  }
+
+  /* ---------------------------------------------------------------- what a view asks */
+  draft(v, data) {
+    v.state = Object.assign({}, v.state, { data, pending: true });         // shown at once; the panel says the rest
+    this.say(v, null);
+    v.queued = { data };
+    if (!v.saving) v.saving = this.save(v);
+    return v.saving;
+  }
+
+  async save(v) {                                          // one request at a time, always the latest change
+    while (v.queued) {
+      const body = v.queued;
+      let state = null;
+      try { state = (await this.host.post(`/api/features/${v.id}/draft`, body)).state; }
+      catch (e) { this.say(v, () => this.sentence(v.def, e), false); }
+      if (v.queued === body) { v.queued = null; if (state) this.got(v, state); }
+    }
+    v.saving = null;
+  }
+
+  async exchange(v, verb, body, doing, done) {
+    if (v.busy) return false;
+    v.busy = true;
+    this.say(v, () => this.t(v.def, doing));
+    try {
+      if (v.saving) await v.saving;
+      const state = (await this.host.post(`/api/features/${v.id}/${verb}`, body)).state, key = done(state);
+      v.busy = false;
+      v.message = key ? () => this.t(v.def, key) : null; v.ok = key ? key !== "read_unsupported" || null : null;
+      this.got(v, state);
+      return true;
+    } catch (e) {
+      v.busy = false;
+      this.say(v, () => this.sentence(v.def, e), false);
+      this.refresh(v.id);
+      return false;
+    }
+  }
+}

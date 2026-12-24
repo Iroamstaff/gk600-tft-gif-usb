@@ -145,16 +145,16 @@ def load_reference(path, end):
     h = hashlib.sha256(data).hexdigest()
     if len(data) == DUMP_SIZE:
         if h != DUMP_SHA256:
-            raise RestoreError("%s: unknown 16 MiB dump (SHA-256 %s)" % (path, h))
+            raise RestoreError("%s: unknown 16 MiB dump (SHA-256 %s)" % (path, h), "no_reference")
         return data[:end]
     if len(data) == MENUS_END:
         if end != MENUS_END:
-            raise RestoreError("%s holds the menus only: --with-boot needs the full 16 MiB dump" % path)
+            raise RestoreError("%s holds the menus only: --with-boot needs the full 16 MiB dump" % path, "no_reference")
         if h != MENUS_SHA256:
-            raise RestoreError("%s: unknown menus image (SHA-256 %s)" % (path, h))
+            raise RestoreError("%s: unknown menus image (SHA-256 %s)" % (path, h), "no_reference")
         return data
     raise RestoreError("%s: expected the 16 MiB dump or the %d-byte menus image, got %d bytes"
-                       % (path, MENUS_END, len(data)))
+                       % (path, MENUS_END, len(data)), "no_reference")
 
 
 def find_reference(explicit, end):
@@ -165,7 +165,7 @@ def find_reference(explicit, end):
     for c in candidates:
         if c and os.path.isfile(c):
             return c, load_reference(c, end)
-    raise RestoreError("reference image not found: pass --image <file> (full dump or menus extract)")
+    raise RestoreError("reference image not found: pass --image <file> (full dump or menus extract)", "no_reference")
 
 
 # ---------------------------------------------------------------- the 04 38 write
@@ -196,7 +196,7 @@ def check_screen_write(info, replace_frieren_art=False, log=None):
             "with no way back. Nothing was sent. Only if your screen is damaged and you accept that, add "
             "--replace-screen-art (older name, still accepted: --replace-frieren-art). Your GIF (04 72) is a "
             "different area and stays safe."
-            % (what, info.get("vid", VID), info.get("pid", 0)))
+            % (what, info.get("vid", VID), info.get("pid", 0)), "frieren" if fam == "frieren" else "foreign_art")
     if log:
         log("WARNING  : %s: its screen artwork is replaced by the standard GK600 one "
             "(--replace-screen-art)" % what)

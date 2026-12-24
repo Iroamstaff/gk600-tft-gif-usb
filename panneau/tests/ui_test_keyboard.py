@@ -27,7 +27,7 @@ chrome = sys.argv[4] if len(sys.argv) > 4 else "/usr/bin/google-chrome"
 os.makedirs(out, exist_ok=True)
 emu_backend.fw = open(fw_path, "rb").read()
 emu_backend.ref = open(dump_path, "rb").read()
-emu, backend, panel, server = emu_backend.new_panel(flash_model=True)
+emu, backend, panel, server = emu_backend.new_panel(flash_model=True, thread=True)
 url = "http://127.0.0.1:%d/" % server.port
 errors, results = [], []
 
@@ -158,17 +158,22 @@ with sync_playwright() as pw:
     wait_msg("#keys-msg", "relu exactement")
     check("keys: F6 plays macro M1 once", entry(0x9400, 7).hex() == "06000001", entry(0x9400, 7).hex())
 
-    # ---------------------------------------------------------------- settings
+    # ---------------------------------------------------------------- settings (gk600/features/settings)
+    form = "[data-feature=settings] "
     page.click("nav button[data-tab=settings]")
-    wait_msg("#settings-msg", "Relu depuis le clavier")
-    check("settings: factory values shown (5 min, level 2)", page.inner_text("#set-sleep button.on") == "5 min"
-          and page.input_value("#set-debounce") == "2")
-    page.check("#set-no-win")
-    page.click("#set-sleep button >> text=30 min")
-    page.click("#set-fn button >> text=Bascule")
-    page.eval_on_selector("#set-debounce", "e => { e.value = '3'; e.dispatchEvent(new Event('input')); }")
-    page.click("#settings-send")
-    wait_msg("#settings-msg", "relu exactement")
+    wait_msg(form + "[data-role=message]", "Relu depuis le clavier")
+    check("settings: factory values shown (5 min, level 2)", page.inner_text(form + "[data-field=sleep] button.on") == "5 min"
+          and page.input_value(form + "[data-field=debounce] input") == "2")
+    page.check(form + "[data-field=no_win] input")
+    page.click(form + "[data-field=sleep] button >> text=30 min")
+    page.click(form + "[data-field=fn_toggle] button >> text=Bascule")
+    page.eval_on_selector(form + "[data-field=debounce] input", "e => { e.value = '3'; e.dispatchEvent(new Event('input')); }")
+    page.wait_for_function("document.querySelector('nav button[data-tab=settings]').classList.contains('waiting')", timeout=10000)
+    page.wait_for_timeout(300)
+    now = panel.status()["features"]["settings"]
+    check("settings: four changes are waiting, as the panel sees it", (now["status"], now["changes"]) == ("pending", 4), str(now))
+    page.click(form + "[data-do=send]")
+    wait_msg(form + "[data-role=message]", "relu exactement")
     check("settings: keyboard holds Win lock, Fn toggle, 30 min, level 3", emu.iflash(0x9000, 9).hex() == "000000000101030003",
           emu.iflash(0x9000, 9).hex())
     check("settings: no clock button (the TKL screen never draws the clock)", page.locator("#clock-go").count() == 0)
@@ -215,7 +220,8 @@ with sync_playwright() as pw:
     check("narrow window: the keyboard still fits", right <= page.locator("#perkey-kbd").bounding_box()["x"] + w + 2)
     backend.conf = ["DeviceDriver.exe"]
     page.wait_for_function("document.querySelector('#pk-send').disabled", timeout=15000)
-    check("MSI software open: keyboard buttons disabled", page.is_disabled("#pk-send") and page.is_disabled("#settings-send"))
+    check("MSI software open: keyboard buttons disabled", page.is_disabled("#pk-send")
+          and page.is_disabled(form + "[data-do=send]"))
     backend.conf = []
     browser.close()
 

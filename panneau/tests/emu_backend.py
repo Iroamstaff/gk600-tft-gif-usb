@@ -50,7 +50,8 @@ class EmuBackend:
         return EmuTransport(self.emu)
 
 
-def new_panel(version=0x0120, flash_model=False):
+def new_panel(version=0x0120, flash_model=False, thread=False):
+    """thread: the session's own thread runs, as in the real panel (what a page needs)."""
     if flash_model:                     # the MCU flash modelled too (keys, colours, macros...)
         import emu_flash
         emu = emu_flash.FlashEmu(fw, E.SpiFlash(16 << 20, init=ref))
@@ -59,6 +60,8 @@ def new_panel(version=0x0120, flash_model=False):
     backend = EmuBackend(emu, version)
     state = tempfile.mkdtemp(prefix="gk600_state_")
     panel = P.Panel(backend, state_dir=state, reference=ref)
+    if thread:
+        panel.start()
     server = P.Server(panel, 0)
     threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
     return emu, backend, panel, server

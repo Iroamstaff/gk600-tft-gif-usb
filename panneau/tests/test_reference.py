@@ -200,7 +200,7 @@ def op_clock_theme(s):
 def op_clock_off(s):
     risk(s)
     s.theme("studio", clock=CLOCK, boot=False, with_gif=False)
-    s.panel.status()                                          # the panel sees the clock
+    s.panel.session.catch_up()                                # the keyboard arrived: the panel asks for its clock
     s.theme("studio", clock=None, boot=False, with_gif=False)
     if bytes(s.kb.flash[gc.BASE:gc.BASE + 4]) == gc.MAGIC:
         raise AssertionError("the old clock is still there")
@@ -209,9 +209,9 @@ def op_clock_off(s):
 def op_clock_buttons(s):
     risk(s)
     s.theme("neon", clock=CLOCK, boot=False, with_gif=False)
-    s.panel.status()
+    s.panel.session.catch_up()
     for action in ("day", "night", "hide", "sync"):
-        s.panel.clock_action(action)
+        s.panel.board.act("clock", action)
 
 
 OPERATIONS = [

@@ -70,16 +70,16 @@ def effect_index(name):
     for i, (key, en, fr) in enumerate(EFFECTS):
         if name.lower() in (key, en.lower(), fr.lower()):
             return i
-    raise g.RestoreError("unknown effect %r (see: python gk600_lighting.py list)" % name)
+    raise g.RestoreError("unknown effect %r (see: python gk600_lighting.py list)" % name, "bad_request")
 
 
 def payload(effect, color, brightness, speed, direction, multicolour):
     if not 0 <= effect < len(EFFECTS):
-        raise g.RestoreError("effect must be 0 to %d" % (len(EFFECTS) - 1))
+        raise g.RestoreError("effect must be 0 to %d" % (len(EFFECTS) - 1), "bad_request")
     if not (1 <= brightness <= 5 and 1 <= speed <= 5 and 0 <= direction <= 3):
-        raise g.RestoreError("brightness and speed 1 to 5, direction 0 to 3")
+        raise g.RestoreError("brightness and speed 1 to 5, direction 0 to 3", "bad_request")
     if len(color) != 3 or not all(0 <= c <= 255 for c in color):
-        raise g.RestoreError("colour: three values from 0 to 255")
+        raise g.RestoreError("colour: three values from 0 to 255", "bad_request")
     p = bytearray(64)
     p[0] = effect
     if effect:

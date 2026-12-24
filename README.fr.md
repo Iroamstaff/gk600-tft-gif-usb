@@ -303,6 +303,7 @@ Tous les détails (matériel, protocole USB, formats, tests, en anglais) : **[TE
 |---|---|
 | [panneau/](panneau/README.md) | Le panneau (français et anglais) |
 | [gk600/hw/](gk600/hw/README.md) | La couche clavier commune à tous les outils : USB, commandes, carte mémoire |
+| [gk600/core/](gk600/core/README.md) · [gk600/features/](gk600/features/README.md) | De quoi le panneau est fait. Ajouter une fonction, c'est ajouter un dossier (en anglais) |
 | [restauration/](restauration/README.md) | Les outils de l'écran à part : réparation, image d'accueil, animation de démarrage |
 | [traduction-fr/](traduction-fr/README.md) | Traduction française du logiciel MSI, installation en un clic |
 | [tuto-gk600-gif-usb.md](tuto-gk600-gif-usb.md) · [tutorial-gk600-gif-usb.md](tutorial-gk600-gif-usb.md) | Le logiciel MSI en USB, pas à pas (français · anglais) |

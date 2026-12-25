@@ -1,0 +1,50 @@
+# python -I test_theme.py
+# 2026-12-25T03:45Z, Python 3.13.18, Pillow 13.0.0
+PASS  H1 the themes of this PC, and nothing ready yet
+PASS  H1 each one says what it has
+PASS  H1 no home picture of the user yet: there is none to keep
+PASS  H1 the older script has the same themes, under the same names
+PASS  H2 prepared: under a number of its own, with the way it was made
+PASS  H2 how much there is to send
+PASS  H2 what its boot animation became, out of 72 places
+PASS  H2 the clock of the theme goes with it: this keyboard has one
+PASS  H2 another way: another number, the first one cannot be sent any more
+PASS  H2 the home picture was not kept, since there is none: that is said
+PASS  H2 without its boot animation: fewer pages, its GIF counted apart
+PASS  H2 nothing went to the keyboard
+PASS  H2 a theme that is not there: refused, what was ready stays
+PASS  H3 sakura: its home screen, a menu and the end of its boot animation, three times their size
+PASS  H3 sakura: they are what the keyboard holds once it is written, dot for dot
+PASS  H3 sakura: the menu is a page of the effects
+PASS  H3 sakura: the home screen is the one of a keyboard on its cable, as it is when this is written
+PASS  H3 terminal: its home screen, a menu and the end of its boot animation, three times their size
+PASS  H3 terminal: they are what the keyboard holds once it is written, dot for dot
+PASS  H3 terminal: the menu is a page of the effects
+PASS  H3 terminal: the home screen is the one of a keyboard on its cable, as it is when this is written
+PASS  H3 without a boot animation in the write, there is no picture of one
+PASS  H3 nor of anything else
+PASS  H3 dropped: no picture stays
+PASS  H4 a picture of the user is on the keyboard: it can be kept, under its name
+PASS  H4 kept, or replaced by the one of the theme: the picture to check says which
+PASS  H5 the cable was out since the draft was checked: refused, not even the GIF leaves
+PASS  H5 the draft is still there, for another look
+PASS  H5 checked again, for the one that is there: sent
+PASS  H5 the older page does not say which keyboard it looked at: as before
+PASS  H6 only checked: what it is, and nothing of it on this PC
+PASS  H6 a file that would be refused is refused already, for the same reason
+PASS  H6 installed: among the others, and the page is told that the list changed
+PASS  H6 the same name again: it says it would replace it, and does not yet
+PASS  H6 replaced: what was made from the older one cannot be sent
+PASS  H6 removed: the draft made of it goes too
+PASS  H6 another theme comes and goes: the draft stays
+PASS  H7 made with the panel: nothing is asked for
+PASS  H7 opened: what each one is, for this PC
+PASS  H7 again within ten minutes: the same list, not a word to the Internet
+PASS  H7 later, or when the user asks: read again
+PASS  H7 no network: its own code, so that the page can say what still works
+PASS  H7 the one of another file: refused, nothing kept
+PASS  H7 a picture that is not one is not passed on
+PASS  H7 a theme never gives an address: only names of files
+PASS  H8 nothing the keyboard did not expect
+
+46/46 checks passed

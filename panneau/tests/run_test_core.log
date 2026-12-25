@@ -1,5 +1,5 @@
 # python -I test_core.py
-# 2026-12-24T17:35Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-25T03:45Z, Python 3.13.18, Pillow 13.0.0
 PASS  C1 one way only: features use core and hw, core uses hw, no feature uses another one
 PASS  C1 in the panel, only the core's session opens the keyboard or writes to it
 PASS  C1 the core never names a feature
@@ -36,7 +36,7 @@ PASS  C6 never while the user is asked to switch the keyboard off and on: only o
 PASS  C6 what a keyboard answered is forgotten as soon as it leaves
 PASS  C6 it was changed in between and nobody knew: the new one is left alone for 2 s too
 PASS  C6 after a failed exchange, the keyboard is left alone for 2.5 s; not after a simple refusal
-PASS  C6 one exchange at a time, whoever asks (374 of them)
+PASS  C6 one exchange at a time, whoever asks (444 of them)
 PASS  C6 a bug in what it does is written in the log, the panel goes on
 PASS  C6 old news does not take the place of the last keyboard
 PASS  C7 each step counts its own pages, one by one, from zero
@@ -53,6 +53,8 @@ PASS  C7 a Frieren Edition comes back instead of it after the restart: its scree
 PASS  C7 a cancel accepted at the last moment is kept: the pages never start
 PASS  C7 once pages are on their way, a cancel is refused
 PASS  C7 a bug during a write: said as such, never a success
+PASS  C7 agreed for one keyboard, another took its place: the panel looks before it writes, and refuses
+PASS  C7 agreed again, for the one that is there: written to it
 PASS  C8 the status says where every part stands
 PASS  C8 none is known before it was read
 PASS  C8 read: they show what the keyboard holds
@@ -89,4 +91,4 @@ PASS  C12 another feature on the same block sees it at once
 PASS  C12 a layer feature: waiting, then written with the theme, in the same 04 38
 PASS  C12 taken away with the next one
 
-88/88 checks passed
+90/90 checks passed

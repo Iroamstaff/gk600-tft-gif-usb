@@ -1,5 +1,5 @@
 # python -I ui_test_ui4.py shots/
-# 2026-12-24T17:37Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-25T03:51Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  A01 four destinations in one bar, the editor first
 PASS  A01 at 1180 x 860: bar 72, scene 796, inspector 384
 PASS  A01 the keyboard: 728 x 278, a key of 36 every 40, 16 from the edge
@@ -53,7 +53,7 @@ PASS  A03 the clock the keyboard has, and its time
 PASS  A03 no theme ready: choose one first
 PASS  that opens the themes
 PASS  a theme chosen: prepared, waiting, the GIF left alone, nothing sent
-PASS  the small screen shows the same picture
+PASS  the keyboard is back, its small screen shows the same picture
 PASS  the theme's clock, in the words of the theme
 PASS  board 01: three changes, one for the theme and two for the clock
 PASS  the theme was prepared again with them, once for the last wish
@@ -63,8 +63,8 @@ PASS  A04 the time is set at once (04 28), still nothing written
 PASS  A03 'never' is accepted for both
 PASS  A03 without the clock: its settings fold, and the page says the one on the keyboard will go
 PASS  dropped: the clock's changes only
-PASS  the screen cannot be sent from here yet: the button says why, and does nothing
-PASS  really nothing
+PASS  the clock goes with the theme: one button for both, that leads to the draft and sends nothing
+PASS  back where we were
 PASS  a theme that cannot be prepared again: tried once, and said under the preview
 PASS  the next change prepares it, and the message goes away
 PASS  dropped while it was being prepared again: it does not come back

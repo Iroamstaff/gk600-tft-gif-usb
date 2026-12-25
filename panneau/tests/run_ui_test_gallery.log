@@ -1,0 +1,94 @@
+# python -I ui_test_gallery.py shots/
+# 2026-12-25T03:51Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  G1 the tab of the themes: they take the place of the keyboard, the ones of this PC first
+PASS  G1 with their names and a picture each
+PASS  G1 none is chosen, nothing is waiting, nothing was asked to the Internet
+PASS  G1 the draft cannot be checked yet, and it says why
+PASS  G1 what can be told of an author's theme: the way to send it, opened by the user only
+PASS  G2 chosen: prepared once, in the user's language, with its startup, without its GIF
+PASS  G2 one change is waiting, and the card says it is the one
+PASS  G2 beside it: its name, where it comes from, its options
+PASS  G2 the preview is the home screen that will be written
+PASS  G2 the GIF stays out, it is said
+PASS  G2 clicked again: it is the one already, nothing is prepared for nothing
+PASS  A05 four quick changes: never two preparations at once
+PASS  A05 and what is ready is the last wish
+PASS  A05 what was left behind was not prepared for nothing
+PASS  G2 the page shows it
+PASS  G2 without its startup
+PASS  G2 another theme, prepared the way the last one was
+PASS  G2 the way to the clock of the theme
+PASS  G2 back to the keyboard: the draft is still there, and the focus is on its tab
+PASS  G2 and to the themes again
+PASS  G3 exported: the whole theme, under its name
+PASS  G3 the import: a page of its own, nothing to install yet
+PASS  G3 checked before it is installed: its name, its author, what it holds
+PASS  G3 installed on a second click
+PASS  G3 it is not chosen for the user: the draft is the same
+PASS  G3 among the themes of this PC, and it says it was installed
+PASS  A11 opened again: the last file is forgotten
+PASS  A11 the same name as one of this PC: said before, with a way to keep the old one
+PASS  A11 the old one, exported
+PASS  A11 replaced after that
+PASS  A11 the name of a built-in theme: refused, it says why, nothing can be installed
+PASS  A11 a map of the screen that is not the keyboard's: refused, it says why, nothing can be installed
+PASS  A10 a picture that is missing: refused, it says why, nothing can be installed
+PASS  G3 not a theme: refused, it says why, nothing can be installed
+PASS  G3 a profile of the keyboard: refused, it says why, nothing can be installed
+PASS  A10 theme.json alone: the files that are missing are named
+PASS  A10 the draft is the same after all that
+PASS  A10 the gallery is asked for when its tab is opened, not before
+PASS  A10 no network: said, with what can still be done
+PASS  A10 the draft is still there, and the way back to it
+PASS  G4 the network is back: the list, its authors, versions and sizes
+PASS  G4 what others wrote is text, whatever it holds
+PASS  G4 a picture each, asked for one by one
+PASS  G4 nothing was downloaded yet
+PASS  G4 installed: the button says where it is now
+PASS  G4 it is not chosen, the draft is the same
+PASS  G4 a file that is not the one announced: refused, said on its own line
+PASS  G4 a newer version is offered
+PASS  G4 it replaces the one of this PC: asked first, with a way to keep it
+PASS  G4 no: nothing changed
+PASS  G4 yes: replaced
+PASS  G4 a name that is a built-in theme's: nothing can be done with it
+PASS  G4 a gallery with nothing in it
+PASS  G5 removed from this PC: asked first, by its name, and the draft made of it goes too
+PASS  G5 no: it is still there
+PASS  G5 yes: gone, with the draft that was made of it
+PASS  G5 a built-in one cannot be removed
+PASS  G5 out of the draft: nothing is waiting any more
+PASS  G5 all this time, the keyboard was asked for nothing but the clock
+PASS  G6 the GIF has its own tab: a place to drop a file, a button that says what is missing
+PASS  G6 a file: its name, its pictures counted out of 255, its pages
+PASS  G6 it plays under the keyboard, eight moments of it are shown
+PASS  G6 it stops when asked
+PASS  G6 and shows the moment that was chosen
+PASS  G6 the large preview and the small screen show the same picture
+PASS  G6 cut to fill the screen: made again from the same file
+PASS  A09 300 pictures: 255 at most, and it is said
+PASS  A09 the next file is prepared like the last one
+PASS  A09 a loop the screen cannot hold: both times are said
+PASS  G6 a file that cannot be read: said, and what was ready stays
+PASS  A08 the GIF alone: one step, no restart
+PASS  A08 on the keyboard: 04 72, and nothing else is written
+PASS  A22 a double click: one transfer
+PASS  A08 said to be done, in full words
+PASS  A08 the draft of the screen was not touched
+PASS  G6 back to the editor, on the GIF: nothing of it is waiting any more
+PASS  G7 no way to take it apart: the preview still shows it, without buttons that would do nothing
+PASS  G7 dropped: the place for a file is back
+PASS  G7 dropped on the page, in English, for a user who wants no movement: it does not play by itself
+PASS  G8 1120 px wide: every card is whole, nothing sticks out
+PASS  G8 1119 px wide: every card is whole, nothing sticks out
+PASS  G8 1119 px: the inspector is one click away from the themes too
+PASS  G8 a theme chosen: it opens, with its options
+PASS  G8 closed: the focus is back on the theme
+PASS  G8 a file that can be installed: its button comes into view by itself
+PASS  G8 840 px wide: every card is whole, nothing sticks out
+PASS  G8 839 px wide: every card is whole, nothing sticks out
+PASS  G8 500 px wide: every card is whole, nothing sticks out
+PASS  G9 no error in the browser
+PASS  G9 nothing the keyboard did not expect
+
+90/90 checks passed

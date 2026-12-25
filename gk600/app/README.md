@@ -68,8 +68,9 @@ is then written again with the settings the keyboard says it has.
 What is ready is the state of the themes, `prepared`. `parts` says where each part of the screen will come from, read from the
 bytes themselves: `theme`, `file`, `kept`, or `backup` (the panel does not know what this keyboard had there, and the
 original of a GK600 takes its place: the page warns); `null`: this write does not touch it. `included`: the changes that go with it.
-`device`: the keyboard it is for, when it holds something that keyboard had. A file that is left out does not wait any more, but it
-stays ready: one click puts it back.
+`device`: the keyboard it is for, when it holds something that keyboard had. `whole`: `false` when the older interface made it: it
+sends the user's files one by one, so they are not in it, and it is left to it. A file that is left out does not wait any more, but
+it stays ready: one click puts it back.
 
 ## Rules
 

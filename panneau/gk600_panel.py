@@ -455,7 +455,7 @@ class Panel:
     @staticmethod
     def _prepared(item):
         """What the page may know about it: enough to show it again after it was loaded again."""
-        keys = ("name", "info", "options") + (("parts", "included", "files", "device", "wish", "sent") if item and item["kind"] == "theme" else ())
+        keys = ("name", "info", "options") + (("parts", "included", "files", "device", "wish", "sent", "whole") if item and item["kind"] == "theme" else ())
         return dict({k: item[k] for k in keys}, item=item["id"], theme=item.get("theme"),
                     layers=[k for k, blob in item.get("layers", {}).items() if blob]) if item else None
 

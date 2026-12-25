@@ -12,15 +12,15 @@
 const FILES = ["home", "boot"];
 
 export class Screen {
-  constructor(app) { Object.assign(this, { app, next: null, last: null, running: null, error: null, mine: null, tried: new Map() }); }
+  constructor(app) { Object.assign(this, { app, next: null, last: null, running: null, error: null, tried: new Map() }); }
 
   /* The features that go in a write of the screen, and among them the ones that are a layer of it. */
   get parts() { return this.app.features.list.filter((def) => def.needs.includes("screen.write")); }
   get layers() { return this.parts.filter((def) => def.kind === "layer"); }
   state(id) { return (this.app.features.views.get(id) || {}).state || null; }
 
-  /* What is ready: { item, name, theme, parts, included, files, options, info, layers, wish, device, sent }, or null. Once it is
-     on the keyboard it is still there: waits says no. */
+  /* What is ready: { item, name, theme, parts, included, files, options, info, layers, wish, device, sent, whole }, or null. Once
+     it is on the keyboard it is still there: waits says no. whole: false when the older interface made it. */
   get ready() { return (this.state("theme") || {}).prepared || null; }
   get waits() { const { ready, app } = this; return !!ready && !ready.sent && ready.included.some((id) => app.waits(id)); }
 
@@ -93,7 +93,7 @@ export class Screen {
     if (before && before.theme && !now.theme) this.error = null;             // it was dropped, and what went wrong with it too
     const sig = JSON.stringify([now.plug, now.status === "absent", now.data]), { ready } = this;
     if (!this.old(now) || !now.pending && !this.waits || sig === this.tried.get(def.id)) return;
-    if (!mine && !(ready && ready.item === this.mine) || !this.running && !ready && !this.drawable(def.id)) return;
+    if (!mine && !(ready && ready.whole) || !this.running && !ready && !this.drawable(def.id)) return;
     this.tried.set(def.id, sig);
     this.change({});
   }
@@ -129,7 +129,7 @@ export class Screen {
       try {
         await this.app.features.saved();                   // it is prepared with the settings the panel has
         if (this.next) continue;                           // something else was chosen meanwhile
-        this.mine = (await this.app.panel.post("/api/screen", wish)).id;
+        await this.app.panel.post("/api/screen", wish);
       } catch (e) { this.error = e.key; }
       if (this.error) for (const { id } of this.parts) this.app.features.repaint(id);        // their choices are the ones they had
       await Promise.all(this.parts.map((def) => this.app.features.fresh(def.id)));      // a change may come meanwhile too

@@ -338,7 +338,8 @@ check("D7 a theme with nothing of a keyboard in it is for any of them", c.draft(
 c.file("home", "autre.png")
 panel.prepare_theme("grimoire", "fr", boot=False, with_gif=False, layers=panel.wanted_layers())
 ready = c.draft()[0]
-check("D8 its theme does not take the file that waits, and does not put it aside either", ready["parts"]["home"]["from"] == "theme" and ready["files"]["home"] is None and c.status()["pending"] == ["theme", "home"], str(ready["parts"]))
+check("D8 its theme does not take the file that waits, and does not put it aside either: the new interface is told to leave it alone", ready["parts"]["home"]["from"] == "theme" and ready["files"]["home"] is None
+      and c.status()["pending"] == ["theme", "home"] and ready["whole"] is False, str((ready["parts"], ready["whole"])))
 kb.sent.clear()
 c.send()
 check("D8 the theme is over, the picture still waits: it was not in it", c.status()["pending"] == ["home"] and c.state("home")["source"] == "file", str(c.status()["pending"]))
@@ -349,7 +350,7 @@ check("D8 then the picture, with its own button: over that theme", ended()["stat
 c.screen(theme="studio", lang="fr", home="theme", boot="theme")
 same = c.draft()[1]["payload"]
 panel.prepare_theme("studio", "fr", boot=True, with_gif=False, layers=panel.wanted_layers())
-check("D8 both ways of asking for the same thing make the same bytes", c.draft()[1]["payload"] == same)
+check("D8 both ways of asking for the same thing make the same bytes", c.draft()[1]["payload"] == same and c.screen(theme="studio", lang="fr")["ok"] and c.draft()[0]["whole"] is True)
 c.req("POST", "/api/features/theme/draft", {"data": None})
 
 # ---------------------------------------------------------------- D9 a theme goes away while a draft holds it

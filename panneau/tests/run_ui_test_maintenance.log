@@ -1,0 +1,149 @@
+# python -I ui_test_maintenance.py shots/
+# 2026-12-25T18:50Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  M1 the keyboard on the cable: what it is, the backup, and whether its screen may be written
+PASS  M1 nothing is wrong: no warning, no permission to take back
+PASS  M1 the way to the repair says what goes and what stays
+PASS  M1 at 1180 x 860 everything is there, the log takes what is left of the window
+PASS  M2 the log is not asked for again on its own
+PASS  M2 in DM Mono, like every measure
+PASS  M2 asked for: the last 120 lines, as they are. Text stays text
+PASS  M2 its end first: what has just happened
+PASS  M2 more lines, older ones gone: the line he was reading does not move
+PASS  M2 at the end, he stays at the end
+PASS  M2 with less room, a strip at the bottom for instance, the end stays in sight; when he comes back too
+PASS  M2 copied: the lines, and nothing else
+PASS  M2 the browser refuses: the text is selected, Ctrl + C does it, and that is said
+PASS  M2 the panel does not answer: said, the lines that were read stay
+PASS  M2 none of it says anything to the keyboard
+PASS  M3 a report is a link to the form of the project, for this keyboard; nothing was opened or asked for
+PASS  M3 in another window, that knows nothing of this one
+PASS  M3 what will be in it can be read before: all of it, to the letter
+PASS  M3 the log is not in it
+PASS  M3 clicked: the form opens, with the same address
+PASS  R1 its title has the focus, it is being prepared
+PASS  R1 a picture is missing yet: it cannot be sent
+PASS  R1 whatever is clicked
+PASS  R1 they are all there: it can
+PASS  R2 the pictures are the backup's, dot by dot: menus, home, the end of the boot animation
+PASS  R2 what is replaced, what goes away, what stays
+PASS  R2 which keyboard, which backup, which command, how long
+PASS  R2 one restart, and no firmware is installed
+PASS  R2 the large picture: the home screen first
+PASS  R2 then the menus
+PASS  R2 then the boot animation, that plays
+PASS  R2 looking sends nothing, and nothing waits
+PASS  R2 back: the maintenance, the focus where it was
+PASS  R3 a picture cannot be shown: the repair is not offered, looking again is
+PASS  R3 and that click only looks again
+PASS  R3 less motion asked in Windows: its last picture, that does not move
+PASS  R4 a GIF that waits is somewhere else: it is not concerned
+PASS  R4 a double click: asked once, with what was looked at and the keyboard it is for
+PASS  R4 three steps, the cable first
+PASS  R4 meanwhile, in the maintenance: no other one can begin
+PASS  R4 the pages, counted as they are acknowledged; it cannot be cancelled any more
+PASS  R4 the page is loaded again in the middle: it follows the same one
+PASS  R4 960 out of 960 is not the end
+PASS  R4 the keyboard confirms: it is
+PASS  R4 the bytes that were looked at, in one write; his GIF still waits
+PASS  R4 back to the maintenance
+PASS  R4 the report is now about that write, and still without the log
+PASS  R4 the home picture's tab knows what the keyboard has
+PASS  R4 his picture over it: the draft says that the original menus stay
+PASS  R5 what waits for the same places is named, not the GIF; the repair waits for a decision
+PASS  R5 the button does nothing
+PASS  R5 it can be looked at: it is still what it was
+PASS  R5 or dropped, after a question
+PASS  R5 no: nothing is dropped
+PASS  R5 yes: all of it at once, the GIF stays
+PASS  R5 it does not come back, and the repair is offered, for another click
+PASS  R5 his picture is still there, one click away
+PASS  R6 looked at in another window since: refused, looked at again here, nothing is sent before another click
+PASS  R6 given up before the restart: nothing was written, and it says where to find it again
+PASS  R6 there: looked at again, ready
+PASS  R6 the end was refused after the last page: not a success, and what to look at
+PASS  R6 the strip keeps it in sight, although nothing waits
+PASS  R6 and the log of that tab is at its end: what went wrong is what he sees
+PASS  R6 to say what happened: the maintenance, whose report is about that write
+PASS  R6 from anywhere, the strip leads back to it
+PASS  R6 the log, from there
+PASS  R6 once more: it goes through, and the strip has nothing left to say
+PASS  S1 V1.17: its screen is locked, and it has a clock that would go too
+PASS  R7 the settings of the clock are in the way too
+PASS  R7 dropped with the theme: the page does not make the draft again by itself
+PASS  S1 looked at first, then the warning before the button that sends
+PASS  S1 the warning: which keyboard, and exactly what this write replaces
+PASS  S1 another word does not open it
+PASS  S1 the word lifts the lock, and that is all
+PASS  S2 in the maintenance: the permission is active, it can be taken back
+PASS  S2 one click: the locks are back, nothing else is asked
+PASS  S2 it is said, the focus is not lost, the log has it
+PASS  S2 the repair asks for the word again
+PASS  S3 the keyboard is gone: nothing can be sent
+PASS  S3 it is back, or another one is: to be looked at again, that click sends nothing
+PASS  S3 during the write, the locks cannot be touched
+PASS  S3 it goes to its end, and the clock is gone with the theme
+PASS  S4 a Womier SK80: what the repair cannot do is said before anything is opened
+PASS  S4 and again beside its pictures
+PASS  S4 another warning, another word
+PASS  S4 swapped while the warning is open: it closes, nothing was asked, and the repair is looked at again for this one
+PASS  S4 accepted: another click sends
+PASS  S4 which permission it is
+PASS  S5 a keyboard nobody knows: locked as a whole
+PASS  S5 its first warning is about the keyboard
+PASS  S5 the one about its screen comes after it
+PASS  S5 in the maintenance, both are said
+PASS  S5 locked again as a whole
+PASS  S6 the backup is not whole any more, while it is looked at: locked, and what to do about it
+PASS  S6 a part of it is there: the repair cannot be opened, the reason is beside its button
+PASS  S6 the button does nothing
+PASS  S6 none at all: said too
+PASS  S7 no keyboard: said, with what to do; the report is still about the last write
+PASS  S7 two of them: said too, neither is chosen
+PASS  S7 another program has it: which one, and what to do
+PASS  S7 nothing on the cable and nothing written: the form opens empty, and that is said
+PASS  V1 three versions that are not the same thing
+PASS  V1 a project of its own, not MSI's; its code is MIT, its guides and pictures CC BY 4.0
+PASS  V1 updating the panel is not updating the keyboard: no firmware is ever installed
+PASS  V1 every address is the project's, in another window; the files are there
+PASS  V1 the older interface is one click away
+PASS  V2 nothing new: it does not say that the last look went well
+PASS  V2 the notices turned off: kept by the panel, which asks GitHub nothing any more
+PASS  V2 and on again
+PASS  V3 a newer one: which, what it means, where it is. Nothing is downloaded from here
+PASS  V3 said at the top as well, beside the question mark, without an orange dot
+PASS  V3 ignored: that one only
+PASS  V3 the next one is said again
+PASS  V3 the panel could not keep it: the switch goes back to what is true
+PASS  V4 the first time after an update: what it brought, first in the page, and at the top
+PASS  V4 the question mark leads there
+PASS  V4 read: not shown again, the panel keeps it
+PASS  V5 no keyboard: no firmware is said to be there
+PASS  V5 all this time, not one request to anybody else
+PASS  W 1180 px: the destination is in sight in the bar, and nothing stands over the log
+PASS  W 1180 px, en: the maintenance, nothing cut, its buttons can be reached
+PASS  W 1180 px: the repair, with a draft that waits: the button and its reason stay in sight
+PASS  W 1180 px: the versions
+PASS  W 1120 px: the destination is in sight in the bar, and nothing stands over the log
+PASS  W 1120 px, fr: the maintenance, nothing cut, its buttons can be reached
+PASS  W 1120 px: the repair, with a draft that waits: the button and its reason stay in sight
+PASS  W 1120 px: the versions
+PASS  W 1119 px: the destination is in sight in the bar, and nothing stands over the log
+PASS  W 1119 px, fr: the maintenance, nothing cut, its buttons can be reached
+PASS  W 1119 px: the repair, with a draft that waits: the button and its reason stay in sight
+PASS  W 1119 px: the versions
+PASS  W 840 px: the destination is in sight in the bar, and nothing stands over the log
+PASS  W 840 px, en: the maintenance, nothing cut, its buttons can be reached
+PASS  W 840 px: the repair, with a draft that waits: the button and its reason stay in sight
+PASS  W 840 px: the versions
+PASS  W 839 px: the destination is in sight in the bar, and nothing stands over the log
+PASS  W 839 px, fr: the maintenance, nothing cut, its buttons can be reached
+PASS  W 839 px: the repair, with a draft that waits: the button and its reason stay in sight
+PASS  W 839 px: the versions
+PASS  W 500 px: the destination is in sight in the bar, and nothing stands over the log
+PASS  W 500 px, fr: the maintenance, nothing cut, its buttons can be reached
+PASS  W 500 px: the repair, with a draft that waits: the button and its reason stay in sight
+PASS  W 500 px: the versions
+PASS  Z no error in the browser
+PASS  Z nothing the keyboard did not expect
+
+145/145 checks passed

@@ -1,0 +1,75 @@
+# python -I test_repair.py
+# 2026-12-25T18:49Z, Python 3.13.18, Pillow 13.0.0
+PASS  P1 ready: the whole backup, up to the end of the boot animation. 960 pages, 2.3 min
+PASS  P1 nothing is sent, and nothing waits: it is not a change of the user
+PASS  P1 three pictures, 480 x 288, drawn from these bytes: the home screen, a page of the menus, the boot animation
+PASS  P1 the home picture of the backup, at its place
+PASS  P1 and the animation, as the screen will play it: its pictures, for as long, until its last one
+PASS  P1 without a view: its home screen, for the page that follows the write
+PASS  P1 each one is drawn once
+PASS  P1 nothing else can be looked at that way
+PASS  P1 a GET prepares nothing, and drops nothing
+PASS  P1 another website gets none of it
+PASS  P1 looked at again, in another window for instance: only that one can be sent
+PASS  P1 it is a repair, and nothing else
+PASS  P2 a backup that stops before the boot animation: said, and refused
+PASS  P2 what was ready is still the whole backup
+PASS  P2 no backup at all: the same
+PASS  P2 a backup in which there is no animation: that picture is missing, the others are there
+PASS  P3 the same bytes as the older page, frame by frame
+PASS  P3 they are the backup's, up to the GIF of the user: that one stays
+PASS  P3 followed step by step: one restart, a check, 960 pages
+PASS  P3 another keyboard took its place since: refused, nothing is sent to it
+PASS  P3 the end is not confirmed: an error, whatever the number of pages, and nothing waits
+PASS  P3 the panel does not believe that it is there
+PASS  P3 the same one can be sent again
+PASS  P3 given up before the restart: nothing was written
+PASS  P4 V1.17, a firmware nobody validated: the repair can be looked at, not sent. Refused before the restart
+PASS  P4 RISQUE: accepted, then sent
+PASS  P4 a Womier SK80: the repair can be looked at, not sent. Refused before the restart
+PASS  P4 RISQUE is not the word
+PASS  P4 REMPLACER: accepted, then sent
+PASS  P4 a Frieren Edition: the repair can be looked at, not sent. Refused before the restart
+PASS  P4 RISQUE is not the word
+PASS  P4 REMPLACER: accepted, then sent
+PASS  P4 a keyboard nobody knows: the repair can be looked at, not sent. Refused before the restart
+PASS  P4 REMPLACER: accepted, then sent
+PASS  P4 RISQUE opens that keyboard, not its screen
+PASS  P5 before: a theme, his picture, his animation and the clock
+PASS  P5 repaired: nothing of them is said to be there any more, the clock is asked to the keyboard
+PASS  P5 its menus are known all the same: the ones of a GK600, that no theme has drawn
+PASS  P5 a picture of his own, over them: they stay, and it is not said that something is lost
+PASS  P5 the clock cannot be drawn without a theme: it is not in it
+PASS  P5 his animation alone: the picture of the backup is what this keyboard has
+PASS  P5 his picture is there: the menus are still the original ones
+PASS  P5 and then the picture that is kept is his, not the backup's
+PASS  P5 the backup's takes its place: that is said, his is lost
+PASS  P5 another keyboard: nobody knows what its screen has
+PASS  P5 the same model with a newer firmware: it was just updated, its screen is the same
+PASS  P5 the first one is back: it is known again, and after a restart of the panel too
+PASS  P5 a theme takes their place: they are not there any more
+PASS  P5 after the older page's own repair, the panel knows the same
+PASS  P6 a draft can be looked at the same way as the repair, without upsetting what its features show
+PASS  P6 the theme, his files and the clock: nothing of the screen waits any more, all of it at once
+PASS  P6 whoever looks meanwhile sees all of it, or nothing
+PASS  P6 his files are still there, ready to be taken again; his GIF still waits
+PASS  P6 the keyboard is not told
+PASS  P6 nothing waits: nothing to drop, and no error
+PASS  P7 a picture chosen while another theme is being written: prepared with the older one, and once more at the end, with what is there
+PASS  P7 sent: that theme stays
+PASS  P7 the same during a repair: the older theme does not come back with his picture
+PASS  P7 a theme that waits owes nothing to what was there: it is left as it is
+PASS  P7 neither is what the older page prepared: that one belongs to it
+PASS  P7 something goes wrong there: the write is a success all the same, and the log says what
+PASS  P8 no permission yet
+PASS  P8 a permission is active: which one
+PASS  P8 another keyboard: the permission was not for that one, from the first answer on
+PASS  P8 the same when another program holds the keyboard that came
+PASS  P8 the locks again, in one click: nothing goes to the keyboard
+PASS  P8 the log: its last 120 lines, in their order, and nothing is asked to the keyboard
+PASS  P8 it is not for another website
+PASS  P8 a report says which keyboard, which firmware, which panel; it has no line of the log in it
+PASS  P8 three versions that are not the same thing
+PASS  P8 nothing the keyboards did not expect
+
+71/71 checks passed

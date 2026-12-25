@@ -1,8 +1,8 @@
 # python -I test_ui4.py
-# 2026-12-25T13:37Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-25T18:49Z, Python 3.13.18, Pillow 13.0.0
 PASS  I1 the older interface is the one that opens, as it is in its file
 PASS  I1 /?ui=4 gives the other one
-PASS  I1 with the key of the session and the version, as data
+PASS  I1 with the key of the session and the address of the project, as data
 PASS  I1 no code and no style in the page itself: its policy refuses any
 PASS  I2 the page holds the very object of GK600_Tokens.json
 PASS  I2 the style sheet gets them as variables
@@ -21,6 +21,7 @@ PASS  I4 a sentence for every code the panel can answer, and for no other
 PASS  I4 no module asks for a word that does not exist
 PASS  I4 and no word is there for nothing
 PASS  I4 the views of the features find theirs too
+PASS  I4 what the last release brought: the page has it, for that release, and both interfaces tell the same
 PASS  I5 the page itself is only given with its data
 PASS  I5 every module and the style sheet are given as they are in their files
 PASS  I5 a feature gives the view of each interface
@@ -37,4 +38,4 @@ PASS  I6 a theme that is dropped is forgotten: the clock no longer says it is re
 PASS  I6 a short legend for every key, short enough for its picture
 PASS  I6 still nothing written to the keyboard
 
-36/36 checks passed
+37/37 checks passed

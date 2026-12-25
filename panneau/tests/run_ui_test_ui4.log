@@ -1,5 +1,5 @@
 # python -I ui_test_ui4.py shots/
-# 2026-12-25T13:38Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-25T18:11Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  A01 four destinations in one bar, the editor first
 PASS  A01 at 1180 x 860: bar 72, scene 796, inspector 384
 PASS  A01 the keyboard: 728 x 278, a key of 36 every 40, 16 from the edge

@@ -1,0 +1,38 @@
+# python -I test_home.py
+# 2026-12-25T12:33Z, Python 3.13.18, Pillow 13.0.0
+PASS  J1 its place: 160 x 65, the top of the screen, 20 800 bytes
+PASS  J1 a picture of that size is used as it is, dot for dot
+PASS  J1 20 800 bytes: already in the screen's format
+PASS  J1 a photo: whole, black on both sides, its proportions kept
+PASS  J1 or filling its place, what does not go in is cut
+PASS  J1 same proportions: nothing to cut
+PASS  J1 a small one keeps its size, in the middle
+PASS  J1 ... unless it has to fill
+PASS  J1 a logo on a plain background: its margins go, it takes the place there is
+PASS  J1 what is transparent is black
+PASS  J1 a photo taken with the phone on its side: upright, as Windows shows it
+PASS  J1 whatever the kind of picture
+PASS  J1 not a picture: refused, with its code
+PASS  J1 the older script does the same thing, with the same names
+PASS  J2 nothing chosen: what the keyboard has stays, and the panel does not say what it is
+PASS  J2 a file: ready, waiting, one change
+PASS  J2 with everything the page says about it
+PASS  J2 fitted another way: the same file, under another number
+PASS  J2 the older page shows it on the home screen, under the battery the keyboard draws over it
+PASS  J2 a file that cannot be read: refused, what is ready stays
+PASS  J2 the page cannot say that a file is ready: only the panel can
+PASS  J3 alone in the draft: the bytes the older script writes, 384 pages
+PASS  J3 it is what the older page sends with its own button
+PASS  J3 it says whose it is, and that the menus are the ones of the backup: no theme is known on this keyboard
+PASS  J3 sent: one 04 38 after one restart, named after the file
+PASS  J3 it is where the keyboard draws it; the boot animation and the GIF were not touched
+PASS  J3 nothing waits any more, and the panel remembers whose picture is there
+PASS  J4 a theme brings its own picture: the user's is not there any more
+PASS  J4 his own over that theme: its menus are written again, the battery drawn over his picture
+PASS  J4 sent, and the theme is still the one of the keyboard
+PASS  J4 the one of the keyboard after all: nothing waits, nothing to send, and the file is still there to be taken
+PASS  J4 taken again
+PASS  J4 dropped: no file, no draft, no change
+PASS  J4 nothing the keyboard did not expect
+
+34/34 checks passed

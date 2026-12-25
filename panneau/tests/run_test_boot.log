@@ -1,0 +1,36 @@
+# python -I test_boot.py
+# 2026-12-25T12:33Z, Python 3.13.18, Pillow 13.0.0
+PASS  B1 its place: up to the GIF's, 72 slots and not one more
+PASS  B1 20 pictures of 50 ms: one slot each, and one more for the first: it waits for the backlight
+PASS  B1 how long each one stays, as the firmware reads it: 50 ms, the wait, their own time, then a second
+PASS  B1 100 pictures: 71 picked evenly, 72 slots, the whole time kept
+PASS  B1 a picture that stays 1.2 s takes three slots, and keeps its time
+PASS  B1 never more than 72 slots, however long the pictures stay; the whole time is kept
+PASS  B1 longer than the keyboard can play: as many pictures as there is room for, half a second each, and both times are told
+PASS  B1 even two pictures of a minute
+PASS  B1 the last picture stays a second, whatever its own time: nothing is said to be too long for that
+PASS  B1 a single picture: one slot, three seconds
+PASS  B1 a wide one: whole with black above, or cut to fill the screen
+PASS  B1 not an animation: refused, with its code
+PASS  B1 0 or 73 slots never become bytes
+PASS  B1 bytes that do not match their header are refused: the keyboard would show what comes after them
+PASS  B1 the older script does the same thing, with the same names
+PASS  B2 nothing chosen: the one of the keyboard stays, there is nothing to play
+PASS  B2 a file: ready, waiting, one change
+PASS  B2 how many of the 72 slots it takes is said, with what was left out
+PASS  B2 the older page plays it dark at first, then what follows, the home screen at the end
+PASS  B2 alone in the draft: the bytes the older script writes
+PASS  B2 it says whose it is, and what the write goes over on its way
+PASS  B2 what the page plays is made from the bytes that are ready
+PASS  B2 bytes that are not what their header says never get in a write
+PASS  B2 the view gets all it says of it at once
+PASS  B2 fitted another way: it takes the place of the one that was in the draft, at once
+PASS  B3 the one of a theme can be played too, from its own bytes
+PASS  B3 sent with the theme: it is the one the panel remembers; the file still waits, it was not in it
+PASS  B3 his own over that theme: menus, icons and home picture are written again as they are
+PASS  B3 sent: one 04 38 after one restart, named after the file
+PASS  B3 it is where the keyboard plays it, and the GIF was not touched
+PASS  B3 nothing waits any more
+PASS  B3 without one, the write stops before it: the one of the keyboard stays
+
+32/32 checks passed

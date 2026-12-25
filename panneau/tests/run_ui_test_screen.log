@@ -1,5 +1,5 @@
 # python -I ui_test_screen.py shots/
-# 2026-12-25T03:52Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-25T12:33Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  R1 the draft: one line for each part, no clock on this keyboard
 PASS  R1 what each one is
 PASS  R1 its pictures come from the bytes that are ready
@@ -43,15 +43,10 @@ PASS  A22 the panel is back: the transfer is followed to its end
 PASS  A22 an answer older than the click: what is shown stays the transfer that has begun
 PASS  A22 no answer to the click: the panel is asked where it stands, nothing is sent twice
 PASS  R5 each step and the end, once: not each page
-PASS  A06 two files chosen in the older interface: the editor already says so
-PASS  A06 their tabs name them, and lead to the interface that can send them
-PASS  A06 the draft: what is not in it is named, on its line
-PASS  A06 what can be done about it
-PASS  A06 putting them together comes later: the button is locked, and says why
-PASS  A06 nothing leaves, whatever is clicked
-PASS  A06 the media of the theme instead: asked first, with the names
-PASS  A06 no: both are still there
-PASS  A06 yes: out of the draft, which can be sent
+PASS  A06 two files chosen in the older interface: their tabs say so
+PASS  A06 looked at: the draft is made again with them, each line says whose it is
+PASS  A06 no question, nothing sent: it can go as it is
+PASS  A06 the media of the theme after all: one click for each, no question
 PASS  R6 a line leads to its tab, the way back is there
 PASS  A13 something else was prepared meanwhile: what was looked at does not count any more
 PASS  A13 that click only looks again
@@ -120,4 +115,4 @@ PASS  W 500 px: the transfer and its button too
 PASS  Z no error in the browser
 PASS  Z nothing the keyboard did not expect
 
-119/119 checks passed
+114/114 checks passed

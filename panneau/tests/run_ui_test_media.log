@@ -1,0 +1,88 @@
+# python -I ui_test_media.py shots/
+# 2026-12-25T12:34Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  H1 its tab: the user's file, or what the keyboard has; nothing is said to be known
+PASS  H1 nothing waits, no dot, nothing was prepared
+PASS  H1 'my file' without one: the browser asks for it, the choice stays what it was
+PASS  H1 the file goes straight in the draft: two requests, no question
+PASS  H1 one change waits; the file, its size and what becomes of it are there
+PASS  H1 the preview is the screen the panel made: the picture in its place, black beside it, the system strip under it
+PASS  H1 cut to fill its place: made again from the same file, and it takes its place in the draft
+PASS  H2 the marks are off at first
+PASS  H2 the switch: battery, margin around it and system strip, each at its place on the screen
+PASS  H2 what they are, their size and place in full, and that they are never sent
+PASS  H2 the preview half as large: the marks follow
+PASS  H2 they are only drawn by the page: nothing asked, the bytes and the picture are the same
+PASS  H2 1180 × 860: everything of this tab is in the window
+PASS  H2 not over the picture of another tab
+PASS  H2 back: still on
+PASS  D1 the draft can be looked at
+PASS  D1 the original menus would come back: it is said first, with a way to choose a theme
+PASS  D1 the picture is his, the boot animation stays
+PASS  D1 it can be sent as it is: it is a warning, not a lock
+PASS  D1 a theme is chosen: his picture stays in it
+PASS  D1 the tab of the themes says so, with the way to it
+PASS  D1 back on the tab of the picture: the theme's can be taken too
+PASS  D1 the theme's: his does not wait any more, it is not lost
+PASS  D1 his again: no file to choose a second time
+PASS  B1 the one of the theme plays, as the keyboard will
+PASS  B1 how many of the 72 places it takes
+PASS  B1 it was only asked for once its tab was open
+PASS  B1 the file
+PASS  B1 100 pictures: 71 of them, 72 places out of 72, and it is said
+PASS  B1 what is shown at a moment is what the bytes that are ready hold for it, large and small
+PASS  B1 1180 × 860: everything of this tab is in the window
+PASS  B1 fitted another way: in the draft at once
+PASS  B1 another file: it takes the place of the last one
+PASS  B1 a file that cannot be read: said there, the draft stays as it was
+PASS  U1 the draft, once more
+PASS  U1 four lines, each with whose it is
+PASS  U1 each with the picture of what will be there
+PASS  U1 no warning about the menus, no lock, no question
+PASS  U1 back to the theme's picture, from there: one click, and it is looked at again
+PASS  U1 with the picture of the theme
+PASS  U1 and his again
+PASS  U1 until now, nothing was written
+PASS  U2 the end is not confirmed: what the keyboard cannot tell by itself failed together; its clock, it can tell
+PASS  U2 it is one failure, said once
+PASS  U3 sent again: one click, one write of the screen
+PASS  U3 on the keyboard: the theme, his picture, his animation and the clock
+PASS  U3 everything is over at once: no dot anywhere, no strip, nothing pending
+PASS  U3 and it stays so
+PASS  U3 the tab says what the keyboard has now
+PASS  U4 a clock set from another PC goes on as it is; one write, nothing prepared meanwhile, nothing waits
+PASS  K1 no theme chosen: the one of the keyboard is written again, it is not said to be a change
+PASS  K1 the draft says so, without the warning
+PASS  K1 the current one after all: nothing is left in the draft, the keyboard is back
+PASS  K1 the file is still there
+PASS  K1 thrown away: asked first
+PASS  K1 no: it stays
+PASS  K1 yes: out of the draft, and forgotten
+PASS  O1 a file chosen in the older interface: its dot is there
+PASS  O1 the tab shows it, the draft can be made of it
+PASS  O2 another keyboard: what this draft kept was the last one's; it has to be looked at again
+PASS  O2 then it is made for this one
+PASS  O3 a firmware without a clock, its theme known: his animation alone can be sent, looked at once
+PASS  O3 and nothing asks for another look
+PASS  O3 sent
+PASS  W 1180 px, en: the picture, its marks at their place, nothing sticks out
+PASS  W 1180 px: the boot animation too, 72 places out of 72
+PASS  W 1180 px: the draft with the warning and both files
+PASS  W 1120 px, fr: the picture, its marks at their place, nothing sticks out
+PASS  W 1120 px: the boot animation too, 72 places out of 72
+PASS  W 1120 px: the draft with the warning and both files
+PASS  W 1119 px, fr: the picture, its marks at their place, nothing sticks out
+PASS  W 1119 px: the boot animation too, 72 places out of 72
+PASS  W 1119 px: the draft with the warning and both files
+PASS  W 840 px, en: the picture, its marks at their place, nothing sticks out
+PASS  W 840 px: the boot animation too, 72 places out of 72
+PASS  W 840 px: the draft with the warning and both files
+PASS  W 839 px, fr: the picture, its marks at their place, nothing sticks out
+PASS  W 839 px: the boot animation too, 72 places out of 72
+PASS  W 839 px: the draft with the warning and both files
+PASS  W 500 px, fr: the picture, its marks at their place, nothing sticks out
+PASS  W 500 px: the boot animation too, 72 places out of 72
+PASS  W 500 px: the draft with the warning and both files
+PASS  Z no error in the browser
+PASS  Z nothing the keyboards did not expect
+
+84/84 checks passed

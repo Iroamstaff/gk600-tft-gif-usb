@@ -1,13 +1,15 @@
 # python -I test_hw.py
-# 2026-12-25T03:45Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-25T12:31Z, Python 3.13.18, Pillow 13.0.0
 PASS  K1 every script can be read by Python 3.8
 PASS  K1 only gk600/hw talks to hidapi
 PASS  K1 only gk600/hw builds and sends frames
 PASS  K1 gk600/hw needs nothing but the standard library, hidapi and itself
 PASS  K1 nothing in gk600/ touches sys.path
-PASS  K1 no other script writes down where an area of the screen's memory starts or ends
+PASS  K1 no other script writes down where an area or an icon of the screen's memory starts or ends
 PASS  K2 memory map: the areas are where they always were
 PASS  K2 a map with an area over another one, out of the chip, empty or there twice is refused
+PASS  K2 the icons of the home screen are where the firmware takes them: its battery, its locks, its connection, and where it puts them
+PASS  K2 an icon out of the menus, out of the screen or there twice is refused
 PASS  K2 the .bat launcher knows the same validated firmwares
 PASS  K2 ... and the same programs to close first
 PASS  K2 what each keyboard needs before a write, and which ones may get 04 CB
@@ -56,4 +58,4 @@ PASS  K6 a keyboard that does not open: said as such
 PASS  K6 two identical keyboards: said as such
 PASS  K6 closing the panel closes everything
 
-55/55 checks passed
+57/57 checks passed

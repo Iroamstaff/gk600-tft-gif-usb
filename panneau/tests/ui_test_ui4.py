@@ -328,7 +328,7 @@ with sync_playwright() as pw:
     page.click("[data-tab=clock]")
     card = page.inner_text(".clock")
     check("A03 the clock the keyboard has, and its time", "Horloge installée" in card and re.search(r"\b\d\d:\d\d\b", card) and "15 s avant la veille" in card, card)
-    check("A03 no theme ready: choose one first", page.is_visible("#sub >> text=Choisir un thème avec horloge") and page.is_hidden("#sub .switch") and page.is_hidden("#sub [value=night]"))
+    check("A03 no theme ready: choose one first", page.is_visible("#sub >> text=Choisir un thème avec horloge") and page.is_hidden("#sub [data-feature=clock] .switch") and page.is_hidden("#sub [value=night]"))
     page.click("#sub >> text=Choisir un thème avec horloge")
     check("that opens the themes", page.get_attribute("[data-tab=theme]", "aria-selected") == "true" and page.locator("[data-theme]:visible").count() == 6)
     page.click("[data-theme=studio]")
@@ -337,9 +337,9 @@ with sync_playwright() as pw:
           and page.is_checked("[data-feature=theme] input[value=fr]") and page.is_checked("[data-feature=theme] .check input") and len(kb.sent) == n, page.inner_text("[data-feature=theme]"))
     page.click("[data-tab=clock]")
     check("the keyboard is back, its small screen shows the same picture", page.is_visible(".case") and page.get_attribute(".key.display img", "src") == page.get_attribute(".inspector .tft img", "src"))
-    when(page, "document.querySelector('#sub .switch') && !document.querySelector('#sub .switch').closest('[hidden]')", timeout=10000)
+    when(page, "document.querySelector('#sub [data-feature=clock] .switch') && !document.querySelector('#sub [data-feature=clock] .switch').closest('[hidden]')", timeout=10000)
     home = page.get_attribute(".inspector .tft img", "src")
-    check("the theme's clock, in the words of the theme", "Inclure l’horloge Studio" in page.inner_text("#sub") and page.is_checked("#sub .switch input"))
+    check("the theme's clock, in the words of the theme", "Inclure l’horloge Studio" in page.inner_text("#sub") and page.is_checked("#sub [data-feature=clock] .switch input"))
     page.select_option("[aria-labelledby=clock-idle_s]", "120")
     page.select_option("[aria-labelledby=clock-night]", "21-7")
     ok = until(page, lambda: standing(panel, "clock")["changes"] == 2)
@@ -371,7 +371,7 @@ with sync_playwright() as pw:
     page.select_option("[aria-labelledby=clock-off_s]", "0")
     page.select_option("[aria-labelledby=clock-night]", "0-0")
     check("A03 'never' is accepted for both", until(page, lambda: panel.board.wanted("clock")["off_s"] == 0 and panel.board.wanted("clock")["night_on"] == panel.board.wanted("clock")["night_off"]))
-    page.click("#sub .switch")
+    page.click("#sub [data-feature=clock] .switch")
     when(page, "document.querySelector('#sub').innerText.includes('sera retirée')", timeout=8000)
     check("A03 without the clock: its settings fold, and the page says the one on the keyboard will go", page.is_hidden("[aria-labelledby=clock-idle_s]") and until(page, lambda: not panel.board.wanted("clock")["on"]))
     page.click("#sub [data-do=drop]:visible")
@@ -383,17 +383,17 @@ with sync_playwright() as pw:
           and not any(s.startswith(("04 38", "04 72")) for s in kb.sent))
     page.click(".back:visible")
     check("back where we were", page.get_attribute("[data-tab=clock]", "aria-selected") == "true" and page.evaluate("document.activeElement.dataset.do") == "review", page.evaluate("document.activeElement.outerHTML")[:90])
-    prepare, begun, tries = panel.prepare_theme, threading.Event(), []
+    prepare, begun, tries = panel.prepare_screen, threading.Event(), []
 
     def broken(*a, **k):
         tries.append(a)
         raise P.CoreError("on purpose", "theme_file")
-    panel.prepare_theme = broken
+    panel.prepare_screen = broken
     page.select_option("[aria-labelledby=clock-idle_s]", "120")
     until(page, lambda: tries)
     page.wait_for_timeout(3500)
     check("a theme that cannot be prepared again: tried once, and said under the preview", len(tries) == 1 and page.is_visible(".inspector [role=alert] >> text=Thème incomplet ou invalide"), str(len(tries)))
-    panel.prepare_theme = prepare
+    panel.prepare_screen = prepare
     page.select_option("[aria-labelledby=clock-idle_s]", "600")
     check("the next change prepares it, and the message goes away", until(page, lambda: next(iter(panel.items.values()))["wanted"]["clock"]["idle_s"] == 600)
           and until(page, lambda: page.is_hidden(".inspector [role=alert] >> text=Thème incomplet ou invalide")))
@@ -402,14 +402,14 @@ with sync_playwright() as pw:
         begun.set()
         threading.Event().wait(1)
         return prepare(*a, **k)
-    panel.prepare_theme = slowly
+    panel.prepare_screen = slowly
     page.select_option("[aria-labelledby=clock-idle_s]", "300")            # prepared again, and dropped before that ends
     until(page, begun.is_set)
     page.click("[data-tab=theme]")
     page.click("[data-feature=theme] [data-do=drop]")
     page.click("dialog [data-do=yes]")
     page.wait_for_timeout(2000)
-    panel.prepare_theme = prepare
+    panel.prepare_screen = prepare
     check("dropped while it was being prepared again: it does not come back", "theme" not in panel.status()["pending"] and not panel.items, str(panel.status()["pending"]))
     page.click("[data-tab=clock]")
     page.click("#sub [data-do=drop]:visible")
@@ -417,7 +417,7 @@ with sync_playwright() as pw:
     page.click("[data-tab=theme]")
     check("the theme can be dropped too", until(page, lambda: not panel.status()["pending"]) and until(page, lambda: strip(page) == "") and page.locator("[data-theme][aria-pressed=true]").count() == 0)
     check("dropped for good: no picture of it stays, and the clock asks for a theme again", until(page, lambda: page.is_hidden(".inspector .tft img") and page.is_hidden(".key.display img"))
-          and (page.click("[data-tab=clock]") or page.is_visible("#sub >> text=Choisir un thème avec horloge")) and page.is_hidden("#sub .switch"))
+          and (page.click("[data-tab=clock]") or page.is_visible("#sub >> text=Choisir un thème avec horloge")) and page.is_hidden("#sub [data-feature=clock] .switch"))
 
     # ================================================================ the list of what is waiting (board 26)
     long = [{"name": "", "steps": [{"t": "down", "code": 4}, {"t": "delay", "ms": 20}, {"t": "up", "code": 4}, {"t": "delay", "ms": 20}] * 400}]
@@ -526,7 +526,7 @@ with sync_playwright() as pw:
     page.click("[data-tab=clock]")
     page.focus("[data-tab=clock]")
     prepared, item = [], next(iter(panel.items))
-    page.on("request", lambda r: prepared.append(r.method) if r.url.endswith("/api/theme") else None)
+    page.on("request", lambda r: prepared.append(r.method) if r.url.endswith("/api/screen") else None)
     usb.plug()
     until(page, lambda: "débranché" in page.inner_text(".link-state"))
     usb.plug(kb)
@@ -577,7 +577,7 @@ with sync_playwright() as pw:
     page.click("[data-theme=bare]")
     page.wait_for_selector("[data-do=review][aria-disabled=false]", timeout=15000)
     page.click("[data-tab=clock]")
-    check("A03 a theme that has no clock: choose another one", page.is_visible("#sub >> text=Choisir un thème avec horloge") and page.is_hidden("#sub .switch")
+    check("A03 a theme that has no clock: choose another one", page.is_visible("#sub >> text=Choisir un thème avec horloge") and page.is_hidden("#sub [data-feature=clock] .switch")
           and page.is_hidden("#sub >> text=sera retirée"))
     page.close()
     server.shutdown()
@@ -592,7 +592,7 @@ with sync_playwright() as pw:
     page.close()
     panel.prepare_theme("studio", "fr", boot=False, with_gif=False)
     page = opened(server, "#editor/screen/clock")
-    page.wait_for_selector("#sub .switch", timeout=15000)
+    page.wait_for_selector("#sub [data-feature=clock] .switch", timeout=15000)
     when(page, "document.querySelector('[aria-labelledby=clock-idle_s]').value === '3600'", timeout=8000)
     check("a value that is not in the list is kept as it is", page.eval_on_selector("[aria-labelledby=clock-idle_s]", "e => e.selectedOptions[0].text") == "60 min")
     sent = []
@@ -651,7 +651,7 @@ with sync_playwright() as pw:
         threading.Event().wait(2.5)
         return prepare(*a, **k)
     panel.prepare_theme = late
-    new.on("request", lambda r: asked.append(r.url) if r.url.endswith("/api/theme") else None)
+    new.on("request", lambda r: asked.append(r.url) if r.url.endswith("/api/screen") else None)
     old.select_option("#clock-idle", "30")
     new.wait_for_timeout(3500)
     until(new, lambda: next(iter(panel.items.values()))["wanted"]["clock"]["idle_s"] == 30)

@@ -102,21 +102,21 @@ panel.fetch = fetch
 
 # how the themes are prepared: one after the other, and the last wish
 prepared, together, now = [], [], []
-real_prepare = panel.prepare_theme
+real_prepare = panel.prepare_screen
 
 
-def prepare_theme(theme_id, *args, **more):
-    now.append(theme_id)
+def prepare_screen(**wish):
+    now.append(wish)
     together.append(len(now))
     try:
-        got = real_prepare(theme_id, *args, **more)
-        prepared.append((theme_id, args[0], more.get("boot", args[1] if len(args) > 1 else None), panel.items[got["id"]]["stream"] is not None))
+        got = real_prepare(**wish)
+        prepared.append((wish["theme"], wish["lang"], wish["boot"] == "theme", got["id"] is not None and panel.items[got["id"]]["stream"] is not None))
         return got
     finally:
         now.pop()
 
 
-panel.prepare_theme = prepare_theme
+panel.prepare_screen = prepare_screen
 
 
 def shared(source, file_name, change=None, **meta):
@@ -365,7 +365,7 @@ with sync_playwright() as pw:
     # ============================================================ the GIF, alone (boards 04 and 35)
     long_gif, short_gif = gif_file("long.gif", 300), gif_file("court.gif", 24, 100, (320, 120))
     page = opened("#editor/screen/gif")
-    check("G6 the GIF has its own tab: a place to drop a file, a button that says what is missing", page.is_visible(".zone") and page.get_attribute(".foot:visible [data-do=send]", "aria-disabled") == "true"
+    check("G6 the GIF has its own tab: a place to drop a file, a button that says what is missing", page.locator(".zone:visible").count() == 1 and page.get_attribute(".foot:visible [data-do=send]", "aria-disabled") == "true"
           and "Choisis d’abord un fichier" in says(page, "#gif-why") and page.is_hidden("[data-do=review]"))
     page.set_input_files("[data-feature=gif] [data-do=file]", short_gif)
     page.wait_for_selector(".player:not([hidden])", timeout=20000)
@@ -427,17 +427,18 @@ with sync_playwright() as pw:
     page = opened("#editor/screen/gif", before="delete window.ImageDecoder;")
     page.set_input_files("[data-feature=gif] [data-do=file]", short_gif)
     check("G7 no way to take it apart: the preview still shows it, without buttons that would do nothing", until(page, lambda: page.is_visible(".inspector .tft img")) and until(page, lambda: "24 / 255" in says(page, "[data-feature=gif]"))
-          and page.is_hidden(".player .icon-button") and page.locator(".marks canvas").count() == 0 and "24 images encodées" in says(page, ".player"))
+          and page.is_hidden(".player .icon-button") and page.locator(".marks canvas").count() == 0 and "24 images encodées" in says(page, ".player")
+          and page.is_visible(".player"))
     page.click("[data-feature=gif] [data-do=drop]")
     page.click("dialog[open] [data-do=yes]")
-    check("G7 dropped: the place for a file is back", until(page, lambda: page.is_visible(".zone")) and page.is_hidden(".inspector .tft img"))
+    check("G7 dropped: the place for a file is back", until(page, lambda: page.locator(".zone:visible").count() == 1) and page.is_hidden(".inspector .tft img"))
     page.close()
     page = browser.new_page(viewport={"width": 1180, "height": 860}, locale="en-GB", reduced_motion="reduce")
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto("http://127.0.0.1:%d/?ui=4#editor/screen/gif" % server.port)
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     page.evaluate("""async (bytes) => { const t = new DataTransfer(); t.items.add(new File([new Uint8Array(bytes)], "dropped.gif", { type: "image/gif" }));
-        const zone = document.querySelector(".zone"); zone.dispatchEvent(new DragEvent("dragover", { dataTransfer: t, bubbles: true, cancelable: true })); zone.dispatchEvent(new DragEvent("drop", { dataTransfer: t, bubbles: true, cancelable: true })); }""", list(open(short_gif, "rb").read()))
+        const zone = [...document.querySelectorAll(".zone")].find((z) => z.offsetParent); zone.dispatchEvent(new DragEvent("dragover", { dataTransfer: t, bubbles: true, cancelable: true })); zone.dispatchEvent(new DragEvent("drop", { dataTransfer: t, bubbles: true, cancelable: true })); }""", list(open(short_gif, "rb").read()))
     until(page, lambda: page.locator(".marks canvas").count() == 8)
     check("G7 dropped on the page, in English, for a user who wants no movement: it does not play by itself", "24 encoded frames" in says(page, ".player") and says(page, ".player .measure").startswith("0.0 /")
           and page.is_visible(".player [aria-label='Play']") and says(page, "[data-feature=gif] .name") == "dropped.gif", says(page, ".player"))

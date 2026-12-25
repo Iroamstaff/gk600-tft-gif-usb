@@ -24,8 +24,9 @@ const inLang = (texts, id = "") => (texts && (texts[state.lang] || texts.en || O
 const mine = (id) => state.themes.find((x) => x.id === id);
 /* What was sent last, as far as this panel knows. */
 const sent = () => (state.held && state.held.active ? state.held : null);
-/* The theme of the draft: the one that is being prepared already counts. */
-const chosen = () => mine(ctx.screen.running && ctx.screen.last ? ctx.screen.last.id : state.pending && state.prepared ? state.prepared.theme : null) || null;
+/* How the draft of the screen is wished: the one that is being prepared already counts. And its theme, or null. */
+const wish = () => (ctx.screen.running ? ctx.screen.last : state.pending && state.prepared ? state.prepared.wish : { theme: null });
+const chosen = () => mine(wish().theme) || null;
 
 /* ---------------------------------------------------------------- pictures of the catalogue */
 /* One view of a theme (0: its home screen, 1: a menu). Only what the theme's author drew: what will be written is shown by
@@ -53,8 +54,8 @@ export function mount(el, context) {
   // beside the keyboard: what was chosen
   $.name = make("h2"); $.from = chip();
   $.lang = choice([["fr", "FR"], ["en", "EN"]], (lang) => ctx.screen.change({ lang }), { "aria-labelledby": "theme-lang" });
-  $.boot = tick((boot) => ctx.screen.change({ boot }), word("boot"));
-  $.keep = tick((keep_home) => ctx.screen.change({ keep_home }), make("span", {}, word("keep"), $.home = make("span", { class: "help" })));
+  $.boot = tick((on) => ctx.screen.change({ boot: on ? "theme" : "kept" }), word("boot"));
+  $.keep = tick((on) => ctx.screen.change({ home: on ? "kept" : "theme" }), make("span", {}, word("keep"), $.home = make("span", { class: "help" })));
   $.links = make("div", { class: "rows" });
   $.drop = make("button", { type: "button", class: "icon-button", "data-do": "drop", on: { click: drop } }, icon("close"));
   $.chosen = make("div", { class: "rows" }, make("header", { class: "row tall" }, $.name, $.from, $.drop), make("div", { class: "row" }, word("lang", { id: "theme-lang" }), $.lang.el), $.boot.el, $.keep.el, $.links);
@@ -89,7 +90,7 @@ export function mount(el, context) {
 
 async function drop() {
   if (!await ctx.ask({ title: "pending.remove", text: "pending.removeText", yes: "pending.remove" })) return;
-  await ctx.stop();
+  await ctx.screen.stop();
   ctx.drop();
 }
 
@@ -136,7 +137,8 @@ function choose(id) {
   const now = chosen();
   $.wrong = null;
   if (now && now.id === id && !ctx.screen.running) return ctx.beside();       // it is the one already: its options, in a narrow window
-  ctx.choose(id);
+  ctx.screen.choose(id);
+  ctx.beside();
   paintLocal();
   paint();
 }
@@ -308,20 +310,22 @@ function paint() {
   $.see.hidden = !!page; $.see.lastChild.textContent = ctx.t(theme ? "other" : "see");
   for (const name of ["aria-label", "title"]) $.drop.setAttribute(name, ctx.t("pending.remove"));
   paintLayers(theme);
-  $.now.textContent = theme ? ctx.t("currentIs", { name: inLang(theme.name, theme.id), lang: ctx.t("in." + (ctx.screen.running && ctx.screen.last ? ctx.screen.last : state.prepared.options).lang) }) : ctx.t("currentNone");
+  $.now.textContent = theme ? ctx.t("currentIs", { name: inLang(theme.name, theme.id), lang: ctx.t("in." + wish().lang) }) : ctx.t("currentNone");
   $.problem.hidden = !$.wrong;
   $.problem.lastChild.textContent = $.wrong ? ctx.t("e_" + $.wrong) : "";
   if (theme) {
-    const options = ctx.screen.running && ctx.screen.last ? ctx.screen.last : state.prepared.options;
+    const { lang, home, boot } = wish();
     $.name.textContent = inLang(theme.name, theme.id);
     $.from.says.textContent = ctx.t(theme.source === "user" ? "installed" : "builtin");
-    $.lang.show(options.lang);
-    $.boot.el.hidden = !theme.boot; $.boot.input.checked = options.boot;
-    $.keep.el.hidden = state.home == null; $.keep.input.checked = options.keep_home; $.home.textContent = state.home || "";
-    const links = ctx.layers(), sign = JSON.stringify([state.lang, theme.source, links.map((def) => def.id)]);
+    $.lang.show(lang);
+    $.boot.el.hidden = !theme.boot; $.boot.input.checked = boot === "theme";
+    $.keep.el.hidden = state.home == null; $.keep.input.checked = home === "kept"; $.home.textContent = state.home || "";
+    // what the user has of his own in it, then what comes with the theme: each one has its tab
+    const { parts } = state.prepared || {}, own = [["home", home], ["boot", boot]].filter(([id, from]) => from === "file" && parts && parts[id].from === "file").map(([id]) => [id, id === "home" ? "image" : "play", `${ctx.nameOf(id)} · ${parts[id].name}`]);
+    const links = own.concat(ctx.layers().map((def) => [def.id, def.icon, inLang({ fr: def.texts.fr.title, en: def.texts.en.title })])), sign = JSON.stringify([state.lang, theme.source, links]);
     if (sign !== $.linked) {
       $.linked = sign;
-      $.links.replaceChildren(...links.map((def) => make("button", { type: "button", class: "link full", "data-layer": def.id, on: { click: () => ctx.go(def.id) } }, icon(def.icon), make("span", {}, inLang({ fr: def.texts.fr.title, en: def.texts.en.title })), icon("next"))),
+      $.links.replaceChildren(...links.map(([id, pic, text]) => make("button", { type: "button", class: "link full", "data-layer": id, on: { click: () => ctx.go(id) } }, icon(pic), make("span", {}, text), icon("next"))),
         ...(theme.source === "user" ? [make("button", { type: "button", class: "btn wide quiet", "data-do": "remove", on: { click: removeTheme } }, icon("close"), make("span", {}, ctx.t("remove")))] : []));
     }
   }

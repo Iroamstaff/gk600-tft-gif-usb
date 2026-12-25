@@ -22,6 +22,20 @@
   thème reste de côté sauf si vous l'ajoutez. Si le câble a été débranché entre-temps, le panneau refuse et demande de
   vérifier à nouveau. Un envoi n'est annoncé terminé que lorsque le clavier en a confirmé la fin, et si le GIF est passé mais
   pas l'écran, l'essai suivant laisse le GIF de côté.*
+- **Its third part: your own home picture and boot animation, in the same write as the theme.** Choose a file and it goes
+  straight in the draft, next to the theme and the standby clock: one write, one restart. Each line of the draft says whose it
+  is, and one click gives the theme's back. The preview can show the battery and the system strip, never sent; the boot
+  animation plays as the keyboard will, with its count out of 72. When the panel does not know which theme the keyboard has, it
+  says that the original menus would come back, before anything is sent. *Sa troisième partie : votre image d'accueil et votre
+  animation de démarrage, dans le même envoi que le thème. Choisissez un fichier et il entre directement dans le brouillon, à
+  côté du thème et de l'horloge de veille : un seul envoi, un seul redémarrage. Chaque ligne du brouillon dit d'où vient son
+  contenu, et un clic rend celui du thème. L'aperçu peut montrer la batterie et la bande système, jamais envoyées ;
+  l'animation de démarrage se joue comme sur le clavier, avec son compte sur 72. Quand le panneau ne connaît pas le thème du
+  clavier, il prévient que les menus d'origine reviendraient, avant tout envoi.*
+- **A photo taken with a phone is the right way up**, as a home picture, a boot animation or a GIF, and a boot animation longer
+  than the keyboard can play (about 36 s) is shortened instead of refused. In both interfaces. *Une photo prise au téléphone
+  est dans le bon sens, en image d'accueil, en animation de démarrage ou en GIF, et une animation de démarrage plus longue que
+  ce que le clavier peut jouer (environ 36 s) est raccourcie au lieu d'être refusée. Dans les deux interfaces.*
 - **Sharing themes.** The panel's Themes tab imports and exports themes as one `.gk600theme.zip` file
   and opens a [gallery of community themes](community-themes/), empty for now. A shared theme holds
   pictures and its clock, no program; everything in it is checked before it is installed, and it can only

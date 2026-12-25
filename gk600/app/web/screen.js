@@ -1,21 +1,44 @@
 // SPDX-License-Identifier: MIT
-/* screen.js - the draft of the screen: the theme that is ready to be written, with the layers of the features in it (the
-   standby clock), all of it in one write. The panel holds one at a time, and says which one it is and how it was prepared:
-   the page remembers nothing about it, so it can be loaded again. Nothing here writes to the keyboard.
+/* screen.js - the draft of the screen: everything one write puts on it, the theme, the user's own home picture and boot
+   animation, the layers of the features (the standby clock). The panel puts it together (gk600/app/draft.py), holds one at a
+   time, and says what is in it and how it was wished: the page remembers nothing about it, so it can be loaded again. Nothing
+   here writes to the keyboard.
+
+   A wish: { theme, lang, gif, home, boot }. home and boot: "theme", "file" (the user's, that waits) or "kept" (what the
+   keyboard has). theme: null when none is chosen: the menus the keyboard has are written again.
 
    Preparing takes a moment. One request at a time: what is asked meanwhile waits, and only the last wish is done. */
 
-const FILES = ["home", "boot"];                            // chosen in the older interface: a theme does not take them with it yet
+const FILES = ["home", "boot"];
 
 export class Screen {
-  constructor(app) { Object.assign(this, { app, wish: null, last: null, running: null, error: null, mine: null, tried: new Map() }); }
+  constructor(app) { Object.assign(this, { app, next: null, last: null, running: null, error: null, mine: null, tried: new Map() }); }
 
-  get layers() { return this.app.features.list.filter((def) => def.kind === "layer"); }
+  /* The features that go in a write of the screen, and among them the ones that are a layer of it. */
+  get parts() { return this.app.features.list.filter((def) => def.needs.includes("screen.write")); }
+  get layers() { return this.parts.filter((def) => def.kind === "layer"); }
   state(id) { return (this.app.features.views.get(id) || {}).state || null; }
 
-  /* What is ready: { item, theme, name, options, info, layers }, or null. Written since, it is still there: waits says no. */
+  /* What is ready: { item, name, theme, parts, included, files, options, info, layers, wish, device, sent }, or null. Once it is
+     on the keyboard it is still there: waits says no. */
   get ready() { return (this.state("theme") || {}).prepared || null; }
-  get waits() { return !!this.ready && this.app.waits("theme"); }
+  get waits() { const { ready, app } = this; return !!ready && !ready.sent && ready.included.some((id) => app.waits(id)); }
+
+  /* Is there something to look at, ready or not? A file may have been chosen in the other interface. A layer that was changed
+     needs a theme to be drawn: the one of the draft, or the one the keyboard has. */
+  get wanted() {
+    const { app } = this;
+    return this.waits || FILES.some((id) => app.waits(id)) || this.layers.some((def) => app.waits(def.id) && this.drawable(def.id));
+  }
+
+  drawable(id) { const { known, status } = this.state(id) || {}; return !!known && known.has && status !== "absent"; }
+
+  /* What the next one starts from: the one on its way, or the one that waits. Nothing waits: the screen as it is. */
+  get wish() {
+    if (this.running) return this.last;
+    if (this.waits) return this.ready.wish;
+    return { theme: null, lang: ((this.state("theme") || {}).held || {}).lang || this.app.lang, gif: false, home: "kept", boot: "kept" };
+  }
 
   /* A layer that is in what is ready: { text, detail, picture }, its settings in words and the address of its picture. */
   layer(id) {
@@ -25,9 +48,6 @@ export class Screen {
     return Object.assign({ text: "", detail: "", picture: view ? `/api/features/${id}/picture?view=${view}` : null }, own.view.summary && own.view.summary(s.theme.settings));
   }
 
-  /* The user's own files that are waiting too, and would not go with the theme: [{ id, name }]. */
-  get others() { return FILES.filter((id) => this.app.waits(id)).map((id) => ({ id, name: ((this.state(id) || {}).data || {}).name || this.app.nameOf(id) })); }
-
   /* Its GIF went through, then something went wrong: it must not be sent again. */
   get gifSent() {
     const { job } = this.app.status || {}, { ready } = this;
@@ -35,72 +55,84 @@ export class Screen {
   }
 
   /* ---------------------------------------------------------------- what the user wants */
-  /* Another theme, prepared like the one that was chosen here before it. The GIF is never in it unless it is asked for. */
+  /* Another theme, prepared like the last one that was chosen here. What he has of his own stays, and the GIF is never in it
+     unless it is asked for. */
   choose(id) {
-    const { options } = this.app.def("theme"), { ready } = this, before = ready && ready.item === this.mine ? ready.options : {}, on = (this.state("theme") || {}).held;
-    const first = { lang: (on || {}).lang || this.app.lang, boot: options.boot.default, keep_home: options.keep_home.default };
-    return this.prepare(Object.assign({ id }, first, before, { gif: options.gif.default }));
+    const now = this.wish, like = now.theme ? now : this.last && this.last.theme ? this.last : {};
+    const from = (part) => (now[part] === "file" ? "file" : like[part] === "kept" ? "kept" : "theme");
+    return this.change({ theme: id, gif: false, home: from("home"), boot: from("boot") });
   }
 
-  /* The same theme, another way: lang, boot, gif, keep_home. What is on its way counts. */
+  /* The same one, with something else in it. */
   change(more) {
-    const { ready } = this, base = this.running ? this.last : ready && Object.assign({ id: ready.theme }, ready.options);
-    return base ? this.prepare(Object.assign({}, base, more)) : Promise.resolve();
+    const wish = Object.assign({}, this.wish);
+    if (!this.running) for (const id of FILES) if (this.app.waits(id)) wish[id] = "file";        // chosen in the other interface, maybe
+    return this.prepare(Object.assign(wish, more));
   }
 
-  /* Is a layer not the way it was prepared any more? */
-  get stale() { return this.layers.some((def) => { const s = this.state(def.id); return !!s && this.old(s); }); }
+  /* The user has just chosen a file of his own. When the draft already had one, the panel has put this one in its place. */
+  own(id) { return this.wish[id] === "file" ? this.app.now() : this.change({ [id]: "file" }); }
+
+  /* Is what is ready not what a write should hold any more: a file that waits and is not in it, a layer that was set another way, or
+     another keyboard, when it holds what the last one had? */
+  get stale() {
+    const { app, ready } = this;
+    return !ready || FILES.some((id) => app.waits(id) && !ready.files[id]) || !!ready.device && ready.device !== this.state("theme").device
+      || this.layers.some((def) => { const s = this.state(def.id); return !!s && this.old(s); });
+  }
 
   /* It went wrong: once more. */
   again() { return this.last ? this.prepare(this.last) : this.change({}); }
 
   /* ---------------------------------------------------------------- when a layer changes */
-  /* The theme that is waiting goes with the settings of its layers: once they are others, it is prepared again. Once only
-     for the same ones, whatever comes out of it. The older interface may be open too: what it prepared, it prepares again
-     itself, unless the change was made here. Not during a long write: the keyboard leaves and comes back in the middle. */
+  /* What waits goes with the settings of its layers: once they are others, it is prepared again. Once only for the same ones,
+     whatever comes out of it. The older interface may be open too: what it prepared, it prepares again itself, unless the change
+     was made here. Not during a long write: the keyboard leaves and comes back in the middle. */
   changed(def, now, before, mine) {
     if (def.kind !== "layer" || this.app.busy) return;
     if (before && before.theme && !now.theme) this.error = null;             // it was dropped, and what went wrong with it too
-    const sig = JSON.stringify([now.plug, now.status === "absent", now.data]);
-    if (!this.old(now) || !now.pending && !this.app.waits("theme") || sig === this.tried.get(def.id)) return;
-    if (!mine && now.theme.item !== this.mine || !this.running && !this.ready) return;
+    const sig = JSON.stringify([now.plug, now.status === "absent", now.data]), { ready } = this;
+    if (!this.old(now) || !now.pending && !this.waits || sig === this.tried.get(def.id)) return;
+    if (!mine && !(ready && ready.item === this.mine) || !this.running && !ready && !this.drawable(def.id)) return;
     this.tried.set(def.id, sig);
     this.change({});
   }
 
   /* Was it prepared with other settings of this layer, or without them? Not to be said without a keyboard, nor before it
-     has answered. */
-  old({ theme, status, data, plug }) {
-    if (!theme || plug == null || status === "reading") return false;
-    const now = status === "absent" ? null : data, then = theme.settings;
+     has answered. Without a theme of its own, the draft leaves alone a layer nobody changed, or that this keyboard cannot
+     have. */
+  old({ theme, status, data, plug, pending, known }) {
+    if (plug == null || status === "reading") return false;
+    const now = status === "absent" ? null : data, then = theme ? theme.settings : null;
+    if (!(this.ready && this.ready.theme) && !(now && then)) return !!now && pending && !!known && known.has;
     return !now || !then ? now !== then : Object.keys(now).some((k) => now[k] !== then[k]);
   }
 
   /* ---------------------------------------------------------------- preparing */
   prepare(wish) {
-    this.wish = this.last = wish;
+    this.next = this.last = wish;
     if (!this.running) this.running = this.run().finally(() => { this.running = null; this.app.paint(); });
     this.app.paint();
     return this.running;
   }
 
-  /* Before the theme is dropped: what is being prepared ends first, or it would come back a moment later. */
-  async stop() { this.wish = null; await this.running; }
+  /* Before something is dropped: what is being prepared ends first, or it would come back a moment later. */
+  async stop() { this.next = null; await this.running; }
 
   /* Until what is ready is what the user wants: nothing on its way any more. */
   async settled() { do { await this.app.features.saved(); await this.running; } while (this.running); }
 
   async run() {
-    while (this.wish) {
-      const wish = this.wish;
-      this.wish = this.error = null;
+    while (this.next) {
+      const wish = this.next;
+      this.next = this.error = null;
       try {
         await this.app.features.saved();                   // it is prepared with the settings the panel has
-        if (this.wish) continue;                           // something else was chosen meanwhile
-        this.mine = (await this.app.panel.post("/api/theme", wish)).id;
+        if (this.next) continue;                           // something else was chosen meanwhile
+        this.mine = (await this.app.panel.post("/api/screen", wish)).id;
       } catch (e) { this.error = e.key; }
-      if (this.error) this.app.features.repaint("theme");        // its options are the ones it had
-      await Promise.all(["theme", ...this.layers.map((def) => def.id)].map((id) => this.app.features.fresh(id)));      // a change may come meanwhile too
+      if (this.error) for (const { id } of this.parts) this.app.features.repaint(id);        // their choices are the ones they had
+      await Promise.all(this.parts.map((def) => this.app.features.fresh(def.id)));      // a change may come meanwhile too
     }
     this.app.now();
   }

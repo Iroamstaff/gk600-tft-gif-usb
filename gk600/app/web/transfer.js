@@ -35,6 +35,7 @@ export class Transfer {
   }
 
   get job() { return (this.app.status && this.app.status.job) || null; }
+  get drafted() { return !["gif", "repair"].includes(this.job.kind); }              // it comes from the draft of the screen
   enter() { this.title.focus(); }
 
   /* ---------------------------------------------------------------- what the user asks */
@@ -77,8 +78,8 @@ export class Transfer {
   leave() {
     const { app, job } = this, again = job.state !== "done";
     app.shown = null;
-    if (again && job.kind === "theme" && app.screen.waits) app.show("review");
-    else app.go(["editor", "screen", ...(["gif", "theme"].includes(job.kind) ? [job.kind] : [])]);
+    if (again && this.drafted && app.screen.waits) app.show("review");
+    else app.go(["editor", "screen", ...(app.def(job.kind) ? [job.kind] : [])]);
   }
 
   /* ---------------------------------------------------------------- what is said */
@@ -152,7 +153,7 @@ export class Transfer {
     this.why.lastChild.textContent = early ? t(this.asked === job.id ? "job.cancelling" : job.gif_sent ? "job.gifKept" : "job.nothingYet")
       : job.state === "done" ? t("job.others") : t(job.gif_sent ? "job.retryScreen" : "job.kept");
     this.step.lastChild.textContent = !step || early ? "" : step.done === step.total ? t("job.last") : `${stepName(job, step, t)} · ${percent(step)} %`;
-    const again = job.state !== "done" && job.kind === "theme";
+    const again = job.state !== "done" && this.drafted;
     this.go.lastChild.textContent = t(again ? "tft.reviewAgain" : job.kind === "gif" && job.state !== "done" ? "job.backToGif" : "nav.back");
   }
 

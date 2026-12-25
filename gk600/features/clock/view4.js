@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 /* The standby clock in the interface of step 4. Two things, never mixed up: under the keyboard, the clock it holds now,
-   with buttons that act on it at once and write nothing for good; in the inspector, the one that will come with the next
-   theme, its pictures and its settings. Those only go with the theme: nothing is sent from here. */
+   with buttons that act on it at once and write nothing for good; in the inspector, the one that will be written next, its
+   pictures and its settings. It is drawn by a theme: the one that was chosen, or the one the keyboard already has. It goes with
+   the rest of the screen: nothing is sent from here. */
 
 import { choice, icon, list, lock, make, note, tick } from "/app/dom.js";
 
 const NIGHTS = [[21, 7], [22, 7], [23, 7], [0, 7], [0, 0]];      // dark from, to; the same hour twice: never
-const BUTTONS = { day: "sun", night: "moon", hide: "hide", sync: "refresh" };
+const BUTTONS = { day: "sun", night: "moon", hide: "undo", sync: "refresh" };
 
 let ctx, state = null, wrong = null, look = "day", shown = null;
 const $ = {};
@@ -88,7 +89,7 @@ export function update(s) {
   const kept = state && state.data;
   if (wrong && JSON.stringify(kept) !== JSON.stringify(s.data)) wrong = null;      // changed elsewhere: that is what counts
   state = s;
-  const live = s.here ? s.live : null, has = !!(s.theme && s.theme.has), own = !!(live && live.resource);
+  const live = s.here ? s.live : null, art = s.theme || s.known, has = !!art && art.has, own = !!(live && live.resource);
   $.card.hidden = !live;
   if (live) {
     $.head.textContent = ctx.t(own ? "installed" : "missing");
@@ -102,8 +103,8 @@ export function update(s) {
   $.bad.lastChild.textContent = bad;
   $.with.hidden = $.look.el.hidden = !has;
   $.without.hidden = has;
-  $.on.el.querySelector("strong").textContent = ctx.t("include", { name: has ? s.theme.name : "" });
-  $.gone.hidden = !(own && s.theme && !(has && s.data.on));     // writing this theme takes away the clock that is there
+  $.on.el.querySelector("strong").textContent = ctx.t("include", { name: has ? art.name : "" });
+  $.gone.hidden = !(own && s.draft && s.draft.from === "backup" && !s.draft.sent);     // writing this draft takes away the clock that is there
   $.drop.hidden = !s.pending;
   settings();
   picture();

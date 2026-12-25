@@ -16,8 +16,7 @@ export function pendingSummary({ pending, features }) {
 
 /* Where each part of the panel is shown: destination, tab, tab of the screen. A folder of gk600/features says it itself. */
 const WHERE = { keys: ["editor", "keys"], fnkeys: ["editor", "keys"], lighting: ["editor", "light"], colours: ["editor", "light"],
-  gif: ["editor", "screen", "gif"], theme: ["editor", "screen", "theme"], home: ["editor", "screen", "home"],
-  boot: ["editor", "screen", "boot"], macros: ["macros"] };
+  macros: ["macros"] };
 export const where = (id, group) => WHERE[id] || (group === "screen" ? ["editor", "screen", id] : ["settings", "keyboard"]);
 
 const several = (word, n) => [word + (n === 1 ? ".one" : ".many"), { n }];
@@ -42,9 +41,10 @@ export function strip({ status, lost, sent, moved, shown }, t, name, error) {
     return { kind: "writing", pic: "info", title: t("state.sending"), parts: parts.concat(job.name || []), action: shown === "job" ? "" : "job" };
   }
   const { features, pending } = status, failed = pending.filter((id) => features[id].status === "failed");
-  const next = shown === "job" ? "log" : job && job.state === "error" && failed.includes(job.kind) ? "job" : "detail";       // a long write: what to look at is there
+  const long = job && job.state === "error" ? failed.filter((id) => job.parts.includes(id)) : [], next = shown === "job" ? "log" : long.length ? "job" : "detail";       // a long write: what to look at is there
+  // what went wrong in one write is said once, however many things were in it
   if (failed.length) return { kind: "failed", dot: true, title: t("state.failed"), action: next,
-    parts: failed.map((id) => `${name(id)} · ${error(id)}`).concat(failed.includes("theme") && job && job.state === "error" && job.gif_sent ? t("strip.gifKept") : []) };
+    parts: (long.length > 1 ? [`${t("nav.screen")} · ${error(long[0])}`] : []).concat(failed.filter((id) => long.length < 2 || !long.includes(id)).map((id) => `${name(id)} · ${error(id)}`), long.length && job.gif_sent ? t("strip.gifKept") : []) };
   if (sent) return sent.job ? { kind: "written", pic: "check", title: t("job.confirmed"), parts: [sent.job.name || t("part." + sent.job.kind)] } : { kind: "sent", pic: "check", title: t("strip.sent"), parts: [name(sent.id)] };
   if (missing(status, false)) return { kind: "locked", pic: "lock", title: t("risk.allTitle"), parts: [t("strip.locked")], action: "risk" };
   if (!pending.length) return null;
@@ -151,7 +151,7 @@ export class Detail {
     this.sig = sig;
     const focused = this.lines.contains(document.activeElement) && document.activeElement.dataset.line;
     this.lines.hidden = !lines.length;
-    this.lines.replaceChildren(...lines.map((l) => make("button", { type: "button", class: "line", "data-line": l.key, on: { click: () => (l.key === "screen" && app.screen.waits ? app.show("review") : app.go(l.to)) } },
+    this.lines.replaceChildren(...lines.map((l) => make("button", { type: "button", class: "line", "data-line": l.key, on: { click: () => (l.key === "screen" && app.screen.wanted ? app.show("review") : app.go(l.to)) } },
       icon(PICS[l.key] || app.iconOf(l.key)), make("span", { class: "what" }, make("strong", {}, l.name, l.wrong && icon("warning")), make("span", {}, l.text)),
       make("span", { class: "measure" }, String(l.count)), icon("next"))));
     if (focused) this.lines.querySelector(`[data-line="${focused}"]`)?.focus();

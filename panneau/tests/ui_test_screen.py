@@ -169,7 +169,7 @@ with sync_playwright() as pw:
     check("R1 the draft: one line for each part, no clock on this keyboard", [e.get_attribute("data-line") for e in page.locator("[data-line]:visible").all()] == ["theme", "home", "boot"]
           and "1 redémarrage" in says(page, "main") and page.evaluate("document.activeElement.textContent") == "Brouillon d’écran")
     check("R1 what each one is", "Studio · menus et icônes" in says(page, "[data-line=theme]") and "Français" in says(page, "[data-line=theme]") and "Image du thème" in says(page, "[data-line=home]")
-          and "Animation du thème" in says(page, "[data-line=boot]") and "/ 72 images" in says(page, "[data-line=boot]"), says(page, ".lines:visible"))
+          and "Animation du thème" in says(page, "[data-line=boot]") and "/ 72 emplacements" in says(page, "[data-line=boot]"), says(page, ".lines:visible"))
     check("R1 its pictures come from the bytes that are ready", until(page, lambda: page.evaluate("[...document.querySelectorAll('[data-line] .thumb:not([hidden]) img')].filter((i) => i.naturalWidth === 480).length") == 3))
     ready = panel.items[panel.feature_state("theme")["prepared"]["item"]]
     pages = len(ready["payload"]) // 4096
@@ -387,40 +387,31 @@ with sync_playwright() as pw:
     usb.restarts = True
     page.click("[data-do=leave]")
 
-    # ============================================================ two files of the user (board 03, A06)
+    # ============================================================ two files of the user, chosen elsewhere: they go in the draft (A06)
     own_home, own_boot = os.path.join(work, "mon_accueil.png"), os.path.join(work, "mon_demarrage.gif")
     Image.new("RGB", (160, 65), (20, 90, 160)).save(own_home)
     ims = [Image.new("RGB", (160, 96), (i * 9, 40, 90)) for i in range(20)]
     ims[0].save(own_boot, save_all=True, append_images=ims[1:], duration=50, loop=0)
     choose(page)
+    alone = panel.feature_state("theme")["prepared"]["item"]
     for kind, path in (("home", own_home), ("boot", own_boot)):
         with open(path, "rb") as f:
             panel.add_file(kind, os.path.basename(path), f.read())
-    until(page, lambda: page.is_visible("#sub-home .dot") and page.is_visible("#sub-boot .dot"))
-    check("A06 two files chosen in the older interface: the editor already says so", "fichier personnel" in says(page, "#review-why"), says(page, "#review-why"))
-    page.click("[data-tab=home]")
-    check("A06 their tabs name them, and lead to the interface that can send them", "mon_accueil.png" in says(page, "[data-feature=home]") and page.is_visible("[data-feature=home] a[data-older]"))
+    check("A06 two files chosen in the older interface: their tabs say so", until(page, lambda: page.is_visible("#sub-home .dot") and page.is_visible("#sub-boot .dot")))
     posts.clear()
     before = len(kb.sent)
-    page.click("[data-do=review]")
-    until(page, lambda: "Deux fichiers à vérifier" in says(page, ".target"))
+    review(page)
     lines, side = says(page, ".lines:visible"), says(page, ".target")
-    check("A06 the draft: what is not in it is named, on its line", "mon_accueil.png · fichier personnel" in lines and "mon_demarrage.gif · fichier personnel" in lines and lines.count("À résoudre") == 2 and page.locator("[data-line][data-wrong]").count() == 2, lines)
-    check("A06 what can be done about it", "ne sont pas inclus dans le thème Studio" in side and "Réunir dans une copie locale" in side and "Choisir les médias du thème" in side, side)
-    check("A06 putting them together comes later: the button is locked, and says why", page.get_attribute("[data-do=merge]", "aria-disabled") == "true" and "prochain lot" in says(page, "#merge-why") and page.get_attribute("[data-do=merge]", "aria-describedby") == "merge-why")
-    page.click("[data-do=merge]", force=True)
-    page.click("[data-do=go]", force=True)
-    page.wait_for_timeout(400)
-    check("A06 nothing leaves, whatever is clicked", page.get_attribute("[data-do=go]", "aria-disabled") == "true" and not posts and not writes(before) and "Aucun fichier n’a été envoyé" in why(page), str(posts))
-    picture(page, "s09_conflict")
-    page.click("[data-do=source]")
-    page.wait_for_selector("dialog[open]")
-    check("A06 the media of the theme instead: asked first, with the names", "mon_accueil.png" in says(page, "dialog[open]") and "Les originaux restent sur ton PC" in says(page, "dialog[open]"), says(page, "dialog[open]"))
-    page.click("dialog[open] [data-do=no]")
-    check("A06 no: both are still there", set(panel.status()["pending"]) == {"theme", "home", "boot"})
-    page.click("[data-do=source]")
-    page.click("dialog[open] [data-do=yes]")
-    check("A06 yes: out of the draft, which can be sent", until(page, lambda: page.get_attribute("[data-do=go]", "aria-disabled") == "false") and panel.status()["pending"] == ["theme"] and go(page) == "Envoyer l’écran" and "Image du thème" in says(page, "[data-line=home]"))
+    ready = panel.feature_state("theme")["prepared"]
+    check("A06 looked at: the draft is made again with them, each line says whose it is", "mon_accueil.png · ton fichier" in lines and "mon_demarrage.gif · ton fichier" in lines and "21 / 72 emplacements" in lines
+          and ready["item"] != alone and {n: ready["parts"][n]["from"] for n in ("theme", "home", "boot")} == {"theme": "theme", "home": "file", "boot": "file"}, lines)
+    check("A06 no question, nothing sent: it can go as it is", [p for p, _ in posts] == ["api/screen"] and page.locator("dialog").count() == 0 and not writes(before) and go(page) == "Envoyer l’écran", str(posts))
+    picture(page, "s09_files")
+    for part in ("home", "boot"):
+        page.click("[data-swap=%s]" % part)
+        until(page, lambda: "Remettre" in says(page, "[data-swap=%s]" % part) and page.get_attribute("[data-swap=%s]" % part, "aria-disabled") == "false")
+    check("A06 the media of the theme after all: one click for each, no question", until(page, lambda: page.get_attribute("[data-do=go]", "aria-disabled") == "false" and panel.status()["pending"] == ["theme"])
+          and "Image du thème" in says(page, "[data-line=home]") and "Animation du thème" in says(page, "[data-line=boot]") and "Remettre mon_accueil.png" in says(page, "[data-swap=home]") and page.locator("dialog").count() == 0, says(page, ".lines:visible"))
     page.click("[data-line=boot]")
     check("R6 a line leads to its tab, the way back is there", page.get_attribute("#sub-boot", "aria-selected") == "true")
     page.click("[data-do=review]")

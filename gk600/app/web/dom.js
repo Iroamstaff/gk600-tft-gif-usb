@@ -92,7 +92,8 @@ export function choice(options, pick, props = {}) {
     inputs.push([input, value]);
     return make("label", {}, input, make("span", {}, ...inside));
   }));
-  return { el, show: (value) => inputs.forEach(([input, own]) => { input.checked = own === value; }) };
+  return { el, show: (value) => inputs.forEach(([input, own]) => { input.checked = own === value; }),
+    offer: (values) => inputs.forEach(([input, own]) => { input.parentElement.hidden = !values.includes(own); }) };       // the others go away
 }
 
 /* One value among many: the browser's own list. fill() only touches it when something in it is different. */

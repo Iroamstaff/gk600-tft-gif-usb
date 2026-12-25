@@ -5,14 +5,15 @@ default and does everything. `/?ui=4` is the new one, drawn from the design of s
 replaces the other once it does all that the other does. What it cannot do yet, it says, with a way to the older one.
 
 So far: the frame with its four destinations, what is waiting to be sent, the picture of the keyboard with the light of each
-key, the keyboard's settings, the standby clock, the themes (the ones of this PC, the shared ones, a file), the GIF, and the
-screen from its draft to the end of its write.
+key, the keyboard's settings, the standby clock, the themes (the ones of this PC, the shared ones, a file), the user's own home
+picture and boot animation, the GIF, and the screen from its draft to the end of its write.
 
 | File | What it holds |
 |---|---|
 | `GK600_Tokens.json` | the design: colours, sizes, fonts, durations. The only copy |
 | `fr.json`, `en.json` | the words of the interface, and a sentence `e_<code>` for each error. Each feature has its own words, in its folder |
 | `page.py` | gives the browser the page, its style sheet and its modules |
+| `draft.py` | the draft of the screen: everything one write puts on it, and where each part comes from |
 | `web/index.html` | nothing much: `main.js` draws the panel in it |
 | `web/panel.css` | the style sheet. It holds no colour and no pixel, only names that come from the design |
 | `web/shell.js` | the frame: the destinations, the words, the preferences of this PC, what the panel says |
@@ -20,11 +21,12 @@ screen from its draft to the end of its write.
 | `web/pending.js` | what is waiting: the counts, the strip at the bottom, the list |
 | `web/keyboard.js` | the picture of the keyboard |
 | `web/editor.js` | the first destination, and the preview of the screen |
-| `web/screen.js` | the draft of the screen: the theme that is ready, with its layers. One preparation at a time, and the last wish |
+| `web/screen.js` | the draft of the screen, as the page wishes it: a theme, the user's files, the layers. One preparation at a time, and the last wish |
 | `web/review.js` | the draft, looked at before it is sent |
 | `web/risk.js` | the word typed before a keyboard, or a write, nobody tried |
 | `web/transfer.js` | a long write followed to its end; the log |
-| `web/player.js` | a GIF, one picture at a time |
+| `web/player.js` | an animation, one picture at a time: the GIF, the boot animation |
+| `web/media.js` | what the views of a file have in common: its name, another one, how it fits, whose picture it will be |
 | `web/preferences.js` | the last destination |
 | `web/fields.js` | the form of a feature that has no view of its own |
 | `web/dom.js`, `web/icons.js` | buttons, tabs, lists, questions; the pictograms |
@@ -44,6 +46,30 @@ the modules as data (`app.tokens`). Change a value there, load the page again: i
 | `rayonPx`, `ciblePx`, `contourPx`, `surfacePx`, `dureeMs` | the names in `SIZES` and `TIMES`, in `page.py` |
 
 A new entry in one of these groups needs its name there; the test says so. When Windows asks for less motion, every duration is 0.
+
+## One write for the whole screen
+
+`04 38` always starts at address 0: a home picture alone still writes the menus again. So everything that changes on the
+screen goes in one draft, one write and one restart:
+
+```json
+POST /api/screen {"theme": "studio", "lang": "en", "home": "file", "boot": "theme", "gif": false}
+```
+
+| | |
+|---|---|
+| `theme` | `null`: none is chosen. The menus this keyboard got last from the panel are written again as they are |
+| `home`, `boot` | `file`: the user's, that waits. `theme`: the theme's. `kept`: the one the keyboard has; without a boot animation, the write stops before it |
+| `gif` | the theme's, sent before the restart. Never in it unless it is asked for |
+
+The standby clock goes with a chosen theme. Without one, it goes when its settings were changed, or when the write goes over it: it
+is then written again with the settings the keyboard says it has.
+
+What is ready is the state of the themes, `prepared`. `parts` says where each part of the screen will come from, read from the
+bytes themselves: `theme`, `file`, `kept`, or `backup` (the panel does not know what this keyboard had there, and the
+original of a GK600 takes its place: the page warns); `null`: this write does not touch it. `included`: the changes that go with it.
+`device`: the keyboard it is for, when it holds something that keyboard had. A file that is left out does not wait any more, but it
+stays ready: one click puts it back.
 
 ## Rules
 
@@ -76,12 +102,15 @@ the settings, in the sections that `feature.json` gives. A feature of the group 
 | `ctx.show(address)` | a layer: the picture of the preview; `null`: the theme's own. The page gives the address back itself |
 | `ctx.pick()`, `ctx.go(...path)` | opens the themes; any address of the screen: `ctx.go("theme", "shared")` |
 
-A media (the GIF, the themes) also gets:
+A media (the GIF, the themes, the files of the user) also gets:
 
 | `ctx` | |
 |---|---|
 | `ctx.over` | a place to draw in that takes the one of the keyboard. The address says what is open there, and `open(what)`, a third function of the view, is told (`null`: the keyboard is back) |
 | `ctx.foot` | the place of its own button, at the bottom of the inspector. Left empty, the button that leads to the draft is there |
+| `ctx.overlay` | a place over the preview, the size of the screen, for marks that must never be sent. They are placed in parts of it (`--x`, `--y`, `--w`, `--h`) |
+| `ctx.tft` | the group `tft` of the design: the places of the battery and of the system strip |
+| `ctx.screen` | the draft of the screen (`screen.js`): `change({ home: "theme" })`, `own(id)` once a file was chosen, `stop()` before something is dropped |
 | `ctx.panel` | requests to the panel: `get(path)`, `post(path, body)`, `send(path, file)` |
 | `ctx.draw(bitmap)`, `ctx.size` | an animation, drawn in the preview and on the small screen; the size of one picture |
 | `ctx.send()` | what is ready, to the keyboard that is shown: a promise of the code of what went wrong, or `null` |
@@ -98,5 +127,7 @@ Start `GK600-Panel.bat`, then open `http://127.0.0.1:47600/?ui=4` in a browser. 
 
 Checked by [`panneau/tests/test_ui4.py`](../../panneau/tests/test_ui4.py) (design, words, what the server gives, and to whom) and
 in a browser: [`ui_test_ui4.py`](../../panneau/tests/ui_test_ui4.py) (sizes, marks, focus, what the keyboard receives),
-[`ui_test_gallery.py`](../../panneau/tests/ui_test_gallery.py) (the themes and the GIF) and
-[`ui_test_screen.py`](../../panneau/tests/ui_test_screen.py) (the draft, the warnings, the long writes).
+[`ui_test_gallery.py`](../../panneau/tests/ui_test_gallery.py) (the themes and the GIF),
+[`ui_test_screen.py`](../../panneau/tests/ui_test_screen.py) (the draft, the warnings, the long writes) and
+[`ui_test_media.py`](../../panneau/tests/ui_test_media.py) (the user's files, from their tab to the keyboard). What a draft holds,
+byte for byte: [`test_draft.py`](../../panneau/tests/test_draft.py).

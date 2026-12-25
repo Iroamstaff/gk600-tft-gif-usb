@@ -185,24 +185,32 @@ real = core.Registry(features, lines.append)
 check("C4 the features of the repository are all in order", not real.errors and {"settings", "clock"} <= {f.id for f in real} and not lines, str(real.errors))
 broken = tempfile.mkdtemp(prefix="gk600_features_")
 base = json.load(open(os.path.join(DEMO, "gamemode", "feature.json"), encoding="utf-8"))
+SCREEN = dict(block=None, needs=["screen.write"])
+PLACED = dict(SCREEN, kind="media", region="home", settings={}, accepts=["image/png"])        # a file that goes in the write of the screen
 WRONG = {"w_json": "{", "w_id": dict(base), "w_kind": dict(base, id="w_kind", kind="magic"), "w_block": dict(base, id="w_block", block="nothing"),
          "w_both": dict(base, id="w_both", region="clock"), "w_layer": dict(base, id="w_layer", kind="layer", block=None, region="attic"),
          "w_needs": dict(base, id="w_needs", needs=["coffee"]), "w_settings": dict(base, id="w_settings", settings={"on": {"type": "bool"}}),
          "w_acts": dict(base, id="w_acts", actions=["go"]), "w_words": dict(base, id="w_words"), "w_code": dict(base, id="w_code"),
          "w_group": dict(base, id="w_group", group="kitchen"), "w_live": dict(base, id="w_live", kind="live", block=None),
          "w_often": dict(base, id="w_often", greet_every_s=5), "w_shows": dict(base, id="w_shows", pictures=["day"]),
-         "w_held": dict(base, id="w_held", kind="layer", block=None, region="free"),
+         "w_held": dict(base, id="w_held", kind="layer", region="free", **SCREEN),
          "w_media": dict(base, id="w_media", kind="media", block=None),                                  # it has settings
          "w_file": dict(base, id="w_file", kind="media", block=None, settings={}, accepts=["image/png"]),   # nothing prepares the file
          "w_option": dict(base, id="w_option", options={"fill": {"type": "bool", "default": False}}),
-         "w_asset": dict(base, id="w_asset", kind="layer", block=None, region="free", asset="clock"), "fine": dict(base, id="fine")}
+         "w_asset": dict(base, id="w_asset", kind="layer", region="free", asset="clock", **SCREEN),
+         "w_attic": dict(base, **dict(PLACED, id="w_attic", region="attic")), "w_gif": dict(base, **dict(PLACED, id="w_gif", region="gif")),      # 04 72 has its own
+         "w_empty": dict(base, **dict(PLACED, id="w_empty", accepts=[])), "w_alone": dict(base, **dict(PLACED, id="w_alone", needs=[])),
+         "fine": dict(base, id="fine"), "placed": dict(base, **dict(PLACED, id="placed"))}
+REASON = {"w_both": "region", "w_layer": "region", "w_attic": "region", "w_gif": "region", "w_block": "block", "w_alone": "screen.write", "w_empty": "accepts",
+          "w_needs": "needs", "w_held": "held()", "w_asset": "verify_asset()", "w_file": "prepare()", "w_shows": "picture()", "w_acts": "act()"}
 for name, meta in WRONG.items():
     shutil.copytree(os.path.join(DEMO, "gamemode"), os.path.join(broken, name))
     with open(os.path.join(broken, name, "feature.json"), "w", encoding="utf-8") as f:
         f.write(meta if isinstance(meta, str) else json.dumps(meta))
 with open(os.path.join(broken, "w_words", "en.json"), "w", encoding="utf-8") as f:
     f.write('{"title": "x"}')
-for name, code in (("w_code", "import nothing_of_the_kind"), ("w_held", "layer = greet = lambda *a: None"), ("w_asset", "layer = lambda *a: None")):
+for name, code in [("w_code", "import nothing_of_the_kind"), ("w_held", "layer = greet = lambda *a: None"), ("w_asset", "layer = lambda *a: None")] + [
+        (n, "prepare = lambda *a: None") for n in ("w_attic", "w_gif", "w_empty", "w_alone", "placed")]:
     with open(os.path.join(broken, name, "feature.py"), "a", encoding="utf-8") as f:
         f.write("\n" + code + "\n")
 os.makedirs(os.path.join(broken, "not_a_feature"))
@@ -210,9 +218,12 @@ features.__path__.append(broken)
 lines = []
 mixed = core.Registry(features, lines.append)
 features.__path__.remove(broken)
-check("C4 one that is not well made is left out, with the reason in the log; the others work", set(mixed.errors) == set(WRONG) - {"fine"}
+check("C4 one that is not well made is left out, with the reason in the log; the others work", set(mixed.errors) == set(WRONG) - {"fine", "placed"}
       and "fine" in mixed and "settings" in mixed and len(lines) == len(mixed.errors) and "not_a_feature" not in mixed,
-      str(set(WRONG) - {"fine"} ^ set(mixed.errors)))
+      str(set(WRONG) - {"fine", "placed"} ^ set(mixed.errors)))
+bad = {n: str(mixed.errors.get(n)) for n, word in REASON.items() if word not in str(mixed.errors.get(n))}
+check("C4 ... for the reason it is left out for", not bad, str(bad))
+check("C4 a file of the user may go in the write of the screen: the page is told where", (mixed["placed"].region, mixed["placed"].info()["region"], mixed["placed"].info()["needs"]) == ("home", "home", ["screen.write"]))
 check("C4 two features cannot have the same name", raises(mixed.add, mixed["fine"]) == "bad_request")
 
 # ---------------------------------------------------------------- C5 reading the state of the panel sends nothing
@@ -723,6 +734,26 @@ bad = [raises(assembled, *ls, **kw) for ls, kw in (((L("home", home), L("home", 
        ((L("gif", b"x"),), {}), ((), {}), ((L("clock", clock),), {"ref": backup[:0x100000]}), ((L("home", b""),), {}))]
 check("C10 two layers in one place, too large, elsewhere, over the GIF, none, no backup, empty: refused",
       bad == ["check_failed", "check_failed", "bad_request", "bad_request", "check_failed", "no_reference", "check_failed"], str(bad))
+stack = [L("clock", None, "nobody"), L("home", home, {"from": "file"}), L("menus", b"\x44" * M.MENUS.size, "theme")]
+check("C10 where each region of a write comes from; the backup, where no layer gives anything; nothing is said of what it does not go over",
+      core.origins(assembled(*stack), stack) == {"menus": "theme", "home": {"from": "file"}, "free": core.BACKUP, "clock": core.BACKUP}
+      and core.origins(one, [L("home", home)]) == {"menus": core.BACKUP, "home": None, "free": core.BACKUP}, str(core.origins(assembled(*stack), stack)))
+check("C10 who gives a layer changes nothing to the bytes", assembled(L("home", home, "me")) == one)
+
+
+memory, tones = bytearray(M.BOOT.start), {}
+for n, (at, w, h) in enumerate([(0, 160, 96), (M.HOME.start, 160, 65), (M.EFFECTS, 160, 96)] + [(at, i.w, i.h) for i in M.ICONS.values() for at in i.at]):
+    dot = (0x0841 * n + 0x1111).to_bytes(2, "little")
+    memory[at:at + w * h * 2] = dot * (w * h)
+    tones[at] = core.pictures.image(dot, 1, 1).getpixel((0, 0))
+home_screen, i = core.picture(bytes(memory), "home"), M.ICONS
+where = {(5, 5): M.HOME.start, (80, 64): M.HOME.start, (5, 65): 0, (159, 95): 0, (131, 10): i["charge"].at[0], (155, 22): i["charge"].at[0], (156, 22): M.HOME.start, (26, 71): i["usb"].at[1],
+         (89, 90): i["usb"].at[1], (4, 71): i["WIN"].at[0], (92, 71): i["lock"].at[0], (113, 90): i["A"].at[0], (155, 90): i["1"].at[0]}
+bad = {p: (home_screen.getpixel(p), tones[a]) for p, a in where.items() if home_screen.getpixel(p) != tones[a]}
+check("C10 the home screen, drawn the way the firmware does: the background, the picture over it, the icons of a keyboard on its cable over both", len(set(tones.values())) == len(tones)
+      and home_screen.size == (160, 96) and not bad, str(bad))
+check("C10 a page of the menus; and nothing, when the bytes do not go that far", core.picture(bytes(memory), "menus").getpixel((80, 48)) == tones[M.EFFECTS]
+      and [core.picture(bytes(memory[:end]), v) for end, v in ((M.EFFECTS, "menus"), (M.HOME.start, "home"), (M.BOOT.start, "boot"))] == [None] * 3)
 
 # ---------------------------------------------------------------- C11 the example of the README
 text = open(os.path.join(REPO, "gk600", "core", "README.md"), encoding="utf-8").read()
@@ -789,7 +820,7 @@ panel.close()
 r = subprocess.run([sys.executable, "-I", "-c", script, copy], capture_output=True, text=True, timeout=300)
 got = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {"stderr": r.stderr[-1500:]}
 check("C12 two folders dropped in gk600/features of a copy: found, nothing else was changed", got.get("errors") == {}
-      and got.get("found") == ["gamemode", "settings", "gif", "theme", "clock", "badge"], str(got)[:1500])
+      and got.get("found") == ["gamemode", "settings", "gif", "theme", "home", "boot", "clock", "badge"], str(got)[:1500])
 check("C12 a block feature: read, changed, counted, sent, the other bytes kept", got.get("read") == {"on": False, "response": 2}
       and got.get("waiting") == [2, ["gamemode"]] and got.get("block") == "000101010100030003", str(got)[:1500])
 check("C12 another feature on the same block sees it at once", (got.get("both") or {}).get("no_win") is True and got["both"]["sleep"] == 3, str(got.get("both")))

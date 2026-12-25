@@ -9,10 +9,11 @@ import os
 
 import gk600_clock as gc
 from gk600.features.theme import drawing, sharing, themes
-from gk600.features.theme.drawing import HOME_ICONS, MENUS_END, home_screen, save_home_preview  # noqa: F401
+from gk600.features.theme.drawing import MENUS_END
 from gk600.features.theme.sharing import ID_RE, MAX_ENTRIES, MAX_ENTRY, MAX_GIF_FRAMES, MAX_PACK, MAX_TOTAL, NAME_RE, PACK_EXT  # noqa: F401
 from gk600.features.theme.sharing import names_of as _names, pack, remove, sha256  # noqa: F401
 from gk600.features.theme.themes import AREA_END, HOME_ADDR, HOME_H, HOME_SIZE, HOME_W, LANGS, ThemeError  # noqa: F401
+from gk600.core import picture as screen_picture
 from gk600.core.pictures import image as from_rgb565le, rgb565 as rgb565le  # noqa: F401
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,3 +58,13 @@ def compose(reference, theme, lang, picture=None, clock=None):
     if gc.BASE < AREA_END or len(clock) > gc.ROOM or gc.BASE + gc.ROOM > MENUS_END:
         raise ThemeError("clock outside its area")
     return image[:gc.BASE] + clock + image[gc.BASE + len(clock):]
+
+
+def home_screen(image):
+    """The home screen as the firmware draws it from a [0, 0x1A0000) image."""
+    return screen_picture(image, "home")
+
+
+def save_home_preview(image, path, scale=3):
+    scr = home_screen(image)
+    scr.resize((scr.width * scale, scr.height * scale), 0).save(path, "PNG")

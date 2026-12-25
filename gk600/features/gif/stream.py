@@ -99,7 +99,4 @@ def playback(stream):
 
 def save_preview(stream, path, scale=3):
     """Animated GIF of what the screen will play, looping like the keyboard does."""
-    size, near = (pictures.W * scale, pictures.H * scale), pictures.pil().NEAREST
-    seq = [(pictures.image(data).resize(size, near), ms) for data, ms in playback(stream)]
-    seq[0][0].save(path, "GIF", save_all=True, append_images=[im for im, _ in seq[1:]],
-                   duration=[ms for _, ms in seq], loop=0, optimize=False, disposal=1)
+    pictures.save_film([(pictures.image(data), ms) for data, ms in playback(stream)], path, scale)

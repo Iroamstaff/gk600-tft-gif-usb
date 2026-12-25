@@ -15,18 +15,18 @@ What it uses:
   features       ../gk600/features  one folder each:
       settings, clock               the keyboard's settings, the standby clock
       gif                           04 72, the GIF slot at 0x3C0000, like MSI's software
-      theme                         the themes (themes/), 04 72 for their GIF, then 04 38 for icons, menus, home picture,
-                                    boot animation and the features' layers (the clock) in one write; the shared ones
-                                    (state/themes), imported from a file or from the community gallery
-                                    (community-themes/ in the repository, read only when the user opens it), checked first
+      theme                         the themes (themes/), 04 72 for their GIF; the shared ones (state/themes), imported from
+                                    a file or from the community gallery (community-themes/ in the repository, read only
+                                    when the user opens it), checked first
+      home, boot                    the user's own home picture and boot animation
+  the screen     ../gk600/app/draft.py  icons, menus, home picture, boot animation and the features' layers (the clock)
+                                    put together, whoever gives them: one 04 38, one restart
 Not in a folder yet (gk600_parts.py shows them to the core as if they were):
   RGB effects    gk600_lighting.py  04 13, one effect for the whole keyboard
   keys, Fn layer, per-key colours, macros
                  gk600_config.py    04 11 / 27 / 23 / 15, read back with 10 / 26 / 22 / 14, every write
                                     checked by the keyboard's own sum
   profiles       saved by the panel (state/profiles), like MSI's: the keyboard holds one setup
-  home picture   ../restauration/gk600_home_picture.py    04 38, [0, 0x180000)
-  boot animation ../restauration/gk600_boot_animation.py  04 38, [0, end of the animation)
   repair         ../restauration/gk600_restore.py         04 38, [0, 0x3C0000) from the dump
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
@@ -76,21 +76,20 @@ RESTO = os.path.join(ROOT, "restauration")
 sys.path.insert(0, RESTO)
 sys.path.insert(0, HERE)
 import gk600_restore as g  # noqa: E402
-import gk600_home_picture as hp  # noqa: E402
-import gk600_boot_animation as ba  # noqa: E402
 import gk600_lighting as light  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 import gk600_parts as parts  # noqa: E402
 from gk600 import core, features, hw  # noqa: E402
-from gk600.app import page as step4  # noqa: E402
-from gk600.core import BadData, CoreError, Layer, code_of as error_key, schema  # noqa: E402
+from gk600.app import draft as drafts, page as step4  # noqa: E402
+from gk600.core import BadData, CoreError, code_of as error_key, schema  # noqa: E402
+from gk600.core.pictures import save_film  # noqa: E402
 from gk600.features.gif.stream import check_stream  # noqa: E402
-from gk600.features.theme import drawing, sharing, themes  # noqa: E402
+from gk600.features.theme import sharing, themes  # noqa: E402
 from gk600.features.theme.gallery import Gallery, entries as community_entries  # noqa: E402,F401
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.4.2"                   # the second part of step 4 of phase 2
+__version__ = "0.7.0-phase2.4.3"                   # the third part of step 4 of phase 2
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
@@ -108,7 +107,6 @@ CODES = {                                          # what can go wrong here, bes
     "community_download": "the download of a theme failed",
     "community_mismatch": "the file downloaded is not the one the gallery announced",
 }
-PAGES_PER_S = 7.0                                  # measured on a real keyboard
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops
 WEB = os.path.join(HERE, "web", "index.html")
@@ -155,13 +153,15 @@ Backend = hw.UsbBackend                            # the real keyboard; the test
 # ---------------------------------------------------------------- the long writes
 class Job(core.Task):
     """What the page asks to write in the screen's memory: a GIF, a theme, the home picture, the boot animation, or
-    the repair. gk600/core/tasks.py says how it goes; `phase` is the same in the words the page has always used."""
+    the repair. gk600/core/tasks.py says how it goes; `phase` is the same in the words the page has always used.
+    parts: the features whose change goes with it."""
 
     def __init__(self, kind, item, keep_home=False):
         stream = (item or {}).get("stream")
         super().__init__(kind, ([("gif", len(stream) // g.PAGE)] if stream else [])
                          + ([] if kind == "gif" else ["restart", "check", "screen"]))
         self.item, self.keep_home = item, keep_home
+        self.parts = [] if kind == "repair" else list((item or {}).get("included") or [kind])
 
     @property
     def phase(self):
@@ -177,19 +177,8 @@ class Job(core.Task):
     def snapshot(self):
         item, theme = self.item or {}, self.kind == "theme"
         return dict(super().snapshot(), phase=self.phase, name=item.get("name"), item=item.get("id"), lang=item.get("lang"),
-                    gif=bool(theme and item.get("stream")), gif_sent=theme and self.finished("gif"),
-                    boot=bool(theme and item.get("boot")), layers=[k for k, v in item.get("layers", {}).items() if v])
-
-
-class Look:
-    """What a layer may be drawn with: the files of the theme that is being written, in the language of its menus."""
-
-    def __init__(self, theme, lang):
-        self.theme, self.lang = theme, lang
-
-    def asset(self, name):
-        """The file a theme.json calls `name`, or None."""
-        return self.theme.asset(name, self.lang)
+                    parts=self.parts, gif=bool(theme and item.get("stream")), gif_sent=theme and self.finished("gif"),
+                    boot=bool(theme and item["parts"]["boot"]["from"]), layers=[k for k, v in item.get("layers", {}).items() if v])
 
 
 class Panel:
@@ -208,7 +197,7 @@ class Panel:
         self.link = self.session.link                         # which keyboard is on the cable
         self.link.on_change(self._keyboard_changed)
         self.features = core.Registry(features, self.log)
-        for part in parts.BLOCKS + parts.FILES:               # the ones that have no folder yet
+        for part in parts.BLOCKS:                             # the ones that have no folder yet
             if part.id not in self.features:
                 self.features.add(part)
         self.board = core.Board(self.features, self.session, self.log)
@@ -221,10 +210,11 @@ class Panel:
         self.kept = set()                     # contents already in a backup, or sent by the panel, this session
         # files, themes
         self.work = tempfile.mkdtemp(prefix="gk600_panel_")
-        self.items = {}
+        self.items = {}                       # what is ready to be written: a GIF, the user's files, the draft of the screen
+        self._making = threading.RLock()      # one draft of the screen at a time, even with two pages open
         self._reference = reference           # full 16 MiB dump (or None: loaded on demand)
         self._reference_error = None
-        self._theme_media_cache = {}
+        self.drafts = drafts.Drafts(self.features, self.board, self.state, self.reference, self.find_theme, self.log)
         self.user_themes = os.path.join(state_dir, "themes")   # themes the user imported or installed
         self.verify = {f.asset: f.code.verify_asset for f in self.features.folders() if f.asset}    # ... and what checks their files
         self.fetch = fetch_url                # replaced in tests
@@ -314,7 +304,7 @@ class Panel:
                 "conflicts": conflicts, "reference": ref,
                 "job": job,
                 "features": states, "pending": [k for k, s in states.items() if s["pending"]],
-                "home": {"name": home.get("name"), "active": bool(self._home_picture())},
+                "home": {"name": home.get("name"), "active": bool(self.drafts.own_picture())},
                 "themes": [t.info() for t in self.themes()],
                 "theme_submit": COMMUNITY_SUBMIT,
                 "theme": self.state.theme(),
@@ -324,35 +314,64 @@ class Panel:
 
     def feature_state(self, name):
         """One feature, with its data, and the number of the keyboard it is about (plug).
-        prepared    for a file or a theme: what is ready to be written, how it was prepared, what to say about it
-        theme       for a layer of the screen: the theme ready to be written, and what it has of this layer"""
-        out, f = self.board.full(name), self.features[name]
+        prepared    for a file: what is ready to be written, how it was prepared, what to say about it. For the themes: the
+                    draft of the screen, whatever is in it (`theme`: the one that was chosen, or None)
+        For anything that goes in the write of the screen, besides the themes:
+        draft       what the draft that is ready puts there: where it comes from (`from`, None: it does not touch it), its name,
+                    what it was made from (`sign`)
+        known       the theme this keyboard has, as far as the panel knows, and whether it has something for this feature
+        For a layer:
+        theme       the theme this draft is drawn with, and what it has of this layer
+        For a file:
+        source      where the draft takes it from; sources: from where it could"""
+        out, f, item = self.board.full(name), self.features[name], self._item("theme")
         out["plug"] = self.link.plug if self.link.keyboard else None
+        if f.region:
+            known = self.drafts.known()
+            out["known"] = {"name": known[0].text("name", known[1]), "has": f.kind == "media" or known[0].has(f.asset or "")} if known else None
+            out["draft"] = dict(item["parts"][name], item=item["id"], sent=item["sent"], info=item["info"].get(name),
+                                sign=item["files"].get(name) or item["look"]) if item else None
         if f.kind == "layer":
-            item = self._item("theme")
-            out["theme"] = dict({k: item[k] for k in ("theme", "name", "lang", "boot", "keep_home")}, item=item["id"],
-                                gif=bool(item["stream"]), has=name in item["art"], ready=bool(item["layers"].get(name)),
-                                settings=item["wanted"].get(name)) if item else None
+            out["theme"] = dict(item["options"], lang=item["lang"], theme=item["look"], name=item["look_name"], item=item["id"],
+                                has=name in item["art"], ready=bool(item["layers"].get(name)),
+                                settings=item["wanted"].get(name)) if item and item["look"] else None
         elif f.kind == "media":
             out["prepared"] = self._prepared(self._item(name))
+        if name in drafts.FILES:
+            out["source"], out["sources"] = self._sources(name, item)
         if name == "theme":                                    # the ones of this PC, and the home picture that could be kept
             own = self.state.data.get("home") or {}
-            out.update(themes=[t.info() for t in self.themes()], submit=COMMUNITY_SUBMIT,
-                       home=own.get("name") or "" if self._home_picture() else None)
+            out.update(themes=[t.info() for t in self.themes()], submit=COMMUNITY_SUBMIT, device=self.state.data.get("keyboard"),
+                       home=own.get("name") or "" if self.drafts.own_picture() else None)
         return out
 
+    def _sources(self, name, screen):
+        waits = bool(screen) and self._is_waiting(screen)
+        theme = next((t for t in self.themes() if t.id == screen["theme"]), None) if waits else None
+        kept = name == "boot" or not theme or self.drafts.own_picture() is not None       # there is something to keep there
+        now = "file" if self.board.state(name)["pending"] else screen["wish"][name] if waits else "kept"
+        return now, ["theme"] * bool(theme and (name == "home" or theme.has(name))) + ["file"] + ["kept"] * kept
+
     def feature_picture(self, name, view):
-        """PNG, or None. What the screen will show, drawn from the very bytes that are ready to be written."""
+        """(bytes, type), or None. What the screen will show, drawn from the very bytes that are ready to be written."""
         f, item = self.features[name], self._item("theme")
         if not item or f.kind not in ("layer", "media") or view not in f.pictures:
             return None
-        data = item["layers"].get(name) if f.kind == "layer" else item["payload"]
-        im = f.code.picture(data, view) if data else None
-        if im is None:
+        if f.kind == "layer":
+            data = item["layers"].get(name)
+        else:                                                  # its own region, when this write goes there; a theme: all of it
+            there = item["parts"][name]["from"] if f.region else True
+            data = item["payload"][hw.memmap.REGIONS[f.region].start if f.region else 0:] if there else None
+        shown = f.code.picture(data, view) if data else None
+        if shown is None:
             return None
-        out = io.BytesIO()
-        im.resize((im.width * 3, im.height * 3), 0).save(out, "PNG")
-        return out.getvalue()
+        if not isinstance(shown, list):
+            return drafts.png(shown), "image/png"
+        if view not in item["films"]:                          # an animation: made once
+            out = io.BytesIO()
+            save_film(shown, out)
+            item["films"][view] = out.getvalue()
+        return item["films"][view], "image/gif"
 
     # ------------------------------------------------------------ new versions
     def update_info(self):
@@ -428,45 +447,85 @@ class Panel:
         title = "Report: %s, firmware %s (%s)" % (name, fw, ids)
         return REPO + "/issues/new?" + urllib.parse.urlencode({"title": title, "body": "\n".join(lines)})
 
-    # ------------------------------------------------------------ files
+    # ------------------------------------------------------------ what is ready to be written
     def _item(self, kind):
-        """What is ready to be written, of this kind, or None."""
+        """What is ready to be written, of this kind, or None. "theme": the draft of the screen (gk600/app/draft.py)."""
         return next((i for i in self.items.values() if i["kind"] == kind), None)
 
     @staticmethod
     def _prepared(item):
         """What the page may know about it: enough to show it again after it was loaded again."""
-        return dict({k: item[k] for k in ("name", "info", "options")}, item=item["id"], theme=item.get("theme"),
+        keys = ("name", "info", "options") + (("parts", "included", "files", "device", "wish", "sent") if item and item["kind"] == "theme" else ())
+        return dict({k: item[k] for k in keys}, item=item["id"], theme=item.get("theme"),
                     layers=[k for k, blob in item.get("layers", {}).items() if blob]) if item else None
 
-    def _keep_item(self, item):
+    def _put(self, item):
         """One of each kind at a time."""
         self.items = dict({k: v for k, v in self.items.items() if v["kind"] != item["kind"]}, **{item["id"]: item})
-        self._waits(item)
 
-    def _waits(self, item):
-        """A file that was chosen waits until it is written."""
-        self.board.draft(item["kind"], {"item": item["id"], "name": item["name"]})
+    def _take_away(self, kind):
+        gone = self._item(kind)
+        self.items = {k: v for k, v in self.items.items() if v["kind"] != kind}
+        if gone and kind == "theme":
+            self._told()
+
+    def _told(self):
+        """The draft of the screen is another one, or gone: what each part of it says of it has changed."""
+        for f in self.features.folders():
+            if "screen.write" in f.needs:
+                self.board.touch(f.id)
+
+    def _waits(self, name, item_id, title):
+        """What was chosen waits until it is written."""
+        self.board.draft(name, {"item": item_id, "name": title})
+
+    def _is_waiting(self, item):
+        """Is this draft still to be written? Once it was, what changes after that is for another one."""
+        return not item["sent"] and any(self.board.state(n)["pending"] for n in item["included"])
 
     def draft(self, name, data):
-        """A change that is not sent yet. None drops it, and the file (or the theme) that was chosen with it."""
-        if data is not None and self.features[name].kind in ("media", "file"):
-            raise BadData("a file or a theme waits once it is prepared, not before")
-        self.board.draft(name, data)
-        if data is None and any(i["kind"] == name for i in self.items.values()):
-            self.items = {k: v for k, v in self.items.items() if v["kind"] != name}
-            for f in self.features.folders():
-                if f.kind == "layer":                       # what it says of the theme that was ready is no longer true
-                    self.board.touch(f.id)
+        """A change that is not sent yet. None drops it, and the file (or the theme) that was chosen with it: the draft of
+        the screen is then made again without it, or goes away when nothing else is in it."""
+        if data is not None:
+            if self.features[name].kind == "media":
+                raise BadData("a file or a theme waits once it is prepared, not before")
+            return self.board.draft(name, data)
+        with self._making:
+            screen = self._item("theme")
+            again = bool(screen) and screen["whole"] and name in screen["included"] and self._is_waiting(screen)
+            self.board.draft(name, None)
+            if again:
+                self._take_away(name)
+                self._again(screen, without=name)
+            elif name != "theme" or screen and screen["theme"]:
+                self._take_away(name)
 
+    def _again(self, screen, without=None):
+        """The same draft of the screen, made again with what there is now. When nothing is left of it, it goes away."""
+        wish = dict(screen["wish"])
+        if without == "theme":
+            wish.update(theme=None, gif=False)
+        for n in drafts.FILES:
+            if n == without or wish[n] == "theme":
+                wish[n] = "theme" if wish["theme"] else "kept"
+        try:
+            self.prepare_screen(**wish)
+        except (g.RestoreError, ValueError, OSError) as e:
+            self.log("the draft of the screen goes away: %s" % e)
+            self.board.draft("theme", None)
+            self._take_away("theme")
+
+    # ------------------------------------------------------------ the user's files
     def _prepare_file(self, item, options):
         """A feature turns the user's file into what is written. The panel keeps the file: other options can be tried on it."""
         f = self.features[item["kind"]]
         options, preview = schema.clean(f.options, options), os.path.join(self.work, item["id"] + ".preview")
         got = f.code.prepare(item["path"], options, preview)
-        pages = len(got["stream"]) // g.PAGE
-        item.update(got, preview=preview, options=options,
-                    info=dict(got["info"], pages=pages, minutes=round(pages / PAGES_PER_S / 60, 1)))
+        end = hw.memmap.REGIONS[f.region].start + len(got["layer"]) if f.region else len(got["stream"])       # written alone
+        pages = hw.memmap.page_end(end) // g.PAGE
+        item.update(got, options=options, info=dict(got["info"], pages=pages, minutes=drafts.minutes(pages)))
+        if not f.region:                                   # the others are shown with what is around them: see preview()
+            item["preview"] = preview
 
     def prepare_again(self, kind, options):
         """The same file, with other options."""
@@ -475,12 +534,11 @@ class Panel:
             raise CoreError("choose the file again", "file_again")
         item = {"id": secrets.token_hex(6), "kind": kind, "name": old["name"], "path": old["path"]}
         self._prepare_file(item, dict(old["options"], **options))
-        self._keep_item(item)
-        self.log("file %s: %s %s %s" % (kind, item["name"], item["options"], item["info"]))
+        self._ready(item)
 
     def add_file(self, kind, name, data, fill=False):
         f = self.features[kind] if kind in self.features else None
-        if f is None or not (f.kind == "file" or f.kind == "media" and f.accepts):
+        if f is None or f.kind != "media" or not f.accepts:
             raise CoreError("unknown file kind", "bad_request")
         ext = os.path.splitext(name)[1].lower()[:8] or ".bin"
         item_id = secrets.token_hex(6)
@@ -488,45 +546,31 @@ class Panel:
         with open(path, "wb") as file:
             file.write(data)
         item = {"id": item_id, "kind": kind, "name": os.path.basename(name)[:120], "path": path}
-        if f.kind == "media":
-            self._prepare_file(item, {"fill": bool(fill)})
-        elif kind == "home":
-            picture = hp.load_picture(path)
-            ref = self.reference(g.MENUS_END)
-            item.update(picture=picture, preview=path + ".preview.png", ctype="image/png",
-                        info={"pages": hp.END // g.PAGE,
-                              "minutes": round(hp.END // g.PAGE / PAGES_PER_S / 60, 1)})
-            active = self._active_theme()
-            if active:
-                drawing.save_home_preview(drawing.compose(ref, active[0], active[1], picture), item["preview"], scale=3)
-            else:
-                hp.save_preview(ref, picture, item["preview"], scale=3)
-        else:
-            frames = ba.load_animation(path, fill)
-            slots, used = ba.plan(frames)
-            ref = self.reference(g.MENUS_END)
-            area = ba.build_boot_area(slots)
-            pages = len(ba.build_payload(ref, area)) // g.PAGE
-            total = sum(ms for _, ms in ba.playback(slots))
-            item.update(area=area, preview=path + ".preview.gif", ctype="image/gif",
-                        info={"frames_in": len(frames), "frames": len(used), "slots": len(slots),
-                              "seconds": round(total / 1000, 1),
-                              "pages": pages, "minutes": round(pages / PAGES_PER_S / 60, 1)})
-            active = self._active_theme()
-            if active:
-                ba.save_preview(slots, item["preview"],
-                                drawing.compose(ref, active[0], active[1], self._home_picture()))
-            else:
-                ba.save_preview(slots, item["preview"], ref, self._home_picture())
-        self._keep_item(item)
-        self.log("file %s: %s %s" % (kind, item["name"], item["info"]))
+        self._prepare_file(item, {"fill": bool(fill)})
+        self._ready(item)
         return {"id": item_id, "kind": kind, "name": item["name"], "info": item["info"],
                 "preview": "/api/preview/" + item_id}
 
+    def _ready(self, item):
+        with self._making:
+            screen = self._item("theme")
+            again = bool(screen) and screen["whole"] and screen["files"].get(item["kind"]) and self._is_waiting(screen)
+            self._put(item)
+            self._waits(item["kind"], item["id"], item["name"])
+            self.log("file %s: %s %s %s" % (item["kind"], item["name"], item["options"], item["info"]))
+            if again:                                          # it takes the place of the one that was in the draft
+                self._again(screen)
+
     def preview(self, item_id):
+        """(bytes, type) of what the screen will show of it, drawn once it is asked for."""
         item = self.items.get(item_id)
         if not item:
             return None, None
+        with self._making:                                     # the page may ask for it twice at once
+            if "preview" not in item:
+                path = os.path.join(self.work, item_id + ".preview")
+                item["ctype"] = self.drafts.show(item, path)
+                item["preview"] = path
         with open(item["preview"], "rb") as f:
             return f.read(), item["ctype"]
 
@@ -727,113 +771,72 @@ class Panel:
     def find_theme(self, theme_id):
         return themes.find(theme_id, THEMES, self.user_themes)
 
-    def _theme_media(self, theme, key):
-        """A theme's boot animation (its area of the memory) or GIF (its pages), and what to say about it. Made once."""
-        k = (theme.id, key)
-        if k not in self._theme_media_cache:
-            if key == "gif":
-                self._theme_media_cache[k] = self.features["gif"].code.encode(theme.file(key))
-            else:
-                frames = ba.load_animation(theme.file(key))
-                slots, used = ba.plan(frames)
-                self._theme_media_cache[k] = ba.build_boot_area(slots), {
-                    "frames_in": len(frames), "frames": len(used), "slots": len(slots), "max": ba.MAX_FRAMES,
-                    "seconds": round(sum(ms for _, ms in ba.playback(slots)) / 1000, 1)}
-        return self._theme_media_cache[k]
-
-    def _active_theme(self):
-        """The theme on the keyboard, or None: (theme, language of its menus)."""
-        t = self.state.theme()
-        if not t:
-            return None
-        try:
-            return self.find_theme(t.get("id")), t.get("lang") or "en"
-        except themes.ThemeError:
-            return None
-
-    def _home_picture(self):
-        """The home picture last written by the panel, if it is still on the keyboard."""
-        return self.state.home_picture(hp.PIC_SIZE)
-
+    # ------------------------------------------------------------ the draft of the screen
     def wanted_layers(self):
-        """The settings of every layer a feature can add to a theme on this keyboard. A feature that asks the
-        keyboard something first (greet) only counts once it has answered."""
-        return {f.id: self.board.wanted(f.id) for f in self.features.folders() if f.kind == "layer"
-                and (self.board.live(f.id) if f.greets else self.board.state(f.id)["status"] != "absent")}
-
-    def _layers(self, theme, lang, wanted):
-        """{feature: the bytes of its layer, or None}. wanted: {feature: settings}."""
-        out, look = {}, Look(theme, lang)
-        for f in self.features.folders():
-            if f.kind == "layer":
-                try:
-                    out[f.id] = f.code.layer(wanted[f.id], look) if wanted.get(f.id) else None
-                except (OSError, ValueError) as e:       # the settings were checked: it is the theme's file
-                    raise themes.ThemeError("theme %s: %s (%s)" % (theme.id, f.id, e))
-        return out
-
-    def _screen(self, theme=None, lang=None, home=None, layers=None, boot=None):
-        """One image out of everything a 04 38 write puts on the screen: see gk600/core/screen.py."""
-        ref, out, home_area = self.reference(g.MENUS_END), [], hw.memmap.HOME
-        if theme:                                          # its battery is drawn over the home picture
-            image = drawing.compose(ref, theme, lang, home)
-            out += [Layer("menus", image[:home_area.start]), Layer("home", image[home_area.start:home_area.end])]
-        elif home is not None:
-            out.append(Layer("home", home))
-        for name, blob in (layers or {}).items():
-            f = self.features[name]
-            if blob or (self.board.live(name) if f.greets else self._last_sent(name)):       # the old one goes away
-                out.append(Layer(f.region, blob))
-        if boot:
-            out.append(Layer("boot", boot + bytes(-len(boot) % g.PAGE)))
-        return core.assemble(ref, out)
+        """The settings of every layer a feature can add to a theme on this keyboard."""
+        return self.drafts.wanted()
 
     def prepare_theme(self, theme_id, lang="en", boot=True, with_gif=True, keep_home=False,
                       clock=None, layers=None):
-        """Builds everything a theme write sends, like a file: what is previewed is what is written.
+        """Builds everything a theme write sends, like a file: what is previewed is what is written. The user's files that
+        wait are not in it: the older page sends them one by one.
         layers: {feature: settings} for what the features add to it; clock: the settings of that one."""
-        theme = self.find_theme(str(theme_id or ""))
-        lang = lang if lang in themes.LANGS else "en"
-        boot = bool(boot) and theme.has("boot")
-        with_gif = bool(with_gif) and theme.has("gif")
-        home = self._home_picture() if keep_home else None
         wanted = {}
         for name, data in dict(layers or {}, **({"clock": clock} if clock else {})).items():
             if name not in self.features or self.features[name].kind != "layer":
                 raise BadData("no layer called %s" % str(name)[:40])
             if data is not None:
                 wanted[name] = self.features[name].check(data)
-        blobs = self._layers(theme, lang, wanted)
-        area, about_boot = self._theme_media(theme, "boot") if boot else (None, None)
-        payload = self._screen(theme, lang, home, blobs, area)
-        stream, about_gif = self._theme_media(theme, "gif") if with_gif else (None, None)
-        item_id = secrets.token_hex(6)
-        preview = os.path.join(self.work, item_id + ".preview.png")
-        drawing.save_home_preview(payload, preview, scale=3)
-        screen_pages, gif_pages = len(payload) // g.PAGE, len(stream) // g.PAGE if stream else 0
-        item = {"id": item_id, "kind": "theme", "theme": theme.id, "lang": lang, "name": theme.text("name", lang),
-                "boot": boot, "keep_home": home is not None, "wanted": wanted, "layers": blobs,
-                "art": [name for name in blobs if theme.has(name)], "payload": payload, "stream": stream,
-                "preview": preview, "ctype": "image/png",
-                "options": {"lang": lang, "boot": boot, "gif": with_gif, "keep_home": home is not None},
-                "info": {"pages": screen_pages + gif_pages, "screen_pages": screen_pages, "gif_pages": gif_pages,
-                         "minutes": round((screen_pages + gif_pages) / PAGES_PER_S / 60, 1), "boot": about_boot, "gif": about_gif}}
-        self._keep_item(item)
-        for name in blobs:
-            self.board.touch(name)
-        self.log("theme %s (%s): boot %s, GIF %s, own home picture %s, layers %s, %d pages"
-                 % (theme.id, lang, boot, with_gif, item["keep_home"],
-                    {k: wanted.get(k) for k, blob in blobs.items() if blob}, item["info"]["pages"]))
-        return {"id": item_id, "kind": "theme", "name": item["name"], "info": item["info"],
-                "layers": [k for k, blob in blobs.items() if blob], "preview": "/api/preview/" + item_id}
+        self.find_theme(str(theme_id or ""))                   # there has to be one here
+        with self._making:
+            return self._keep_screen(self.drafts.build(
+                theme_id, lang, "kept" if keep_home else "theme", "theme" if boot else "kept", with_gif, wanted=wanted), whole=False)
+
+    def prepare_screen(self, theme=None, lang="en", home=None, boot=None, gif=False):
+        """Everything one write of the screen sends, with the user's own files: see gk600/app/draft.py for `home` and `boot`
+        (not said: the theme's when there is one, else the ones of the keyboard). A file that is not in it any more does not
+        wait any more; it stays there, ready to be taken again."""
+        usual = "theme" if theme else "kept"
+        with self._making:
+            files = {n: self._item(n) for n in drafts.FILES}
+            item = self.drafts.build(theme, lang, home or usual, boot or usual, gif, files, self.wanted_layers())
+            for n in drafts.FILES:
+                if item and item["files"][n]:
+                    self._waits(n, files[n]["id"], files[n]["name"])
+                else:
+                    self.board.draft(n, None)
+            if not item:                                       # nothing is chosen any more
+                self.board.draft("theme", None)
+                self._take_away("theme")
+                return {"id": None}
+            return self._keep_screen(item, whole=True)
+
+    def _keep_screen(self, item, whole):
+        """whole: everything the user chose for the screen is in it."""
+        item["whole"] = whole
+        self._put(item)
+        if item["theme"]:
+            self._waits("theme", item["id"], item["name"])
+        else:
+            self.board.draft("theme", None)
+        self._told()
+        self.log("screen (%s): %s; GIF: %s; %d pages" % (item["lang"], ", ".join(
+            "%s %s" % (n, "not touched" if not p["from"] else "from the %s%s" % (p["from"], " " + str(p["name"]) if p["name"] else ""))
+            + (" %s" % item["wanted"][n] if item["layers"].get(n) else "") for n, p in item["parts"].items()),
+            "yes" if item["stream"] else "no", item["info"]["pages"]))
+        return {"id": item["id"], "kind": "theme", "name": item["name"], "info": item["info"],
+                "layers": [k for k, blob in item["layers"].items() if blob], "preview": "/api/preview/" + item["id"]}
 
     # ------------------------------------------------------------ shared themes
     def _forget_theme(self, theme_id):
         """It is another one now, or none: what was made from it is not ready any more, and the page is told."""
-        self._theme_media_cache = {k: v for k, v in self._theme_media_cache.items() if k[0] != theme_id}
+        self.drafts.forget(theme_id)
         item = self._item("theme")
         if item and item["theme"] == theme_id:
             self.draft("theme", None)
+        elif item and item["look"] == theme_id and self._is_waiting(item):       # its menus go with a file of the user
+            with self._making:
+                self._again(item)
         self.board.touch("theme")
 
     def check_theme(self, data):
@@ -864,11 +867,11 @@ class Panel:
             sharing.remove(theme_id, self.user_themes)
         except themes.ThemeError as e:
             raise CoreError("theme: %s" % e, "theme_user")
-        self._forget_theme(theme_id)
         on_kb = self.state.theme()
         if on_kb and on_kb.get("id") == theme_id:        # its pictures are gone: it can no longer be redrawn
             on_kb["active"] = False
             self.state.save()
+        self._forget_theme(theme_id)
         self.log("theme %s removed" % theme_id)
 
     # ------------------------------------------------------------ writes
@@ -879,8 +882,10 @@ class Panel:
             item = self.items.get(item_id or "")
             if not item or item["kind"] != kind:
                 raise CoreError("choose the file again", "file_again")
-            if kind == "theme":
-                keep_home = item["keep_home"]                  # the previewed choice
+            if item.get("device") not in (None, self.state.data.get("keyboard")):
+                raise CoreError("the draft of the screen was made for another keyboard", "file_again")
+            if kind == "theme" and not item["theme"]:          # named after what is in it
+                kind = next((n for n in reversed(drafts.FILES) if item["files"][n]), kind)
         elif kind != "repair":
             raise CoreError("unknown action", "bad_request")
         job = Job(kind, item, keep_home)
@@ -891,23 +896,13 @@ class Panel:
     def cancel_job(self):
         return bool(self.job and self.job.ask_cancel())
 
-    def _payload(self, job):
-        """What a 04 38 write sends: the theme of the keyboard stays under a new home picture or boot animation."""
-        if job.kind == "theme":
-            return job.item["payload"]
-        if job.kind == "repair":
-            return self.reference(g.BOOT_END)                  # menus + MSI animation
-        theme, lang = self._active_theme() or (None, None)
-        if job.kind == "home":
-            return self._screen(theme, lang, job.item["picture"])
-        layers = {}
-        if theme:                                              # a boot animation write goes over their areas
-            kept = dict(self.state.data.get("layers", {}), clock=self._last_sent("clock"))
-            try:
-                layers = {k: blob for k, blob in self._layers(theme, lang, kept).items() if blob}
-            except themes.ThemeError as e:
-                self.log("layers not kept: %s" % e)
-        return self._screen(theme, lang, self._home_picture() if job.keep_home else None, layers, job.item["area"])
+    def _screen_of(self, job):
+        """The draft of the screen that a job writes. A home picture or a boot animation sent alone, from the older page:
+        with the theme of the keyboard under it, as it is."""
+        if job.item["kind"] == "theme":
+            return job.item
+        sources = dict(home="file", boot="kept") if job.kind == "home" else dict(home="kept" if job.keep_home else "theme", boot="file")
+        return self.drafts.build(files={job.kind: job.item}, changes=False, **sources)
 
     def _run(self, job):
         """A long write, in its own thread, from start to end."""
@@ -920,13 +915,14 @@ class Panel:
     def _write(self, job):
         """GIF first (04 72), then one restart and one 04 38 write: icons, menus, home picture, layers and boot
         animation. A 04 38 write needs a freshly restarted keyboard, the GIF does not."""
-        stream = (job.item or {}).get("stream")
-        about = ([] if job.kind == "repair" else [job.kind]) + (list(job.item["layers"]) if job.kind == "theme" else [])
-        if job.item:
-            self._waits(job.item)                              # the same one can be written again
-        with self.board.working(about):
+        item, stream = job.item, (job.item or {}).get("stream")
+        for n in (n for n in job.parts if self.features[n].kind == "media"):       # the same one can be written again
+            own = item["files"].get(n) if item["kind"] == "theme" else None
+            self._waits(n, own or item["id"], item["parts"][n]["name"] if own else item["name"])
+        with self.board.working(job.parts):
+            screen = None if job.kind in ("gif", "repair") else self._screen_of(job)
             if job.kind != "gif":
-                payload = self._payload(job)
+                payload = screen["payload"] if screen else self.reference(g.BOOT_END)        # the repair: menus and MSI's animation
                 job["screen"].total = len(payload) // g.PAGE
                 self.session.may_write_screen(job)             # before anything is sent, or asked to the user
             if stream:
@@ -936,41 +932,22 @@ class Panel:
                 self.state.try_to_save()
             if job.kind != "gif":
                 self.session.send_screen(job, payload)
-        if job.kind != "gif":
-            try:
-                self._after_write(job)
-            except OSError as e:                               # the write itself succeeded
-                self.log("could not save the panel state: %s" % e)
-            self.state.try_to_save()
+                try:                                           # before anybody is told that nothing waits any more
+                    if screen:
+                        self.drafts.remember(screen)
+                    else:
+                        self._repaired()
+                except OSError as e:                           # the write itself succeeded
+                    self.log("could not save the panel state: %s" % e)
+                self.state.try_to_save()
 
-    def _after_write(self, job):
-        """What the panel remembers of this keyboard's screen."""
-        stamp, d = time.strftime("%Y-%m-%d %H:%M"), self.state.data
-        if job.kind == "home":
-            os.makedirs(self.state.folder, exist_ok=True)
-            with open(self.state.file(core.store.PICTURE), "wb") as f:
-                f.write(job.item["picture"])
-            d["home"] = {"name": job.item["name"], "time": stamp, "active": True}
-        elif job.kind == "boot":
-            d["boot"] = {"name": job.item["name"], "time": stamp}
-            if not job.keep_home and d.get("home"):
-                d["home"]["active"] = False
-        elif job.kind == "theme":
-            item = job.item
-            layers = dict(item["wanted"])
-            clock = layers.pop("clock", None) if item["layers"].get("clock") else None       # where it has always been
-            d["theme"] = {"id": item["theme"], "lang": item["lang"], "name": item["name"], "time": stamp, "active": True,
-                          "clock": {k: v for k, v in clock.items() if k != "on"} if clock else None}
-            d["layers"] = {k: v for k, v in layers.items() if k != "clock"}
-            if d.get("home") and not (job.keep_home and self._home_picture()):
-                d["home"]["active"] = False
-            if item["boot"]:
-                d["boot"] = {"name": item["name"], "time": stamp}
-        elif job.kind == "repair":
-            for k in ("boot", "theme", "layers"):
-                d.pop(k, None)
-            if d.get("home"):
-                d["home"]["active"] = False
+    def _repaired(self):
+        """What the backup brought back is MSI's: nothing of what the panel wrote is there any more."""
+        d = self.state.data
+        for k in ("boot", "theme", "layers"):
+            d.pop(k, None)
+        if d.get("home"):
+            d["home"]["active"] = False
 
     def start(self):
         """The part that works by itself: the session's thread."""
@@ -1126,7 +1103,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not m.group(2):
                 return self._json(200, {"ok": True, "state": panel.feature_state(m.group(1))})
             picture = panel.feature_picture(m.group(1), self._query("view")) if m.group(2) == "picture" else None
-            return self._send(200, picture, "image/png") if picture else self._error(404, "not_found")
+            return self._send(200, *picture) if picture else self._error(404, "not_found")
         if path == "/api/catalog":
             return self._json(200, dict(lay.catalog(), macro_capacity=cfg.macro_capacity(),
                                         macro_slots=cfg.MACRO_SLOTS))
@@ -1234,6 +1211,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 res = panel.prepare_theme(body.get("id"), body.get("lang"), body.get("boot", True),
                                           body.get("gif", True), bool(body.get("keep_home")), layers=layers)
                 return self._json(200, dict(res, ok=True))
+            if u.path == "/api/screen":
+                wish = {k: body[k] for k in ("theme", "lang", "home", "boot", "gif") if k in body}
+                return self._json(200, dict(panel.prepare_screen(**wish), ok=True))
             if u.path == "/api/job":
                 return self._json(200, {"ok": True, "job": panel.start_job(body.get("kind"), body.get("id"),
                                                                             bool(body.get("keep_home")), body.get("plug"))})

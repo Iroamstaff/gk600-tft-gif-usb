@@ -131,7 +131,7 @@ check("R3 the unlock is written in the panel log", any("RISK MODE: accepted" in 
 
 # ---------------------------------------------------------------- R4 the write goes through, the job says so
 home_id = c.upload("home", pic_path)["id"]
-picture = panel.items[home_id]["picture"]
+picture = panel.items[home_id]["layer"]
 j = run_screen_job(c, backend, "home", home_id)
 mem = flash(emu)
 check("R4 risk mode: home picture written after the restart, exactly as on a validated firmware",

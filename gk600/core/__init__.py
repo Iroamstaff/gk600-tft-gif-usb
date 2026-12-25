@@ -8,10 +8,10 @@ names a feature; session.py is the only file of the whole project that opens the
 from .board import Board
 from .errors import CODES, BadData, CoreError, TooLong, code_of
 from .registry import Feature, Registry, changes
-from .screen import Layer, assemble
+from .screen import BACKUP, Layer, assemble, origins, picture
 from .session import Session
 from .store import Store
 from .tasks import Cancelled, Task
 
-__all__ = ["BadData", "Board", "CODES", "Cancelled", "CoreError", "Feature", "Layer", "Registry", "Session", "Store",
-           "Task", "TooLong", "assemble", "changes", "code_of"]
+__all__ = ["BACKUP", "BadData", "Board", "CODES", "Cancelled", "CoreError", "Feature", "Layer", "Registry", "Session",
+           "Store", "Task", "TooLong", "assemble", "changes", "code_of", "origins", "picture"]

@@ -10,6 +10,7 @@ from .errors import CoreError
 W, H = memmap.SCREEN_W, memmap.SCREEN_H
 FRAME = memmap.FRAME                   # 160 x 96 x 2 = 30 720 bytes
 DEFAULT_MS = 100                       # frames without a usable time (0 to 10 ms), as web browsers play them
+TURNED = 0x0112                        # Exif: how the camera was held
 
 
 def pil():
@@ -44,17 +45,25 @@ def flatten(im):
     return flat
 
 
-def fit(im, fill=False):
-    """160 x 96, on black: the whole picture, or cropped to fill the screen. Its proportions are kept."""
-    if im.size == (W, H):
+def upright(im):
+    """The way it was taken: a phone writes beside the picture that it has to be turned, and Pillow does not do it."""
+    if im.getexif().get(TURNED, 1) == 1:
         return im
-    Image = pil()
+    from PIL import ImageOps
+    return ImageOps.exif_transpose(im)
+
+
+def fit(im, fill=False, size=(W, H)):
+    """The size of the screen, on black: the whole picture, or cropped to fill it. Its proportions are kept."""
+    if im.size == size:
+        return im
+    Image, (width, height) = pil(), size
     w, h = im.size
-    s = max(W / w, H / h) if fill else min(W / w, H / h)
+    s = max(width / w, height / h) if fill else min(width / w, height / h)
     nw, nh = max(1, round(w * s)), max(1, round(h * s))
     im = im.resize((nw, nh), Image.LANCZOS)
-    canvas = Image.new("RGB", (W, H))
-    canvas.paste(im, ((W - nw) // 2, (H - nh) // 2))         # negative offsets crop (fill)
+    canvas = Image.new("RGB", size)
+    canvas.paste(im, ((width - nw) // 2, (height - nh) // 2))         # negative offsets crop (fill)
     return canvas
 
 
@@ -73,7 +82,7 @@ def load_animation(path, fill=False, delay_ms=None):
         ms = delay_ms if delay_ms else fr.info.get("duration", 0) or 0
         if ms <= 10:
             ms = DEFAULT_MS
-        frames.append((rgb565(fit(flatten(fr), fill)), int(ms)))
+        frames.append((rgb565(fit(flatten(upright(fr)), fill)), int(ms)))
     if not frames:
         raise CoreError("%s: no frame found" % path, "bad_file")
     return frames
@@ -90,3 +99,15 @@ def pick(frames, count):
         j = idx[k + 1] if k + 1 < count else n
         out.append((frames[i][0], sum(ms for _, ms in frames[i:j])))
     return out
+
+
+def save_film(frames, out, scale=1):
+    """An animated GIF of [(picture, ms)], to be looked at. out: a path or a file. A GIF counts in hundredths of a second:
+    what one frame loses, the next one gets back, and the whole lasts what it should."""
+    size, times, at, told = (frames[0][0].width * scale, frames[0][0].height * scale), [], 0, 0
+    for _, ms in frames:
+        at += ms
+        times.append(max(1, round(at / 10) - told) * 10)
+        told += times[-1] // 10
+    big = [im.resize(size, pil().NEAREST) for im, _ in frames]
+    big[0].save(out, "GIF", save_all=True, append_images=big[1:], duration=times, loop=0, optimize=False, disposal=1)

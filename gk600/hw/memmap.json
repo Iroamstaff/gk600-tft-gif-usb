@@ -1,5 +1,5 @@
 {
- "about": "The screen's flash memory, from the public dump of a GK600. Every screen address used by the project comes from here. header: bytes before the first picture.",
+ "about": "The screen's flash memory, from the public dump of a GK600. Every screen address used by the project comes from here. header: bytes before the first picture. icons: what the firmware draws over the home screen: at, its pictures, inside the menus; pos, where it goes. effects: the first page of the lighting menu, a full screen.",
  "size": "0x1000000",
  "page": 4096,
  "screen": {"width": 160, "height": 96, "bytes_per_pixel": 2},
@@ -11,5 +11,17 @@
   {"id": "boot", "start": "0x1A0000", "end": "0x3C0000", "header": 256, "what": "boot animation, 72 pictures at most"},
   {"id": "gif", "start": "0x3C0000", "end": "0x1000000", "header": 256, "what": "the user's GIF, 255 pictures at most"}
  ],
- "home_icons": {"start": "0x007800", "end": "0x010806", "what": "battery, connection and lock icons, inside menus"}
+ "icons": [
+  {"id": "battery", "at": ["0x007800", "0x007A8A", "0x007D14", "0x007F9E", "0x008228", "0x0084B2"], "size": [25, 13], "pos": [131, 10], "what": "empty to full"},
+  {"id": "charge", "at": ["0x00F1CC"], "size": [25, 13], "pos": [131, 10], "what": "on its cable"},
+  {"id": "bt", "at": ["0x00873C", "0x00913C", "0x009B3C"], "size": [64, 20], "pos": [26, 71], "what": "connection: Bluetooth 1, 2, 3"},
+  {"id": "24g", "at": ["0x00AF3C", "0x00B93C", "0x00C33C"], "size": [64, 20], "pos": [26, 71], "what": "connection: 2.4 GHz, with Bluetooth 1, 2 or 3"},
+  {"id": "usb", "at": ["0x00CD3C", "0x00D73C", "0x00E13C"], "size": [64, 20], "pos": [26, 71], "what": "connection: cable, with Bluetooth 1, 2 or 3"},
+  {"id": "WIN", "at": ["0x00FE2E"], "size": [21, 20], "pos": [4, 71], "what": "layout of the keys: Windows"},
+  {"id": "MAC", "at": ["0x00FAE6"], "size": [21, 20], "pos": [4, 71], "what": "layout of the keys: macOS"},
+  {"id": "lock", "at": ["0x010176", "0x0104BE"], "size": [21, 20], "pos": [92, 71], "what": "Windows key locked: no, yes"},
+  {"id": "A", "at": ["0x00EB3C", "0x00EE84"], "size": [21, 20], "pos": [113, 71], "what": "Caps Lock: off, on"},
+  {"id": "1", "at": ["0x00F456", "0x00F79E"], "size": [21, 20], "pos": [135, 71], "what": "Num Lock: off, on"}
+ ],
+ "effects": "0x10FBC6"
 }

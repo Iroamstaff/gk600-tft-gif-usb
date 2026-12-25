@@ -26,7 +26,7 @@ from PIL import Image  # noqa: E402
 import fake_keyboard as fake  # noqa: E402
 import gk600_theme as older  # noqa: E402
 from gk600.core import CoreError, pictures  # noqa: E402
-from gk600.features.theme import drawing, gallery, sharing, themes  # noqa: E402
+from gk600.features.theme import gallery, sharing, themes  # noqa: E402
 from gk600.features.theme import feature as F  # noqa: E402
 from gk600.hw import memmap  # noqa: E402
 
@@ -111,10 +111,10 @@ for theme_id, lang in (("sakura", "fr"), ("terminal", "en")):
     screen = bytes(kb.flash[:len(ready["payload"])])
     same = {v: F.picture(screen, v).resize((480, 288), 0).tobytes() == im.tobytes() for v, im in seen.items()}
     check("H3 %s: they are what the keyboard holds once it is written, dot for dot" % theme_id, job["state"] == "done" and all(same.values()), str((job["error"], same)))
-    tile = pictures.image(screen[drawing.EFFECTS:drawing.EFFECTS + memmap.FRAME]).resize((480, 288), 0)
+    tile = pictures.image(screen[memmap.EFFECTS:memmap.EFFECTS + memmap.FRAME]).resize((480, 288), 0)
     drawn = {r["addr"]: (r["what"], r["w"], r["h"]) for r in older.find(theme_id).resources}
-    check("H3 %s: the menu is a page of the effects" % theme_id, tile.tobytes() == seen["menus"].tobytes() and drawn.get(drawing.EFFECTS) == ("effects", 160, 96), str(drawn.get(drawing.EFFECTS)))
-    icons = [((26, 71), 0x00D73C, 64, 20), ((131, 10), 0x00F1CC, 25, 13)]                              # its cable, its battery that charges
+    check("H3 %s: the menu is a page of the effects" % theme_id, tile.tobytes() == seen["menus"].tobytes() and drawn.get(memmap.EFFECTS) == ("effects", 160, 96), str(drawn.get(memmap.EFFECTS)))
+    icons = [((i.x, i.y), i.at[k], i.w, i.h) for i, k in ((memmap.ICONS["usb"], 1), (memmap.ICONS["charge"], 0))]       # its cable, its battery that charges
     home = F.picture(screen, "home")
     check("H3 %s: the home screen is the one of a keyboard on its cable, as it is when this is written" % theme_id,
           all(home.crop((x, y, x + w, y + h)).tobytes() == pictures.image(screen[a:a + w * h * 2], w, h).tobytes() for (x, y), a, w, h in icons))

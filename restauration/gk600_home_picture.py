@@ -21,6 +21,9 @@ trimmed, then is fitted into 160 x 65 on black (aspect ratio kept, transparency 
 
 Back to the dragon:  python gk600_restore.py restore --write
 
+The picture is a feature of the panel now: what becomes of a file is in gk600/features/home/picture.py.
+Its names are repeated here for the scripts that use them; this file is the command line.
+
 Usage (gk600_restore.py and the reference dump in the same folder):
   python gk600_home_picture.py my_picture.png --preview preview.png   picture of the result
   python gk600_home_picture.py my_picture.png                         dry run, nothing sent
@@ -34,95 +37,38 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gk600_restore as g  # noqa: E402
+from gk600.core.pictures import image, pil  # noqa: E402
+from gk600.features.home.picture import load, trim_borders  # noqa: E402,F401
 from gk600.hw import memmap  # noqa: E402
 
-__version__ = "0.3-experimental"
+__version__ = "0.4-experimental"
 
 PIC_ADDR = memmap.HOME.start  # 0x17A1CE, right after the last small icon (0x179E6E, 27 x 16)
-PIC_W, PIC_H = 160, 65
-PIC_SIZE = PIC_W * PIC_H * 2  # 20 800 bytes, ends at 0x17F30E
+PIC_W, PIC_H = memmap.HOME_W, memmap.HOME_H
+PIC_SIZE = memmap.HOME.size   # 20 800 bytes, ends at 0x17F30E
 END = memmap.page_end(memmap.HOME.end)   # 0x180000, next page boundary: 384 pages from 0x000000
 
-# home-screen icons drawn over / under the picture (address, w, h, x, y), from the dump
-OVERLAYS = [(0x84B2, 25, 13, 131, 10),    # battery
-            (0xFE2E, 21, 20, 4, 71),      # WIN / MAC
-            (0xE13C, 64, 20, 26, 71),     # connection
-            (0x10176, 21, 20, 92, 71),    # Windows lock
-            (0xEB3C, 21, 20, 113, 71),    # Caps Lock
-            (0xF456, 21, 20, 135, 71)]    # Num Lock
-
-
-def _pil():
-    try:
-        from PIL import Image
-        return Image
-    except ImportError:
-        raise g.RestoreError("Pillow is needed for PNG / JPG pictures and previews "
-                             "(pip install pillow)", "bad_file")
-
-
-def trim_borders(im, tolerance=40, margin=2):
-    """Crops uniform margins (same colour as the top-left pixel), so a logo on a large plain
-    background fills the 160 x 65 area. A photo without plain margins is left as it is."""
-    from PIL import ImageChops
-    bg = im.copy()
-    bg.paste(im.getpixel((0, 0)), (0, 0, im.width, im.height))
-    diff = ImageChops.difference(im, bg).convert("L").point(lambda v: 255 if v > tolerance else 0)
-    box = diff.getbbox()
-    if not box:
-        return im
-    l, t, r, b = box
-    return im.crop((max(0, l - margin), max(0, t - margin), min(im.width, r + margin),
-                    min(im.height, b + margin)))
+# home-screen icons drawn over / under the picture (address, w, h, x, y), from the dump: a full battery, the cable
+OVERLAYS = [(memmap.ICONS[name].at[which],) + tuple(memmap.ICONS[name][1:]) for name, which in (
+    ("battery", 5), ("WIN", 0), ("usb", 2), ("lock", 0), ("A", 0), ("1", 0))]
 
 
 def load_picture(path):
-    data = open(path, "rb").read()
-    if len(data) == PIC_SIZE:
-        return data
-    Image = _pil()
-    try:
-        im = Image.open(path)
-        im.load()
-    except Exception as e:
-        raise g.RestoreError("%s: not a picture Pillow can read (%s)" % (path, e), "bad_file")
-    if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
-        im = im.convert("RGBA")
-        flat = Image.new("RGB", im.size)
-        flat.paste(im, mask=im.split()[3])
-        im = flat
-    else:
-        im = im.convert("RGB")
-    if im.size != (PIC_W, PIC_H):        # an exact 160 x 65 picture is used as it is
-        im = trim_borders(im)
-        im.thumbnail((PIC_W, PIC_H), Image.LANCZOS)
-    canvas = Image.new("RGB", (PIC_W, PIC_H))
-    canvas.paste(im, ((PIC_W - im.width) // 2, (PIC_H - im.height) // 2))
-    rgb = canvas.tobytes()            # R, G, B bytes, row by row
-    out = bytearray()
-    for i in range(0, len(rgb), 3):
-        out += g.rgb565le(rgb[i], rgb[i + 1], rgb[i + 2])
-    return bytes(out)
+    return load(path)[0]
 
 
-def _rgb(buf, o):
-    v = buf[o] | buf[o + 1] << 8
-    return ((v >> 11) * 255 // 31, ((v >> 5) & 63) * 255 // 63, (v & 31) * 255 // 31)
+def home_screen(reference, picture):
+    """The home screen as the keyboard will draw it: picture, then the icons from the dump."""
+    scr = pil().new("RGB", (memmap.SCREEN_W, memmap.SCREEN_H))
+    scr.paste(image(picture, PIC_W, PIC_H), (0, 0))
+    for addr, w, h, x, y in OVERLAYS:
+        scr.paste(image(reference[addr:addr + w * h * 2], w, h), (x, y))
+    return scr
 
 
 def save_preview(reference, picture, path, scale=4):
-    """The home screen as the keyboard will draw it: picture, then the icons from the dump."""
-    Image = _pil()
-    scr = Image.new("RGB", (160, 96))
-    px = scr.load()
-    for y in range(PIC_H):
-        for x in range(PIC_W):
-            px[x, y] = _rgb(picture, 2 * (y * PIC_W + x))
-    for addr, w, h, x0, y0 in OVERLAYS:
-        for y in range(h):
-            for x in range(w):
-                px[x0 + x, y0 + y] = _rgb(reference, addr + 2 * (y * w + x))
-    scr.resize((160 * scale, 96 * scale), Image.NEAREST).save(path)
+    scr = home_screen(reference, picture)
+    scr.resize((scr.width * scale, scr.height * scale), pil().NEAREST).save(path)
 
 
 def build_payload(reference, picture):

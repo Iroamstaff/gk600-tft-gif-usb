@@ -1,0 +1,14 @@
+{
+ "title": "Boot animation",
+ "nav": "Startup",
+ "ofTheme": "The animation of the {name} theme.",
+ "there": "Last known transfer: {name}.",
+ "stays": "It stays as it is: the transfer stops before it.",
+ "slots": "Encoded slots",
+ "time": "Time on screen",
+ "seconds": "{n} s",
+ "frames": "{n} frames",
+ "several": "A slot lasts 0.51 s at most: a longer frame takes several. The first one waits 0.5 s for the backlight.",
+ "drop": "Choose an animation, or drop it here",
+ "formats": "GIF, PNG, JPG or WebP, animated or not. 72 slots at most, 160 × 96."
+}

@@ -1,0 +1,18 @@
+{
+ "title": "Image d’accueil",
+ "nav": "Accueil",
+ "ofTheme": "L’image du thème {name}.",
+ "there": "Déjà sur le clavier, d’après le dernier envoi : {name}.",
+ "unknown": "Le panneau ne connaît pas l’image de ce clavier.",
+ "drawn": "Taille",
+ "px": "{w} × {h} px",
+ "pxCut": "{w} × {h} px, coupée",
+ "zones": "Zones réservées",
+ "zones.battery": "Batterie",
+ "zones.margin": "Zone d’exclusion",
+ "zones.strip": "Bande système",
+ "zones.at": "{w} × {h} px · {x}, {y}",
+ "zones.never": "Ces repères ne sont jamais envoyés.",
+ "drop": "Choisis une image, ou dépose-la ici",
+ "formats": "PNG, JPG, WebP, BMP ou GIF. Elle occupe le haut de l’écran, 160 × 65."
+}

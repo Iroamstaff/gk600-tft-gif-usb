@@ -95,7 +95,9 @@ class Board:
                 "rev": "%d.%d.%d.%s.%s" % (self.session.link.plug if kb else 0, self.session.copies.count, count or 0, status, locked)}
 
     def states(self):
-        return {f.id: self.state(f.id) for f in self.registry}
+        """All of them at one and the same moment: what goes in one write is over in all of them, or in none."""
+        with self._lock:
+            return {f.id: self.state(f.id) for f in self.registry}
 
     def full(self, name):
         """The same, with the data. data: what the page shows; held: what the keyboard holds (null: not known)."""

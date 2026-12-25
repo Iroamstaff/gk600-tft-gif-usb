@@ -4,7 +4,6 @@ gk600_parts.py - the parts of the panel that are not a folder of gk600/features 
 like the ones that are: is something waiting to be sent, what does the keyboard hold, did the last write fail?
 
     Block   keys, Fn layer, per-key colours, lighting, macros: a block of the keyboard's own memory
-    File    home picture, boot animation: a file the user chose, which waits until it is written
 
 Each one goes away the day it gets its folder.
 """
@@ -48,7 +47,7 @@ def parse(part, data):
 
 
 class Block:
-    kind, group, needs, settings, actions, greets = "block", "keyboard", {"blocks"}, {}, (), False
+    kind, group, region, needs, settings, actions, greets = "block", "keyboard", None, {"blocks"}, {}, (), False
 
     def __init__(self, name, order):
         self.id, self.order = name, order
@@ -117,27 +116,4 @@ class Block:
         return (self.id,)
 
 
-class File:
-    kind, group, settings, actions, greets = "file", "screen", {}, (), False
-
-    def __init__(self, name, order, needs):
-        self.id, self.order, self.needs = name, order, {needs}
-
-    def check(self, data):
-        return data
-
-    def known(self, copies, last):
-        return last is not None
-
-    def held(self, copies, last):
-        return last
-
-    def difference(self, data, copies, last):
-        return 1                                     # a file is chosen, and it was not written since
-
-    def reads(self):
-        return ()
-
-
 BLOCKS = (Block("lighting", 10), Block("colours", 20), Block("keys", 30), Block("fnkeys", 31), Block("macros", 40))
-FILES = (File("home", 30, "screen.write"), File("boot", 40, "screen.write"))

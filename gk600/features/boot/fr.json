@@ -1,0 +1,14 @@
+{
+ "title": "Animation de démarrage",
+ "nav": "Démarrage",
+ "ofTheme": "L’animation du thème {name}.",
+ "there": "Dernier envoi connu : {name}.",
+ "stays": "Elle reste en place : l’envoi s’arrête avant elle.",
+ "slots": "Emplacements encodés",
+ "time": "Durée à l’écran",
+ "seconds": "{n} s",
+ "frames": "{n} images",
+ "several": "Un emplacement dure 0,51 s au plus : une image plus longue en prend plusieurs. La première attend l’éclairage de l’écran, 0,5 s.",
+ "drop": "Choisis une animation, ou dépose-la ici",
+ "formats": "GIF, PNG, JPG ou WebP, animé ou non. 72 emplacements au plus, en 160 × 96."
+}

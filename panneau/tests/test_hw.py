@@ -93,11 +93,12 @@ bad = [n for n, t in trees.items() if n.startswith("gk600/") and "/test_" not in
        if isinstance(node, ast.Attribute) and node.attr == "path" and getattr(node.value, "id", "") == "sys"]
 check("K1 nothing in gk600/ touches sys.path", not bad, str(bad))
 edges = {r.start for r in hw.memmap.REGIONS.values()} | {r.end for r in hw.memmap.REGIONS.values()}
-edges = {e for e in edges | {hw.memmap.page_end(hw.memmap.HOME.end)} if e}
+edges |= {at for i in hw.memmap.ICONS.values() for at in i.at} | {hw.memmap.EFFECTS}
+edges = {e for e in edges | {hw.memmap.page_end(hw.memmap.HOME.end)} if e and e != hw.memmap.FRAME}       # the first icon comes after one full screen
 bad = ["%s line %d: 0x%06X" % (n, node.lineno, node.value) for n, t in outside.items() for node in ast.walk(t)
        if isinstance(node, ast.Constant) and type(node.value) is int and node.value in edges
        and "/themes/source/" not in n]                      # the themes' drawing board: it writes files, not keyboards
-check("K1 no other script writes down where an area of the screen's memory starts or ends", not bad, str(bad))
+check("K1 no other script writes down where an area or an icon of the screen's memory starts or ends", not bad, str(bad))
 
 # ---------------------------------------------------------------- K2 the data
 M, D = hw.memmap, hw.devices
@@ -121,6 +122,25 @@ check("K2 a map with an area over another one, out of the chip, empty or there t
     lambda r: r[3].update(end="0x1A1000"), lambda r: r[5].update(end="0x1001000"), lambda r: r[1].update(end="0x17A1CE"),
     lambda r: r.insert(1, dict(r[0], start="0x17A1CE", end="0x17B000")), lambda r: r.reverse(),
     lambda r: r[4].update(start="0x1A0100")))) and not refuses(lambda r: None))
+check("K2 the icons of the home screen are where the firmware takes them: its battery, its locks, its connection, and where it puts them",
+      (sorted(M.ICONS), len(M.ICONS["battery"].at), M.HOME_ICONS) == (sorted(["battery", "charge", "bt", "24g", "usb", "WIN", "MAC", "lock", "A", "1"]), 6, (0x7800, 0x10806))
+      and [tuple(M.ICONS[n])[1:] for n in ("battery", "charge", "usb", "lock")] == [(25, 13, 131, 10)] * 2 + [(64, 20, 26, 71), (21, 20, 92, 71)] and (M.HOME_W, M.HOME_H) == (160, 65)
+      and (M.ICONS["charge"].at, M.ICONS["usb"].at[1], M.EFFECTS) == ((0xF1CC,), 0xD73C, 0x10FBC6), str(M.HOME_ICONS))
+
+
+def misplaced(change):
+    data = json.loads(json.dumps(M.DATA))
+    change(data["icons"])
+    try:
+        M.icons(data, M.MENUS)
+        return False
+    except ValueError:
+        return True
+
+
+check("K2 an icon out of the menus, out of the screen or there twice is refused", all(map(misplaced, (
+    lambda i: i[0].update(at=["0x17A1CE"]), lambda i: i[0].update(at=["0x17A000"]), lambda i: i[1].update(pos=[136, 10]), lambda i: i[1].update(pos=[131, -1]),
+    lambda i: i[4].update(pos=[26, 77]), lambda i: i.append(dict(i[0]))))) and not misplaced(lambda i: None))
 ps1 = read("restauration", "gk600_easy.ps1")
 listed = re.findall(r"'(V[0-9.]+)'", re.search(r"\$Validated = @\((.*?)\)", ps1).group(1))
 check("K2 the .bat launcher knows the same validated firmwares", sorted(listed) == sorted(D.VALIDATED.values()), str(listed))

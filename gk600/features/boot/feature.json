@@ -1,0 +1,14 @@
+{
+ "id": "boot",
+ "group": "screen",
+ "order": 40,
+ "kind": "media",
+ "region": "boot",
+ "needs": ["screen.write"],
+ "accepts": ["image/gif", "image/png", "image/jpeg", "image/webp"],
+ "options": {
+  "fill": {"type": "bool", "default": false}
+ },
+ "pictures": ["play"],
+ "icon": "M12 3v9M6.7 6.6a7.6 7.6 0 1 0 10.6 0"
+}

@@ -7,7 +7,7 @@ bytes go in and out. Everything above it ([gk600/core](../core/README.md), `pann
 | File | What it holds |
 |---|---|
 | `devices.json`, `devices.py` | the keyboards: USB ids, names, validated firmwares, screens with artwork of their own, refused look-alikes, programs to close first |
-| `memmap.json`, `memmap.py` | the screen's 16 MiB: which area starts and ends where. An area over another one is refused when the file is loaded |
+| `memmap.json`, `memmap.py` | the screen's 16 MiB: which area starts and ends where, and the icons the firmware draws over the home screen. An area over another one, or an icon out of its place, is refused when the file is loaded |
 | `protocol.py` | commands, handshake, pages of the screen (`04 38`, `04 72`), time (`04 28`), standby clock (`04 CB`) |
 | `blocks.py` | keys, Fn layer, colours, lighting, macros, settings: checked writes, double reads |
 | `usb.py` | hidapi: what is plugged in, `select_keyboard`, `HidTransport`, `Watch`, and `UsbBackend`, which puts them together |
@@ -61,8 +61,8 @@ do not work, the other rules remain.
   compares them). Only after a real screen write on a real keyboard.
 - **A keyboard of the same platform**: one entry in `keyboards`. `own_art` when its screen holds pictures that
   no public backup can bring back; `check_collections` when its USB ids are shared with other devices.
-- **An area of the screen's memory**: one entry in `memmap.json`. Everything that writes there takes the
-  address from `hw.memmap`.
+- **An area of the screen's memory, or an icon of the home screen**: one entry in `memmap.json`. Everything that writes or
+  draws there takes the address from `hw.memmap`.
 - **A command**: a function in `protocol.py` that takes the transport `t`. Frames read in a firmware or in MSI's
   software get tried on the emulated firmware first (`restauration/tests`), then on a keyboard.
 - **Something a keyboard may or may not be able to do**: a word in `devices.abilities()`, for the `needs` of the features.

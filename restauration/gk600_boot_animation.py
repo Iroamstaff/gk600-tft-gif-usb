@@ -30,6 +30,10 @@ picked evenly, the total time is kept.
 
 Back to the MSI animation:  python gk600_restore.py restore --with-boot --write
 
+The boot animation is a feature of the panel now: how the keyboard keeps it is in
+gk600/features/boot/area.py. Its names are repeated here for the scripts that use them; this file
+is the command line.
+
 Usage (gk600_restore.py, gk600_home_picture.py and the reference dump in the same folder):
   python gk600_boot_animation.py anim.gif --preview preview.gif    animation as it will play
   python gk600_boot_animation.py anim.gif                          dry run, nothing sent
@@ -44,105 +48,26 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gk600_restore as g  # noqa: E402
-from gk600.core.pictures import image, load_animation, pick, pil  # noqa: E402
+from gk600.core.pictures import load_animation  # noqa: E402
+from gk600.features.boot import area  # noqa: E402
+from gk600.features.boot.area import FIRST_MS, HDR_SIZE, LAST_MS, LEAD_IN_MS, MAX_TICKS, MIN_TICKS, SINGLE_MS, TICK_MS  # noqa: E402,F401
+from gk600.features.boot.area import plan, slots_for, ticks  # noqa: E402,F401
 from gk600.hw import memmap  # noqa: E402
 
-__version__ = "0.2-experimental"
+__version__ = "0.3-experimental"
 
-HDR_ADDR = memmap.BOOT.start           # 0x1A0000: boot animation header
-HDR_SIZE = memmap.BOOT.header          # 256 bytes
+HDR_ADDR = area.ADDR                   # 0x1A0000: boot animation header
 FRAMES_ADDR = HDR_ADDR + HDR_SIZE      # 0x1A0100: first frame
 W, H = memmap.SCREEN_W, memmap.SCREEN_H
-FRAME_SIZE = memmap.FRAME              # 160 x 96 x 2 = 30 720 bytes (0x7800)
-MAX_FRAMES = (memmap.BOOT.end - FRAMES_ADDR) // FRAME_SIZE   # 72: the last one ends at 0x3BC100
-
-TICK_MS = 2                            # firmware animation tick (0x11428, every 2 ms)
-MIN_TICKS, MAX_TICKS = 16, 255         # 15 or less is replaced by 25 ticks by the firmware
-FIRST_MS = 50                          # frame 0: initial period, 25 ticks
-LAST_MS = 1000                         # last frame: 500 ticks (0xFE74(500))
-SINGLE_MS = 3000                       # N = 1: 1500 ticks
-LEAD_IN_MS = 500                       # backlight comes on about 0.5 s after power-on
-LEAD_DARK_MS = 500                     # what the preview shows as a dark screen
-
-
-# ---------------------------------------------------------------- boot area
-def _chunks(ms):
-    """Splits a time into slot times the header can hold (32 to 510 ms each)."""
-    out = []
-    while ms > MAX_TICKS * TICK_MS:
-        out.append(MAX_TICKS * TICK_MS)
-        ms -= MAX_TICKS * TICK_MS
-    if ms >= MIN_TICKS * TICK_MS:
-        out.append(ms)
-    elif ms >= 16:                           # 16-31 ms: rounded up to the shortest slot
-        out.append(MIN_TICKS * TICK_MS)
-    return out
-
-
-def slots_for(frames, lead_in_ms):
-    """Firmware slots [(frame, ms)] giving, as closely as possible: the first picture held
-    `lead_in_ms` + its own time, then each frame for its time. Slot 0 always lasts 50 ms and
-    the last slot 1 s (both fixed by the firmware)."""
-    if len(frames) == 1:
-        return [(frames[0][0], SINGLE_MS)]
-    first, ms0 = frames[0]
-    slots = [(first, FIRST_MS)]
-    slots += [(first, t) for t in _chunks(lead_in_ms + ms0 - FIRST_MS)]
-    for data, ms in frames[1:-1]:
-        parts = _chunks(ms) or [MIN_TICKS * TICK_MS]
-        slots += [(data, t) for t in parts]
-    slots.append((frames[-1][0], LAST_MS))
-    return slots
-
-
-def plan(frames, lead_in_ms=LEAD_IN_MS):
-    """Fits the animation into the 72 frames of the boot area. Returns (slots, frames used)."""
-    count = len(frames)
-    while True:
-        used = pick(frames, count)
-        slots = slots_for(used, lead_in_ms)
-        if len(slots) <= MAX_FRAMES:
-            return slots, used
-        count -= max(1, len(slots) - MAX_FRAMES)
-        if count < 1:
-            raise g.RestoreError("animation cannot fit in %d frames" % MAX_FRAMES, "internal")
-
-
-def ticks(ms):
-    return max(MIN_TICKS, min(MAX_TICKS, int(round(ms / TICK_MS))))
-
-
-def build_boot_area(slots):
-    n = len(slots)
-    if not 1 <= n <= MAX_FRAMES:
-        raise g.RestoreError("1 to %d frames, got %d" % (MAX_FRAMES, n), "internal")
-    hdr = bytearray(HDR_SIZE)
-    hdr[0] = n
-    for i in range(1, n - 1):                # slot 0 and the last slot: fixed by the firmware
-        hdr[i] = ticks(slots[i][1])
-    body = b"".join(data for data, _ in slots)
-    if any(len(data) != FRAME_SIZE for data, _ in slots):
-        raise g.RestoreError("internal error: frame size", "internal")
-    return bytes(hdr) + body
+FRAME_SIZE = area.FRAME_SIZE           # 160 x 96 x 2 = 30 720 bytes (0x7800)
+MAX_FRAMES = area.MAX_SLOTS            # 72: the last one ends at 0x3BC100
+LEAD_DARK_MS = area.DARK_MS            # what the preview shows as a dark screen
+build_boot_area = area.build
 
 
 def playback(slots):
     """What the firmware will show: [(frame, ms)], from the header it will read."""
-    area = build_boot_area(slots)
-    n = area[0]
-    if n == 1:
-        return [(slots[0][0], SINGLE_MS)]
-    out = []
-    for i, (data, _) in enumerate(slots):
-        if i == 0:
-            ms = FIRST_MS
-        elif i == n - 1:
-            ms = LAST_MS
-        else:
-            t = area[i]
-            ms = (t if t > 15 else 25) * TICK_MS
-        out.append((data, ms))
-    return out
+    return area.playback(area.build(slots))
 
 
 def build_payload(reference, boot_area, home=None):
@@ -165,25 +90,11 @@ def build_payload(reference, boot_area, home=None):
 def save_preview(slots, path, reference=None, home=None, scale=3):
     """Animated GIF of what the screen shows: dark until the backlight comes on, the boot
     animation with its real times, then the home screen."""
-    Image = pil()
-    seq, t = [], 0
-    for data, ms in playback(slots):
-        dark = max(0, min(ms, LEAD_DARK_MS - t))
-        if dark:
-            seq.append((Image.new("RGB", (W, H)), dark))
-        if ms - dark:
-            seq.append((image(data), ms - dark))
-        t += ms
+    after = None
     if reference is not None:
         import gk600_home_picture as hp
-        pic = home if home is not None else reference[hp.PIC_ADDR:hp.PIC_ADDR + hp.PIC_SIZE]
-        tmp = path + ".home.png"
-        hp.save_preview(reference, pic, tmp, scale=1)
-        seq.append((Image.open(tmp).convert("RGB"), 2000))
-        os.remove(tmp)
-    big = [im.resize((W * scale, H * scale), Image.NEAREST) for im, _ in seq]
-    big[0].save(path, save_all=True, append_images=big[1:], duration=[ms for _, ms in seq],
-                loop=0, optimize=False, disposal=1)
+        after = hp.home_screen(reference, home if home is not None else reference[hp.PIC_ADDR:hp.PIC_ADDR + hp.PIC_SIZE])
+    area.save_preview(area.build(slots), path, after, scale)
 
 
 # ---------------------------------------------------------------- CLI
@@ -220,8 +131,7 @@ def main(argv=None):
             import gk600_home_picture as hp
             home = hp.load_picture(args.home)
         src, ref = g.find_reference(args.image, g.MENUS_END)
-        area = build_boot_area(slots)
-        payload = build_payload(ref, area, home)
+        payload = build_payload(ref, build_boot_area(slots), home)
         total = sum(ms for _, ms in playback(slots))
         log("Animation: %s, %d frame(s)%s -> %d frames in the boot area, %.1f s on screen"
             % (os.path.basename(args.animation), len(frames),

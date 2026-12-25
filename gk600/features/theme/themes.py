@@ -22,7 +22,7 @@ from ...core import pictures
 from ...core.errors import CoreError
 from ...hw import memmap
 
-HOME_ADDR, HOME_W, HOME_H = memmap.HOME.start, 160, 65         # 0x17A1CE
+HOME_ADDR, HOME_W, HOME_H = memmap.HOME.start, memmap.HOME_W, memmap.HOME_H         # 0x17A1CE, 160 x 65
 HOME_SIZE = HOME_W * HOME_H * 2
 AREA_END = memmap.page_end(memmap.HOME.end)   # 0x180000: every themed resource and the home picture end before this
 LANGS = ("fr", "en")

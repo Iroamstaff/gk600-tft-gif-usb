@@ -10,7 +10,7 @@ feature needs once.
 | `tasks.py` | a long write: its steps, the pages of each one, how it ends |
 | `copies.py` | the blocks of the keyboard on the cable, as last read or written |
 | `locks.py` | what the user must accept before a write, and what he accepted |
-| `screen.py` | one image of the screen's memory out of several layers, for one `04 38` and one restart |
+| `screen.py` | one image of the screen's memory out of several layers, for one `04 38` and one restart. Where each region of it comes from, and what the screen will show, are read from that same image |
 | `pictures.py` | pictures and animations the way the screen wants them: 160 x 96, RGB565. The only file here that uses Pillow |
 | `registry.py`, `schema.py` | the folders of [gk600/features](../features/README.md), and the settings they describe |
 | `store.py` | `state/state.json`: what the panel wrote last to each keyboard, by model and firmware |
@@ -65,8 +65,8 @@ accept first (`risk`, `replace`). `rev` changes with any of this, and with the d
 |---|---|
 | `GET /api/features` | what each feature is, with its words |
 | `GET /api/features/<id>` | where it stands, with its data: `data`, `held`, `live`, `readable`, `theme`, `prepared`, and `plug`: the number of the keyboard it is about |
-| `GET /api/features/<id>/picture?view=<name>` | PNG of what is ready to be written, drawn from its very bytes |
-| `POST /api/features/<id>/draft` | `{"data": {...}}` keeps a change, `null` forgets it (and the file or the theme that was chosen) |
+| `GET /api/features/<id>/picture?view=<name>` | PNG, or GIF when it moves, of what is ready to be written, drawn from its very bytes |
+| `POST /api/features/<id>/draft` | `{"data": {...}}` keeps a change, `null` forgets it (and the file or the theme that was chosen: the rest of the draft of the screen stays) |
 | `POST /api/features/<id>/prepare` | the same file again, with other `options` |
 | `POST /api/features/<id>/read` | `{"keep": true}` keeps what is waiting |
 | `POST /api/features/<id>/send` | writes what is waiting |
@@ -76,10 +76,15 @@ Each POST answers with the state that follows, or with `error` (a code) and `det
 
 ## A file, or a theme, that is ready
 
-A GIF and a theme are prepared first, then written. What is ready has a number, `prepared.item`, and it is that very thing that is
-shown, then sent: `POST /api/job {"kind": "theme", "id": "<item>", "plug": 3}`. Prepared again, it has another number and the
+A GIF, a file of the user and a theme are prepared first, then written. What is ready has a number, `prepared.item`, and it is that
+very thing that is shown, then sent: `POST /api/job {"kind": "theme", "id": "<item>", "plug": 3}`. Prepared again, it has another number and the
 older one cannot be sent any more (`file_again`). `prepared` also says how it was made (`options`) and what it became (`info`):
 the page can be loaded again, it remembers nothing.
+
+A write of the screen holds more than one thing: [gk600/app](../app/README.md) says how it is put together (`POST /api/screen`).
+Its changes are over at the same moment, once the keyboard has accepted the end of the write, or failed at the same moment, with
+the same code (a clock is not waiting any more as soon as the keyboard says that it has it). What was waiting and was not in it
+still waits.
 
 `plug` is the number of the keyboard the user agreed to write to. The panel looks at the cable once more, and refuses with
 `risk_changed` when another one is there, or the same one after it left: nothing is sent.
@@ -89,7 +94,7 @@ the page can be loaded again, it remembers nothing.
 `job` in `GET /api/status`:
 
 ```json
-{"kind": "theme", "item": "0c78f6e133eb", "name": "Neon", "lang": "en", "gif": true, "gif_sent": true,
+{"kind": "theme", "item": "0c78f6e133eb", "name": "Neon", "lang": "en", "parts": ["theme", "home"], "gif": true, "gif_sent": true,
  "state": "running", "step": "screen", "done": 259, "total": 672, "eta": 59, "error": null,
  "steps": [{"id": "gif", "state": "done", "done": 361, "total": 361}, {"id": "restart", "state": "done"},
            {"id": "check", "state": "done"}, {"id": "screen", "state": "running", "done": 259, "total": 672}]}
@@ -99,6 +104,6 @@ the page can be loaded again, it remembers nothing.
 `running`, `done`, `failed` or `cancelled`. All its pages acknowledged and still `running`: the keyboard has not accepted the end of
 the transfer yet. `state` becomes `done` only when everything came back without an error (otherwise `error` or `cancelled`).
 During `restart`, `wait` says what the user has to do: `off`, then `on`. `gif_sent`: the GIF of the theme is on the keyboard,
-whatever happened to the rest: another try is prepared without it.
+whatever happened to the rest: another try is prepared without it. `parts`: the changes this write holds.
 
 Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py).

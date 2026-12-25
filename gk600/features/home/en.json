@@ -1,0 +1,18 @@
+{
+ "title": "Home picture",
+ "nav": "Home",
+ "ofTheme": "The picture of the {name} theme.",
+ "there": "Already on the keyboard, from the last transfer: {name}.",
+ "unknown": "The panel does not know the picture of this keyboard.",
+ "drawn": "Size",
+ "px": "{w} × {h} px",
+ "pxCut": "{w} × {h} px, cropped",
+ "zones": "Reserved areas",
+ "zones.battery": "Battery",
+ "zones.margin": "Keep-out area",
+ "zones.strip": "System strip",
+ "zones.at": "{w} × {h} px · {x}, {y}",
+ "zones.never": "These marks are never sent.",
+ "drop": "Choose a picture, or drop it here",
+ "formats": "PNG, JPG, WebP, BMP or GIF. It takes the top of the screen, 160 × 65."
+}

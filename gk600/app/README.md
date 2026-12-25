@@ -6,14 +6,16 @@ replaces the other once it does all that the other does. What it cannot do yet, 
 
 So far: the frame with its four destinations, what is waiting to be sent, the picture of the keyboard with the light of each
 key, the keyboard's settings, the standby clock, the themes (the ones of this PC, the shared ones, a file), the user's own home
-picture and boot animation, the GIF, and the screen from its draft to the end of its write.
+picture and boot animation, the GIF, the screen from its draft to the end of its write, its repair, and the panel itself: the state
+of the keyboard and its locks, the log, the versions.
 
 | File | What it holds |
 |---|---|
 | `GK600_Tokens.json` | the design: colours, sizes, fonts, durations. The only copy |
 | `fr.json`, `en.json` | the words of the interface, and a sentence `e_<code>` for each error. Each feature has its own words, in its folder |
+| `news.json` | what the last release brought. The older page has the same list, and the test compares them |
 | `page.py` | gives the browser the page, its style sheet and its modules |
-| `draft.py` | the draft of the screen: everything one write puts on it, and where each part comes from |
+| `draft.py` | the draft of the screen: everything one write puts on it, and where each part comes from. The repair is one too: the backup as it is |
 | `web/index.html` | nothing much: `main.js` draws the panel in it |
 | `web/panel.css` | the style sheet. It holds no colour and no pixel, only names that come from the design |
 | `web/shell.js` | the frame: the destinations, the words, the preferences of this PC, what the panel says |
@@ -24,10 +26,13 @@ picture and boot animation, the GIF, and the screen from its draft to the end of
 | `web/screen.js` | the draft of the screen, as the page wishes it: a theme, the user's files, the layers. One preparation at a time, and the last wish |
 | `web/review.js` | the draft, looked at before it is sent |
 | `web/risk.js` | the word typed before a keyboard, or a write, nobody tried |
-| `web/transfer.js` | a long write followed to its end; the log |
+| `web/transfer.js` | a long write followed to its end |
+| `web/repair.js` | the repair, looked at before it is sent |
 | `web/player.js` | an animation, one picture at a time: the GIF, the boot animation |
 | `web/media.js` | what the views of a file have in common: its name, another one, how it fits, whose picture it will be |
-| `web/preferences.js` | the last destination |
+| `web/preferences.js` | the last destination: the settings of the keyboard and of this PC, and the two tabs below |
+| `web/maintenance.js`, `web/log.js` | the state of the keyboard, its locks, the way to the repair, the report; the log |
+| `web/about.js` | the three versions (panel, release, firmware), the notices, the licences |
 | `web/fields.js` | the form of a feature that has no view of its own |
 | `web/dom.js`, `web/icons.js` | buttons, tabs, lists, questions; the pictograms |
 | `web/features.js` | puts the features in a page. Both interfaces use it |
@@ -72,6 +77,25 @@ original of a GK600 takes its place: the page warns); `null`: this write does no
 sends the user's files one by one, so they are not in it, and it is left to it. A file that is left out does not wait any more, but
 it stays ready: one click puts it back.
 
+## The repair
+
+It puts the menus, the icons, the home picture and the boot animation of a standard GK600 back, from the 16 MiB backup this PC
+has: `[0, 0x3C0000)`, 960 pages. It is a write of the screen like any other: got ready, looked at, then sent as it was looked at.
+
+| | |
+|---|---|
+| `POST /api/repair` | gets it ready: `{"id", "info": {"pages", "minutes"}, "preview"}`. Nothing is sent, nothing waits. `no_reference`: the backup is not whole |
+| `GET /api/preview/<id>?view=home` | a picture of it, drawn from the bytes that will be written: `home`, `menus`, `boot` (the end of the animation), `play` (the animation) |
+| `POST /api/job {"kind": "repair", "id": ..., "plug": ...}` | sends that one, to that keyboard. The older page gives no `id`: the same bytes, without looking |
+| `POST /api/screen/drop` | nothing waits for the screen any more, all of it at once. The files of the user stay ready |
+
+These pictures only exist on the PC of the user: MSI's are not in this project. The button that sends stays locked until the three
+of them could be shown, and as long as something of the user waits for the same places: he looks at it, or drops it himself.
+
+After a repair, the panel knows that this keyboard has the original menus: a home picture or a boot animation sent later is put
+over them, and the draft does not say that something is lost. Whenever a write changes what a draft that waits was made with,
+that draft is made again: an older theme does not come back with it.
+
 ## Rules
 
 - What is shown is what the panel answered. The page counts nothing and remembers nothing about a keyboard. Only the language
@@ -85,7 +109,10 @@ it stays ready: one click puts it back.
   what was looked at and of the keyboard it was looked at for. Anything else since, and it has to be looked at again.
 - A write is over when the panel says `done`, not when its last page is acknowledged. After a failure nothing starts again on its own, and
   a GIF that went through is left out of the next draft.
-- The Internet is only asked for something when the user opens the shared themes. Without it, everything else works.
+- The Internet is only asked for something when the user opens the shared themes. Without it, everything else works. The notices
+  about new versions are the panel's own: once a day at most, unless they are turned off. A link that leads out of the panel opens
+  another window, when it is clicked, and never before (`away()` in `dom.js`).
+- The log never leaves the PC by itself: the report says so, and shows what it holds before it is opened.
 - Every text goes through `textContent`. The policy of the page refuses any script or style that is not a file of the panel.
 
 ## A view in this interface
@@ -124,11 +151,13 @@ A layer can also export `summary(settings)`: `{ text, detail }`, what the draft 
 ## Trying it
 
 Start `GK600-Panel.bat`, then open `http://127.0.0.1:47600/?ui=4` in a browser. An address can go straight to a place:
-`#settings`, `#editor/light`, `#editor/screen/clock`, `#editor/screen/theme/shared`.
+`#settings`, `#settings/maintenance`, `#editor/light`, `#editor/screen/clock`, `#editor/screen/theme/shared`.
 
 Checked by [`panneau/tests/test_ui4.py`](../../panneau/tests/test_ui4.py) (design, words, what the server gives, and to whom) and
 in a browser: [`ui_test_ui4.py`](../../panneau/tests/ui_test_ui4.py) (sizes, marks, focus, what the keyboard receives),
 [`ui_test_gallery.py`](../../panneau/tests/ui_test_gallery.py) (the themes and the GIF),
-[`ui_test_screen.py`](../../panneau/tests/ui_test_screen.py) (the draft, the warnings, the long writes) and
-[`ui_test_media.py`](../../panneau/tests/ui_test_media.py) (the user's files, from their tab to the keyboard). What a draft holds,
-byte for byte: [`test_draft.py`](../../panneau/tests/test_draft.py).
+[`ui_test_screen.py`](../../panneau/tests/ui_test_screen.py) (the draft, the warnings, the long writes),
+[`ui_test_media.py`](../../panneau/tests/ui_test_media.py) (the user's files, from their tab to the keyboard) and
+[`ui_test_maintenance.py`](../../panneau/tests/ui_test_maintenance.py) (the repair, the log, the locks, the versions). What a draft
+holds, byte for byte: [`test_draft.py`](../../panneau/tests/test_draft.py); the repair, and what is known after it:
+[`test_repair.py`](../../panneau/tests/test_repair.py).

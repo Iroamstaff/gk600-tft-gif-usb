@@ -14,7 +14,10 @@ layers of the features (the standby clock), the boot animation. Where each of th
 
 What is ready holds its bytes (`payload`), and what to say about them. `parts` says where each thing on the screen will
 come from, `included` which changes go with this write: they are over, all together, once the keyboard has accepted it.
-This is the only place of the panel where features meet: it may name them."""
+This is the only place of the panel where features meet: it may name them.
+
+The repair is ready the same way: repair() gives the backup as it is, for the menus, the home picture and the boot animation.
+It is looked at from the very bytes that will be written, like the rest (picture)."""
 
 import io
 import os
@@ -22,7 +25,7 @@ import secrets
 import time
 
 from .. import core
-from ..core import BACKUP, BadData, CoreError, Layer
+from ..core import BACKUP, BadData, CoreError, Layer, pictures
 from ..features.boot import area as boots
 from ..features.theme import drawing, themes
 from ..hw import memmap
@@ -30,6 +33,7 @@ from ..hw import memmap
 PAGES_PER_S = 7.0                                    # measured on a real keyboard
 SOURCES = ("theme", "file", "kept")
 FILES = ("home", "boot")                             # the features whose file goes in the write of the screen
+VIEWS = ("home", "menus", "boot", "play")            # what can be looked at of a write: core.picture(), and its boot animation, played
 SCALE = 3                                            # a picture for the page: each dot of the screen is 3 x 3
 
 
@@ -185,6 +189,9 @@ class Drafts:
 
         payload = core.assemble(ref, stack)
         came = core.origins(payload, stack)
+        if not base and self.state.original():       # what the backup gives there is what this keyboard has
+            has_his = bool((self.state.data.get("home") or {}).get("active"))
+            came.update({region: given for region in ["menus"] + ["home"] * (not has_his) if came[region] == BACKUP})
         parts = {n: self._origin(came.get(region)) for n, region in
                  [("theme", "menus"), ("home", "home")] + [(f.id, f.region) for f in self.layers] + [("boot", "boot")]}
         gif = bool(gif and chosen and chosen.has("gif"))
@@ -215,11 +222,38 @@ class Drafts:
         """For the page. from: "theme", "file", "kept", "backup"; None: this write does not touch it."""
         return {"from": BACKUP, "name": None} if source == BACKUP else dict(source) if source else {"from": None, "name": None}
 
+    def repair(self):
+        """The repair, ready to be looked at: the backup of a GK600's screen as it is, up to the end of its boot animation."""
+        payload = self.reference(memmap.BOOT.end)
+        pages = len(payload) // memmap.PAGE
+        return {"id": secrets.token_hex(6), "kind": "repair", "name": None, "payload": payload,
+                "info": {"pages": pages, "minutes": minutes(pages)}}
+
     # ------------------------------------------------------------ what it will look like
+    @staticmethod
+    def picture(item, view):
+        """(bytes, type): one of VIEWS, drawn from everything this item writes. None: it does not write that. Made once."""
+        if view not in VIEWS or "payload" not in item:
+            return None
+        looks = item.setdefault("looks", {})
+        if view not in looks:
+            data = item["payload"]
+            if view != "play":
+                shown = core.picture(data, view)
+                made = (png(shown), "image/png") if shown else None
+            elif core.picture(data, "boot"):         # there is one
+                out = io.BytesIO()
+                pictures.save_film(boots.film(data[memmap.BOOT.start:]), out)
+                made = out.getvalue(), "image/gif"
+            else:
+                made = None
+            looks[view] = made
+        return looks[view]
+
     def show(self, item, path):
         """The picture of an item, in the file `path`. Returns its type. The home screen; for an animation of the user, what the
         screen plays once it is switched on, then its home screen."""
-        if item["kind"] == "theme":
+        if "payload" in item:                        # all of it is there
             screen, data = item, None
         else:                                        # a file of the user, with what the keyboard has around it
             sources = {n: "file" if n == item["kind"] else "kept" for n in FILES}
@@ -235,12 +269,23 @@ class Drafts:
     # ------------------------------------------------------------ once it is on the keyboard
     def remember(self, item):
         """What the panel knows of this keyboard's screen from now on. Whatever the write went over is what it holds."""
-        stamp, d, parts, item["sent"] = time.strftime("%Y-%m-%d %H:%M"), self.state.data, item["parts"], True
+        stamp, d, item["sent"] = time.strftime("%Y-%m-%d %H:%M"), self.state.data, True
+        if item["kind"] == "repair":                 # MSI's: nothing of what the panel wrote is there any more
+            for k in ("boot", "theme", "layers"):
+                d.pop(k, None)
+            if d.get("home"):
+                d["home"]["active"] = False
+            d["original"] = stamp
+            return
+        parts = item["parts"]
         if item["theme"]:
             d["theme"] = {"id": item["theme"], "lang": item["lang"], "name": item["name"], "time": stamp, "active": True, "clock": None}
             d["layers"] = {}
-        elif d.get("theme") and parts["theme"]["from"] == BACKUP:        # the menus of the backup took its place
-            d["theme"]["active"] = False
+            d.pop("original", None)
+        elif parts["theme"]["from"] == BACKUP:       # the menus of the backup took its place
+            if d.get("theme"):
+                d["theme"]["active"] = False
+            d["original"] = stamp
         for f in self.layers:
             if item["theme"] or parts[f.id]["from"]:
                 settings = item["wanted"].get(f.id)

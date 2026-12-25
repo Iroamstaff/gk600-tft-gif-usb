@@ -59,6 +59,7 @@ views = {p: read(p) for p in glob.glob(os.path.join(APP, "..", "features", "*", 
 ours = "\n".join([text for name, text in modules.items() if name not in OLDER] + list(views.values()))
 css = re.sub(r"/\*.*?\*/", "", read(APP, "web", "panel.css"), flags=re.S)
 words = {lang: json.loads(read(APP, lang + ".json")) for lang in step4.LANGS}
+news = json.loads(read(APP, "news.json"))
 
 # ---------------------------------------------------------------- two interfaces, one at a time
 older = read(P.WEB).replace("__GK600_TOKEN__", server.token).replace("__GK600_VERSION__", P.__version__).encode("utf-8")
@@ -68,7 +69,7 @@ html = html.decode("utf-8")
 check("I1 /?ui=4 gives the other one", status == 200 and ctype == "text/html; charset=utf-8" and html != older.decode("utf-8")
       and 'src="/app/main.js"' in html and cache == "no-store" and "__GK600" not in html, html[:200])
 start = json.loads(re.search(r'<script type="application/json" id="start">(.*?)</script>', html, re.S).group(1))
-check("I1 with the key of the session and the version, as data", start["token"] == server.token and start["version"] == P.__version__)
+check("I1 with the key of the session and the address of the project, as data", start["token"] == server.token and start["repo"] == P.REPO and set(start) == {"token", "repo", "tokens", "words", "news"}, str(set(start)))
 check("I1 no code and no style in the page itself: its policy refuses any", "default-src 'none'; script-src 'self'; style-src 'self'" in html
       and not re.search(r"<style|\sstyle=|\son\w+=", html) and len(re.findall(r"<script", html)) == 2)
 
@@ -87,7 +88,7 @@ check("I2 every size and every duration has its variable, or is used by the modu
 check("I2 less motion asked in Windows: no transition", re.search(r"prefers-reduced-motion: reduce\) \{ :root \{( --time-[a-z]+: 0ms;){4} \} \}", sheet), sheet[-300:])
 real, step4.HERE = step4.HERE, tempfile.mkdtemp(prefix="gk600_app_")
 sly = dict(words["fr"], **{"nav.main": "</script><script>alert(1)</script>"})
-for name, w in (("fr.json", sly), ("en.json", words["en"])):
+for name, w in (("fr.json", sly), ("en.json", words["en"]), ("news.json", news)):
     with open(os.path.join(step4.HERE, name), "w", encoding="utf-8") as f:
         json.dump(w, f)
 changed = json.loads(json.dumps(tokens))
@@ -156,6 +157,11 @@ texts = {f.id: f.texts for f in panel.features.folders()}
 asked = {f: set(re.findall(r"""(?:\bw: |ctx\.t\(|\bact\()"([\w.]+)\"""", text)) for f, text in views.items()}
 bad = {w for f, ws in asked.items() for w in ws if not w.endswith((".", "_")) and w not in texts[os.path.basename(os.path.dirname(f))]["en"] and w not in words["en"]}
 check("I4 the views of the features find theirs too", views and not bad, str(bad))
+
+told = re.search(r"const NEWS = \{(.*?),?\s*\};", older.decode("utf-8"), re.S).group(1)
+told = json.loads("{%s}" % re.sub(r"^\s*(fr|en): ", r'"\1": ', told, flags=re.M).replace("'", "\u2019"))
+check("I4 what the last release brought: the page has it, for that release, and both interfaces tell the same", start["news"] == news and set(news) == {"release", "fr", "en"}
+      and news["release"] == P.RELEASE and all(news[lang] == told[lang] and len(news[lang]) == len(news["en"]) > 3 for lang in step4.LANGS), str(told)[:300])
 
 # ---------------------------------------------------------------- the server
 for name in sorted(os.listdir(os.path.join(APP, "web"))):

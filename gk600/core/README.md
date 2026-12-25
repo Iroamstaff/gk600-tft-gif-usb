@@ -13,7 +13,7 @@ feature needs once.
 | `screen.py` | one image of the screen's memory out of several layers, for one `04 38` and one restart. Where each region of it comes from, and what the screen will show, are read from that same image |
 | `pictures.py` | pictures and animations the way the screen wants them: 160 x 96, RGB565. The only file here that uses Pillow |
 | `registry.py`, `schema.py` | the folders of [gk600/features](../features/README.md), and the settings they describe |
-| `store.py` | `state/state.json`: what the panel wrote last to each keyboard, by model and firmware |
+| `store.py` | `state/state.json`: what the panel wrote last to each keyboard, by model and firmware: its theme, or that it has the original menus back |
 | `errors.py` | the codes. A decision is taken from the code, never from the words |
 
 ```python

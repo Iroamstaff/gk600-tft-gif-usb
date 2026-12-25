@@ -41,6 +41,8 @@ export function strip({ status, lost, sent, moved, shown }, t, name, error) {
     return { kind: "writing", pic: "info", title: t("state.sending"), parts: parts.concat(job.name || []), action: shown === "job" ? "" : "job" };
   }
   const { features, pending } = status, failed = pending.filter((id) => features[id].status === "failed");
+  // a repair that stopped on the way: nothing waits for it, but the screen may be half written. Said until something else is written
+  if (job && job.kind === "repair" && job.state === "error" && job.steps.some((s) => s.id === "screen" && s.done)) return { kind: "failed", pic: "warning", title: t("state.failed"), parts: [`${t("part.repair")} · ${t("e_" + job.error)}`], action: shown === "job" ? "log" : "job" };
   const long = job && job.state === "error" ? failed.filter((id) => job.parts.includes(id)) : [], next = shown === "job" ? "log" : long.length ? "job" : "detail";       // a long write: what to look at is there
   // what went wrong in one write is said once, however many things were in it
   if (failed.length) return { kind: "failed", dot: true, title: t("state.failed"), action: next,

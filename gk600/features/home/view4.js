@@ -59,8 +59,8 @@ export function update(s) {
   $.file.update(s);
   $.file.row.hidden = $.about.hidden = !file;
   $.says.hidden = file;
-  const there = held ? held.name : known && known.name;
-  $.says.textContent = source === "theme" ? ctx.t("ofTheme", { name: draft ? draft.name : "" }) : there ? ctx.t("there", { name: there }) : ctx.t("unknown");
+  const there = held || known;                               // his own picture, the theme's, or the one it came with: that one has no name
+  $.says.textContent = source === "theme" ? ctx.t("ofTheme", { name: draft ? draft.name : "" }) : !there ? ctx.t("unknown") : there.name ? ctx.t("there", { name: there.name }) : ctx.t("original");
   if (info) $.size.textContent = [info.size && ctx.t("px", { w: info.size[0], h: info.size[1] }), ctx.t(info.cut ? "pxCut" : "px", { w: info.drawn[0], h: info.drawn[1] })].filter(Boolean).join(" → ");
   zones();
 }

@@ -20,14 +20,14 @@ What it uses:
                                     when the user opens it), checked first
       home, boot                    the user's own home picture and boot animation
   the screen     ../gk600/app/draft.py  icons, menus, home picture, boot animation and the features' layers (the clock)
-                                    put together, whoever gives them: one 04 38, one restart
+                                    put together, whoever gives them: one 04 38, one restart. The repair too: [0, 0x3C0000)
+                                    from the dump
 Not in a folder yet (gk600_parts.py shows them to the core as if they were):
   RGB effects    gk600_lighting.py  04 13, one effect for the whole keyboard
   keys, Fn layer, per-key colours, macros
                  gk600_config.py    04 11 / 27 / 23 / 15, read back with 10 / 26 / 22 / 14, every write
                                     checked by the keyboard's own sum
   profiles       saved by the panel (state/profiles), like MSI's: the keyboard holds one setup
-  repair         ../restauration/gk600_restore.py         04 38, [0, 0x3C0000) from the dump
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
 on the Womier SK80 (05AC:024F, same board): the only public backup is a standard GK600's, so they
@@ -89,13 +89,14 @@ from gk600.features.theme import sharing, themes  # noqa: E402
 from gk600.features.theme.gallery import Gallery, entries as community_entries  # noqa: E402,F401
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.4.3"                   # the third part of step 4 of phase 2
+__version__ = "0.7.0-phase2.4.4"                   # the fourth part of step 4 of phase 2
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
 RELEASE = "v1.1.3"                                 # the GitHub release this panel ships in
 RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releases/latest"
 UPDATE_EVERY_S = 24 * 3600
+LOG_LINES = 120                                    # how much of the log the page gets
 # community themes: a list kept in the repository, read only when the user opens the gallery
 COMMUNITY_BASE = "https://raw.githubusercontent.com/Iroamstaff/gk600-tft-gif-usb/main/community-themes/"
 COMMUNITY_SUBMIT = REPO + "/issues/new?template=theme.yml"
@@ -279,12 +280,12 @@ class Panel:
         try:
             found = self.session.look()
             if len(found) == 1:
-                f, risk = found[0], self.risk
+                f = found[0]
                 fam = kb_family(f)
                 kb = {"name": f["name"], "product": f["product"], "firmware": fw_name(f["version"]),
                       "vid": "%04X" % f.get("vid", g.VID), "pid": "%04X" % f["pid"], "family": fam,
                       "frieren": fam == "frieren", "validated": validated(f), "key": device_key(f),
-                      "plug": self.link.plug, "needs": needs(f), "risk": risk["level"] if risk else None,
+                      "plug": self.link.plug, "needs": needs(f), "risk": self.session.locks.level(f),
                       "report_url": self.report_url(f)}
             elif len(found) > 1:
                 err = "several"
@@ -319,7 +320,8 @@ class Panel:
         For anything that goes in the write of the screen, besides the themes:
         draft       what the draft that is ready puts there: where it comes from (`from`, None: it does not touch it), its name,
                     what it was made from (`sign`)
-        known       the theme this keyboard has, as far as the panel knows, and whether it has something for this feature
+        known       the theme this keyboard has, as far as the panel knows, and whether it has something for this feature. Its
+                    name is None when these are the original menus of a GK600. None: the panel does not know
         For a layer:
         theme       the theme this draft is drawn with, and what it has of this layer
         For a file:
@@ -328,7 +330,8 @@ class Panel:
         out["plug"] = self.link.plug if self.link.keyboard else None
         if f.region:
             known = self.drafts.known()
-            out["known"] = {"name": known[0].text("name", known[1]), "has": f.kind == "media" or known[0].has(f.asset or "")} if known else None
+            out["known"] = ({"name": known[0].text("name", known[1]), "has": f.kind == "media" or known[0].has(f.asset or "")} if known
+                            else {"name": None, "has": False} if self.state.original() else None)
             out["draft"] = dict(item["parts"][name], item=item["id"], sent=item["sent"], info=item["info"].get(name),
                                 sign=item["files"].get(name) or item["look"]) if item else None
         if f.kind == "layer":
@@ -561,12 +564,15 @@ class Panel:
             if again:                                          # it takes the place of the one that was in the draft
                 self._again(screen)
 
-    def preview(self, item_id):
-        """(bytes, type) of what the screen will show of it, drawn once it is asked for."""
+    def preview(self, item_id, view=None):
+        """(bytes, type) of what the screen will show of it, drawn once it is asked for. view: one place of a whole screen
+        (draft.VIEWS); otherwise what sums it up, the home screen or the animation."""
         item = self.items.get(item_id)
         if not item:
             return None, None
         with self._making:                                     # the page may ask for it twice at once
+            if view is not None:
+                return self.drafts.picture(item, view) or (None, None)
             if "preview" not in item:
                 path = os.path.join(self.work, item_id + ".preview")
                 item["ctype"] = self.drafts.show(item, path)
@@ -811,6 +817,31 @@ class Panel:
                 return {"id": None}
             return self._keep_screen(item, whole=True)
 
+    def drop_screen(self):
+        """Nothing waits for the screen any more, all of it at once. The user's files stay ready: one click puts them back."""
+        with self._making:
+            self.board.drop([f.id for f in self.features.folders() if "screen.write" in f.needs])
+            self._take_away("theme")
+        self.log("the draft of the screen was dropped")
+
+    def _keep_up(self):
+        """This keyboard's screen is not what it was. A draft that waits, made with what it had (`device`), is made again: as it is,
+        it would bring the older theme back. The write itself is over: whatever goes wrong here is not a failure of it."""
+        try:
+            with self._making:
+                screen = self._item("theme")
+                if screen and screen["whole"] and screen["device"] and self._is_waiting(screen):
+                    self._again(screen)
+        except Exception:
+            self.log("internal error:\n%s" % traceback.format_exc())
+
+    def prepare_repair(self):
+        """The repair is looked at first, like everything that is written to the screen, and what was looked at is what is sent."""
+        item = self.drafts.repair()
+        with self._making:
+            self._put(item)
+        return {"id": item["id"], "kind": "repair", "info": item["info"], "preview": "/api/preview/" + item["id"]}
+
     def _keep_screen(self, item, whole):
         """whole: everything the user chose for the screen is in it."""
         item["whole"] = whole
@@ -878,7 +909,7 @@ class Panel:
     def start_job(self, kind, item_id=None, keep_home=False, plug=None):
         """plug: the number of the keyboard the user agreed to write to. It is refused when another one is there now."""
         item = None
-        if kind in ("gif", "home", "boot", "theme"):
+        if kind in ("gif", "home", "boot", "theme") or kind == "repair" and item_id is not None:      # the older page does not look at the repair first
             item = self.items.get(item_id or "")
             if not item or item["kind"] != kind:
                 raise CoreError("choose the file again", "file_again")
@@ -897,8 +928,10 @@ class Panel:
         return bool(self.job and self.job.ask_cancel())
 
     def _screen_of(self, job):
-        """The draft of the screen that a job writes. A home picture or a boot animation sent alone, from the older page:
-        with the theme of the keyboard under it, as it is."""
+        """Everything that a job writes on the screen. A home picture or a boot animation sent alone, from the older page: with the
+        theme of the keyboard under it, as it is."""
+        if job.kind == "repair":
+            return job.item or self.drafts.repair()
         if job.item["kind"] == "theme":
             return job.item
         sources = dict(home="file", boot="kept") if job.kind == "home" else dict(home="kept" if job.keep_home else "theme", boot="file")
@@ -920,34 +953,24 @@ class Panel:
             own = item["files"].get(n) if item["kind"] == "theme" else None
             self._waits(n, own or item["id"], item["parts"][n]["name"] if own else item["name"])
         with self.board.working(job.parts):
-            screen = None if job.kind in ("gif", "repair") else self._screen_of(job)
-            if job.kind != "gif":
-                payload = screen["payload"] if screen else self.reference(g.BOOT_END)        # the repair: menus and MSI's animation
-                job["screen"].total = len(payload) // g.PAGE
+            screen = None if job.kind == "gif" else self._screen_of(job)
+            if screen:
+                job["screen"].total = len(screen["payload"]) // g.PAGE
                 self.session.may_write_screen(job)             # before anything is sent, or asked to the user
             if stream:
                 check_stream(stream)
                 self.session.send_gif(job, stream)
                 self.state.data["gif"] = {"name": job.item["name"], "time": time.strftime("%Y-%m-%d %H:%M")}
                 self.state.try_to_save()
-            if job.kind != "gif":
-                self.session.send_screen(job, payload)
+            if screen:
+                self.session.send_screen(job, screen["payload"])
                 try:                                           # before anybody is told that nothing waits any more
-                    if screen:
-                        self.drafts.remember(screen)
-                    else:
-                        self._repaired()
+                    self.drafts.remember(screen)
                 except OSError as e:                           # the write itself succeeded
                     self.log("could not save the panel state: %s" % e)
                 self.state.try_to_save()
-
-    def _repaired(self):
-        """What the backup brought back is MSI's: nothing of what the panel wrote is there any more."""
-        d = self.state.data
-        for k in ("boot", "theme", "layers"):
-            d.pop(k, None)
-        if d.get("home"):
-            d["home"]["active"] = False
+        if screen:
+            self._keep_up()
 
     def start(self):
         """The part that works by itself: the session's thread."""
@@ -1061,7 +1084,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def _page(self):
         """The panel's page. /?ui=4: the interface of step 4, until it does all that the older one does."""
         if self._query("ui") == "4":
-            return step4.page(self.server.token, __version__)
+            return step4.page(self.server.token, REPO)
         with open(WEB, encoding="utf-8") as f:
             html = f.read()
         return html.replace("__GK600_TOKEN__", self.server.token).replace("__GK600_VERSION__", __version__).encode("utf-8")
@@ -1095,7 +1118,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/status":
             return self._json(200, panel.status())
         if path == "/api/log":
-            return self._json(200, {"lines": panel.lines[-120:]})
+            return self._json(200, {"lines": panel.lines[-LOG_LINES:]})
         if path == "/api/features":
             return self._json(200, {"features": [f.info() for f in panel.features.folders()]})
         m = FEATURE.match(path)
@@ -1135,7 +1158,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except Exception:
                 return self._error(404, "not_found")
         if path.startswith("/api/preview/"):
-            data, ctype = panel.preview(path.rsplit("/", 1)[1])
+            data, ctype = panel.preview(path.rsplit("/", 1)[1], self._query("view"))
             if data is None:
                 return self._error(404, "not_found")
             return self._send(200, data, ctype)
@@ -1214,6 +1237,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if u.path == "/api/screen":
                 wish = {k: body[k] for k in ("theme", "lang", "home", "boot", "gif") if k in body}
                 return self._json(200, dict(panel.prepare_screen(**wish), ok=True))
+            if u.path == "/api/screen/drop":
+                panel.drop_screen()
+                return self._json(200, {"ok": True})
+            if u.path == "/api/repair":
+                return self._json(200, dict(panel.prepare_repair(), ok=True))
             if u.path == "/api/job":
                 return self._json(200, {"ok": True, "job": panel.start_job(body.get("kind"), body.get("id"),
                                                                             bool(body.get("keep_home")), body.get("plug"))})

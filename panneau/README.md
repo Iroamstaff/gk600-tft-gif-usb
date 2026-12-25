@@ -50,12 +50,13 @@ macros, settings, profiles).
   mention it and sends nothing more.
 - **Nouvelle interface** : en construction. Le panneau ouvre toujours l'interface habituelle ; pour voir l'autre,
   laissez-le ouvert et allez à `http://127.0.0.1:47600/?ui=4` dans Edge ou Chrome. Le cadre, les réglages du clavier,
-  l'horloge de veille, les thèmes et le GIF ont été essayés sur un vrai GK600 le 25 décembre 2026. L'image d'accueil et
-  l'animation de démarrage personnelles, envoyées avec le thème, n'y ont tourné qu'avec un clavier simulé. Le reste renvoie à
-  l'interface habituelle. **New interface**: being built. The panel still opens the usual one; to see the other, leave it
-  open and go to `http://127.0.0.1:47600/?ui=4` in Edge or Chrome. The frame, the keyboard's settings, the standby clock, the
-  themes and the GIF were tried on a real GK600 on 25 December 2026. Your own home picture and boot animation, sent with
-  the theme, were only tried there with a simulated keyboard. Everything else leads back to the usual one.
+  l'horloge de veille, les thèmes, le GIF, et l'image d'accueil et l'animation de démarrage personnelles envoyées avec le
+  thème ont été essayés sur un vrai GK600 le 25 décembre 2026. La réparation, avec son aperçu, et les onglets Maintenance et
+  À propos n'y ont tourné qu'avec un clavier simulé. Le reste renvoie à l'interface habituelle. **New interface**: being built.
+  The panel still opens the usual one; to see the other, leave it open and go to `http://127.0.0.1:47600/?ui=4` in Edge or
+  Chrome. The frame, the keyboard's settings, the standby clock, the themes, the GIF, and your own home picture and boot
+  animation sent with the theme were tried on a real GK600 on 25 December 2026. The repair, with its preview, and the
+  Maintenance and About tabs were only tried there with a simulated keyboard. Everything else leads back to the usual one.
 - **Partage de thèmes** : nouveau, vérifié avec un clavier simulé et dans un navigateur.
   **Sharing themes**: new, checked with a simulated keyboard and in a browser.
 - **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur ; elle
@@ -374,22 +375,28 @@ python -I tests/ui_test_update.py shots/
   140 random choices; everything that was in a write is over, or failed, at the same moment, and nothing else is; the page
   told of each change. Result:
   [tests/run_test_draft.log](tests/run_test_draft.log).
+- `test_repair.py` (71 checks): **the repair, looked at before it is sent**: its pictures against the bytes that are written, the same
+  bytes as the older page; nothing sent by looking; the locks of four kinds of keyboards asked before the restart; what the panel
+  knows of the screen afterwards, and an older theme that never comes back with a draft that was waiting; every change of the
+  screen dropped at once. Result: [tests/run_test_repair.log](tests/run_test_repair.log).
 - `test_shared_themes.py` (69 checks): what an exported theme holds; an imported one writes the same
   bytes as the original; 33 kinds of bad files refused before anything is installed; the gallery,
   with no network, a list or a file that does not match, updates; the maintainer's tool; the page
   closed while the server answers.
   Result: [tests/run_test_shared_themes.log](tests/run_test_shared_themes.log).
-- `test_ui4.py` (36 checks): the new interface (`/?ui=4`, [gk600/app](../gk600/app/README.md)) without a browser: its design in one
+- `test_ui4.py` (37 checks): the new interface (`/?ui=4`, [gk600/app](../gk600/app/README.md)) without a browser: its design in one
   file, its words, what the server gives and to whom. Result: [tests/run_test_ui4.log](tests/run_test_ui4.log).
-- `ui_test_ui4.py` (119 checks), `ui_test_gallery.py` (90 checks), `ui_test_screen.py` (114 checks) and `ui_test_media.py`
-  (84 checks) need Playwright and Chrome: that interface in a real browser. The frame, what is waiting, the light of each key, the settings, the clock; the
+- `ui_test_ui4.py` (119 checks), `ui_test_gallery.py` (90 checks), `ui_test_screen.py` (114 checks), `ui_test_media.py`
+  (84 checks) and `ui_test_maintenance.py` (145 checks) need Playwright and Chrome: that interface in a real browser. The frame, what is waiting, the light of each key, the settings, the clock; the
   themes of this PC, the shared ones without a network, a file refused or that replaces another, the GIF; the draft of the
   screen, the words to type (wrong word, Escape, the keyboard swapped meanwhile), the writes to their real end, a GIF that
   went through and a screen that did not, cancelled or too late, the page loaded again in the middle; your picture and your
-  animation from their tab to the keyboard, whose each part is, the marks over the preview that are never sent; six widths and
+  animation from their tab to the keyboard, whose each part is, the marks over the preview that are never sent; the repair dot by dot, a draft in its way, the locks put
+  back, the log copied or refused by the browser, a report nobody opens but you, the versions; six widths and
   both languages. Results: [tests/run_ui_test_ui4.log](tests/run_ui_test_ui4.log),
   [tests/run_ui_test_gallery.log](tests/run_ui_test_gallery.log), [tests/run_ui_test_screen.log](tests/run_ui_test_screen.log),
-  [tests/run_ui_test_media.log](tests/run_ui_test_media.log).
+  [tests/run_ui_test_media.log](tests/run_ui_test_media.log),
+  [tests/run_ui_test_maintenance.log](tests/run_ui_test_maintenance.log).
 - `ui_test_features.py` (32 checks), `ui_test_clock.py` (12 checks) and `ui_test_shared_themes.py` (16 checks) need
   Playwright and Chrome: the same in the real page (the tab drawn from a folder, the two features of `tests/demo`, the
   dot on the tabs where something is waiting, the page opened again), plus the page itself (no function, value or

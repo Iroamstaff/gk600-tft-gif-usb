@@ -104,7 +104,7 @@ export class Review {
      (warn), what can take its place (swap)]. */
   parts() {
     const { app } = this, { screen } = app, { ready } = screen, { parts, info } = ready, t = (k, p) => app.t(k, p), picture = (view) => `/api/features/theme/picture?view=${view}`;
-    const from = (id, own) => { const p = parts[id]; return p.from === "theme" ? own : t("from." + p.from, { name: p.name }); }, lost = (id) => parts[id].from === "backup";
+    const from = (id, own) => { const p = parts[id]; return p.from === "theme" ? own : t(p.from === "kept" && p.name === null ? "from.original" : "from." + p.from, { name: p.name }); }, lost = (id) => parts[id].from === "backup";
     const { boot } = info, moves = boot && boot.frames < boot.frames_in && t("tft.keptFrames", { n: boot.frames, of: boot.frames_in });
     return [
       { id: "theme", name: t("part.theme"), text: from("theme", `${ready.name} · ${t("tft.menus")}`), detail: lost("theme") ? "" : t("lang." + ready.options.lang), picture: picture("menus"), warn: lost("theme") },

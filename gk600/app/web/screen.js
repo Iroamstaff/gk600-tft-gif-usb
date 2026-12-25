@@ -12,7 +12,7 @@
 const FILES = ["home", "boot"];
 
 export class Screen {
-  constructor(app) { Object.assign(this, { app, next: null, last: null, running: null, error: null, tried: new Map() }); }
+  constructor(app) { Object.assign(this, { app, next: null, last: null, running: null, dropping: false, error: null, tried: new Map() }); }
 
   /* The features that go in a write of the screen, and among them the ones that are a layer of it. */
   get parts() { return this.app.features.list.filter((def) => def.needs.includes("screen.write")); }
@@ -89,7 +89,7 @@ export class Screen {
      whatever comes out of it. The older interface may be open too: what it prepared, it prepares again itself, unless the change
      was made here. Not during a long write: the keyboard leaves and comes back in the middle. */
   changed(def, now, before, mine) {
-    if (def.kind !== "layer" || this.app.busy) return;
+    if (def.kind !== "layer" || this.app.busy || this.dropping) return;
     if (before && before.theme && !now.theme) this.error = null;             // it was dropped, and what went wrong with it too
     const sig = JSON.stringify([now.plug, now.status === "absent", now.data]), { ready } = this;
     if (!this.old(now) || !now.pending && !this.waits || sig === this.tried.get(def.id)) return;
@@ -118,6 +118,18 @@ export class Screen {
 
   /* Before something is dropped: what is being prepared ends first, or it would come back a moment later. */
   async stop() { this.next = null; await this.running; }
+
+  /* Nothing of it waits any more, all of it at once: the theme, the user's files, the layers that were changed. His files stay ready. */
+  async drop() {
+    const { app } = this;
+    await app.features.saved();
+    await this.stop();
+    this.dropping = true;                                  // its parts answer one after the other: a clock without its theme does not bring it back
+    try { await app.panel.post("/api/screen/drop"); this.error = null; this.tried.clear(); } catch (e) { app.say(app.sentence(e.key)); }
+    await Promise.all(this.parts.map((def) => app.features.fresh(def.id)));
+    this.dropping = false;
+    await app.now();
+  }
 
   /* Until what is ready is what the user wants: nothing on its way any more. */
   async settled() { do { await this.app.features.saved(); await this.running; } while (this.running); }

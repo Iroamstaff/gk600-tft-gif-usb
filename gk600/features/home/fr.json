@@ -4,6 +4,7 @@
  "ofTheme": "L’image du thème {name}.",
  "there": "Déjà sur le clavier, d’après le dernier envoi : {name}.",
  "unknown": "Le panneau ne connaît pas l’image de ce clavier.",
+ "original": "Déjà sur le clavier : l’image d’origine du GK600.",
  "drawn": "Taille",
  "px": "{w} × {h} px",
  "pxCut": "{w} × {h} px, coupée",

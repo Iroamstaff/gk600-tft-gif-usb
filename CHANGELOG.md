@@ -32,6 +32,17 @@
   contenu, et un clic rend celui du thème. L'aperçu peut montrer la batterie et la bande système, jamais envoyées ;
   l'animation de démarrage se joue comme sur le clavier, avec son compte sur 72. Quand le panneau ne connaît pas le thème du
   clavier, il prévient que les menus d'origine reviendraient, avant tout envoi.*
+- **Its fourth part: the repair, the log and the versions.** Repairing the screen now starts with looking at it: the menus, the
+  home picture and the boot animation that will come back are shown, drawn from the backup on your PC, before anything is
+  sent. It says what goes and what stays, and if something of yours is waiting for the same places, you decide first. The
+  Maintenance tab tells what is on the cable, whether its screen may be written, puts the locks back in one click and shows the
+  log, which never leaves the PC on its own. The About tab tells the panel, its release and the keyboard's firmware apart. *Sa
+  quatrième partie : la réparation, le journal et les versions. Réparer l'écran commence maintenant par le regarder : les menus,
+  l'accueil et l'animation de démarrage qui vont revenir sont montrés, dessinés à partir de la sauvegarde de votre PC, avant tout
+  envoi. Le panneau dit ce qui part et ce qui reste, et si quelque chose à vous attend au même endroit, c'est vous qui décidez
+  d'abord. L'onglet Maintenance dit ce qui est branché, si son écran peut être écrit, remet les verrous en un clic et montre le
+  journal, qui ne quitte jamais le PC tout seul. L'onglet À propos distingue le panneau, sa version publiée et le firmware du
+  clavier.*
 - **A photo taken with a phone is the right way up**, as a home picture, a boot animation or a GIF, and a boot animation longer
   than the keyboard can play (about 36 s) is shortened instead of refused. In both interfaces. *Une photo prise au téléphone
   est dans le bon sens, en image d'accueil, en animation de démarrage ou en GIF, et une animation de démarrage plus longue que

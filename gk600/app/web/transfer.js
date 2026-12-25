@@ -2,9 +2,10 @@
 /* transfer.js - a long write, from the click that starts it to its end: the pages of the screen's memory, step by step, as
    the panel counts them (job.steps). All the pages acknowledged is not the end: only job.state says done. It stays on the
    same job whatever happens to the cable: the keyboard has to be switched off and on in the middle. Nothing here starts
-   again on its own. */
+   again on its own. A repair goes the same way as anything else that is written to the screen. */
 
 import { button, chip, fact, icon, make, note } from "/app/dom.js";
+import { journal } from "/app/log.js";
 
 const OPCODES = { gif: "04 72", screen: "04 38" };
 const EARLY = ["restart", "check"];                        // no page on its way yet: the rest can still be cancelled
@@ -12,7 +13,7 @@ const EARLY = ["restart", "check"];                        // no page on its way
 /* The step it is at, or null; and what can be said of it, in one place for the page, the strip and the voice. */
 const at = (job) => job.steps.find((s) => s.state === "running" || s.state === "failed" || s.state === "cancelled") || null;
 export const percent = (step) => Math.floor(100 * step.done / step.total);
-export const jobName = (job, t) => t(job.kind === "gif" ? "job.one" : job.gif ? "job.both" : "job.title");
+export const jobName = (job, t) => t(job.kind === "gif" ? "job.one" : job.kind === "repair" ? "job.repair" : job.gif ? "job.both" : "job.title");
 export const stepName = (job, step, t) => t(step.id === "gif" && job.kind !== "gif" ? "tft.themeGif" : "job." + step.id);
 
 export class Transfer {
@@ -74,11 +75,14 @@ export class Transfer {
     this.app.now();
   }
 
-  /* Once it is over: the draft again when something of it is still waiting, or the editor. */
+  /* Once it is over: the draft again when something of it is still waiting, or the editor. A repair: where it came from. */
   leave() {
     const { app, job } = this, again = job.state !== "done";
     app.shown = null;
-    if (again && this.drafted && app.screen.waits) app.show("review");
+    if (job.kind === "repair") {
+      app.go(["settings", "maintenance"]);
+      if (again) app.show("repair");
+    } else if (again && this.drafted && app.screen.waits) app.show("review");
     else app.go(["editor", "screen", ...(app.def(job.kind) ? [job.kind] : [])]);
   }
 
@@ -97,7 +101,7 @@ export class Transfer {
   /* [title, sentence, pictogram] of where it is. */
   says(job, step) {
     const t = (k, p) => this.app.t(k, p);
-    if (job.state === "done") return [t("job.confirmed"), t(job.kind === "gif" ? "job.doneGif" : job.gif ? "job.doneBoth" : "job.doneScreen"), "check"];
+    if (job.state === "done") return [t("job.confirmed"), t({ gif: "job.doneGif", repair: "job.doneRepair" }[job.kind] || (job.gif ? "job.doneBoth" : "job.doneScreen")), "check"];
     if (job.state !== "running") {                         // what went through, what went wrong, what to look at
       const all = job.gif_sent ? [t("job.gifIn")] : [], on = step && step.total ? step.id : "";
       if (job.error && !(on && job.error === "write_failed")) all.push(this.app.sentence(job.error));
@@ -122,7 +126,7 @@ export class Transfer {
     const step = at(job), running = job.state === "running", failed = job.state === "error", early = running && (!step || EARLY.includes(step.id));
     const [title, text, pic] = this.says(job, step);
     this.eyebrow.textContent = [t("nav.screen"), job.kind === "gif" ? t("part.gif") : job.name || t("part." + job.kind)].join(" / ");
-    this.title.textContent = running ? jobName(job, t) : t({ error: step && step.total ? "job.unconfirmed" : "job.interrupted", cancelled: "job.cancelled", done: job.kind === "gif" ? "job.sentGif" : "job.sentScreen" }[job.state]);
+    this.title.textContent = running ? jobName(job, t) : t({ error: step && step.total ? "job.unconfirmed" : "job.interrupted", cancelled: "job.cancelled", done: { gif: "job.sentGif", repair: "job.sentRepair" }[job.kind] || "job.sentScreen" }[job.state]);
 
     this.steps.replaceChildren(...job.steps.map((s, i) => make("li", { "data-step": s.id, "data-state": s.state, "aria-current": s.state === "running" ? "step" : null },
       make("span", { class: "number" }, { done: icon("check"), failed: icon("warning"), cancelled: icon("close") }[s.state] || String(i + 1).padStart(2, "0")),
@@ -151,17 +155,21 @@ export class Transfer {
     this.stop.setAttribute("aria-disabled", this.asked === job.id);
     this.why.hidden = !this.step.hidden;
     this.why.lastChild.textContent = early ? t(this.asked === job.id ? "job.cancelling" : job.gif_sent ? "job.gifKept" : "job.nothingYet")
-      : job.state === "done" ? t("job.others") : t(job.gif_sent ? "job.retryScreen" : "job.kept");
+      : job.state === "done" ? t("job.others") : t(this.next(job));
     this.step.lastChild.textContent = !step || early ? "" : step.done === step.total ? t("job.last") : `${stepName(job, step, t)} · ${percent(step)} %`;
-    const again = job.state !== "done" && this.drafted;
-    this.go.lastChild.textContent = t(again ? "tft.reviewAgain" : job.kind === "gif" && job.state !== "done" ? "job.backToGif" : "nav.back");
+    const over = job.state === "done";
+    this.go.lastChild.textContent = t(job.kind === "repair" ? (over ? "job.toMaintenance" : "job.toRepair") : !over && this.drafted ? "tft.reviewAgain" : !over && job.kind === "gif" ? "job.backToGif" : "nav.back");
   }
+
+  /* It did not go to its end: what is still there for another try. */
+  next(job) { return job.kind === "repair" ? "job.repairAgain" : job.gif_sent ? "job.retryScreen" : "job.kept"; }
 
   /* What there is to know meanwhile; afterwards, what went through. */
   beside(job, step, early, t) {
     if (job.state === "done") return job.steps.filter((s) => s.total).map((s) => fact(null, chip({ t: "job.accepted" }, "check"), stepName(job, s, t)));
-    if (job.state === "error") return [make("h2", { t: "job.lastStep" }), make("p", { class: "measure" }, `${job.step || "-"} / ${job.error}`), button("prefs.openLog", () => journal(this.app), { pic: "list", cls: "wide", attrs: { "data-do": "log" } })];
-    if (job.state === "cancelled") return [make("p", { class: "lead", t: "job.kept" })];
+    if (job.state === "error") return [make("h2", { t: "job.lastStep" }), make("p", { class: "measure" }, `${job.step || "-"} / ${job.error}`), button("prefs.openLog", () => journal(this.app), { pic: "list", cls: "wide", attrs: { "data-do": "log" } }),
+      button("report.title", () => this.app.go(["settings", "maintenance"]), { pic: "next", cls: "wide quiet", attrs: { "data-do": "tell" } })];
+    if (job.state === "cancelled") return [make("p", { class: "lead", t: this.next(job) })];
     if (early && job.kind !== "gif") return [make("h2", { t: "job.oneRestart" }), make("p", { class: "lead", t: "job.auto" }), note("usb", { t: "job.same" })];
     return [make("h2", { t: "job.plugged" }), make("p", { class: "lead", t: "job.plugged.text" }), note("lock", { t: "job.noCancel" })];
   }
@@ -177,22 +185,4 @@ export class Transfer {
     this.frame.hidden = this.caption.hidden = !url;
     if (url) this.image.src = url;
   }
-}
-
-/* The panel's log, as it is: to read, or to copy. Nothing of it leaves this PC. */
-export async function journal(app) {
-  const text = make("pre", { class: "measure log", tabindex: "0", "aria-label": app.t("prefs.log") }), says = make("p", { class: "help", role: "status", t: "prefs.logHint" });
-  const read = async () => { try { text.textContent = (await app.panel.get("/api/log")).lines.join("\n"); text.scrollTop = text.scrollHeight; } catch (e) { text.textContent = app.sentence(e.key); } };
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(text.textContent); says.textContent = app.t("prefs.copied"); }
-    catch (e) { getSelection().selectAllChildren(text); says.textContent = app.t("prefs.select"); }        // refused: Ctrl + C does it
-  };
-  const dialog = make("dialog", { class: "dialog wide", "aria-label": app.t("prefs.log") }, make("header", { class: "row" }, make("h2", { t: "prefs.log" }), make("div", { class: "actions" },
-    button("theme.refresh", read, { pic: "refresh", cls: "small" }), button("prefs.copy", copy, { pic: "copy", cls: "small", attrs: { "data-do": "copy" } }))), text, says,
-  make("div", { class: "actions" }, button("nav.close", () => dialog.close(), { attrs: { "data-do": "no" } })));
-  dialog.addEventListener("close", () => dialog.remove());
-  document.body.append(dialog);
-  app.fill(dialog);
-  dialog.showModal();
-  await read();
 }

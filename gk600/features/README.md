@@ -117,7 +117,7 @@ export function update(state) { }       // each time something about the feature
 | `theme` | for a layer: the theme ready to be written, or `null`. `has`: it has a file for this feature; `ready`: the layer is in it; `settings`: the ones of this feature it was prepared with, `null`: without them; `theme`, `name`, `lang`, `boot`, `gif`, `keep_home`: which one it is and how it was prepared |
 | `prepared` | for a media: what is ready to be written, or `null`: `item` (its number), `name`, `options`, `info`. For the themes, the draft of the screen, whatever is in it: see [gk600/app](../app/README.md) |
 | `draft` | with a `region`: what the draft that is ready puts there, or `null` when there is none. `from`: where it comes from (`null`: this write does not touch it), `name`, `info`, `sign`: what it was made from |
-| `known` | with a `region`: the theme this keyboard has, as far as the panel knows, or `null`: its `name`, and `has`: something for this feature |
+| `known` | with a `region`: the theme this keyboard has, as far as the panel knows, or `null`: its `name`, and `has`: something for this feature. `name` is `null` when these are the original menus of a GK600, after a repair |
 | `source`, `sources` | for a file that goes in the write of the screen: where the draft takes it from, `theme`, `file` or `kept`, and which of them make sense now |
 | `here` | `false`: this is about a keyboard that has just left |
 | `ready`, `why`, `busy` | can the keyboard be talked to; if not, the sentence that says why; an exchange is going on |

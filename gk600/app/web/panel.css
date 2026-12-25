@@ -89,6 +89,7 @@ main { position: relative; min-height: 0; }
 .later { display: grid; gap: var(--space-12); }
 .stack .later { padding-top: var(--space-16); border-top: var(--line) solid var(--separateur); }
 .card .later { justify-items: start; }
+.card > .later:first-child { padding-top: 0; border-top: 0; }
 .card > * + .later, .card > * + .lead { margin-top: var(--space-12); }
 
 /* ---------------------------------------------------------------- buttons, tabs, choices */
@@ -371,7 +372,7 @@ progress:indeterminate::-webkit-progress-bar { background: none; }
 .lines { margin-top: var(--space-16); padding: var(--space-8) var(--space-16); }
 .line { width: 100%; display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) var(--space-16); border: 0; border-bottom: var(--line) solid var(--separateur); background: none; text-align: left; }
 .line:last-child { border-bottom: 0; }
-.line:hover { background: var(--controle); }
+button.line:hover { background: var(--controle); }
 .line > .icon:first-child { width: var(--icon-large); height: var(--icon-large); }
 .line .what { flex: 1; min-width: 0; display: grid; gap: var(--space-4); font: var(--text-aide) var(--font-interface); color: var(--discret); }
 .line strong { display: flex; align-items: center; gap: var(--space-8); color: var(--texte); }
@@ -381,7 +382,7 @@ progress:indeterminate::-webkit-progress-bar { background: none; }
 .alert p { font: var(--text-aide) var(--font-interface); color: var(--secondaire); }
 .alert > div { flex: 1; }
 .alert > .btn { flex: none; align-self: center; }
-.lead + .alert { margin-top: var(--space-16); }
+.scene > .alert { margin-top: var(--space-16); }
 
 .dialog { width: min(100% - 2 * var(--space-16), 12 * var(--space-48)); max-height: calc(100% - 2 * var(--space-16)); padding: var(--space-32); border: var(--line) solid var(--contour); border-radius: var(--radius-group); background: var(--panneau); color: var(--texte); }
 .dialog::backdrop { background: color-mix(in srgb, var(--fond) 72%, transparent); }
@@ -390,6 +391,36 @@ progress:indeterminate::-webkit-progress-bar { background: none; }
 .dialog.wide { width: min(100% - 2 * var(--space-16), 18 * var(--space-48)); }
 .dialog .row .actions { margin: 0; }
 .log { height: calc(8 * var(--space-48)); margin: var(--space-16) 0 0; padding: var(--space-12); overflow: auto; border: var(--line) solid var(--separateur); border-radius: var(--radius-field); background: var(--fond); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.log { position: relative; }                               /* so that a line knows how far down it is */
+.log > span { display: block; padding-left: 9ch; text-indent: -9ch; }      /* the time stands out, then what happened */
+
+/* ---------------------------------------------------------------- the panel itself: the repair, the log, the versions */
+.card > header > .what { flex: 1; min-width: 0; display: grid; gap: var(--space-4); }
+.card > header > .what + * { flex: none; }
+.card > .lead + .hint, .card > .hint + .hint { margin-top: var(--space-12); }
+.card > .log + .help { padding-top: var(--space-4); }
+.card > hr { margin: var(--space-16) 0 var(--space-4); }
+/* the log takes what is left of the window, and scrolls by itself */
+.settings { display: flex; flex-direction: column; }
+.settings > [role=tabpanel], .fills:not([hidden]), .fills > :last-child { flex: 1 0 auto; display: flex; flex-direction: column; }
+.fills .log { flex: 1 1 0; height: auto; min-height: calc(4 * var(--space-48)); }
+.foot details .log { height: auto; max-height: calc(4 * var(--space-48)); margin-top: var(--space-8); }
+summary { width: fit-content; min-height: var(--space-24); border-radius: var(--radius-key); font: var(--text-aide) var(--font-interface); color: var(--discret); cursor: pointer; }
+summary:hover { color: var(--texte); }
+.tight .line { padding-block: var(--space-8); }
+.tight .line .tile { height: var(--space-48); }
+.lines + .hint { margin-top: var(--space-16); }
+.alert .actions { margin-top: var(--space-8); }
+.alert .btn.quiet:hover { background: var(--survol); }
+.ways { display: grid; margin-top: var(--space-8); }
+.way { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; min-height: var(--target-command); border-radius: var(--radius-key); color: var(--secondaire); text-decoration: none; }
+.way:hover { color: var(--texte); }
+.card > ul { display: grid; gap: var(--space-8); margin: var(--space-16) 0 0; padding-left: var(--space-16); color: var(--secondaire); }
+/* the question mark, and what there is to read there: it gives way before anything else in the bar: its words then go below, out of sight */
+.icon-button:has(span:not([hidden])) { display: flex; flex: 0 99999 auto; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--target-command) var(--space-8); width: auto; min-width: var(--target-command); padding: calc((var(--target-command) - var(--icon-large)) / 2) var(--space-12); overflow: hidden;
+  background: var(--controle); color: var(--texte); font: var(--text-aide) var(--font-interface); white-space: nowrap; }
+.icon-button:has(span:not([hidden])):hover { background: var(--survol); }
 
 /* what the user types before a keyboard, or a write, nobody tried */
 .risk .head { justify-content: flex-start; gap: var(--space-12); }
@@ -407,7 +438,8 @@ progress:indeterminate::-webkit-progress-bar { background: none; }
 /* ---------------------------------------------------------------- narrower windows (shell.js says which one it is) */
 [data-width=over] .strip { padding-inline: var(--space-16); }
 [data-width=over] .bar, [data-width=tall] .bar { gap: var(--space-16); padding: 0 var(--space-16); }
-[data-width=over] .bar nav, [data-width=tall] .bar nav { gap: var(--space-16); }
+[data-width=over] .bar nav { gap: clamp(var(--space-12), 1.5vw, var(--space-16)); }
+[data-width=tall] .bar nav { gap: var(--space-16); }
 [data-width=over] .scene { padding: var(--space-24) var(--space-8) var(--space-24) var(--space-16); }
 
 /* the inspector over the scene, for the thing that was chosen on the keyboard */
@@ -429,8 +461,10 @@ progress:indeterminate::-webkit-progress-bar { background: none; }
 [data-width=over] .place:not(.over) .foot, [data-width=tall] .foot { display: flex; flex-wrap: wrap; }
 [data-width=over] .place:not(.over) .foot .hint, [data-width=tall] .foot .hint { order: -1; flex-basis: 100%; }
 [data-width=over] .place:not(.over) .foot .btn, [data-width=tall] .foot .btn { flex: 1; min-height: var(--target-action); }
+/* ... and only that */
+[data-width=over] .place:not(.over) .foot.calm, [data-width=tall] .foot.calm { position: static; display: grid; }
 [data-width=tall] .scene { padding: var(--space-16); }
-[data-width=over] .brand i, [data-width=tall] .brand span, [data-width=tall] .link-state span:not(.measure), [data-width=tall] .link-state::after { display: none; }
+[data-width=over] .brand i, [data-width=tall] .brand span, [data-width=tall] .link-state span:not(.measure), [data-width=tall] .link-state::after, [data-width=tall] .bar .icon-button span { display: none; }
 [data-width=tall] .bar nav { flex: 1; }
 [data-width=tall] .bar nav, [data-width=tall] .tabs { min-width: 0; overflow: auto hidden; scrollbar-width: none; }
 [data-width=tall] .bar nav [aria-current]::after, [data-width=tall] .tabs [aria-selected=true]::after { bottom: 0; }

@@ -133,6 +133,12 @@ class Board:
             self.touch(name)
             self._settle(name)
 
+    def drop(self, names):
+        """Forgets what was changed in all of them. Whoever looks sees them all waiting, or none."""
+        with self._lock:
+            for name in names:
+                self.draft(name, None)
+
     def _settle(self, name):
         """A change that ends up being what the keyboard holds is not one any more. It is still kept when the page
         would show something else without it: no clock wanted, on a keyboard that has none but could have one."""

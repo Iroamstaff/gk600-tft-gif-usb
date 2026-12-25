@@ -56,6 +56,9 @@ export const note = (pic, props = {}, cls = "") => make("p", { class: "hint " + 
 export const later = (word) => make("div", { class: "later" }, note("info", { t: word }),
   make("a", { class: "btn wide", href: "/", "data-older": true }, icon("open"), make("span", { t: "later.open" })));
 
+/* A way out of the panel: the address opens in another window, and only because the user clicked. */
+export const away = (word, href, { cls = "btn", pic = "open", attrs = {} } = {}) => make("a", Object.assign({ class: cls, href, target: "_blank", rel: "noopener noreferrer" }, attrs), icon(pic), make("span", { t: word }));
+
 /* A line of facts: a name (a word of the page, or a text), and what it is. */
 export const fact = (word, value, text) => make("div", { class: "row" }, make("span", { t: word }, text), value);
 
@@ -113,25 +116,33 @@ export function tick(change, inside, { cls = "check" } = {}) {      // cls "swit
   return { el: make("label", { class: cls }, ...(cls === "switch" ? [inside, box] : [box, inside])), input };
 }
 
-/* A small label: a state, an origin. */
-export const chip = (props = {}, pic) => { const span = make("span", props), e = make("span", { class: "chip" }, pic && icon(pic), span); return Object.assign(e, { says: span }); };
+/* A small label: a state, an origin. set(pictogram, text): another one. */
+export const chip = (props = {}, pic) => {
+  const span = make("span", props), e = make("span", { class: "chip" }, pic && icon(pic), span);
+  return Object.assign(e, { says: span, set(name, text) { e.replaceChildren(icon(name), span); span.textContent = text; } });
+};
 
 /* A sentence with something else than text in its blanks: weave("Type {word}.", { word: element }). */
 export const weave = (sentence, nodes) => sentence.split(/\{(\w+)\}/).map((part, i) => (i % 2 ? nodes[part] : part));
 
-/* A picture of the panel. show(path, sign): asked for once for each sign (what it was drawn from); null: none. */
+/* A picture of the panel. show(path, sign): asked for once for each sign (what it was drawn from); null: none. A promise: true
+   once it can be seen. */
 export class Picture {
-  constructor(get, cls) { this.get = get; this.el = make("span", { class: cls }, this.img = make("img", { alt: "", hidden: true })); this.from = null; }
-  async show(path, sign) {
-    if (sign === this.from) return;
-    this.from = sign;
+  constructor(get, cls) { this.get = get; this.el = make("span", { class: cls }, this.img = make("img", { alt: "", hidden: true })); this.from = null; this.there = Promise.resolve(false); }
+  show(path, sign) {
+    if (sign !== this.from) { this.from = sign; this.there = this.load(path, sign); }
+    return this.there;
+  }
+  async load(path, sign) {
     let url = null;
     try { url = path && URL.createObjectURL(await this.get(path)); } catch (e) { /* something else was prepared meanwhile */ }
-    if (sign !== this.from) { if (url) URL.revokeObjectURL(url); return; }
+    if (sign !== this.from) { if (url) URL.revokeObjectURL(url); return false; }
     if (this.url) URL.revokeObjectURL(this.url);
     this.url = url;
     this.img.hidden = !url;
-    if (url) this.img.src = url;
+    if (!url) return false;
+    this.img.src = url;
+    return this.img.decode().then(() => true, () => false);
   }
 }
 

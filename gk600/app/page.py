@@ -4,6 +4,7 @@
     GK600_Tokens.json    colours, sizes and durations of the design system. The only copy: this file gives them to
                          the style sheet as CSS variables, and to the modules as data. Nothing repeats a value
     fr.json, en.json     the words of the interface. Each feature has its own, in its folder
+    news.json            what the last release brought, in the same languages
     web/                 the page, its style sheet and its modules, sent as they are: no build step
 
 Everything is read again at each request: a change in one of these files shows when the page is loaded again."""
@@ -85,12 +86,12 @@ def static(name):
         return None
 
 
-def page(token, version):
-    """The page, with what its modules start from: the key of this session, the design tokens and the words. A design
-    token that is missing is an error here already: better than a page without its style sheet."""
+def page(token, repo):
+    """The page, with what its modules start from: the key of this session, the design tokens, the words, and where the project
+    is (repo). A design token that is missing is an error here already: better than a page without its style sheet."""
     style()
     with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
         html = f.read()
-    start = {"token": token, "version": version, "tokens": tokens(), "words": {x: _json(x + ".json") for x in LANGS}}
+    start = {"token": token, "repo": repo, "tokens": tokens(), "words": {x: _json(x + ".json") for x in LANGS}, "news": _json("news.json")}
     data = json.dumps(start, ensure_ascii=False).replace("<", "\\u003c")         # nothing in it can end the block
     return html.replace("__GK600_START__", data).encode("utf-8")

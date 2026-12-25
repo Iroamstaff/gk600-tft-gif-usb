@@ -4,6 +4,7 @@
  "ofTheme": "The picture of the {name} theme.",
  "there": "Already on the keyboard, from the last transfer: {name}.",
  "unknown": "The panel does not know the picture of this keyboard.",
+ "original": "Already on the keyboard: the original picture of the GK600.",
  "drawn": "Size",
  "px": "{w} × {h} px",
  "pxCut": "{w} × {h} px, cropped",

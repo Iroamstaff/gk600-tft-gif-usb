@@ -145,7 +145,7 @@ with sync_playwright() as pw:
     check("at rest: the panel is asked where it stands every 1.5 s, by one loop, and nothing else is asked", 2 <= len(polls) <= 3 and len(seen) == len(polls), str(seen))
     check("no key of the session in an address", not any(server.token in u for _, u in seen))
     page.click("[data-help]")
-    check("the question mark opens About", page.get_attribute("[data-place=settings]", "aria-current") == "page" and P.__version__ in page.inner_text(".inspector:visible"))
+    check("the question mark opens About", page.get_attribute("[data-place=settings]", "aria-current") == "page" and P.__version__ in page.inner_text(".scene:visible"))
     for place, title in (("macros", "Macros"), ("profiles", "Profils")):
         page.click("[data-place=%s]" % place)
         check("%s: still in the older interface, and it says so" % title, page.inner_text("h1:visible") == title and page.locator("a[href='/']:visible").count() == 1)

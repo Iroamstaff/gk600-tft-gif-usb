@@ -11,7 +11,7 @@ import os
 import shutil
 import threading
 
-OWN = ("home", "theme", "boot", "gif", "lighting", "config", "layers")       # what belongs to one keyboard
+OWN = ("home", "theme", "original", "boot", "gif", "lighting", "config", "layers")      # what belongs to one keyboard
 PICTURE = "home_picture.rgb565"
 
 
@@ -102,3 +102,7 @@ class Store:
         """The theme last written by the panel, if it is still there."""
         t = self.data.get("theme")
         return t if t and t.get("active") else None
+
+    def original(self):
+        """Are its menus the ones of the backup? Only said once the panel wrote them itself: after a repair, for instance."""
+        return bool(self.data.get("original")) and not self.theme()

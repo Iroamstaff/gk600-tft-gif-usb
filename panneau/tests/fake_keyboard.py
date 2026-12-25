@@ -30,10 +30,12 @@ for p in (PANEL, RESTO):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import gk600_boot_animation as ba  # noqa: E402
 import gk600_clock as gc  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_panel as P  # noqa: E402
 import gk600_restore as g  # noqa: E402
+import gk600_theme as th  # noqa: E402
 import fake_hid  # noqa: E402
 from gk600 import core, hw  # noqa: E402
 
@@ -41,6 +43,14 @@ READ = {b.read: b for b in cfg.BLOCKS.values()}
 WRITE = {b.write: b for b in cfg.BLOCKS.values()}
 REFERENCE = bytes(range(256)) * (1 << 16)              # stands in for the 16 MiB dump of a real screen
 GIF_SLOT = 0x3C0000
+
+
+def drawn_reference(theme="sakura", lang="fr"):
+    """Another stand-in for that dump, with something to look at in it: menus, icons, a home picture and a boot animation. They
+    are those of a theme of this project: MSI's are not in it."""
+    t = th.find(theme)
+    boot = ba.build_boot_area(ba.plan(ba.load_animation(t.file("boot")))[0])
+    return (th.compose(REFERENCE, t, lang)[:hw.memmap.BOOT.start] + boot).ljust(len(REFERENCE), b"\xff")
 
 
 class FakeKeyboard:
@@ -312,7 +322,7 @@ class RealBackend(hw.UsbBackend):
         return hw.usb.Watch(info, on_end)
 
 
-def new_panel(*keyboards, hidapi=False, thread=False, **options):
+def new_panel(*keyboards, hidapi=False, thread=False, reference=REFERENCE, **options):
     """(usb, panel, server): a panel never used before, on its own port, with these keyboards plugged in.
     hidapi: usb is a fake hidapi, driven by the real gk600/hw code. thread: the session's own thread runs, as in the
     real panel; without it, a test calls panel.session.catch_up() when it wants its work done."""
@@ -322,7 +332,7 @@ def new_panel(*keyboards, hidapi=False, thread=False, **options):
             usb.plug(kb, port=i + 1)
     else:
         usb = FakeUsb(*keyboards, **options)
-    panel = P.Panel(RealBackend() if hidapi else usb, tempfile.mkdtemp(prefix="gk600_state_"), reference=REFERENCE)
+    panel = P.Panel(RealBackend() if hidapi else usb, tempfile.mkdtemp(prefix="gk600_state_"), reference=reference)
     panel.log_file = os.devnull
     usb.panel = panel
     panel.session.wait, panel.session.START_S = no_wait, 0.0

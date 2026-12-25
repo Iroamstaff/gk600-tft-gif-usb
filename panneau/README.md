@@ -48,13 +48,14 @@ macros, settings, profiles).
   five other clocks still have to be tried. It needs the **clock firmware**, a modified V1.17 that is
   not distributed here because it holds MSI's code; with MSI's own firmware the panel does not
   mention it and sends nothing more.
-- **Nouvelle interface** : en construction, essayée avec un clavier simulé seulement. Le panneau ouvre toujours
-  l'interface habituelle ; pour voir l'autre, laissez-le ouvert et allez à `http://127.0.0.1:47600/?ui=4` dans
-  Edge ou Chrome. Pour l'instant : le cadre, ce qui attend d'être envoyé, les réglages du clavier et l'horloge de
-  veille. Le reste renvoie à l'interface habituelle. **New interface**: being built, tried with a simulated keyboard
-  only. The panel still opens the usual one; to see the other, leave it open and go to
-  `http://127.0.0.1:47600/?ui=4` in Edge or Chrome. So far: the frame, what is waiting to be sent, the keyboard's
-  settings and the standby clock. Everything else leads back to the usual one.
+- **Nouvelle interface** : en construction. Le panneau ouvre toujours l'interface habituelle ; pour voir l'autre,
+  laissez-le ouvert et allez à `http://127.0.0.1:47600/?ui=4` dans Edge ou Chrome. Le cadre, les réglages du clavier et
+  l'horloge de veille ont été essayés sur un vrai GK600 le 25 décembre 2026. Les thèmes, le GIF et l'envoi de l'écran
+  n'y ont tourné qu'avec un clavier simulé. Le reste renvoie à l'interface habituelle. **New interface**: being built. The
+  panel still opens the usual one; to see the other, leave it open and go to `http://127.0.0.1:47600/?ui=4` in Edge or
+  Chrome. The frame, the keyboard's settings and the standby clock were tried on a real GK600 on 25 December 2026. The
+  themes, the GIF and the sending of the screen were only tried there with a simulated keyboard. Everything else leads back
+  to the usual one.
 - **Partage de thèmes** : nouveau, vérifié avec un clavier simulé et dans un navigateur.
   **Sharing themes**: new, checked with a simulated keyboard and in a browser.
 - **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur ; elle
@@ -310,8 +311,14 @@ python -I tests/test_core.py
 python -I tests/test_reference.py
 python -I ../gk600/features/settings/test_settings.py
 python -I ../gk600/features/clock/test_clock.py
+python -I ../gk600/features/gif/test_gif.py
+python -I ../gk600/features/theme/test_theme.py
 python -I tests/test_shared_themes.py
 python -I tests/test_update.py
+python -I tests/test_ui4.py
+python -I tests/ui_test_ui4.py shots/
+python -I tests/ui_test_gallery.py shots/
+python -I tests/ui_test_screen.py shots/
 python -I tests/ui_test_features.py shots/
 python -I tests/ui_test_clock.py shots/
 python -I tests/ui_test_shared_themes.py shots/
@@ -324,11 +331,12 @@ python -I tests/ui_test_update.py shots/
   both languages), the names the older scripts keep, and **which keyboard is on the cable**: unplugged,
   swapped for an identical one in the same USB port between two looks, during a GIF, during the restart,
   still shown by Windows after it left, two at once, MSI's software in between. Result: [tests/run_test_hw.log](tests/run_test_hw.log).
-- `test_core.py` (88 checks): [gk600/core](../gk600/core/README.md). Its rules (it names no feature; only the
+- `test_core.py` (90 checks): [gk600/core](../gk600/core/README.md). Its rules (it names no feature; only the
   session opens the keyboard), the settings a `feature.json` describes, the layers of the screen, a folder that is
   not well made left out; **nothing is sent to the keyboard because the page asks for something**, a keyboard that
   arrives is greeted once, never during a long write; what is waiting to be sent, for every part of the panel; a long
-  write counted step by step, done only once the keyboard accepted its end; what the panel remembers of each keyboard;
+  write counted step by step, done only once the keyboard accepted its end, and refused when the keyboard is not the one the
+  user agreed to write to any more; what the panel remembers of each keyboard;
   and **two features added to a copy of the panel with one folder each** ([tests/demo](tests/demo)), no other file changed.
   Result: [tests/run_test_core.log](tests/run_test_core.log).
 - `test_reference.py` (54 checks): **the panel must keep sending the same bytes.** 20 operations (keys,
@@ -345,12 +353,27 @@ python -I tests/ui_test_update.py shots/
   400 clocks with random changes, refused cleanly or safe to draw; nothing sent to MSI's own
   firmware; time set when a keyboard arrives with a wrong one; the clock written with its theme, its settings
   read back, its buttons. Result: [tests/run_test_clock.log](tests/run_test_clock.log).
+- `test_gif.py` (35 checks): the 65,536 colours of the screen; what a file becomes, 255 pictures at most, its time kept or
+  the cut told; prepared again with other options; the one write that puts it on the keyboard, alone. Result:
+  [tests/run_test_gif.log](tests/run_test_gif.log).
+- `test_theme.py` (46 checks): what is ready to be written and how it was prepared; the pictures the user checks, compared dot
+  for dot with what the keyboard holds afterwards; the last click refused when the cable was out since; a shared file checked
+  before it is installed; the gallery read only when it is asked for. Result: [tests/run_test_theme.log](tests/run_test_theme.log).
 - `test_shared_themes.py` (69 checks): what an exported theme holds; an imported one writes the same
   bytes as the original; 33 kinds of bad files refused before anything is installed; the gallery,
   with no network, a list or a file that does not match, updates; the maintainer's tool; the page
   closed while the server answers.
   Result: [tests/run_test_shared_themes.log](tests/run_test_shared_themes.log).
-- `ui_test_features.py` (23 checks), `ui_test_clock.py` (12 checks) and `ui_test_shared_themes.py` (16 checks) need
+- `test_ui4.py` (36 checks): the new interface (`/?ui=4`, [gk600/app](../gk600/app/README.md)) without a browser: its design in one
+  file, its words, what the server gives and to whom. Result: [tests/run_test_ui4.log](tests/run_test_ui4.log).
+- `ui_test_ui4.py` (119 checks), `ui_test_gallery.py` (90 checks) and `ui_test_screen.py` (119 checks) need Playwright and
+  Chrome: that interface in a real browser. The frame, what is waiting, the light of each key, the settings, the clock; the
+  themes of this PC, the shared ones without a network, a file refused or that replaces another, the GIF; the draft of the
+  screen, the words to type (wrong word, Escape, the keyboard swapped meanwhile), the writes to their real end, a GIF that
+  went through and a screen that did not, cancelled or too late, the page loaded again in the middle; six widths and both
+  languages. Results: [tests/run_ui_test_ui4.log](tests/run_ui_test_ui4.log),
+  [tests/run_ui_test_gallery.log](tests/run_ui_test_gallery.log), [tests/run_ui_test_screen.log](tests/run_ui_test_screen.log).
+- `ui_test_features.py` (32 checks), `ui_test_clock.py` (12 checks) and `ui_test_shared_themes.py` (16 checks) need
   Playwright and Chrome: the same in the real page (the tab drawn from a folder, the two features of `tests/demo`, the
   dot on the tabs where something is waiting, the page opened again), plus the page itself (no function, value or
   element declared twice, every text in both languages). Results:
@@ -444,15 +467,15 @@ python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" 
 | `GK600-Panel.bat` | double-click: sets up and starts the panel (through `../restauration/gk600_easy.ps1`) |
 | `../gk600/hw/` | the keyboard itself: USB, commands, memory map, models, which one is on the cable ([README](../gk600/hw/README.md)) |
 | `../gk600/core/` | what every feature needs once: one exchange at a time, what is waiting, how far a write is, the locks ([README](../gk600/core/README.md)) |
-| `../gk600/features/` | one folder for each feature: settings, standby clock. **To add one, start with its [README](../gk600/features/README.md)** |
-| `../gk600/app/web/` | what every page of the panel shares: the views of the features, the form drawn from their settings |
+| `../gk600/features/` | one folder for each feature: settings, standby clock, GIF, themes. **To add one, start with its [README](../gk600/features/README.md)** |
+| `../gk600/app/` | the new interface, `/?ui=4` ([README](../gk600/app/README.md)), and what both share: the views of the features, the form drawn from their settings |
 | `gk600_panel.py` | the local web server: previews, writes, profiles, protections |
 | `gk600_parts.py` | the parts that have no folder yet, shown to the core as if they had one |
-| `gk600_gif.py` | GIF to the screen's GIF slot (04 72) |
+| `gk600_gif.py` | GIF to the screen's GIF slot (04 72): the command line. The code is now in `../gk600/features/gif/` |
 | `gk600_lighting.py` | lighting effects (04 13) |
 | `gk600_config.py` | keys, Fn layer, per-key colours, macros: what their bytes mean |
 | `gk600_layout.py` | the keyboard picture (AZERTY ISO, QWERTY ANSI) and what a key can do |
-| `gk600_theme.py` | screen themes: load and check a theme, compose what 04 38 writes, home-screen preview; import and export |
+| `gk600_theme.py` | screen themes under their older name: they are now in `../gk600/features/theme/` |
 | `gk600_clock.py` | the standby clock under its older name: it is now in `../gk600/features/clock/` |
 | `themes/` | the themes (Néon, Grimoire, Terminal, Sakura, Atome, Studio) and their format |
 | `../community-themes/` | the gallery of shared themes, and the tool that adds one |

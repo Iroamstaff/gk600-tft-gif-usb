@@ -3,6 +3,8 @@
    from it. All of it comes from the panel's status: nothing is counted here on its own, nothing is sent from here. */
 
 import { button, icon, make, note } from "/app/dom.js";
+import { missing } from "/app/risk.js";
+import { stepName } from "/app/transfer.js";
 import { writing } from "/app/transport.js";
 
 /* How many changes are waiting, and in which features. A count the panel does not know yet stays apart. */
@@ -28,26 +30,29 @@ export function pendingWords(sum, features, t, name) {
 }
 
 /* What the strip says, the most urgent thing first; null: nothing, it goes away. sent: what the keyboard has just
-   accepted; moved: another keyboard came while something was waiting. t, name and error give the words: of the page, of a
-   feature, of what went wrong with it. */
-export function strip({ status, lost, sent, moved }, t, name, error) {
+   accepted, a feature or a long write; moved: another keyboard came while something was waiting. t, name and error give the
+   words: of the page, of a feature, of what went wrong with it. */
+export function strip({ status, lost, sent, moved, shown }, t, name, error) {
   if (lost) return { kind: "lost", pic: "warning", title: t("strip.lost"), parts: [t("e_" + lost)], action: "retry" };
   if (!status) return null;
+  const { job } = status;
   if (writing(status)) {
-    const step = status.job.steps.find((s) => s.state === "running");
-    const parts = step ? [t("job." + step.id) + (step.total ? " · " + t("job.progress", step) : "")] : [t("job.start")];
-    return { kind: "writing", pic: "info", title: t("state.sending"), parts: parts.concat(status.job.name || []) };
+    const step = job.steps.find((s) => s.state === "running");
+    const parts = step ? [stepName(job, step, t) + (step.total ? " · " + t("job.progress", step) : "")] : [t("job.start")];
+    return { kind: "writing", pic: "info", title: t("state.sending"), parts: parts.concat(job.name || []), action: shown === "job" ? "" : "job" };
   }
   const { features, pending } = status, failed = pending.filter((id) => features[id].status === "failed");
-  if (failed.length) return { kind: "failed", dot: true, title: t("state.failed"), action: "detail",
-    parts: failed.map((id) => `${name(id)} · ${error(id)}`) };
-  if (sent) return { kind: "sent", pic: "check", title: t("strip.sent"), parts: [name(sent)] };
+  const next = shown === "job" ? "log" : job && job.state === "error" && failed.includes(job.kind) ? "job" : "detail";       // a long write: what to look at is there
+  if (failed.length) return { kind: "failed", dot: true, title: t("state.failed"), action: next,
+    parts: failed.map((id) => `${name(id)} · ${error(id)}`).concat(failed.includes("theme") && job && job.state === "error" && job.gif_sent ? t("strip.gifKept") : []) };
+  if (sent) return sent.job ? { kind: "written", pic: "check", title: t("job.confirmed"), parts: [sent.job.name || t("part." + sent.job.kind)] } : { kind: "sent", pic: "check", title: t("strip.sent"), parts: [name(sent.id)] };
+  if (missing(status, false)) return { kind: "locked", pic: "lock", title: t("risk.allTitle"), parts: [t("strip.locked")], action: "risk" };
   if (!pending.length) return null;
   if (moved) return { kind: "moved", pic: "warning", title: t("strip.moved"), parts: [t("strip.movedNext")], action: "detail" };
   return Object.assign({ kind: "pending", dot: true, action: "detail" }, pendingWords(pendingSummary(status), features, t, name));
 }
 
-/* The strip itself. act("detail" or "retry"): its button. */
+/* The strip itself. act(what): its button. shown: what is open in place of a destination; the list closes from here too. */
 export class Strip {
   constructor(act) {
     this.mark = make("span", { class: "mark" });
@@ -57,20 +62,20 @@ export class Strip {
     this.el = make("footer", { class: "strip", hidden: true }, this.mark, this.title, this.parts, this.button);
   }
 
-  show(what, open, app) {
-    const now = JSON.stringify([what, open, app.lang]);
+  show(what, shown, app) {
+    const now = JSON.stringify([what, shown, app.lang]);
     if (now === this.sig) return;
     this.sig = now;
     this.el.hidden = !what;
     if (!what) return;
-    this.action = open && what.action === "detail" ? "close" : what.action;
+    this.action = shown === "detail" && what.action === "detail" ? "close" : what.action;
     this.el.dataset.kind = what.kind;
     this.mark.replaceChildren(what.dot ? make("i", { class: "dot" }) : icon(what.pic));
     this.title.textContent = what.title;
     this.parts.replaceChildren(...what.parts.map((p) => make("span", {}, p)));
     this.button.hidden = !this.action;
     if (!this.action) return;
-    const [word, pic] = { detail: ["pending.open", "list"], close: ["nav.close", "close"], retry: ["nav.retry", "refresh"] }[this.action];
+    const [word, pic] = { detail: ["pending.open", "list"], close: ["nav.close", "close"], retry: ["nav.retry", "refresh"], job: ["job.view", "list"], log: ["prefs.log", "list"], risk: ["risk.warning", "lock"] }[this.action];
     this.button.replaceChildren(icon(pic), make("span", { t: word }));
     app.fill(this.button);
   }
@@ -93,7 +98,6 @@ export class Drops {
   async drop(id) {
     const { app } = this;
     if (!await app.ask({ title: "pending.remove", text: "pending.removeText", yes: "pending.remove" })) return;
-    if (id === "theme") await app.places.editor.screen.stop();
     try { await app.panel.post(`/api/features/${id}/draft`, { data: null }); } catch (e) { app.say(app.sentence(e.key)); }
     app.now();
   }
@@ -105,7 +109,7 @@ const PICS = { screen: "screen", gif: "image", keys: "keyboard", fnkeys: "keyboa
 export class Detail {
   constructor(app) {
     this.app = app;
-    this.back = make("button", { type: "button", class: "back", on: { click: () => app.closeDetail() } }, icon("back"), make("span", { t: "pending.close" }));
+    this.back = make("button", { type: "button", class: "back", on: { click: () => app.hide() } }, icon("back"), make("span", { t: "pending.close" }));
     this.title = make("h1", { tabindex: "-1", t: "pending.title" });
     this.lines = make("div", { class: "card lines" });
     this.scene = make("section", { class: "scene" }, this.back, this.title, make("p", { class: "lead", t: "pending.review" }), this.lines);
@@ -115,6 +119,7 @@ export class Detail {
     this.side = make("aside", { class: "inspector", "t-label": "pending.state" }, make("div", { class: "panel" },
       make("p", { class: "eyebrow", t: "pending.state" }), this.head, this.text, this.alerts),
       make("div", { class: "foot" }, note("info", { t: "pending.dropHint" })));
+    this.el = make("div", { class: "place" }, this.scene, this.side);
   }
 
   enter() { this.title.focus(); }
@@ -146,7 +151,7 @@ export class Detail {
     this.sig = sig;
     const focused = this.lines.contains(document.activeElement) && document.activeElement.dataset.line;
     this.lines.hidden = !lines.length;
-    this.lines.replaceChildren(...lines.map((l) => make("button", { type: "button", class: "line", "data-line": l.key, on: { click: () => app.go(l.to) } },
+    this.lines.replaceChildren(...lines.map((l) => make("button", { type: "button", class: "line", "data-line": l.key, on: { click: () => (l.key === "screen" && app.screen.waits ? app.show("review") : app.go(l.to)) } },
       icon(PICS[l.key] || app.iconOf(l.key)), make("span", { class: "what" }, make("strong", {}, l.name, l.wrong && icon("warning")), make("span", {}, l.text)),
       make("span", { class: "measure" }, String(l.count)), icon("next"))));
     if (focused) this.lines.querySelector(`[data-line="${focused}"]`)?.focus();

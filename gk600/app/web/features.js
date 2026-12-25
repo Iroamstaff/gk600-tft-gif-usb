@@ -14,6 +14,8 @@
                                      mine: it answers something this page did
      view(def)                       optional: the view of a feature, when it is not view.js or the form of form.js
      done(def, verb, ok)             optional: an exchange with the keyboard is over
+     send(path, file)                optional: a file of the user to the panel. A page without it does not get the
+                                     features that are prepared from files (kind "media"): the older one has its own tabs
 
    Nothing about a feature is decided here: a change goes to the panel at once, and what the views show is what the
    panel answers. */
@@ -33,7 +35,7 @@ export class Features {
   }
 
   async load() {
-    this.list = (await this.host.get("/api/features")).features;
+    this.list = (await this.host.get("/api/features")).features.filter((def) => def.kind !== "media" || this.host.send);
     return this.list;
   }
 
@@ -90,6 +92,8 @@ export class Features {
       read: (keep) => this.exchange(v, "read", { keep: keep === true }, "reading", (s) => (s.readable ? "read_ok" : "read_unsupported")),
       drop: () => this.exchange(v, "draft", { data: null }, null, () => null),
       act: (action) => this.exchange(v, "act", { action }, "sending", () => null),
+      choose: (file) => this.choose(v, file),
+      prepare: (options) => this.exchange(v, "prepare", options, "preparing", () => null),
       picture: async (name) => URL.createObjectURL(await this.host.get(`${api}/picture?view=${encodeURIComponent(name)}`)),
     };
   }
@@ -104,6 +108,9 @@ export class Features {
     v.sig = sig;
     try { v.view.update(state); } catch (e) { console.error("feature " + v.id, e); }
   }
+
+  /* Shown again although the panel said nothing new: a change of the user that came to nothing. */
+  repaint(id) { const v = this.views.get(id); if (v) { v.sig = ""; this.paint(v); } }
 
   say(v, message, ok) { v.message = message; v.ok = ok == null ? null : ok; this.paint(v); }
 
@@ -137,13 +144,20 @@ export class Features {
   async refresh(id) {
     const v = this.views.get(id);
     if (!v || v.loading || v.saving) return;
-    const mine = v.loading = ++v.asked;
-    try {
-      const { state } = await this.host.get("/api/features/" + id);
+    const mine = ++v.asked;
+    v.loading = this.host.get("/api/features/" + id).then(({ state }) => {
       if (mine === v.asked) this.got(v, state);            // something newer was asked meanwhile: this answer is too old
-    } catch (e) { /* the next status */ }
-    v.loading = 0;
+    }).catch(() => { /* the next status */ });
+    await v.loading;
+    v.loading = null;
     this.ensure(v);
+  }
+
+  /* What the panel says now, not what it was already answering when this was asked. */
+  async fresh(id) {
+    const v = this.views.get(id);
+    while (v && (v.loading || v.saving)) await (v.saving || v.loading);
+    await this.refresh(id);
   }
 
   /* A block of the keyboard's memory is read when somebody looks at it, not before. What was changed and not sent yet
@@ -187,6 +201,22 @@ export class Features {
       if (v.queued === body) { v.queued = null; if (state) this.got(v, state, true); }
     }
     v.saving = null;
+  }
+
+  /* A file of the user: the panel reads it and gets it ready, the way the last one was. When it cannot be read, what was
+     ready stays. */
+  async choose(v, file) {
+    if (v.busy || !file) return false;
+    const options = Object.entries((v.state.prepared || {}).options || {}).map(([k, on]) => `&${k}=${Number(on)}`).join("");
+    let error = null;
+    v.busy = true;
+    this.say(v, () => this.t(v.def, "preparing"));
+    try { await this.host.send(`/api/file?kind=${v.id}${options}`, file); } catch (e) { error = e; }
+    v.busy = false;
+    this.say(v, error && (() => this.sentence(v.def, error)), error ? false : null);
+    await this.fresh(v.id);
+    if (this.host.done) this.host.done(v.def, "choose", !error);
+    return !error;
   }
 
   /* Until the panel has every change the user made. */

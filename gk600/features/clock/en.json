@@ -37,5 +37,7 @@
  "badDelay": "USB screen off must come after the clock appears.",
  "pick": "Choose a theme with a clock",
  "pickText": "The clock comes with a theme. Choose one to see it and set it.",
- "removal": "The installed clock will be removed."
+ "removal": "The installed clock will be removed.",
+ "summary": "After {idle} · USB screen off after {off}",
+ "summaryOn": "After {idle} · the screen stays on"
 }

@@ -56,10 +56,11 @@ export const note = (pic, props = {}, cls = "") => make("p", { class: "hint " + 
 export const later = (word) => make("div", { class: "later" }, note("info", { t: word }),
   make("a", { class: "btn wide", href: "/", "data-older": true }, icon("open"), make("span", { t: "later.open" })));
 
-/* A line of facts: a name, and what it is. */
-export const fact = (word, value) => make("div", { class: "row" }, make("span", { t: word }), value);
+/* A line of facts: a name (a word of the page, or a text), and what it is. */
+export const fact = (word, value, text) => make("div", { class: "row" }, make("span", { t: word }, text), value);
 
-/* Tabs. entries: [id, word, pictogram]. One stop for the Tab key, then the arrows, Home and End. pick(id, clicked). */
+/* Tabs. entries: [id, word, pictogram]; the word of a feature: { w: word }. One stop for the Tab key, then the arrows, Home
+   and End. pick(id, clicked). */
 export function tabs(entries, pick, { label, cls = "tabs", panel }) {
   const el = make("div", { class: cls, role: "tablist", "t-label": label }), all = new Map();
   let current = null;
@@ -69,7 +70,7 @@ export function tabs(entries, pick, { label, cls = "tabs", panel }) {
   };
   for (const [id, word, pic] of entries) {
     const b = make("button", { type: "button", role: "tab", id: panel + "-" + id, "aria-controls": panel, "data-tab": id,
-      on: { click: () => pick(id, true) } }, pic && icon(pic), make("span", { t: word }), dot());
+      on: { click: () => pick(id, true) } }, pic && icon(pic), make("span", typeof word === "string" ? { t: word } : word), dot());
     all.set(id, b); el.append(b);
   }
   el.addEventListener("keydown", (e) => {
@@ -111,13 +112,50 @@ export function tick(change, inside, { cls = "check" } = {}) {      // cls "swit
   return { el: make("label", { class: cls }, ...(cls === "switch" ? [inside, box] : [box, inside])), input };
 }
 
-/* A question before something is dropped: a promise, true when the user agrees. Escape says no. */
-export function ask(app, { title, text, yes }) {
+/* A small label: a state, an origin. */
+export const chip = (props = {}, pic) => { const span = make("span", props), e = make("span", { class: "chip" }, pic && icon(pic), span); return Object.assign(e, { says: span }); };
+
+/* A sentence with something else than text in its blanks: weave("Type {word}.", { word: element }). */
+export const weave = (sentence, nodes) => sentence.split(/\{(\w+)\}/).map((part, i) => (i % 2 ? nodes[part] : part));
+
+/* A picture of the panel. show(path, sign): asked for once for each sign (what it was drawn from); null: none. */
+export class Picture {
+  constructor(get, cls) { this.get = get; this.el = make("span", { class: cls }, this.img = make("img", { alt: "", hidden: true })); this.from = null; }
+  async show(path, sign) {
+    if (sign === this.from) return;
+    this.from = sign;
+    let url = null;
+    try { url = path && URL.createObjectURL(await this.get(path)); } catch (e) { /* something else was prepared meanwhile */ }
+    if (sign !== this.from) { if (url) URL.revokeObjectURL(url); return; }
+    if (this.url) URL.revokeObjectURL(this.url);
+    this.url = url;
+    this.img.hidden = !url;
+    if (url) this.img.src = url;
+  }
+}
+
+/* The browser's own choice of a file. accept: types or extensions. */
+export function picker(accept, pick, props = {}) {
+  const input = make("input", Object.assign({ type: "file", accept, hidden: true, tabindex: "-1", on: { change: () => { const [file] = input.files; input.value = ""; if (file) pick(file); } } }, props));
+  return input;
+}
+
+/* A file from the panel, kept on this PC like any download. */
+export function save(blob, name) {
+  const a = make("a", { href: URL.createObjectURL(blob), download: name, hidden: true });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* A question before something is dropped or replaced: a promise, true when the user agrees. Escape says no. body: more
+   sentences, already in the user's language. other: { word, run }, something to do first; the question stays. */
+export function ask(app, { title, text, yes, body = [], other }) {
   return new Promise((answer) => {
-    const [head, body] = [newId("ask"), newId("ask")];
-    const dialog = make("dialog", { class: "dialog", "aria-labelledby": head, "aria-describedby": body },
-      make("h2", { id: head, t: title }), make("p", { id: body, t: text }),
+    const [head, about] = [newId("ask"), newId("ask")];
+    const dialog = make("dialog", { class: "dialog", "aria-labelledby": head, "aria-describedby": about },
+      make("h2", { id: head, t: title }), make("div", { id: about }, text && make("p", { t: text }), body.map((s) => make("p", {}, s))),
       make("div", { class: "actions" }, button("nav.cancel", () => dialog.close("no"), { attrs: { "data-do": "no" } }),
+        other && button(other.word, other.run, { cls: "quiet", attrs: { "data-do": "other" } }),
         button(yes, () => dialog.close("yes"), { cls: "main", attrs: { "data-do": "yes" } })));
     dialog.addEventListener("close", () => { dialog.remove(); answer(dialog.returnValue === "yes"); });
     document.body.append(dialog);

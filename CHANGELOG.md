@@ -4,13 +4,24 @@
 
 ## Not released yet · Pas encore publié (`phase2`)
 
-- **A new interface, first part.** It opens at `http://127.0.0.1:47600/?ui=4` while the panel runs; the usual one is still
-  the one that opens by default. Four destinations at the top, one strip that says what is waiting to be sent, a picture of
-  the keyboard with the light of each key, the keyboard's settings and the standby clock. The rest leads back to the usual
-  interface until its turn comes. *Une nouvelle interface, première partie. Elle s'ouvre à `http://127.0.0.1:47600/?ui=4`
-  pendant que le panneau tourne ; l'interface habituelle reste celle qui s'ouvre par défaut. Quatre destinations en haut,
-  un bandeau qui dit ce qui attend d'être envoyé, un dessin du clavier avec la LED de chaque touche, les réglages du clavier
-  et l'horloge de veille. Le reste renvoie à l'interface habituelle en attendant son tour.*
+- **A new interface, built part by part.** It opens at `http://127.0.0.1:47600/?ui=4` while the panel runs; the usual one is
+  still the one that opens by default. Four destinations at the top, one strip that says what is waiting to be sent, a picture
+  of the keyboard with the light of each key, the keyboard's settings and the standby clock. The rest leads back to the usual
+  interface until its turn comes. *Une nouvelle interface, construite par étapes. Elle s'ouvre à
+  `http://127.0.0.1:47600/?ui=4` pendant que le panneau tourne ; l'interface habituelle reste celle qui s'ouvre par défaut.
+  Quatre destinations en haut, un bandeau qui dit ce qui attend d'être envoyé, un dessin du clavier avec la LED de chaque
+  touche, les réglages du clavier et l'horloge de veille. Le reste renvoie à l'interface habituelle en attendant son tour.*
+- **Its second part: the themes, the GIF, and the screen from its draft to its end.** The themes of this PC, the shared ones
+  (asked for only when you open them) and a file, checked before it is installed. A GIF played picture by picture. Before a
+  write, everything it puts on the screen is shown, drawn from the very bytes that will leave; the theme's GIF stays out
+  unless you add it. If the cable was out since, the panel refuses and asks you to look again. A write is only said to be done
+  once the keyboard confirmed its end, and if the GIF went through but not the screen, the next try leaves the GIF out.
+  *Sa deuxième partie : les thèmes, le GIF, et l'écran du brouillon jusqu'à la fin de l'envoi. Les thèmes de ce PC, ceux de
+  la communauté (demandés seulement quand on les ouvre) et un fichier, contrôlé avant l'installation. Un GIF lu image par
+  image. Avant un envoi, tout ce qui ira sur l'écran est montré, dessiné à partir des octets mêmes qui partiront ; le GIF du
+  thème reste de côté sauf si vous l'ajoutez. Si le câble a été débranché entre-temps, le panneau refuse et demande de
+  vérifier à nouveau. Un envoi n'est annoncé terminé que lorsque le clavier en a confirmé la fin, et si le GIF est passé mais
+  pas l'écran, l'essai suivant laisse le GIF de côté.*
 - **Sharing themes.** The panel's Themes tab imports and exports themes as one `.gk600theme.zip` file
   and opens a [gallery of community themes](community-themes/), empty for now. A shared theme holds
   pictures and its clock, no program; everything in it is checked before it is installed, and it can only
@@ -54,11 +65,11 @@
   pictures and its buttons are now in one place, in the Themes tab. *L'horloge est mise à l'heure quand le clavier arrive,
   et plus parce que la page demandait l'état du panneau. Ses options, ses images et ses boutons sont maintenant au même
   endroit, dans l'onglet Thèmes.*
-- **A feature is a folder.** The keyboard's settings and the standby clock are the first two in
+- **A feature is a folder.** The keyboard's settings, the standby clock, the GIF and the themes are now in
   [gk600/features](gk600/features/README.md); what they need once is in [gk600/core](gk600/core/README.md). The others will
-  follow. The bytes sent are the same. *Une fonction, c'est un dossier. Les réglages du clavier et l'horloge de veille sont
-  les deux premières dans `gk600/features` ; ce dont elles ont besoin en commun est dans `gk600/core`. Les autres suivront.
-  Les octets envoyés sont les mêmes.*
+  follow. The bytes sent are the same. *Une fonction, c'est un dossier. Les réglages du clavier, l'horloge de veille, le GIF
+  et les thèmes sont maintenant dans `gk600/features` ; ce dont ils ont besoin en commun est dans `gk600/core`. Les autres
+  suivront. Les octets envoyés sont les mêmes.*
 - **One folder for everything that touches the keyboard**, [gk600/hw](gk600/hw/README.md): USB, commands,
   memory map, models. The `.bat` files and the commands have not changed and the bytes sent are the same,
   but a script copied on its own no longer starts: take the whole ZIP. *Un seul dossier pour tout ce qui

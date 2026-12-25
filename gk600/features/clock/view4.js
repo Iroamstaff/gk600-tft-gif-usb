@@ -50,6 +50,10 @@ export function mount(el, context) {
   el.append(make("div", { class: "rows" }, make("header", { class: "row tall" }, make("h2", { w: "title" }), $.look.el), $.with), $.without, $.gone, $.drop);
 }
 
+/* What the draft of the screen says of the clock that goes with it: its own settings, the ones it was prepared with. */
+export const summary = (d) => ({ text: ctx.t(d.off_s ? "summary" : "summaryOn", { idle: time(d.idle_s), off: time(d.off_s) }),
+  detail: d.night_on === d.night_off ? "" : ctx.t("hours", { a: d.night_on, b: d.night_off }) });
+
 async function drop() {
   if (await ctx.ask({ title: "pending.remove", text: "pending.removeText", yes: "pending.remove" })) { wrong = null; ctx.drop(); }
 }

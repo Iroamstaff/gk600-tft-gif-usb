@@ -1,35 +1,28 @@
 // SPDX-License-Identifier: MIT
 /* editor.js - the first destination: the keyboard in the middle, and beside it what is done to the thing that was chosen.
-   Three tabs: the keys, the lights, the screen. The screen has its own tabs: its files, then one for each feature that
-   adds a layer to it (the standby clock), when this keyboard has it.
+   Three tabs: the keys, the lights, the screen. The screen has its own tabs: one for each feature of the group "screen"
+   that this keyboard has, and the two files that are still in the older interface.
 
-   A feature of the screen draws in its tab, and under the keyboard (ctx.scene). ctx.show(address) puts a picture in the
-   preview, ctx.pick() opens the themes. */
+   A feature of the screen draws in its tab, and under the keyboard (ctx.scene). One that is prepared from files or themes
+   (kind "media") can also take the place of the keyboard for a while (ctx.over): the address says what is open there, and
+   its view is told (open). gk600/app/README.md says what else ctx holds. */
 
-import { button, choice, fact, icon, later, list, make, note, tabs } from "/app/dom.js";
-import { Keyboard } from "/app/keyboard.js";
+import { button, choice, fact, icon, later, list, lock, make, note, tabs } from "/app/dom.js";
+import { Keyboard, modelOf } from "/app/keyboard.js";
 import { Drops } from "/app/pending.js";
-import { Screen } from "/app/screen.js";
 
 const TABS = [["keys", "nav.keys", "keyboard"], ["light", "nav.lighting", "sun"], ["screen", "nav.screen", "screen"]];
-const FILES = [["gif", "tft.gif"], ["theme", "tft.themes"], ["home", "tft.home"], ["boot", "tft.boot"]];
-const HERE = ["saved", "pending", "sending", "failed"];    // a feature this keyboard has, for sure
+const LATER = [["home", "part.home", 30], ["boot", "part.boot", 40]];          // no folder yet: their place among the tabs
+const HERE = ["saved", "pending", "sending", "failed"];    // a layer this keyboard has, for sure
 export const LAYOUTS = [["fr", "AZERTY · ISO"], ["us", "QWERTY · ANSI"]];
-
-/* "MSI FORGE GK600 TKL WIRELESS (USB)" -> its maker and its model. */
-export function modelOf(kb) {
-  if (!kb) return null;
-  if (kb.family === "unknown") return [`${kb.vid}:${kb.pid}`, null];
-  const [maker, ...model] = kb.name.replace(/\s*\(.*/, "").replace(/ WIRELESS$/, "").split(" ");
-  return [maker, model.join(" ")];
-}
 
 export class Editor {
   constructor(app) {
-    Object.assign(this, { app, tab: "screen", wanted: null, sub: "theme", key: null, leds: null, zoom: 2, urls: {}, home: null });
-    this.screen = new Screen(app);
+    Object.assign(this, { app, tab: "screen", wanted: null, sub: "theme", over: null, key: null, leds: null, zoom: 2, urls: {}, frames: {}, home: null });
+    this.screen = app.screen;                              // its draft
     this.keyboard = new Keyboard(app, (idx) => this.pick(idx));
-    this.subs = FILES.concat(this.screen.layers.map((def) => [def.id, "feature." + def.id]));
+    this.features = app.features.list.filter((def) => def.group === "screen");
+    this.subs = this.features.map((def) => [def.id, def.id === "theme" ? "tft.themes" : "feature." + def.id, def.order]).concat(LATER).sort((a, b) => a[2] - b[2]).map(([id, word]) => [id, word]);
     this.build();
   }
 
@@ -37,26 +30,30 @@ export class Editor {
   build() {
     const { app } = this;
     this.maker = make("p", { class: "eyebrow" }); this.model = make("h1");
-    this.opener = button("nav.openPanel", () => this.open(this.opener), { pic: "panel", cls: "small opener" });
+    const opener = () => { const b = button("nav.openPanel", () => this.open(b), { pic: "panel", cls: "small opener" }); return b; };
     this.tabs = tabs(TABS, (id, clicked) => { app.go(["editor", id]); if (clicked && id === "screen") this.open(this.tabs.get(id)); }, { label: "nav.editor", panel: "under" });
     this.layout = list((v) => app.setLayout(v), { "t-label": "prefs.layout" });
     this.layout.el.classList.add("plain");
 
     this.under = { keys: make("div"), light: this.legend(), screen: make("div", { class: "stack" }) };
+    this.scenes = Object.fromEntries(this.features.map((def) => [def.id, make("div", { hidden: true })]));       // under the keyboard
+    this.overs = Object.fromEntries(this.features.filter((def) => def.kind === "media").map((def) => [def.id, make("section", { class: "scene instead", hidden: true }, opener())]));       // in its place
+    this.under.screen.append(...Object.values(this.scenes));
     this.scene = make("section", { class: "scene" },
-      make("header", { class: "head" }, make("div", {}, this.maker, this.model), this.opener),
+      make("header", { class: "head" }, make("div", {}, this.maker, this.model), opener()),
       make("div", { class: "tabrow" }, this.tabs.el, this.layout.el), this.keyboard.el,
       this.underPanel = make("div", { id: "under", role: "tabpanel" }, Object.values(this.under)));
 
     this.closer = make("button", { type: "button", class: "icon-button closer", "t-label": "nav.closePanel", on: { click: () => this.close() } }, icon("close"));
     this.drops = [];
     this.beside = { keys: this.aboutKey("later.keys", ["keys", "fnkeys"]), light: this.aboutKey("later.light", ["colours", "lighting"], true), screen: this.aboutScreen() };
-    this.review = button("tft.review", () => {}, { pic: "next", cls: "main", attrs: { "aria-disabled": true, "aria-describedby": "review-why" } });
-    this.foot = make("div", { class: "foot" }, note("lock", { t: "later.review", id: "review-why" }), this.review);
+    this.review = button("tft.review", () => app.show("review"), { pic: "next", cls: "main", attrs: { "aria-describedby": "review-why", "data-do": "review" } });
+    this.foot = make("div", { class: "foot" }, this.reviewWhy = note("info", { id: "review-why" }), this.review);
+    this.feet = Object.fromEntries(Object.keys(this.overs).map((id) => [id, make("div", { class: "foot", hidden: true })]));       // the button of a view, when it is not the draft's
     const escape = (e) => { if (e.key === "Escape" && this.el.hasAttribute("data-open")) { e.stopPropagation(); this.close(); } };
     this.side = make("aside", { class: "inspector", "t-label": "nav.inspector", on: { keydown: escape } },
-      make("div", { class: "panel" }, this.closer, Object.values(this.beside)), this.foot);
-    this.el = make("div", { class: "place over" }, this.scene, this.side);
+      make("div", { class: "panel" }, this.closer, Object.values(this.beside)), this.foot, Object.values(this.feet));
+    this.el = make("div", { class: "place over" }, this.scene, Object.values(this.overs), this.side);
     if ("ResizeObserver" in window) new ResizeObserver(() => this.fit()).observe(this.frame.parentElement);
   }
 
@@ -83,47 +80,69 @@ export class Editor {
   }
 
   aboutScreen() {
-    const { app } = this, [w, h] = app.tokens.tft.tramePx;
+    const { app } = this, [width, height] = app.tokens.tft.tramePx;
     this.zooms = choice([[1, "1×"], [2, "2×"]], (n) => { this.zoom = n; this.fit(); }, { "t-label": "tft.zoom" });
     this.image = make("img", { alt: "", hidden: true });
+    this.canvas = make("canvas", { hidden: true, width, height });
     this.empty = make("p", {});
-    this.frame = make("div", { class: "tft", role: "img", "t-label": "tft.preview" }, this.image, this.empty);
+    this.frame = make("div", { class: "tft", role: "img", "t-label": "tft.preview" }, this.image, this.canvas, this.empty);
     this.caption = make("span");
     this.wrong = make("p", { class: "hint", hidden: true, role: "alert" }, icon("warning"), make("span"));
-    this.subtabs = tabs(this.subs, (id) => app.go(["editor", "screen", id]), { label: "nav.screen", panel: "sub", cls: "tabs small" });
+    this.subtabs = tabs(this.subs, (id, clicked) => app.go(["editor", "screen", id].concat(clicked && id === "theme" ? "local" : [])), { label: "nav.screen", panel: "sub", cls: "tabs small" });
     this.parts = Object.fromEntries(this.subs.map(([id]) => [id, make("div", { class: "stack", "data-feature": id })]));
-    for (const [id, word] of [["gif", "later.gif"], ["theme", "later.themes"], ["home", "later.home"], ["boot", "later.boot"]])
-      this.parts[id].append(...(id === "theme" ? this.aboutTheme() : []), this.dropsFor(id), later(word));
+    for (const [id] of LATER) this.parts[id].append(make("h2", { t: "part." + id }), this.file(id), this.dropsFor(id), later("later." + id));
     return make("div", { class: "stack" }, make("header", { class: "row" }, make("h2", { t: "tft.preview" }), this.zooms.el), this.frame,
-      make("p", { class: "caption" }, icon("screen"), this.caption, make("span", { class: "measure" }, `${w} × ${h} px`)), this.wrong,
+      make("p", { class: "caption" }, icon("screen"), this.caption, make("span", { class: "measure" }, `${width} × ${height} px`)), this.wrong,
       this.subtabs.el, this.subPanel = make("div", { id: "sub", role: "tabpanel" }, Object.values(this.parts)));
   }
 
-  aboutTheme() {
-    this.themes = make("div", { class: "chips", role: "radiogroup", "t-label": "tft.themes" });
-    this.how = { lang: make("span"), boot: make("span"), gif: make("span") };
-    this.facts = make("div", { class: "facts" }, fact("theme.lang", this.how.lang), fact("tft.boot", this.how.boot), fact("tft.gif", this.how.gif));
-    return [make("h2", { t: "theme.local" }), this.themes, this.facts];
+  /* A file that was chosen in the older interface: its name. */
+  file(id) {
+    this.names = this.names || {};
+    this.names[id] = make("p", { class: "hint" }, icon("image"), make("span", { class: "measure" }));
+    return this.names[id];
   }
 
-  /* The features that draw here, and the lights of the keys: a part of the panel that has no folder yet. */
+  /* The features that draw here; the lights of the keys and the two files, which have no folder yet. */
   async mount() {
-    const { app } = this;
-    for (const def of this.screen.layers) {
-      const scene = make("div");
-      this.under.screen.append(scene);
-      await app.features.mount(def.id, this.parts[def.id], { scene, ask: app.ask, show: (url) => this.show(def.id, url), pick: () => app.go(["editor", "screen", "theme"]) });
+    const { app } = this, words = { fr: {}, en: {} };
+    for (const { id, kind } of [...this.features].sort((a, b) => (a.kind === "media" ? 0 : 1) - (b.kind === "media" ? 0 : 1))) {
+      const more = { scene: this.scenes[id], ask: app.ask, show: (url) => this.show(id, url), go: (...path) => app.go(["editor", "screen", ...path]), pick: () => app.go(["editor", "screen", "theme", "local"]) };
+      if (kind === "media") Object.assign(more, { over: this.overs[id], foot: this.feet[id], panel: app.panel, now: () => app.now(), beside: () => this.open(document.activeElement), size: app.tokens.tft.tramePx, draw: (bitmap) => this.draw(id, bitmap),
+        send: () => this.send(id), warn: () => app.warn(false), locked: () => app.lifts(false), count: (n) => app.count(n), minutes: (n) => app.minutes(n) });
+      if (id === "theme") Object.assign(more, { screen: this.screen, layers: () => this.screen.layers.filter((def) => this.visible(def.id)), layer: (other) => this.screen.layer(other), nameOf: (other) => app.nameOf(other), stop: () => this.screen.stop(),
+        choose: (theme) => { this.screen.choose(theme); this.open(document.activeElement); } });
+      await app.features.mount(id, this.parts[id], more);
     }
-    const words = { fr: {}, en: {} };
+    const own = (id, kind, view) => app.features.mount(id, make("div"), {}, { def: { id, kind, settings: {}, texts: words }, view });
+    for (const [id] of LATER) await own(id, "file", { mount() {}, update: () => this.update() });
     await app.features.mount("colours", this.under.light, {}, { def: { id: "colours", kind: "block", settings: {}, texts: words },
       view: { mount() {}, update: (s) => { this.leds = s.held || s.pending || !s.readable ? s.data.colours || {} : null; this.lights = s; this.update(); } } });
+    this.told = null;
+    this.tellViews();
   }
 
   /* ---------------------------------------------------------------- what is chosen */
-  enter([tab, sub]) {
+  enter([tab, sub, over]) {
     if (TABS.some(([id]) => id === tab)) this.tab = tab;
     if (this.subs.some(([id]) => id === sub)) this.wanted = sub;
+    this.over = this.tab === "screen" && this.overs[sub] && over ? over : null;
     this.update();
+    this.tellViews();
+  }
+
+  /* What is open in place of the keyboard, for the view it belongs to. */
+  tellViews() {
+    const now = this.over ? this.sub + "/" + this.over : "", back = this.told && !now && !this.scene.contains(document.activeElement);
+    if (now === this.told) return;
+    this.told = now;
+    if (back && !this.app.shown) this.subtabs.get(this.sub).focus();          // the keyboard is back: the focus goes to the tab it was opened from
+    for (const id of Object.keys(this.overs)) {
+      const v = this.app.features.views.get(id);
+      if (v && v.view.open) v.view.open(id === this.sub ? this.over : null);
+      else if (!v) this.told = null;                       // not there yet: once it is
+    }
+    this.showFoot();
   }
 
   pick(idx) {
@@ -143,15 +162,30 @@ export class Editor {
 
   close() { delete this.el.dataset.open; if (this.from) this.from.focus(); }
 
+  /* What goes on its own (the GIF): what is ready now, to the keyboard that is shown now. */
+  async send(id) {
+    const { app } = this, { prepared } = this.screen.state(id) || {}, { keyboard } = app.status;
+    return prepared && keyboard ? app.transfer.start(id, prepared.item, keyboard.plug) : "file_again";
+  }
+
   /* ---------------------------------------------------------------- the preview */
   show(id, url) {
     if (this.urls[id]) URL.revokeObjectURL(this.urls[id]);
     this.urls[id] = url;
+    delete this.frames[id];
     this.paintPreview();
   }
 
-  async paintHome(theme) {                                 // the home picture of the theme that is ready, as it will be written
-    const item = theme ? theme.item : null;
+  /* An animation, drawn as it plays: large in the preview, small on the keyboard. null: none any more. */
+  draw(id, bitmap) {
+    const fresh = !this.frames[id] !== !bitmap;
+    this.frames[id] = bitmap;
+    if (fresh) this.paintPreview();
+    if (bitmap && id === this.sub) for (const c of [this.canvas, this.keyboard.canvas]) c.getContext("2d").drawImage(bitmap, 0, 0, c.width, c.height);
+  }
+
+  async paintHome() {                                      // the home picture of the theme that is ready, as it will be written
+    const { ready } = this.screen, item = ready ? ready.item : null;
     if (item === this.home) return;
     this.home = item;
     let url = null;
@@ -160,14 +194,17 @@ export class Editor {
   }
 
   paintPreview() {
-    const url = this.urls[this.sub] || this.urls.theme || null, busy = !!this.screen.running;
+    const { sub } = this, moving = this.frames[sub], url = moving ? null : this.urls[sub] || (sub === "gif" ? null : this.urls.theme) || null, busy = sub !== "gif" && !!this.screen.running;
+    this.canvas.hidden = !moving;
     this.image.hidden = !url;
     if (url && this.image.src !== url) this.image.src = url;
-    this.empty.hidden = !!url;
-    this.empty.textContent = this.app.t("tft.empty");
+    this.empty.hidden = !!(url || moving);
+    this.empty.textContent = this.app.t(sub === "gif" ? "tft.emptyGif" : "tft.empty");
     this.caption.textContent = this.app.t(busy ? "tft.wait" : "tft.simulation");
     this.frame.setAttribute("aria-busy", busy);
-    this.keyboard.picture(url);
+    this.keyboard.picture(url, !!moving);
+    if (moving && this.painted !== sub) this.draw(sub, moving);
+    this.painted = sub;
   }
 
   fit() {                                                  // twice its size, as long as there is room for it
@@ -178,9 +215,10 @@ export class Editor {
   }
 
   /* ---------------------------------------------------------------- what the panel says */
+  /* A layer only once the keyboard said it has it. What is prepared can be prepared without a keyboard. */
   visible(id) {
     const { status } = this.app;
-    return !this.parts[id] || FILES.some(([f]) => f === id) || !!(status && status.keyboard && status.features[id] && HERE.includes(status.features[id].status));
+    return !this.screen.layers.some((def) => def.id === id) || !!(status && status.keyboard && status.features[id] && HERE.includes(status.features[id].status));
   }
 
   /* The tab that was wanted; the themes when this keyboard does not have it, until it is back. */
@@ -212,13 +250,16 @@ export class Editor {
       this.subtabs.get(id).hidden = !this.visible(id);
       this.subtabs.wait(id, app.waits(id));
       this.parts[id].hidden = id !== this.sub;
+      if (this.scenes[id]) this.scenes[id].hidden = !(id === this.sub || this.features.find((def) => def.id === id).kind === "layer" && this.sub !== "gif");
+      if (this.overs[id]) this.overs[id].hidden = !(id === this.sub && this.over);
     }
+    this.scene.hidden = !!this.over;
+    this.showFoot();
     this.subPanel.setAttribute("aria-labelledby", "sub-" + this.sub);
-    this.foot.hidden = this.tab !== "screen" || this.sub === "gif";
 
     this.keyboard.show({ leds: this.tab === "light" ? this.leds : null, selected: this.tab === "screen" ? "screen" : this.key });
     this.updateKey();
-    this.updateTheme();
+    this.updateDraft();
     this.drops.forEach((d) => d.update());
     this.paintPreview();
   }
@@ -236,24 +277,26 @@ export class Editor {
     say.lastChild.textContent = text;
   }
 
-  updateTheme() {
-    const { app } = this, { theme, error } = this.screen, all = (app.status && app.status.themes) || [];
-    const sig = JSON.stringify([app.lang, all.map((t) => [t.id, t.name])]);
-    if (sig !== this.listed) {
-      this.listed = sig;
-      this.chips = choice(all.map((t) => [t.id, t.name[app.lang] || t.name.en]), (id) => { this.wanted = "theme"; this.screen.choose(id); });
-      this.themes.replaceChildren(...this.chips.el.children);
-    }
-    const mine = theme && app.waits("theme");
-    this.chips.show(mine ? theme.theme : null);
-    this.facts.hidden = !mine;
-    if (mine) {
-      this.how.lang.textContent = app.t("lang." + theme.lang);
-      this.how.boot.textContent = app.t(theme.boot ? "tft.fromTheme" : "tft.kept");
-      this.how.gif.textContent = app.t(theme.gif ? "tft.fromTheme" : "tft.kept");
-    }
-    this.wrong.hidden = !error;
+  /* A view that put something in its own foot gets it; the others lead to the draft. */
+  showFoot() {
+    const own = this.feet[this.sub], mine = !!own && own.childElementCount > 0;
+    for (const foot of Object.values(this.feet)) foot.hidden = this.tab !== "screen" || foot !== own || !mine;
+    this.foot.hidden = this.tab !== "screen" || mine;
+  }
+
+  /* The button that leads to the draft: the same for every tab whose part goes in the write of the screen. */
+  updateDraft() {
+    const { app, screen } = this, { error, others } = screen, waits = screen.waits && !screen.running && !error;
+    lock(this.review, !waits);
+    this.reviewWhy.firstChild.replaceWith(icon(waits && !others.length ? "info" : waits ? "warning" : "lock"));
+    this.reviewWhy.lastChild.textContent = app.t(screen.running ? "tft.wait" : !screen.waits ? "tft.switch" : others.length ? "variant.two.why" : screen.ready.options.gif ? "tft.withGifWhy" : "tft.noGifWhy");
+    this.wrong.hidden = !error || this.sub === "gif";
     if (error) this.wrong.lastChild.textContent = app.sentence(error);
-    this.paintHome(theme);
+    for (const [id] of LATER) {
+      const waiting = screen.others.find((f) => f.id === id);
+      this.names[id].hidden = !waiting;
+      if (waiting) this.names[id].lastChild.textContent = waiting.name;
+    }
+    this.paintHome();
   }
 }

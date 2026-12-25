@@ -154,7 +154,7 @@ unused = {k for k in words["en"] if k not in literals and not any(k.startswith(b
 check("I4 and no word is there for nothing", not unused, str(unused))
 texts = {f.id: f.texts for f in panel.features.folders()}
 asked = {f: set(re.findall(r"""(?:\bw: |ctx\.t\(|\bact\()"([\w.]+)\"""", text)) for f, text in views.items()}
-bad = {w for f, ws in asked.items() for w in ws if not w.endswith(".") and w not in texts[os.path.basename(os.path.dirname(f))]["en"] and w not in words["en"]}
+bad = {w for f, ws in asked.items() for w in ws if not w.endswith((".", "_")) and w not in texts[os.path.basename(os.path.dirname(f))]["en"] and w not in words["en"]}
 check("I4 the views of the features find theirs too", views and not bad, str(bad))
 
 # ---------------------------------------------------------------- the server

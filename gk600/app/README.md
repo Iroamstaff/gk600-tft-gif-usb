@@ -5,7 +5,8 @@ default and does everything. `/?ui=4` is the new one, drawn from the design of s
 replaces the other once it does all that the other does. What it cannot do yet, it says, with a way to the older one.
 
 So far: the frame with its four destinations, what is waiting to be sent, the picture of the keyboard with the light of each
-key, the keyboard's settings and the standby clock.
+key, the keyboard's settings, the standby clock, the themes (the ones of this PC, the shared ones, a file), the GIF, and the
+screen from its draft to the end of its write.
 
 | File | What it holds |
 |---|---|
@@ -18,7 +19,12 @@ key, the keyboard's settings and the standby clock.
 | `web/transport.js` | the only way to the panel: the key of the session, one question at a time |
 | `web/pending.js` | what is waiting: the counts, the strip at the bottom, the list |
 | `web/keyboard.js` | the picture of the keyboard |
-| `web/editor.js`, `web/screen.js` | the first destination; the preview of the screen and the theme that is ready |
+| `web/editor.js` | the first destination, and the preview of the screen |
+| `web/screen.js` | the draft of the screen: the theme that is ready, with its layers. One preparation at a time, and the last wish |
+| `web/review.js` | the draft, looked at before it is sent |
+| `web/risk.js` | the word typed before a keyboard, or a write, nobody tried |
+| `web/transfer.js` | a long write followed to its end; the log |
+| `web/player.js` | a GIF, one picture at a time |
 | `web/preferences.js` | the last destination |
 | `web/fields.js` | the form of a feature that has no view of its own |
 | `web/dom.js`, `web/icons.js` | buttons, tabs, lists, questions; the pictograms |
@@ -48,6 +54,11 @@ A new entry in one of these groups needs its name there; the test says so. When 
   `disabled`.
 - Three marks on a key, never one for another: a small square is the colour of its light, an orange outline and an underlined name
   say it is selected, a light outline outside it has the focus. Everywhere else, a round orange dot: something is waiting there.
+- The word typed in a warning lifts a lock (`/api/risk`) and sends nothing. What sends (`/api/job`) is another click, with the number of
+  what was looked at and of the keyboard it was looked at for. Anything else since, and it has to be looked at again.
+- A write is over when the panel says `done`, not when its last page is acknowledged. After a failure nothing starts again on its own, and
+  a GIF that went through is left out of the next draft.
+- The Internet is only asked for something when the user opens the shared themes. Without it, everything else works.
 - Every text goes through `textContent`. The policy of the page refuses any script or style that is not a file of the panel.
 
 ## A view in this interface
@@ -61,14 +72,31 @@ the settings, in the sections that `feature.json` gives. A feature of the group 
 |---|---|
 | `ctx.ask({ title, text, yes })` | a question, made of three words of the page: a promise, `true` when the user agrees |
 | `ctx.foot` | a form of the settings: the place of its buttons at the bottom of the window, when it is the only form |
-| `ctx.scene` | a layer of the screen: a second place to draw in, under the keyboard |
+| `ctx.scene` | a feature of the screen: a second place to draw in, under the keyboard |
 | `ctx.show(address)` | a layer: the picture of the preview; `null`: the theme's own. The page gives the address back itself |
-| `ctx.pick()` | a layer: opens the themes |
+| `ctx.pick()`, `ctx.go(...path)` | opens the themes; any address of the screen: `ctx.go("theme", "shared")` |
+
+A media (the GIF, the themes) also gets:
+
+| `ctx` | |
+|---|---|
+| `ctx.over` | a place to draw in that takes the one of the keyboard. The address says what is open there, and `open(what)`, a third function of the view, is told (`null`: the keyboard is back) |
+| `ctx.foot` | the place of its own button, at the bottom of the inspector. Left empty, the button that leads to the draft is there |
+| `ctx.panel` | requests to the panel: `get(path)`, `post(path, body)`, `send(path, file)` |
+| `ctx.draw(bitmap)`, `ctx.size` | an animation, drawn in the preview and on the small screen; the size of one picture |
+| `ctx.send()` | what is ready, to the keyboard that is shown: a promise of the code of what went wrong, or `null` |
+| `ctx.locked()`, `ctx.warn()` | is there something to accept before the keyboard can be used; the warning |
+| `ctx.count(n)`, `ctx.minutes(n)` | a number, a duration, in the user's language |
+| `ctx.now()`, `ctx.beside()` | asks the panel where it stands; in a narrow window, opens the inspector |
+
+A layer can also export `summary(settings)`: `{ text, detail }`, what the draft says of it.
 
 ## Trying it
 
 Start `GK600-Panel.bat`, then open `http://127.0.0.1:47600/?ui=4` in a browser. An address can go straight to a place:
-`#settings`, `#editor/light`, `#editor/screen/clock`.
+`#settings`, `#editor/light`, `#editor/screen/clock`, `#editor/screen/theme/shared`.
 
 Checked by [`panneau/tests/test_ui4.py`](../../panneau/tests/test_ui4.py) (design, words, what the server gives, and to whom) and
-[`ui_test_ui4.py`](../../panneau/tests/ui_test_ui4.py) (the same in a browser: sizes, marks, focus, what the keyboard receives).
+in a browser: [`ui_test_ui4.py`](../../panneau/tests/ui_test_ui4.py) (sizes, marks, focus, what the keyboard receives),
+[`ui_test_gallery.py`](../../panneau/tests/ui_test_gallery.py) (the themes and the GIF) and
+[`ui_test_screen.py`](../../panneau/tests/ui_test_screen.py) (the draft, the warnings, the long writes).

@@ -11,6 +11,20 @@ const SCREEN = { idx: "screen", x: 15.5, y: 0, w: 2, h: 1 };                  //
 const COLOUR = /^#[0-9a-f]{6}$/i;
 const HUES = [[15, "red"], [45, "orange"], [70, "yellow"], [165, "green"], [200, "cyan"], [255, "blue"], [290, "purple"], [340, "pink"], [360, "red"]];
 
+/* "MSI FORGE GK600 TKL WIRELESS (USB)" -> its maker and its model. */
+export function modelOf(kb) {
+  if (!kb) return null;
+  if (kb.family === "unknown") return [`${kb.vid}:${kb.pid}`, null];
+  const [maker, ...model] = kb.name.replace(/\s*\(.*/, "").replace(/ WIRELESS$/, "").split(" ");
+  return [maker, model.join(" ")];
+}
+
+/* The same in a line: the maker too when it is not the one this panel is about. */
+export function nameOf(kb, app) {
+  const [maker, model] = modelOf(kb) || [];
+  return !kb ? app.t("nav.noUsb") : !model ? app.t("keyboard.unknown") : maker === "MSI" ? model : `${maker} ${model}`;
+}
+
 /* The name of a colour, for those who hear it: a word of the page. */
 export function hue(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), top = Math.max(r, g, b), low = Math.min(r, g, b);
@@ -47,7 +61,9 @@ export class Keyboard {
   constructor(app, pick) {
     this.app = app; this.pick = pick;
     this.keys = []; this.all = new Map(); this.leds = null; this.selected = null;
+    const [width, height] = app.tokens.tft.tramePx;
     this.image = make("img", { alt: "", hidden: true });
+    this.canvas = make("canvas", { hidden: true, width, height });
     this.case = make("div", { class: "case", role: "toolbar", "t-label": "keyboard.name", on: { keydown: (e) => this.move(e) } });
     this.el = make("div", { class: "deck" }, this.case);
   }
@@ -67,9 +83,9 @@ export class Keyboard {
   }
 
   key(k) {
-    const inside = k === SCREEN ? [this.image] : [k.idx === FN && icon("lock"), make("span", { class: "legend" }, k.short[this.layout])];
+    const inside = k === SCREEN ? [this.image, this.canvas] : [k.idx === FN && icon("lock"), make("span", { class: "legend" }, k.short[this.layout])];
     const b = make("button", { type: "button", tabindex: "-1", "data-idx": k.idx, "data-key": k.id, title: k === SCREEN || k.short[this.layout] === k[this.layout] ? null : k[this.layout],
-      class: "key" + (k === SCREEN ? " tft" : k.shape === "iso-enter" ? " iso" : /^[A-Z]$/.test(k[this.layout]) ? " letter" : k.id === "space" ? " space" : ""),
+      class: "key" + (k === SCREEN ? " display" : k.shape === "iso-enter" ? " iso" : /^[A-Z]$/.test(k[this.layout]) ? " letter" : k.id === "space" ? " space" : ""),
       on: { click: () => { this.stop(k.idx); this.pick(k.idx); }, focus: () => this.stop(k.idx) } }, ...inside);
     for (const n of ["x", "y", "w", "h"]) b.style.setProperty("--" + n, k[n]);
     if (k.shape === "iso-enter") b.prepend(this.outline(k));
@@ -130,6 +146,11 @@ export class Keyboard {
 
   name(idx) { const k = this.keys.find((x) => x.idx === idx); return k && k !== SCREEN ? k[this.layout] : ""; }
 
-  /* The small screen shows the picture of the large preview, reduced: where it is, not how it looks. */
-  picture(url) { this.image.hidden = !url; if (url) this.image.src = url; }
+  /* The small screen shows the picture of the large preview, reduced: where it is, not how it looks. moving: the one that
+     is being drawn on its canvas. */
+  picture(url, moving) {
+    this.canvas.hidden = !moving;
+    this.image.hidden = !!moving || !url;
+    if (url && this.image.src !== url) this.image.src = url;
+  }
 }

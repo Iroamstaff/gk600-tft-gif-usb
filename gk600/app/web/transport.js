@@ -23,6 +23,7 @@ export function transport(token) {
   return {
     get: (path) => ask(path),
     post: (path, body) => ask(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }),
+    send: (path, file) => ask(path, { method: "POST", headers: { "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(file.name) }, body: file }),
     bye: () => navigator.sendBeacon("/api/bye", token),    // the page is closing: the panel may stop
   };
 }

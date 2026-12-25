@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 /* shell.js - the frame around everything: the bar at the top with the four destinations, the one that is open, the strip
-   of what is waiting at the bottom. It holds what the views share: the panel's last status, the words, the preferences of
-   this PC, the features. It decides nothing about the keyboard: it shows what the panel says, and passes on what the user
-   asks. gk600/app/README.md says how a view is made. */
+   of what is waiting at the bottom. For a while, something else can take the place of a destination: the list of what is
+   waiting, the draft of the screen, a long write. It holds what the views share: the panel's last status, the words, the
+   preferences of this PC, the features. It decides nothing about the keyboard: it shows what the panel says, and passes on
+   what the user asks. gk600/app/README.md says how a view is made. */
 
 import { ask, dot, icon, later, logo, make } from "/app/dom.js";
 import { Editor } from "/app/editor.js";
@@ -10,6 +11,10 @@ import { Features } from "/app/features.js";
 import { fields } from "/app/fields.js";
 import { Detail, Drops, Strip, strip, where } from "/app/pending.js";
 import { Preferences } from "/app/preferences.js";
+import { Review } from "/app/review.js";
+import { Warning, missing } from "/app/risk.js";
+import { Screen } from "/app/screen.js";
+import { Transfer, journal } from "/app/transfer.js";
 import { follow, transport, writing } from "/app/transport.js";
 
 const PLACES = [["editor", "keyboard"], ["macros", "macros"], ["profiles", "layers"], ["settings", "sliders"]];
@@ -36,14 +41,14 @@ class Older {
 
 export class App {
   constructor({ token, version, tokens, words }) {
-    Object.assign(this, { version, tokens, words, status: null, lost: null, moved: false, sent: null, path: [], catalogue: null, kept: true, places: null, width: "" });
+    Object.assign(this, { version, tokens, words, status: null, lost: null, moved: false, sent: null, path: [], catalogue: null, kept: true, places: null, shown: null, warning: null, width: "" });
     this.panel = transport(token);
     const fr = /^fr/i.test(navigator.language || "fr"), lang = remember("gk600-lang"), layout = remember("gk600-kbl");
     this.lang = ["fr", "en"].includes(lang) ? lang : fr ? "fr" : "en";
     this.layout = ["fr", "us"].includes(layout) ? layout : this.lang === "fr" ? "fr" : "us";
     this.ask = (question) => ask(this, question);
     this.features = new Features({
-      get: this.panel.get, post: this.panel.post, lang: () => this.lang, text: (key) => this.t(key), error: (e) => this.sentence(e.key),
+      get: this.panel.get, post: this.panel.post, send: this.panel.send, lang: () => this.lang, text: (key) => this.t(key), error: (e) => this.sentence(e.key),
       why: () => this.why(), view: (def) => (def.view4 ? import(def.view4) : fields()),
       changed: (def, now, before, mine) => this.changed(def, now, before, mine), done: (def, verb, ok) => this.done(def, verb, ok),
     });
@@ -68,6 +73,9 @@ export class App {
     for (const e of root.querySelectorAll("[data-t]")) e.textContent = this.t(e.dataset.t);
     for (const e of root.querySelectorAll("[data-t-label]")) e.setAttribute("aria-label", this.t(e.dataset.tLabel));
   }
+
+  count(n) { return String(n).replace(".", this.lang === "fr" ? "," : "."); }
+  minutes(n) { return this.t("time.minutes", { n: this.count(n.toFixed(1)) }); }
 
   def(id) { return this.features.list.find((d) => d.id === id); }
   nameOf(id) { const d = this.def(id); return d ? d.texts[this.lang].nav || d.texts[this.lang].title : this.t("part." + id); }
@@ -99,7 +107,7 @@ export class App {
       make("nav", { "t-label": "nav.main" }, [...this.links.values()]), this.link,
       make("button", { type: "button", class: "icon-button", "t-label": "nav.help", "data-help": true, on: { click: () => this.go(["settings", "about"]) } }, icon("help")));
     this.main = make("main");
-    this.strip = new Strip((what) => (what === "detail" ? this.openDetail() : what === "close" ? this.closeDetail() : this.now()));
+    this.strip = new Strip((what) => ({ detail: () => this.show("detail"), job: () => this.show("job"), close: () => this.hide(), log: () => journal(this), risk: () => this.warn(false), retry: () => this.now() }[what]()));
     this.voice = make("div", { class: "unseen", "aria-live": "polite" });
     document.body.replaceChildren(this.bar, this.main, this.strip.el, this.voice);
     document.documentElement.lang = this.lang;
@@ -116,15 +124,16 @@ export class App {
   async open() {
     await this.features.load();
     this.catalogue = await this.panel.get("/api/catalog");
-    this.detail = new Detail(this);
+    this.screen = new Screen(this);
+    this.detail = new Detail(this); this.review = new Review(this); this.transfer = new Transfer(this);
+    this.over = { detail: this.detail, review: this.review, job: this.transfer };
     const places = {
       editor: new Editor(this),
       macros: new Older(this, "nav.macros", "later.macros", ["macros"]),
       profiles: new Older(this, "nav.profiles", "later.profiles", []),
       settings: new Preferences(this),
     };
-    this.detail.el = make("div", { class: "place" }, this.detail.scene, this.detail.side);
-    this.main.replaceChildren(...Object.values(places).map((p) => p.el), this.detail.el);
+    this.main.replaceChildren(...Object.values(places).concat(Object.values(this.over)).map((p) => p.el));
     this.places = places;
     this.fill(this.main);
     this.go(location.hash.length > 1 ? location.hash.slice(1).split("/") : FIRST);
@@ -132,23 +141,57 @@ export class App {
     await places.editor.mount();
     this.fill(this.main);
     this.features.update(this.status);
+    if (writing(this.status) && !this.shown) this.show("job");        // the page was loaded again in the middle of a write
     this.paint();
     document.documentElement.dataset.ready = "";           // for the tests: everything is in its place
   }
 
   /* ---------------------------------------------------------------- where we are */
-  /* path: a destination, then a tab, then a tab of the screen. */
+  /* path: a destination, then a tab, then a tab of the screen, then what is open there in place of the keyboard. */
   go(path) {
     const [place, ...rest] = Object.hasOwn(this.places, path[0]) ? path : FIRST;
     this.path = [place, ...rest];
-    this.shown = false;                                    // the list of what is waiting
+    this.shown = null;
     history.replaceState(null, "", "#" + this.path.join("/"));
     this.places[place].enter(rest);
     this.paint();
   }
 
-  openDetail() { this.shown = true; this.moved = false; this.paint(); this.detail.enter(); }
-  closeDetail() { this.shown = false; this.paint(); this.strip.button.focus(); }
+  /* "detail", "review" or "job", in place of the destination; then back to it, where the user was. */
+  show(what) {
+    if (!this.shown) this.from = document.activeElement;
+    this.shown = what;
+    if (what === "detail") this.moved = false;
+    this.paint();
+    this.over[what].enter();
+  }
+
+  hide() {
+    const back = this.shown === "detail" ? this.strip.button : this.from;
+    this.shown = null;
+    this.paint();
+    (back && back.isConnected && back.offsetParent ? back : this.links.get(this.path[0])).focus();
+  }
+
+  /* What the user must accept before the keyboard can be used, or (screen) before its screen is written; null: nothing. */
+  lifts(screen) { return missing(this.status, screen); }
+
+  /* The warning. true: the user typed the word, and the panel lifted its lock. Nothing was sent. */
+  async warn(screen, what) {
+    const lift = this.lifts(screen);
+    if (!lift || this.warning) return false;
+    this.warning = new Warning(this, lift, what);
+    const yes = await this.warning.answer;
+    this.warning = null;
+    this.paint();
+    return yes;
+  }
+
+  /* The locks again, for a keyboard nobody tried, or its screen. */
+  async relock() {
+    try { await this.panel.post("/api/risk/clear", {}); this.say(this.t("risk.cleared")); } catch (e) { this.say(this.sentence(e.key)); }
+    await this.now();
+  }
 
   setLang(lang) {
     this.lang = document.documentElement.lang = lang;
@@ -164,21 +207,34 @@ export class App {
   tell(status, lost) {
     this.lost = lost;
     if (status) {
+      if (this.transfer) this.transfer.known(status);
       const { keyboard, job, pending } = status, last = this.status && this.status.job;
       // A write of the screen restarts the keyboard: the one that comes back then is not another one.
-      const ours = !!job && (job.state === "running" || job.state === "done" && !(last && last.id === job.id && last.state === "done"));
+      const over = !!job && job.state === "done" && !(last && last.id === job.id && last.state === "done"), ours = over || !!job && job.state === "running";
+      if (over && this.status) this.confirm({ job });       // not one that was over before the page was opened
       this.status = status;
       pending.sort((a, b) => this.rank(a) - this.rank(b));
       if (keyboard && this.plug && keyboard.plug !== this.plug && !ours) this.moved = true;
       if (keyboard) this.plug = keyboard.plug;
       if (!pending.length) this.moved = false;
+      if (this.warning && !this.warning.busy && !this.warning.fits(keyboard)) { this.warning.close(false); this.say(this.sentence("risk_changed")); }
     }
     if (status && !this.places && !this.opening) this.opening = this.open().catch((e) => { this.opening = null; console.error("open", e); });
     this.features.update(status || this.features.last || { features: {} });
     this.paint();
   }
 
-  rank(id) { const [place, tab] = this.where(id); return ORDER.indexOf(place === "editor" ? tab : place); }
+  /* What the keyboard has just accepted: said for a moment, then the strip goes back to the rest. */
+  confirm(what) {
+    this.sent = what;
+    clearTimeout(this.sentTimer);
+    this.sentTimer = setTimeout(() => { this.sent = null; this.paint(); }, this.tokens.dureeMs.confirmation);
+  }
+
+  get busy() { return writing(this.status); }
+
+  /* The order of the destinations and of their tabs, then the panel's own. */
+  rank(id) { const [place, tab] = this.where(id), ids = Object.keys(this.status.features); return ORDER.indexOf(place === "editor" ? tab : place) * ids.length + ids.indexOf(id); }
   where(id) { return where(id, (this.def(id) || {}).group); }
   waits(id) { return !!this.status && this.status.pending.includes(id); }
   waitsIn(...path) { return !!this.status && this.status.pending.some((id) => path.every((p, i) => this.where(id)[i] === p)); }
@@ -187,6 +243,7 @@ export class App {
   /* Which sections of its form were changed: the words of the list. */
   changedIn(id) {
     const v = this.features.views.get(id), d = this.def(id);
+    if (v && v.state && v.state.prepared) return v.state.prepared.name;
     if (!d || !v || !v.state || !v.state.held) return this.t(d ? "pending.toSend" : "later.send");
     const names = Object.keys(d.settings).filter((k) => v.state.data[k] !== v.state.held[k]);
     const sections = d.sections.filter((s) => s.settings.some((k) => names.includes(k))).map((s) => this.features.t(d, "section." + s.id));
@@ -212,15 +269,11 @@ export class App {
       features[def.id] = now;
       this.status.pending = pending.filter((id) => id !== def.id).concat(now.pending ? def.id : []).sort((a, b) => this.rank(a) - this.rank(b));
     }
-    if (this.places) { this.places.editor.screen.changed(def, now, before, mine); this.paint(); }
+    if (this.places) { this.screen.changed(def, now, before, mine); this.paint(); }
   }
 
   done(def, verb, ok) {
-    if (verb === "send" && ok) {                           // said for a moment, then the strip goes back to the rest
-      this.sent = def.id;
-      clearTimeout(this.sentTimer);
-      this.sentTimer = setTimeout(() => { this.sent = null; this.paint(); }, this.tokens.dureeMs.confirmation);
-    }
+    if (verb === "send" && ok) this.confirm({ id: def.id });
     this.now();
   }
 
@@ -238,16 +291,18 @@ export class App {
     this.link.children[2].textContent = kb && !this.lost ? kb.firmware : "";
     this.link.toggleAttribute("data-off", state !== "nav.usb");
 
-    const what = strip(this, (key, p) => this.t(key, p), (id) => this.nameOf(id), (id) => this.errorOf(id)), open = !!this.shown;
-    this.strip.show(what, open, this);
+    const what = strip(this, (key, p) => this.t(key, p), (id) => this.nameOf(id), (id) => this.errorOf(id));
+    this.strip.show(what, this.shown, this);
     const kind = what ? what.kind : "";
-    if (kind !== this.kind && kind && kind !== "pending") this.say([what.title, ...what.parts].join(". "));
+    if (kind !== this.kind && kind && !["pending", "writing", "written"].includes(kind)) this.say([what.title, ...what.parts].join(". "));      // a long write speaks for itself
     this.kind = kind;
 
     if (!this.places) return;
-    for (const [id, place] of Object.entries(this.places)) place.el.hidden = open || id !== this.path[0];
-    this.detail.el.hidden = !open;
-    (open ? this.detail : this.places[this.path[0]]).update();
-    document.title = `GK600 · ${open ? this.t("pending.title") : this.t("nav." + this.path[0])}`;
+    this.transfer.tell();
+    if (this.shown === "review" && !this.review.alive) { this.hide(); return; }
+    for (const [id, place] of Object.entries(this.places)) place.el.hidden = !!this.shown || id !== this.path[0];
+    for (const [id, one] of Object.entries(this.over)) one.el.hidden = id !== this.shown;
+    (this.shown ? this.over[this.shown] : this.places[this.path[0]]).update();
+    document.title = `GK600 · ${this.shown === "job" ? this.transfer.title.textContent : this.t({ detail: "pending.title", review: "tft.draft" }[this.shown] || "nav." + this.path[0])}`;
   }
 }

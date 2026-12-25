@@ -22,6 +22,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 import fake_keyboard as fake  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_panel as P  # noqa: E402
+import gk600_theme as th  # noqa: E402
 from gk600.app import page as step4  # noqa: E402
 from gk600.features.clock import resource  # noqa: E402
 
@@ -57,7 +58,7 @@ def keyboard(clock=True, installed=True, **more):
     if clock:
         kb.set_time(datetime.datetime.now())
         if installed:
-            with open(P.th.find("studio").file("clock", "fr"), "rb") as f:
+            with open(th.find("studio").file("clock", "fr"), "rb") as f:
                 art = resource.with_options(f.read(), **options)
             kb.flash[CLOCK:CLOCK + len(art)] = art
     return kb
@@ -169,7 +170,7 @@ with sync_playwright() as pw:
     page.screenshot(path=os.path.join(out, "u02_settings.png"))
 
     kb.blocks["settings"] = cfg.build_settings({"sleep": 3, "debounce": 4}).ljust(64, b"\0")[:20] + b"\x5a" + kb.blocks["settings"][21:]
-    page.click("[data-do=read]")
+    page.click("[data-do=read]:visible")
     when(page, "document.querySelector('[data-role=says]').textContent.includes('Relu')", timeout=10000)
     check("read again: what was changed stays, and is compared with what the keyboard holds now", page.input_value(FORM % "sleep" + "select") == "3" and page.is_checked(FORM % "no_win" + "input")
           and standing(panel, "settings")["changes"] == 2 and page.is_checked(FORM % "debounce" + "input[value='2']"), str(standing(panel, "settings")))
@@ -207,7 +208,7 @@ with sync_playwright() as pw:
     page.click(FORM % "debounce" + "label:has(input[value='1'])")
     page.click(FORM % "fn_toggle" + "label:has(input[value=true])")
     until(page, lambda: standing(panel, "settings")["changes"] == 2)
-    page.dblclick("[data-do=send]")
+    page.dblclick("[data-do=send]:visible")
     when(page, "document.querySelector('.strip').dataset.kind === 'sent'", timeout=10000)
     check("A22 sent once, even on a double click, and the strip says the keyboard confirmed it", kb.sent.count(WRITTEN) == 1 and strip(page) == "Envoi confirmé par le clavier Réglages", strip(page))
     held = cfg.parse_settings(kb.blocks["settings"])
@@ -220,23 +221,23 @@ with sync_playwright() as pw:
     kb.refuses = True
     page.click(FORM % "no_win" + ".box")
     until(page, lambda: standing(panel, "settings")["changes"] == 1)
-    page.click("[data-do=send]")
+    page.click("[data-do=send]:visible")
     when(page, "document.querySelector('.strip').dataset.kind === 'failed'", timeout=15000)
     check("refused by the keyboard: said in the strip and beside the button, and it is still waiting", strip(page).startswith("Échec de l’envoi Réglages · L’écriture n’a pas été confirmée")
           and "confirmée" in page.inner_text("[data-role=says]") and page.is_checked(FORM % "no_win" + "input") and standing(panel, "settings")["pending"], strip(page))
     page.click(".strip .btn")
     check("the list says what went wrong", page.locator("[data-line=settings]").inner_text().split("\n")[0] == "Réglages" and "confirmée" in page.inner_text(".alerts"), page.inner_text(".lines"))
-    page.click(".back")
+    page.click(".back:visible")
     kb.refuses = False
-    page.click("[data-do=send]")
+    page.click("[data-do=send]:visible")
     when(page, "document.querySelector('.strip').dataset.kind === 'sent'", timeout=10000)
     when(page, "document.querySelector('.strip').hidden", timeout=5000)
 
     # ---------------------------------------------------------------- what belongs to this PC
     n, before = len(kb.sent), standing(panel, "settings")["rev"]
-    page.focus("input[value=en]")
+    page.focus("[data-t-label='prefs.language'] input[value=en]")
     page.keyboard.press("Space")
-    check("A19 language: at once, everywhere, the focus stays", page.inner_text("h1:visible") == "Settings" and page.inner_text("[data-do=send]") == "Send the settings"
+    check("A19 language: at once, everywhere, the focus stays", page.inner_text("h1:visible") == "Settings" and page.inner_text("[data-do=send]:visible") == "Send the settings"
           and page.inner_text("[data-place=editor]") == "Editor" and page.get_attribute("html", "lang") == "en" and page.evaluate("document.activeElement.value") == "en"
           and page.evaluate("localStorage.getItem('gk600-lang')") == "en")
     left = page.evaluate("""() => [...document.querySelectorAll('body *')].filter((e) => !e.children.length && /^[a-z]+(\\.[a-zA-Z]+)+$/.test(e.textContent)).map((e) => e.textContent)""")
@@ -318,8 +319,8 @@ with sync_playwright() as pw:
           and page.get_attribute("#under", "aria-labelledby") == "under-screen")
     page.click(KEYS % "a")
     check("a key chosen from the screen's tab: the keys open", page.get_attribute("[data-tab=keys]", "aria-selected") == "true")
-    page.click(".key.tft")
-    check("the small screen opens the screen's tab", page.get_attribute("[data-tab=screen]", "aria-selected") == "true" and page.get_attribute(".key.tft", "aria-pressed") == "true")
+    page.click(".key.display")
+    check("the small screen opens the screen's tab", page.get_attribute("[data-tab=screen]", "aria-selected") == "true" and page.get_attribute(".key.display", "aria-pressed") == "true")
     check("Fn has its padlock", page.locator(KEYS % "fn" + " .icon").count() == 1)
 
     # ================================================================ the standby clock (boards 01 and 30)
@@ -329,16 +330,15 @@ with sync_playwright() as pw:
     check("A03 the clock the keyboard has, and its time", "Horloge installée" in card and re.search(r"\b\d\d:\d\d\b", card) and "15 s avant la veille" in card, card)
     check("A03 no theme ready: choose one first", page.is_visible("#sub >> text=Choisir un thème avec horloge") and page.is_hidden("#sub .switch") and page.is_hidden("#sub [value=night]"))
     page.click("#sub >> text=Choisir un thème avec horloge")
-    check("that opens the themes", page.get_attribute("[data-tab=theme]", "aria-selected") == "true" and page.locator(".chips label").count() == 6)
-    page.click(".chips label:has-text('Studio')")
-    page.wait_for_selector(".facts:not([hidden])", timeout=15000)
+    check("that opens the themes", page.get_attribute("[data-tab=theme]", "aria-selected") == "true" and page.locator("[data-theme]:visible").count() == 6)
+    page.click("[data-theme=studio]")
     page.wait_for_selector(".tft img:not([hidden])", timeout=15000)
-    check("a theme chosen: prepared, waiting, the GIF left alone, nothing sent", strip(page).startswith("1 modification en attente Thème · 1") and page.inner_text(".facts").split("\n") == [
-        "Langue des menus", "Français", "Démarrage", "Celui du thème", "GIF", "Conservé"] and len(kb.sent) == n, page.inner_text(".facts"))
-    check("the small screen shows the same picture", page.get_attribute(".key.tft img", "src") == page.get_attribute(".tft:not(button) img", "src"))
+    check("a theme chosen: prepared, waiting, the GIF left alone, nothing sent", until(page, lambda: strip(page).startswith("1 modification en attente Thème · 1")) and "GIF exclu" in page.inner_text("#review-why")
+          and page.is_checked("[data-feature=theme] input[value=fr]") and page.is_checked("[data-feature=theme] .check input") and len(kb.sent) == n, page.inner_text("[data-feature=theme]"))
     page.click("[data-tab=clock]")
+    check("the keyboard is back, its small screen shows the same picture", page.is_visible(".case") and page.get_attribute(".key.display img", "src") == page.get_attribute(".inspector .tft img", "src"))
     when(page, "document.querySelector('#sub .switch') && !document.querySelector('#sub .switch').closest('[hidden]')", timeout=10000)
-    home = page.get_attribute(".tft:not(button) img", "src")
+    home = page.get_attribute(".inspector .tft img", "src")
     check("the theme's clock, in the words of the theme", "Inclure l’horloge Studio" in page.inner_text("#sub") and page.is_checked("#sub .switch input"))
     page.select_option("[aria-labelledby=clock-idle_s]", "120")
     page.select_option("[aria-labelledby=clock-night]", "21-7")
@@ -353,7 +353,7 @@ with sync_playwright() as pw:
     when(page, "(home) => document.querySelector('.inspector .tft img').src !== home", arg=home, timeout=10000)
     page.wait_for_timeout(400)
     page.screenshot(path=os.path.join(out, "u05_clock_day.png"))
-    day = page.get_attribute(".tft:not(button) img", "src")
+    day = page.get_attribute(".inspector .tft img", "src")
     page.click("#sub label:has([value=night])")
     when(page, "(day) => document.querySelector('.inspector .tft img').src !== day", arg=day, timeout=10000)
     page.wait_for_timeout(200)
@@ -374,14 +374,15 @@ with sync_playwright() as pw:
     page.click("#sub .switch")
     when(page, "document.querySelector('#sub').innerText.includes('sera retirée')", timeout=8000)
     check("A03 without the clock: its settings fold, and the page says the one on the keyboard will go", page.is_hidden("[aria-labelledby=clock-idle_s]") and until(page, lambda: not panel.board.wanted("clock")["on"]))
-    page.click("#sub [data-do=drop]")
+    page.click("#sub [data-do=drop]:visible")
     page.click("dialog [data-do=yes]")
     check("dropped: the clock's changes only", until(page, lambda: not standing(panel, "clock")["pending"]) and standing(panel, "theme")["pending"], str(standing(panel, "clock")))
-    review = page.locator(".foot .main:visible")
-    check("the screen cannot be sent from here yet: the button says why, and does nothing", review.get_attribute("aria-disabled") == "true" and "prochain lot" in page.inner_text("#review-why"))
-    review.click(force=True)
-    page.wait_for_timeout(300)
-    check("really nothing", panel.job is None and not any(s.startswith(("04 38", "04 72")) for s in kb.sent))
+    until(page, lambda: page.get_attribute("[data-do=review]", "aria-disabled") == "false")
+    page.click("[data-do=review]")
+    check("the clock goes with the theme: one button for both, that leads to the draft and sends nothing", until(page, lambda: page.is_visible("[data-line=clock]")) and panel.job is None
+          and not any(s.startswith(("04 38", "04 72")) for s in kb.sent))
+    page.click(".back:visible")
+    check("back where we were", page.get_attribute("[data-tab=clock]", "aria-selected") == "true" and page.evaluate("document.activeElement.dataset.do") == "review", page.evaluate("document.activeElement.outerHTML")[:90])
     prepare, begun, tries = panel.prepare_theme, threading.Event(), []
 
     def broken(*a, **k):
@@ -405,17 +406,17 @@ with sync_playwright() as pw:
     page.select_option("[aria-labelledby=clock-idle_s]", "300")            # prepared again, and dropped before that ends
     until(page, begun.is_set)
     page.click("[data-tab=theme]")
-    page.click("[data-drop=theme]")
+    page.click("[data-feature=theme] [data-do=drop]")
     page.click("dialog [data-do=yes]")
     page.wait_for_timeout(2000)
     panel.prepare_theme = prepare
     check("dropped while it was being prepared again: it does not come back", "theme" not in panel.status()["pending"] and not panel.items, str(panel.status()["pending"]))
     page.click("[data-tab=clock]")
-    page.click("#sub [data-do=drop]")
+    page.click("#sub [data-do=drop]:visible")
     page.click("dialog [data-do=yes]")
     page.click("[data-tab=theme]")
-    check("the theme can be dropped too", until(page, lambda: not panel.status()["pending"]) and until(page, lambda: strip(page) == "") and page.locator(".chips input:checked").count() == 0)
-    check("dropped for good: no picture of it stays, and the clock asks for a theme again", until(page, lambda: page.is_hidden(".inspector .tft img") and page.is_hidden(".key.tft img"))
+    check("the theme can be dropped too", until(page, lambda: not panel.status()["pending"]) and until(page, lambda: strip(page) == "") and page.locator("[data-theme][aria-pressed=true]").count() == 0)
+    check("dropped for good: no picture of it stays, and the clock asks for a theme again", until(page, lambda: page.is_hidden(".inspector .tft img") and page.is_hidden(".key.display img"))
           and (page.click("[data-tab=clock]") or page.is_visible("#sub >> text=Choisir un thème avec horloge")) and page.is_hidden("#sub .switch"))
 
     # ================================================================ the list of what is waiting (board 26)
@@ -429,7 +430,7 @@ with sync_playwright() as pw:
     when(page, "document.querySelector('.strip strong').textContent.startsWith('5 ')", timeout=8000)
     check("A16 board 26: five features, six changes counted, the macros still to check", strip(page) == "5 fonctions en attente 6 modifications comptées Macros à vérifier Voir le détail", strip(page))
     page.click(".strip .btn")
-    lines = [re.sub(r"\s+", " ", b.inner_text()) for b in page.locator(".line").all()]
+    lines = [re.sub(r"\s+", " ", b.inner_text()) for b in page.locator(".line:visible").all()]
     check("one line for each thing that is sent on its own", lines == ["Écran TFT Thème · 1 / Horloge · 2 3", "Couche Fn À envoyer depuis l’interface actuelle 1",
           "Macros La capacité du clavier est dépassée. Réduis le contenu avant l’envoi. À vérifier", "Réglages Veille et anti-rebond 2"], str(lines))
     check("the title has the focus, the strip closes the list", page.evaluate("document.activeElement.textContent") == "Modifications en attente" and strip(page).endswith("Fermer")
@@ -453,10 +454,10 @@ with sync_playwright() as pw:
     usb.plug()
     when(page, "document.querySelector('.link-state').textContent.includes('débranché')", timeout=8000)
     check("unplugged: said at the top and beside the buttons, which wait; what was changed stays", "Branche un clavier" in page.inner_text("[data-role=says]")
-          and page.get_attribute("[data-do=send]", "aria-disabled") == "true" and page.input_value(FORM % "sleep" + "select") == "1"
+          and page.get_attribute("[data-do=send]:visible", "aria-disabled") == "true" and page.input_value(FORM % "sleep" + "select") == "1"
           and "Réglages à vérifier" in strip(page),
-          "%s / %s / %s" % (page.inner_text("[data-role=says]"), page.get_attribute("[data-do=send]", "aria-disabled"), strip(page)))
-    page.click("[data-do=send]", force=True)
+          "%s / %s / %s" % (page.inner_text("[data-role=says]"), page.get_attribute("[data-do=send]:visible", "aria-disabled"), strip(page)))
+    page.click("[data-do=send]:visible", force=True)
     page.wait_for_timeout(300)
     usb.plug(other)
     when(page, "document.querySelector('.strip').dataset.kind === 'moved'", timeout=10000)
@@ -479,8 +480,8 @@ with sync_playwright() as pw:
     panel.accept_risk("RISQUE", panel.status()["keyboard"]["key"])
     panel.start_job("theme", gif["id"])
     when(page, "document.querySelector('.strip').dataset.kind === 'writing'", timeout=8000)
-    check("a long write: the strip says which step and how far, the buttons wait", re.match(r"Envoi en cours GIF · 0 / \d+ pages Néon$", strip(page)) and "Un transfert est en cours" in page.inner_text("[data-role=says]")
-          and page.get_attribute("[data-do=send]", "aria-disabled") == "true", strip(page))
+    check("a long write: the strip says which step and how far, the buttons wait", re.match(r"Envoi en cours GIF du thème · 0 / \d+ pages Néon Voir le suivi$", strip(page)) and "Un transfert est en cours" in page.inner_text("[data-role=says]")
+          and page.get_attribute("[data-do=send]:visible", "aria-disabled") == "true", strip(page))
     gate.set()
     check("the page follows it to its end", until(page, lambda: panel.job.state == "done", 300) and until(page, lambda: page.get_attribute(".strip", "data-kind") == "pending"), "%s %s" % (panel.job.state, strip(page)))
 
@@ -492,8 +493,8 @@ with sync_playwright() as pw:
     when(page, "document.querySelector('.strip').dataset.kind === 'lost'", timeout=15000)
     kept = page.input_value(FORM % "sleep" + "select")
     check("A22 the panel is gone: said, the last state stays, the buttons wait", strip(page).startswith("Connexion au panneau perdue") and strip(page).endswith("Réessayer") and kept == "1"
-          and page.get_attribute("[data-do=send]", "aria-disabled") == "true" and page.inner_text(".link-state").strip() == "Connexion au panneau perdue", strip(page))
-    page.click("[data-do=send]", force=True)
+          and page.get_attribute("[data-do=send]:visible", "aria-disabled") == "true" and page.inner_text(".link-state").strip() == "Connexion au panneau perdue", strip(page))
+    page.click("[data-do=send]:visible", force=True)
     page.click(".strip .btn")
     page.wait_for_timeout(2000)
     check("A22 only the state is asked again, no command is sent a second time", calls and set(calls) == {("GET", "status")}, str(calls))
@@ -515,11 +516,12 @@ with sync_playwright() as pw:
 
     def ready():
         return next((i["wanted"] for i in panel.items.values() if i["kind"] == "theme"), None)
-    page.click(".chips label:has-text('Studio')")
+    page.click("[data-do=see]")
+    page.click("[data-theme=studio]")
     check("A02 a theme chosen meanwhile is prepared without it", until(page, lambda: ready() == {}), str(ready()))
     panel.session.catch_up()
     page.wait_for_selector("[data-tab=clock]:not([hidden])", timeout=8000)
-    check("A02 it answers: it is there, and the tab that was chosen stays", page.get_attribute("[data-tab=theme]", "aria-selected") == "true" and page.is_visible(".clock"))
+    check("A02 it answers: it is there, and the tab that was chosen stays", page.get_attribute("[data-tab=theme]", "aria-selected") == "true" and page.is_visible("[data-theme=studio]"))
     check("and prepared again with it, as this keyboard has it, once it has answered", until(page, lambda: ready().get("clock", {}).get("idle_s") == 300), str(ready()))
     page.click("[data-tab=clock]")
     page.focus("[data-tab=clock]")
@@ -559,7 +561,7 @@ with sync_playwright() as pw:
     kb = keyboard(installed=False)
     usb, panel, server = fake.new_panel(kb, thread=True)
     bare = os.path.join(panel.user_themes, "bare")
-    shutil.copytree(os.path.dirname(P.th.find("neon").file("home_picture")), bare)
+    shutil.copytree(os.path.dirname(th.find("neon").file("home_picture")), bare)
     meta = json.load(open(os.path.join(bare, "theme.json"), encoding="utf-8"))
     meta.pop("clock")
     json.dump(dict(meta, id="bare", name={"en": "Bare", "fr": "Nu"}), open(os.path.join(bare, "theme.json"), "w", encoding="utf-8"))
@@ -572,8 +574,8 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
     check("A03 a button that waits does nothing", len(kb.sent) == n, str(kb.sent[n:]))
     page.click("[data-tab=theme]")
-    page.click(".chips label:has-text('Nu')")
-    page.wait_for_selector(".facts:not([hidden])", timeout=15000)
+    page.click("[data-theme=bare]")
+    page.wait_for_selector("[data-do=review][aria-disabled=false]", timeout=15000)
     page.click("[data-tab=clock]")
     check("A03 a theme that has no clock: choose another one", page.is_visible("#sub >> text=Choisir un thème avec horloge") and page.is_hidden("#sub .switch")
           and page.is_hidden("#sub >> text=sera retirée"))
@@ -666,7 +668,7 @@ with sync_playwright() as pw:
         bad = []
         for width, height, zoom in ((1180, 860, 1), (1164, 820, 1), (1120, 860, 1), (1119, 860, 1), (840, 860, 1), (839, 860, 1), (944, 688, 1.25), (500, 860, 1)):
             page = opened(server, "#editor/screen", width, height, lang)
-            for where in ("#editor/screen/clock", "#editor/light", "#settings/keyboard"):
+            for where in ("#editor/screen/clock", "#editor/screen/gif", "#editor/screen/theme/local", "#editor/screen/theme/import", "#editor/light", "#settings/keyboard"):
                 page.evaluate("(h) => { location.hash = h; }", where)
                 page.wait_for_timeout(120)
                 wide = page.evaluate("document.documentElement.scrollWidth > innerWidth || document.body.scrollHeight > innerHeight")
@@ -678,7 +680,7 @@ with sync_playwright() as pw:
                     .map((e) => e.className + ':' + e.textContent.slice(0, 30)); }""")
                 if cut:
                     bad.append((width, where, cut))
-            send = box(page, "[data-do=send]")
+            send = box(page, "[data-do=send]:visible")
             if not send or send[1] + send[3] > height or send[0] + send[2] > width:
                 bad.append((width, "send", send))
             mode = page.get_attribute("html", "data-width")

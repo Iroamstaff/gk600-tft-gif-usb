@@ -37,5 +37,7 @@
  "badDelay": "L’extinction USB doit suivre l’apparition de l’horloge.",
  "pick": "Choisir un thème avec horloge",
  "pickText": "L’horloge vient avec un thème. Choisis-en un pour la voir et la régler.",
- "removal": "L’horloge installée sera retirée."
+ "removal": "L’horloge installée sera retirée.",
+ "summary": "Après {idle} · arrêt USB après {off}",
+ "summaryOn": "Après {idle} · l’écran reste allumé"
 }

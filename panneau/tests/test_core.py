@@ -26,11 +26,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fake_keyboard as fake  # noqa: E402
-import gk600_clock as gc  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_gif as gif  # noqa: E402
 import gk600_panel as P  # noqa: E402
-import gk600_theme as th  # noqa: E402
 from gk600 import core, features, hw  # noqa: E402
 from gk600.core import schema  # noqa: E402
 
@@ -104,8 +102,8 @@ for folder in ("gk600", "panneau", "restauration", "community-themes"):
         name = os.path.relpath(path, REPO).replace(os.sep, "/")
         if "/tests/" not in name and "/runtime/" not in name and not os.path.basename(name).startswith("test_"):
             trees[name] = ast.parse(open(path, encoding="utf-8").read())
-STDLIB = {"collections", "contextlib", "ctypes", "datetime", "importlib", "itertools", "json", "os", "re", "secrets", "shutil",
-          "struct", "subprocess", "threading", "time", "traceback"}
+STDLIB = {"collections", "contextlib", "ctypes", "datetime", "hashlib", "importlib", "io", "itertools", "json", "os", "re", "secrets",
+          "shutil", "struct", "subprocess", "tempfile", "threading", "time", "traceback", "zipfile"}           # nothing that goes on the network
 LAYERS = {"gk600/hw/": ("gk600.hw",), "gk600/core/": ("gk600.hw", "gk600.core"), "gk600/features/": ("gk600.hw", "gk600.core")}
 bad = []
 for name, tree in trees.items():
@@ -117,7 +115,7 @@ for name, tree in trees.items():
         if m.startswith("gk600"):
             fine = any(m == p or m.startswith(p + ".") for p in LAYERS[layer] + ((own,) if own else ())) or m == "gk600"
         else:
-            fine = m.split(".")[0] in STDLIB or m == "hid" or (m.split(".")[0] == "PIL" and layer == "gk600/features/")
+            fine = m.split(".")[0] in STDLIB or m == "hid" or (m.split(".")[0] == "PIL" and (layer == "gk600/features/" or name == "gk600/core/pictures.py"))
         if not fine:
             bad.append("%s: %s" % (name, m))
 check("C1 one way only: features use core and hw, core uses hw, no feature uses another one", trees and not bad, str(bad))
@@ -193,14 +191,18 @@ WRONG = {"w_json": "{", "w_id": dict(base), "w_kind": dict(base, id="w_kind", ki
          "w_acts": dict(base, id="w_acts", actions=["go"]), "w_words": dict(base, id="w_words"), "w_code": dict(base, id="w_code"),
          "w_group": dict(base, id="w_group", group="kitchen"), "w_live": dict(base, id="w_live", kind="live", block=None),
          "w_often": dict(base, id="w_often", greet_every_s=5), "w_shows": dict(base, id="w_shows", pictures=["day"]),
-         "w_held": dict(base, id="w_held", kind="layer", block=None, region="free"), "fine": dict(base, id="fine")}
+         "w_held": dict(base, id="w_held", kind="layer", block=None, region="free"),
+         "w_media": dict(base, id="w_media", kind="media", block=None),                                  # it has settings
+         "w_file": dict(base, id="w_file", kind="media", block=None, settings={}, accepts=["image/png"]),   # nothing prepares the file
+         "w_option": dict(base, id="w_option", options={"fill": {"type": "bool", "default": False}}),
+         "w_asset": dict(base, id="w_asset", kind="layer", block=None, region="free", asset="clock"), "fine": dict(base, id="fine")}
 for name, meta in WRONG.items():
     shutil.copytree(os.path.join(DEMO, "gamemode"), os.path.join(broken, name))
     with open(os.path.join(broken, name, "feature.json"), "w", encoding="utf-8") as f:
         f.write(meta if isinstance(meta, str) else json.dumps(meta))
 with open(os.path.join(broken, "w_words", "en.json"), "w", encoding="utf-8") as f:
     f.write('{"title": "x"}')
-for name, code in (("w_code", "import nothing_of_the_kind"), ("w_held", "layer = greet = lambda *a: None")):
+for name, code in (("w_code", "import nothing_of_the_kind"), ("w_held", "layer = greet = lambda *a: None"), ("w_asset", "layer = lambda *a: None")):
     with open(os.path.join(broken, name, "feature.py"), "a", encoding="utf-8") as f:
         f.write("\n" + code + "\n")
 os.makedirs(os.path.join(broken, "not_a_feature"))
@@ -543,6 +545,18 @@ check("C7 a bug during a write: said as such, never a success", (task.state, tas
 server.shutdown()
 panel.close()
 
+one, two = Slow(), Slow(version=0x0104)
+usb, panel, server = fake.new_panel(one)
+panel.status()
+got, plug = panel.prepare_theme("neon", "fr"), panel.link.plug
+usb.plugged = [two]                                        # swapped, and nothing has noticed yet: neither the page nor the watch on the cable
+check("C7 agreed for one keyboard, another took its place: the panel looks before it writes, and refuses", raises(lambda: panel.start_job("theme", got["id"], plug=plug)) == "risk_changed"
+      and not one.sent and not two.sent and not panel.session.busy and panel.board.state("theme")["pending"], str((one.sent, two.sent)))
+panel.start_job("theme", got["id"], plug=panel.link.plug)
+until(lambda: not panel.job.active, 30)
+check("C7 agreed again, for the one that is there: written to it", panel.job.snapshot()["state"] == "done" and not one.sent and any(x.startswith("04 38") for x in two.sent), str(panel.job.snapshot()))
+leave(panel, server)
+
 # ---------------------------------------------------------------- C8 what is waiting, for every part of the panel
 kb = fake.FakeKeyboard()
 usb, panel, server = fake.new_panel(kb)
@@ -775,7 +789,7 @@ panel.close()
 r = subprocess.run([sys.executable, "-I", "-c", script, copy], capture_output=True, text=True, timeout=300)
 got = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {"stderr": r.stderr[-1500:]}
 check("C12 two folders dropped in gk600/features of a copy: found, nothing else was changed", got.get("errors") == {}
-      and got.get("found") == ["gamemode", "settings", "clock", "badge"], str(got)[:1500])
+      and got.get("found") == ["gamemode", "settings", "gif", "theme", "clock", "badge"], str(got)[:1500])
 check("C12 a block feature: read, changed, counted, sent, the other bytes kept", got.get("read") == {"on": False, "response": 2}
       and got.get("waiting") == [2, ["gamemode"]] and got.get("block") == "000101010100030003", str(got)[:1500])
 check("C12 another feature on the same block sees it at once", (got.get("both") or {}).get("no_win") is True and got["both"]["sleep"] == 3, str(got.get("both")))

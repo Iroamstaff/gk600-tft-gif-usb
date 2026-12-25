@@ -4,6 +4,7 @@
  "order": 50,
  "kind": "layer",
  "region": "clock",
+ "asset": "clock",
  "needs": ["screen.write", "fw.clock"],
  "settings": {
   "on": {"type": "bool", "default": true},

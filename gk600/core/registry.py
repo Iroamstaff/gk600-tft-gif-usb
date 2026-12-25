@@ -19,9 +19,10 @@ import re
 
 from .. import hw
 from . import schema
+from .errors import BadData
 
 LANGS = ("fr", "en")
-KINDS = {"block": ("parse", "build"), "layer": ("layer",), "live": ()}        # and the functions each one must have
+KINDS = {"block": ("parse", "build"), "layer": ("layer",), "live": (), "media": ()}      # and the functions each one must have
 ABILITIES = {"blocks", "gif.write", "screen.write", "fw.clock"}               # hw.devices.abilities
 ID = re.compile(r"^[a-z][a-z0-9_]{1,23}$")
 
@@ -37,7 +38,10 @@ def changes(a, b):
 
 class Feature:
     """One folder. The board (board.py) only uses the methods at the end, so that anything with the same ones can
-    stand beside the folders: the parts of the older panel that are not folders yet do."""
+    stand beside the folders: the parts of the older panel that are not folders yet do.
+
+    A "media" has no settings of its own on the keyboard: it is prepared first, from a file or from what this PC has, and
+    its change is the very bytes that are ready ({"item", "name"}), until a long write has sent them."""
 
     def __init__(self, folder, package):
         self.folder, self.id = folder, os.path.basename(folder)
@@ -55,8 +59,12 @@ class Feature:
             raise ValueError("needs: %s" % ", ".join(sorted(self.needs - ABILITIES)))
         self.settings, self.actions, self.pictures = m.get("settings", {}), tuple(m.get("actions", ())), tuple(m.get("pictures", ()))
         schema.check(self.settings)
-        if self.kind == "live" and self.settings:
-            raise ValueError("a live feature has no settings: the keyboard would not keep them")
+        if self.kind in ("live", "media") and self.settings:
+            raise ValueError("a %s feature has no settings: the keyboard would not keep them" % self.kind)
+        self.options, self.accepts, self.asset = m.get("options", {}), tuple(m.get("accepts", ())), m.get("asset")
+        schema.check(self.options)
+        if self.kind != "media" and (self.options or self.accepts) or self.kind != "layer" and self.asset:
+            raise ValueError("options and accepts are for a media feature, asset for a layer feature")
         self.every_s = m.get("greet_every_s")
         if self.every_s is not None and not (isinstance(self.every_s, int) and self.every_s >= 60):
             raise ValueError("greet_every_s: 60 at least")
@@ -70,6 +78,7 @@ class Feature:
         needed = KINDS[self.kind] + (("act",) if self.actions else ()) + (("picture",) if self.pictures else ())
         if self.kind == "layer" and self.greets:
             needed += ("held",)                          # its settings, as the keyboard says them
+        needed += (("prepare",) if self.accepts else ()) + (("verify_asset",) if self.asset else ())
         missing = [n for n in needed if not hasattr(self.code, n)]
         if missing:
             raise ValueError("feature.py has no %s()" % ", ".join(missing))
@@ -94,8 +103,8 @@ class Feature:
         """For the page."""
         return {"id": self.id, "kind": self.kind, "group": self.group, "order": self.order, "settings": self.settings,
                 "sections": self.sections, "actions": list(self.actions), "pictures": list(self.pictures),
-                "icon": self.meta.get("icon"), "texts": self.texts, "view": self.views.get("view"),
-                "view4": self.views.get("view4")}
+                "options": self.options, "accepts": list(self.accepts), "icon": self.meta.get("icon"), "texts": self.texts,
+                "view": self.views.get("view"), "view4": self.views.get("view4")}
 
     def greet(self, t, log):
         return self.code.greet(t, log)
@@ -107,6 +116,10 @@ class Feature:
     # ------------------------------------------------------------ what the board asks
     def check(self, data):
         """What the page sent, or BadData."""
+        if self.kind == "media":                         # the panel says so itself, once it has prepared it
+            if not isinstance(data, dict) or set(data) != {"item", "name"}:
+                raise BadData("not something that was prepared")
+            return data
         data = schema.clean(self.settings, data)
         return self.code.check(data) if hasattr(self.code, "check") else data
 
@@ -123,10 +136,12 @@ class Feature:
         return self.code.held(live) if live and hasattr(self.code, "held") else live
 
     def known(self, copies, live):
-        return copies.get(self.block) is not None if self.kind == "block" else bool(live) or not self.greets
+        return copies.get(self.block) is not None if self.kind == "block" else bool(live) or not self.greets and self.kind != "media"
 
     def difference(self, data, copies, live):
         """How many settings of `data` are not what the keyboard holds. None when that cannot be told yet."""
+        if self.kind == "media":
+            return 1                                     # it is ready, and it was not written since
         if not self.known(copies, live):
             return None
         if self.kind == "block":

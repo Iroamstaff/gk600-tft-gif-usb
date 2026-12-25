@@ -170,8 +170,8 @@ with sync_playwright() as pw:
     page.wait_for_selector("nav button[data-tab=keys].waiting", timeout=10000)
     page.click("nav button[data-tab=keys]")
     page.wait_for_function("document.querySelector('#keys-dirty').textContent.includes('pas encore envoyées')", timeout=10000)
-    check("F8 the page opened again: it is still there, in the older tab too", standing("keys")["changes"] == 1
-          and page.locator("#keys-kbd .k[data-id=f1] .fx").count() + page.locator("#keys-kbd .k.set[data-id=f1]").count() > 0,
+    check("F8 the page opened again: it is still there, in the older tab too", until(page, lambda: standing("keys")["changes"] == 1
+          and page.locator("#keys-kbd .k[data-id=f1] .fx").count() + page.locator("#keys-kbd .k.set[data-id=f1]").count() > 0),
           page.eval_on_selector("#keys-kbd .k[data-id=f1]", "e => e.outerHTML"))
     page.click("#keys-read")
     check("F8 read again instead: it is dropped on both sides", until(page, lambda: not standing("keys")["pending"]), str(standing("keys")))
@@ -226,10 +226,10 @@ with sync_playwright() as pw:
           and page.locator("[data-do=send]:visible").count() == 2 and page.is_checked("[data-field=on] input") and page.input_value("[data-field=response] select") == "3",
           str([h.inner_text() for h in page.locator("#prefs h2:visible").all()]))
     page.select_option("[data-field=response] select", "1")
-    check("F13 its change waits; what failed before it comes first in the strip", until(page, lambda: standing("gamemode")["changes"] == 1) and page.is_visible("[data-place=settings] .dot")
+    check("F13 its change waits; what failed before it comes first in the strip", until(page, lambda: standing("gamemode")["changes"] == 1 and page.is_visible("[data-place=settings] .dot"))
           and page.inner_text(".strip").startswith("Échec de l’envoi"), page.inner_text(".strip"))
     page.evaluate("location.hash = '#editor/screen/theme'")
-    page.click("[data-drop=theme]")
+    page.click("[data-feature=theme] [data-do=drop]")
     page.click("dialog [data-do=yes]")
     check("F13 that one dropped: the strip counts what is left", until(page, lambda: "Mode jeu · 1" in page.inner_text(".strip")) and "1 modification en attente" in page.inner_text(".strip"), page.inner_text(".strip"))
     page.click("[data-place=settings]")
@@ -245,7 +245,7 @@ with sync_playwright() as pw:
     check("F14 a view that breaks says so in its own tab", "erreur" in page.inner_text("#sub"), page.inner_text("#sub"))
     page.click(".inspector [data-tab=badge]")
     check("F14 the others go on: a form drawn from the settings, that sends nothing by itself", page.is_visible("#sub [data-field=on]") and page.is_visible("#sub [data-field=colour]")
-          and page.locator("#sub [data-do=send], #sub [data-do=read]").count() == 0)
+          and page.locator("#sub [data-do=send]:visible, #sub [data-do=read]:visible").count() == 0)
     page.click("#sub [data-field=colour] label:has-text('blue')")
     check("F14 and its change waits for the next theme", until(page, lambda: standing("badge")["pending"]) and until(page, lambda: "Badge" in page.inner_text(".strip")), str(standing("badge")))
     page.screenshot(path=os.path.join(out, "f05_step4_badge.png"))

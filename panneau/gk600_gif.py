@@ -20,7 +20,10 @@ from the file (--delay forces one value). A frame longer than 510 ms is sent sev
 row, so it keeps its time (a 2 s picture = 4 x 500 ms); a frame shorter than 32 ms lasts 32 ms.
 More than 255 frames once split: frames are picked evenly, the total time is kept.
 
-Usage (gk600_restore.py and gk600_boot_animation.py in ../restauration):
+The GIF is a feature of its own now: how it is kept is in gk600/features/gif/stream.py. Its names are
+repeated here for the scripts that use them; this file is the command line.
+
+Usage (gk600_restore.py in ../restauration):
   python gk600_gif.py anim.gif --preview preview.gif    the GIF as the screen will play it
   python gk600_gif.py anim.gif                          dry run, nothing sent
   python gk600_gif.py anim.gif --write
@@ -34,101 +37,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "restauration"))
 import gk600_restore as g  # noqa: E402
-import gk600_boot_animation as ba  # noqa: E402
-from gk600.hw import memmap, protocol  # noqa: E402
+from gk600.core.pictures import load_animation  # noqa: E402
+from gk600.features.gif.stream import CHIP_END, FIRST_MS, FRAME_SIZE, HDR_SIZE, MAX_FRAMES, MAX_TICKS, MIN_TICKS, SLOT_ADDR, TICK_MS  # noqa: E402,F401,E501
+from gk600.features.gif.stream import build_stream, check_stream, plan, playback, save_preview, split, ticks  # noqa: E402,F401
+from gk600.hw import protocol  # noqa: E402
 
 __version__ = "0.2-experimental"
 
-SLOT_ADDR = memmap.GIF.start            # 0x3C0000
 SLOT_NUMBER = protocol.AREAS["gif"].slot   # byte 2 of 04 72: 1, as sent by MSI's driver
-HDR_SIZE = memmap.GIF.header            # 256 bytes
-FRAME_SIZE = ba.FRAME_SIZE              # 160 x 96 x 2
-MAX_FRAMES = 255                        # byte 0 of the header; MSI's gif_maxframes
-CHIP_END = memmap.GIF.end               # 16 MiB
-TICK_MS = 2                             # firmware animation tick (0x11428, every 2 ms)
-MIN_TICKS, MAX_TICKS = 16, 255          # the firmware plays 15 or less as 25 ticks (50 ms)
-FIRST_MS = 50                           # frame 0 right after a reload
-
-
-def ticks(ms):
-    return max(MIN_TICKS, min(MAX_TICKS, int(round(ms / TICK_MS))))
-
-
-def split(frames):
-    """Slots of 32 to 510 ms: a longer frame is repeated, evenly, so it keeps its time."""
-    slots = []
-    for data, ms in frames:
-        t = max(MIN_TICKS, int(round(ms / TICK_MS)))
-        k = -(-t // MAX_TICKS)
-        base, extra = divmod(t, k)
-        slots += [(data, (base + (1 if j < extra else 0)) * TICK_MS) for j in range(k)]
-    return slots
-
-
-def plan(frames, max_frames=MAX_FRAMES):
-    """(slots, frames used): at most `max_frames` slots. Beyond that, frames are picked evenly
-    and the total time is kept; a loop longer than 255 x 510 ms is cut to 510 ms per frame."""
-    count = min(len(frames), max_frames)
-    while count >= 1:
-        used = ba.pick(frames, count)
-        slots = split(used)
-        if len(slots) <= max_frames:
-            return slots, used
-        count -= max(1, len(slots) - max_frames)
-    used = ba.pick(frames, min(len(frames), max_frames))
-    return [(data, min(ms, MAX_TICKS * TICK_MS)) for data, ms in used], used
-
-
-def build_stream(slots):
-    n = len(slots)
-    if not 1 <= n <= MAX_FRAMES:
-        raise g.RestoreError("1 to %d frames, got %d" % (MAX_FRAMES, n), "internal")
-    if any(len(data) != FRAME_SIZE for data, _ in slots):
-        raise g.RestoreError("internal error: frame size", "internal")
-    hdr = bytearray(HDR_SIZE)
-    hdr[0] = n
-    for k in range(1, n):
-        hdr[k] = ticks(slots[k][1])
-    hdr[n] = ticks(slots[0][1])          # frame 0, each time the GIF starts over
-    stream = bytes(hdr) + b"".join(data for data, _ in slots)
-    stream += bytes(-len(stream) % g.PAGE)
-    if SLOT_ADDR + len(stream) > CHIP_END:
-        raise g.RestoreError("internal layout check failed (would run past the end of the chip)", "internal")
-    return stream
-
-
-def check_stream(stream):
-    """Last check before anything reaches the keyboard. Returns the number of pages."""
-    if not stream or len(stream) % g.PAGE:
-        raise g.RestoreError("the GIF data must be a non-empty multiple of 4096 bytes", "internal")
-    n = stream[0]
-    if not 1 <= n <= MAX_FRAMES:
-        raise g.RestoreError("frame count must be 1 to %d (header says %d)" % (MAX_FRAMES, n), "internal")
-    if len(stream) != -(-(HDR_SIZE + n * FRAME_SIZE) // g.PAGE) * g.PAGE:
-        raise g.RestoreError("GIF data size does not match its %d frames" % n, "internal")
-    if any(stream[1 + i] == 0 for i in range(n)):
-        raise g.RestoreError("a frame time of 0 is not allowed", "internal")
-    return len(stream) // g.PAGE
-
-
-def playback(stream):
-    """[(frame, ms)] for one loop, as the firmware plays it from the header."""
-    n = stream[0]
-    out = []
-    for i in range(n):
-        v = stream[n] if i == 0 else stream[i]
-        out.append((stream[HDR_SIZE + i * FRAME_SIZE:HDR_SIZE + (i + 1) * FRAME_SIZE],
-                    (v if v > 15 else 25) * TICK_MS))
-    return out
-
-
-def save_preview(stream, path, scale=3):
-    """Animated GIF of what the screen will play, looping like the keyboard does."""
-    Image = ba._pil()
-    seq = [(ba._image(data, Image).resize((ba.W * scale, ba.H * scale), Image.NEAREST), ms)
-           for data, ms in playback(stream)]
-    seq[0][0].save(path, save_all=True, append_images=[im for im, _ in seq[1:]],
-                   duration=[ms for _, ms in seq], loop=0, optimize=False, disposal=1)
 
 
 def gif_write(t, stream, ack_timeout=2.0, log=print, progress=None):
@@ -152,7 +68,7 @@ def main(argv=None):
     try:
         if args.delay is not None and not 32 <= args.delay <= 10000:
             raise g.RestoreError("--delay must be between 32 and 10000 ms", "bad_request")
-        frames = ba.load_animation(args.animation, args.fill, args.delay)
+        frames = load_animation(args.animation, args.fill, args.delay)
         slots, used = plan(frames)
         stream = build_stream(slots)
         total = sum(ms for _, ms in playback(stream))

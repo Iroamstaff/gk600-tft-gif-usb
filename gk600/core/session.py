@@ -123,11 +123,16 @@ class Session:
                 return fn(t)
 
     # ------------------------------------------------------------ the long writes
-    def begin(self, task):
-        """`task` becomes the one that has the keyboard. An exchange going on ends first: it holds the lock."""
+    def begin(self, task, plug=None):
+        """`task` becomes the one that has the keyboard. An exchange going on ends first: it holds the lock. plug: the
+        number of the keyboard the user agreed to write to; another one took its place, even an identical one: refused."""
+        if plug is not None:
+            self.present()                           # as it is now, not as it was at the last look
         with self._note:
             if self.busy:
                 raise busy(self.task)
+            if plug is not None and not self.link.holds(plug):
+                raise CoreError("not the keyboard that was checked any more: check again", "risk_changed")
             self.task = task
 
     @contextlib.contextmanager

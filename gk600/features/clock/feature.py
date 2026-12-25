@@ -28,6 +28,11 @@ def layer(data, ctx):
     return None if art is None else resource.with_options(art, **{k: data[k] for k in KEYS})
 
 
+def verify_asset(data):
+    """The clock of a theme made by someone else: ValueError when it cannot be drawn safely."""
+    resource.with_options(resource.verify(data).b)
+
+
 def held(answer):
     """The settings of the clock the keyboard holds. None: it holds none."""
     return dict({k: answer[k] for k in KEYS}, on=True) if answer["resource"] else None

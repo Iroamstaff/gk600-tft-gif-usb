@@ -42,15 +42,18 @@ A folder that is not well made is left out and the reason goes to the panel's lo
 |---|---|
 | `id` | the name of the folder: small letters, digits, `_` |
 | `group`, `order` | where it goes: `screen` or `keyboard`, then a number |
-| `kind` | `block`: a block of the keyboard's own memory. `layer`: a part of the screen's memory, written with the theme. `live`: nothing is kept, it only asks and acts (no settings; the widgets of step 5 will say more) |
+| `kind` | `block`: a block of the keyboard's own memory. `layer`: a part of the screen's memory, written with the theme. `media`: prepared first (from a file of the user, or a theme), then written page by page; it has `options` instead of `settings`. `live`: nothing is kept, it only asks and acts (no settings; the widgets of step 5 will say more) |
 | `block` | for a block: `keys`, `fnkeys`, `colours`, `lighting`, `macros` or `settings` |
 | `region` | for a layer: a region of [`memmap.json`](../hw/memmap.json) |
 | `needs` | what the keyboard must be able to do: `blocks`, `gif.write`, `screen.write`, `fw.clock`. Otherwise the feature is "absent" on it |
 | `settings` | what the user chooses: `bool`, `choice` (`values`), `number` (`min`, `max`; `offer`: the values a form proposes). Always a `default` |
+| `options` | for a media: how it is prepared, described like `settings` |
+| `accepts` | for a media: the types of the files it is made from. With it, `prepare()` is needed |
+| `asset` | for a layer: the name of its file in `theme.json`. A shared theme that has one goes through `verify_asset()` |
 | `sections` | optional: how the form of step 4 puts the settings together. Every setting once; `icon`: a name of `gk600/app/web/icons.js` |
 | `actions` | buttons that do something at once: see `act()` |
 | `greet_every_s` | after the greeting (`greet()`), how often to greet again: 60 at least |
-| `pictures` | what a layer can show before it is written: see `picture()` |
+| `pictures` | what a layer or a media can show before it is written: see `picture()` |
 | `icon` | the `d` of an SVG path, 24 x 24, drawn as a line |
 
 ## feature.py
@@ -64,7 +67,9 @@ It may use `gk600.core` and `gk600.hw`, the standard library and Pillow. Never a
 | `layer(data, ctx)` | layer | the bytes from the start of its region, or `None`: nothing to write, what was there is taken away. `ctx.lang`; `ctx.asset(name)`: a file of the theme being written, or `None` |
 | `held(answer)` | layer with `greet` | the settings the keyboard holds, from its answer. `None`: it holds none |
 | `means(data)` | layer, optional | what counts when two settings are compared; `data` may be `None` |
-| `picture(blob, name)` | with `pictures` | a Pillow image of the screen, from the very bytes that are ready to be written |
+| `picture(blob, name)` | with `pictures` | a Pillow image of the screen, from the very bytes that are ready to be written: the ones of the layer, or for a media the whole `04 38` image. `None`: it is not in this write |
+| `prepare(path, options, preview)` | media with `accepts` | the user's file, ready to be written: `{"stream": bytes, "info": what to say about them, "ctype": type of the preview}`. The preview goes in the file `preview` |
+| `verify_asset(data)` | with `asset` | the file of a shared theme, before it is installed: raises `ValueError` when the keyboard could not use it |
 | `check(data)` | optional | the settings were checked one by one; this checks that they go together. Returns them, or raises `BadData` |
 | `greet(t, log)` | optional | called when a keyboard arrives, nothing else going on: ask it what only it knows, tell it what it must know. Returns what the page may show (JSON), or `None` if this keyboard does not know the feature |
 | `act(t, action, log)` | with `actions` | what a button does. Returns the same as `greet()`. Refused by the keyboard: `raise CoreError("why", "<code>")`, with a sentence `e_<code>` in `fr.json` and `en.json` |
@@ -99,6 +104,7 @@ export function update(state) { }       // each time something about the feature
 | `ctx.send()`, `ctx.read()` | write what is waiting (a block); read the keyboard again and forget what was waiting (`ctx.read(true)` keeps it) |
 | `ctx.drop()` | forget what was waiting, without a word to the keyboard |
 | `ctx.act(action)` | a button of `actions` |
+| `ctx.choose(file)`, `ctx.prepare(options)` | a media: a file of the user; the same one, with other options. Nothing is sent |
 | `ctx.picture(name)` | a promise of an address for an `<img>`; call `URL.revokeObjectURL` when it is loaded |
 
 | `state` | |
@@ -109,6 +115,7 @@ export function update(state) { }       // each time something about the feature
 | `live` | the last answer of `greet()` or `act()`; `null` when there is none |
 | `readable` | `false`: this firmware cannot give the block back |
 | `theme` | for a layer: the theme ready to be written, or `null`. `has`: it has a file for this feature; `ready`: the layer is in it; `settings`: the ones of this feature it was prepared with, `null`: without them; `theme`, `name`, `lang`, `boot`, `gif`, `keep_home`: which one it is and how it was prepared |
+| `prepared` | for a media: what is ready to be written, or `null`: `item` (its number), `name`, `options`, `info`; for a theme, `theme` and `layers` too |
 | `here` | `false`: this is about a keyboard that has just left |
 | `ready`, `why`, `busy` | can the keyboard be talked to; if not, the sentence that says why; an exchange is going on |
 | `message`, `ok` | the last thing to tell the user (`ok`: `true`, `false` or `null`) |

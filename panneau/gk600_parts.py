@@ -4,7 +4,7 @@ gk600_parts.py - the parts of the panel that are not a folder of gk600/features 
 like the ones that are: is something waiting to be sent, what does the keyboard hold, did the last write fail?
 
     Block   keys, Fn layer, per-key colours, lighting, macros: a block of the keyboard's own memory
-    File    GIF, theme, home picture, boot animation: a file the user chose, which waits until it is written
+    File    home picture, boot animation: a file the user chose, which waits until it is written
 
 Each one goes away the day it gets its folder.
 """
@@ -140,5 +140,4 @@ class File:
 
 
 BLOCKS = (Block("lighting", 10), Block("colours", 20), Block("keys", 30), Block("fnkeys", 31), Block("macros", 40))
-FILES = (File("gif", 10, "gif.write"), File("theme", 20, "screen.write"), File("home", 30, "screen.write"),
-         File("boot", 40, "screen.write"))
+FILES = (File("home", 30, "screen.write"), File("boot", 40, "screen.write"))

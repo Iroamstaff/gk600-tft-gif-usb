@@ -44,6 +44,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gk600_restore as g  # noqa: E402
+from gk600.core.pictures import image, load_animation, pick, pil  # noqa: E402
 from gk600.hw import memmap  # noqa: E402
 
 __version__ = "0.2-experimental"
@@ -60,84 +61,8 @@ MIN_TICKS, MAX_TICKS = 16, 255         # 15 or less is replaced by 25 ticks by t
 FIRST_MS = 50                          # frame 0: initial period, 25 ticks
 LAST_MS = 1000                         # last frame: 500 ticks (0xFE74(500))
 SINGLE_MS = 3000                       # N = 1: 1500 ticks
-DEFAULT_MS = 100                       # GIF frames without a usable time (0 to 10 ms)
 LEAD_IN_MS = 500                       # backlight comes on about 0.5 s after power-on
 LEAD_DARK_MS = 500                     # what the preview shows as a dark screen
-
-
-def _pil():
-    try:
-        from PIL import Image
-        return Image
-    except ImportError:
-        raise g.RestoreError("Pillow is needed for GIF / PNG / JPG files and previews "
-                             "(pip install pillow)", "bad_file")
-
-
-# ---------------------------------------------------------------- frames
-def _flatten(im, Image):
-    """RGB on black, whatever the mode and transparency of the source frame."""
-    im = im.convert("RGBA")
-    flat = Image.new("RGB", im.size)
-    flat.paste(im, mask=im.split()[3])
-    return flat
-
-
-def _fit(im, Image, fill):
-    if im.size == (W, H):
-        return im
-    w, h = im.size
-    s = max(W / w, H / h) if fill else min(W / w, H / h)
-    nw, nh = max(1, round(w * s)), max(1, round(h * s))
-    im = im.resize((nw, nh), Image.LANCZOS)
-    canvas = Image.new("RGB", (W, H))
-    canvas.paste(im, ((W - nw) // 2, (H - nh) // 2))     # negative offsets crop (fill)
-    return canvas
-
-
-def to_rgb565(im):
-    rgb = im.tobytes()
-    out = bytearray(len(rgb) // 3 * 2)
-    j = 0
-    for i in range(0, len(rgb), 3):
-        v = (rgb[i] >> 3) << 11 | (rgb[i + 1] >> 2) << 5 | (rgb[i + 2] >> 3)
-        out[j] = v & 0xFF
-        out[j + 1] = v >> 8
-        j += 2
-    return bytes(out)
-
-
-def load_animation(path, fill=False, delay_ms=None):
-    """Returns [(rgb565 frame, ms), ...] in display order."""
-    Image = _pil()
-    from PIL import ImageSequence
-    try:
-        im = Image.open(path)
-        im.load()
-    except Exception as e:
-        raise g.RestoreError("%s: not a picture or animation Pillow can read (%s)" % (path, e), "bad_file")
-    frames = []
-    for fr in ImageSequence.Iterator(im):
-        ms = delay_ms if delay_ms else fr.info.get("duration", 0) or 0
-        if ms <= 10:                         # like web browsers: 0-10 ms plays at 100 ms
-            ms = DEFAULT_MS
-        frames.append((to_rgb565(_fit(_flatten(fr, Image), Image, fill)), int(ms)))
-    if not frames:
-        raise g.RestoreError("%s: no frame found" % path, "bad_file")
-    return frames
-
-
-def pick(frames, count):
-    """`count` frames picked evenly; each keeps the time of the frames it stands for."""
-    n = len(frames)
-    if count >= n:
-        return list(frames)
-    idx = [k * n // count for k in range(count)]
-    out = []
-    for k, i in enumerate(idx):
-        j = idx[k + 1] if k + 1 < count else n
-        out.append((frames[i][0], sum(ms for _, ms in frames[i:j])))
-    return out
 
 
 # ---------------------------------------------------------------- boot area
@@ -237,27 +162,17 @@ def build_payload(reference, boot_area, home=None):
 
 
 # ---------------------------------------------------------------- preview
-def _image(data, Image):
-    rgb = bytearray(W * H * 3)
-    for k in range(W * H):
-        v = data[2 * k] | data[2 * k + 1] << 8
-        rgb[3 * k] = (v >> 11) * 255 // 31
-        rgb[3 * k + 1] = ((v >> 5) & 63) * 255 // 63
-        rgb[3 * k + 2] = (v & 31) * 255 // 31
-    return Image.frombytes("RGB", (W, H), bytes(rgb))
-
-
 def save_preview(slots, path, reference=None, home=None, scale=3):
     """Animated GIF of what the screen shows: dark until the backlight comes on, the boot
     animation with its real times, then the home screen."""
-    Image = _pil()
+    Image = pil()
     seq, t = [], 0
     for data, ms in playback(slots):
         dark = max(0, min(ms, LEAD_DARK_MS - t))
         if dark:
             seq.append((Image.new("RGB", (W, H)), dark))
         if ms - dark:
-            seq.append((_image(data, Image), ms - dark))
+            seq.append((image(data), ms - dark))
         t += ms
     if reference is not None:
         import gk600_home_picture as hp

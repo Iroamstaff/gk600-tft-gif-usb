@@ -1,0 +1,15 @@
+{
+ "id": "theme",
+ "group": "screen",
+ "order": 20,
+ "kind": "media",
+ "needs": ["screen.write"],
+ "options": {
+  "lang": {"type": "choice", "values": ["fr", "en"], "default": "en"},
+  "boot": {"type": "bool", "default": true},
+  "gif": {"type": "bool", "default": false},
+  "keep_home": {"type": "bool", "default": false}
+ },
+ "pictures": ["home", "menus", "boot"],
+ "icon": "M12 3 2.5 8 12 13l9.5-5zM2.5 12.3 12 17.3l9.5-5M2.5 16.6 12 21.6l9.5-5"
+}

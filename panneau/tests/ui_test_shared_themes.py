@@ -144,7 +144,7 @@ with sync_playwright() as pw:
     check("Z6 installed in one click, and chosen", page.inner_text("#theme-title") == "Carpe")
     page.screenshot(path=os.path.join(out, "z02_gallery.png"), full_page=True)
     publish(shared("sakura", "koi2.zip", id="koi", name={"fr": "Carpe", "en": "Koi"}, author={"name": "Mina"}, version="2"), "2")
-    panel._community = None
+    panel.gallery.list = None
     page.click("#community-open")
     page.click("#community-open")
     page.wait_for_function("document.querySelector('#community-list .tcard button')?.textContent === 'Mettre à jour'", timeout=15000)

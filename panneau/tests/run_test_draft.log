@@ -1,5 +1,5 @@
 # python -I test_draft.py
-# 2026-12-25T12:34Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-25T13:39Z, Python 3.13.18, Pillow 13.0.0
 PASS  D1 a theme, his picture, his animation and the clock: the bytes the older scripts make, put together
 PASS  D1 the page is told where each of them comes from
 PASS  D1 and what is in it: four changes, 72 slots out of 72, 957 pages, 2.3 min
@@ -8,7 +8,7 @@ PASS  D1 the battery is drawn over his picture, in the style of the theme
 PASS  D1 sent: one 04 38, one restart, no GIF
 PASS  D1 it is all on the keyboard, and nothing after it
 PASS  D1 nothing waits any more: no change, no orange dot anywhere
-PASS  D1 at the same moment, whoever looks (2189 looks): never one that is over while another one is not
+PASS  D1 at the same moment, whoever looks (4827 looks): never one that is over while another one is not
 PASS  D1 the panel remembers all of it for this keyboard
 PASS  D2 the keyboard does not confirm the end: everything that was in it failed, with the same reason
 PASS  D2 the panel does not believe that it is there
@@ -44,7 +44,7 @@ PASS  D7 another one is there: the draft is still the first one's, that can be t
 PASS  D7 and it cannot be sent to it
 PASS  D7 made again: with what that one has
 PASS  D7 a theme with nothing of a keyboard in it is for any of them
-PASS  D8 its theme does not take the file that waits, and does not put it aside either
+PASS  D8 its theme does not take the file that waits, and does not put it aside either: the new interface is told to leave it alone
 PASS  D8 the theme is over, the picture still waits: it was not in it
 PASS  D8 then the picture, with its own button: over that theme
 PASS  D8 both ways of asking for the same thing make the same bytes

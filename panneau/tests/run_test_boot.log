@@ -1,5 +1,5 @@
 # python -I test_boot.py
-# 2026-12-25T12:33Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-25T13:39Z, Python 3.13.18, Pillow 13.0.0
 PASS  B1 its place: up to the GIF's, 72 slots and not one more
 PASS  B1 20 pictures of 50 ms: one slot each, and one more for the first: it waits for the backlight
 PASS  B1 how long each one stays, as the firmware reads it: 50 ms, the wait, their own time, then a second

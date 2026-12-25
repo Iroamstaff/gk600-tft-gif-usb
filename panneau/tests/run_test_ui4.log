@@ -1,5 +1,5 @@
 # python -I test_ui4.py
-# 2026-12-25T12:31Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-25T13:37Z, Python 3.13.18, Pillow 13.0.0
 PASS  I1 the older interface is the one that opens, as it is in its file
 PASS  I1 /?ui=4 gives the other one
 PASS  I1 with the key of the session and the version, as data

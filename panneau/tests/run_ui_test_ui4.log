@@ -1,5 +1,5 @@
 # python -I ui_test_ui4.py shots/
-# 2026-12-26T11:32Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T13:45Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  A01 four destinations in one bar, the editor first
 PASS  A01 at 1180 x 860: bar 72, scene 796, inspector 384
 PASS  A01 the keyboard: 728 x 278, a key of 36 every 40, 16 from the edge
@@ -9,7 +9,6 @@ PASS  nothing is waiting: no strip, no dot
 PASS  at rest: the panel is asked where it stands every 1.5 s, by one loop, and nothing else is asked
 PASS  no key of the session in an address
 PASS  the question mark opens About
-PASS  Macros: still in the older interface, and it says so
 PASS  Profils: still in the older interface, and it says so
 PASS  A19 read when somebody looks at them, and not again (one read is two, that must agree)
 PASS  two sections, with their names
@@ -75,8 +74,8 @@ PASS  one line for each thing that is sent on its own
 PASS  the title has the focus, the strip closes the list
 PASS  no button there sends anything
 PASS  closed: back where we were, the focus on what opened it
-PASS  a line opens the place of its feature
-PASS  a part that is still in the older interface can be dropped from here
+PASS  a line opens the place of its feature, on what was changed
+PASS  dropped there, it does not wait any more, and the rest still does
 PASS  unplugged: said at the top and beside the buttons, which wait; what was changed stays
 PASS  A13 another keyboard: look at what is waiting again, nothing goes by itself
 PASS  A13 read by itself, compared with this one
@@ -120,4 +119,4 @@ PASS  the theme chosen again there, as the new one says: prepared with the clock
 PASS  leaving with something waiting: the browser asks, then the panel is told, once, that the page is gone
 PASS  no error in the page, and nothing the keyboard did not expect
 
-119/119 checks passed
+118/118 checks passed

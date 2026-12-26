@@ -1,5 +1,5 @@
 # python -I test_panel.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
-# 2026-12-26T11:23Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T13:37Z, Python 3.13.18, Pillow 13.0.0
 PASS  P1 lighting payload: effect, colour, brightness, speed, direction, AA 55
 PASS  P1 lighting 'off' sends no colour
 PASS  P1 20 effects in MSI's order
@@ -40,4 +40,4 @@ PASS  P8 repair: menus, dragon and MSI animation back (= dump up to 0x3C0000)
 PASS  P8 repair keeps the GIF slot
 PASS  P8 panel forgets the home picture after a repair
 
-39/39 passed in 127 s
+39/39 passed in 140 s

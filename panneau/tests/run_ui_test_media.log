@@ -1,5 +1,5 @@
 # python -I ui_test_media.py shots/
-# 2026-12-26T11:37Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T13:44Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  H1 its tab: the user's file, or what the keyboard has; nothing is said to be known
 PASS  H1 nothing waits, no dot, nothing was prepared
 PASS  H1 'my file' without one: the browser asks for it, the choice stays what it was

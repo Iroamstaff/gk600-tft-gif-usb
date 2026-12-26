@@ -1,0 +1,44 @@
+# python -I test_macros.py
+# 2026-12-26T13:37Z, Python 3.13.18, Pillow 13.0.0
+PASS  O1 what TECHNICAL.md says of each kind
+PASS  O1 every key and every button: read back as it was written
+PASS  O1 anything read from a keyboard can be sent back, byte for byte: what is not known stays in bytes
+PASS  O1 each event has its pause, 10 to 65535 ms, and never two; what is written that way stays as it is
+PASS  O1 what is not a step is refused, whoever gives it
+PASS  O2 100 places of 4 bytes, then each macro: how many steps, and the steps
+PASS  O2 read back: the same slots, and the holes between them. Their names are not in it
+PASS  O2 one goes away: FF FF FF FF in its place, and no other one moves
+PASS  O2 the hundredth slot is one like any other
+PASS  O2 a block that means nothing: no macro, never an error
+PASS  O2 how much room they take: the directory is 400 bytes, and there is always room for the end in one packet more
+PASS  S3 3008 bytes make 48 packets, the last ones that fit; 8 bytes more, or a macro after the hundredth slot, and there is no block at all
+PASS  O2 what is not a table is refused
+PASS  O2 451 tables: the same bytes as before this folder existed
+PASS  O2 the scripts of panneau/ still have it under its old names
+PASS  O3 written the one way the keyboard gives it back, so that two tables can be compared; a name is one line of 40 letters at most
+PASS  O3 checked once more, nothing changes; the default table is empty, and a new one each time
+PASS  O3 too many of them, or too long: kept as they are for the user who is at work on them, and refused when they have to go
+PASS  O3 counted by macro, one that comes or goes like one that changes
+PASS  O3 the names of the last ones that were sent come back on the macros that are still the same, pauses aside
+PASS  O3 whatever is on the disk, it is no error
+PASS  O4 the page finds a feature with its view and its words, in a group of its own
+PASS  O4 and in the catalogue the numbers of this firmware: nothing of them is written in the page
+PASS  O4 not read yet: nobody says that there is no macro
+PASS  O4 read alone: twice, and compared
+PASS  O4 their names are not in the keyboard: a new one never waits, and it is on the disk already
+PASS  O4 a macro that is changed waits, and the new names with it
+PASS  O4 sent: the table goes alone, whole, and it is checked; the layer that plays them has not moved
+PASS  O4 opened the way the firmware wants it for the macros: 04 19, then 04 15
+PASS  O4 how much room a table takes is asked without the keyboard
+PASS  S3 3008 bytes: sent, in 48 packets
+PASS  S3 a 49th packet, or a 101st slot: it waits, it says why, and not a byte goes to the keyboard
+PASS  S3 dropped: what the keyboard holds
+PASS  O4 refused by the keyboard: what was changed is still there, and nobody claims to know what it holds
+PASS  O4 sent again: over
+PASS  O4 another keyboard: what waits is kept, and compared with this one once it is read
+PASS  O4 dropped: its own macros; the name of the one that is the same as in the last table comes with it
+PASS  O4 a firmware that does not give them back, and that this panel never sent any to: it is said that nobody knows, and nothing goes
+PASS  O4 sent once, then plugged in again: what the panel sent last is shown, and can be sent once more
+PASS  the fake keyboards never got anything they did not expect
+
+40/40 checks passed

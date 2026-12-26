@@ -1,5 +1,5 @@
 # python -I ui_test_keys.py shots/
-# 2026-12-26T11:44Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T13:40Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  without a keyboard: the key is named, and nothing is said of what it does
 PASS  the button says why it waits, and there is nothing to change
 PASS  a keyboard comes: this layer is read, and the page says so
@@ -56,8 +56,8 @@ PASS  the longest words stay in the inspector
 PASS  the way to the macros says which slot; coming back, the layer and the key are still chosen
 PASS  a macro the keyboard already has: the layer goes alone
 PASS  one that was made and not sent is offered, and marked
-PASS  board 19: given to the key, but this layer waits: the macros go first, and it is said twice
-PASS  the button does nothing meanwhile
+PASS  board 19: given to the key, but this layer waits: the macros go first, it is said twice, and the button leads to them
+PASS  it sends nothing
 PASS  once they are sent, it can go
 PASS  its macro is taken away afterwards: the key says that its slot is empty, and what could happen
 PASS  what it already does in the keyboard does not keep the other keys from being sent

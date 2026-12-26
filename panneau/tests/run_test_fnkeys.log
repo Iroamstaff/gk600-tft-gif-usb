@@ -1,5 +1,5 @@
 # python -I test_fnkeys.py
-# 2026-12-26T11:43Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T13:37Z, Python 3.13.18, Pillow 13.0.0
 PASS  N1 written and read like the main layer
 PASS  N1 but in another block: 04 27 and 04 26, not 04 11 and 04 10
 PASS  N1 the page finds two features in the group of the keys: the main layer, then this one, each with a view and its words

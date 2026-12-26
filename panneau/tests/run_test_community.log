@@ -1,0 +1,98 @@
+# python -I test_community.py
+# 2026-12-26T21:48Z, Python 3.13.18, Pillow 13.0.0
+PASS  E1 three types in one list, and each entry says its own
+PASS  E1 a type this panel does not know, or none: left out, and the others are there
+PASS  E1 one line in the log, with how many
+PASS  E1 200 of them before a good one do not take its place
+PASS  E1 nor do they take its name
+PASS  E1 200 entries of ours at most
+PASS  E1 one name in the whole gallery, whatever the type: the first one has it
+PASS  E1 4 MB for a GIF or a boot animation, 8 MB for a theme
+PASS  E1 a bad entry is skipped alone
+PASS  E1 what others wrote is one line of plain text, cut when it is too long
+PASS  E1 another format, or a list under another name: nothing of it is read
+PASS  E2 a GIF: checked, copied as it is, with its type, its size and its SHA-256
+PASS  E2 its picture is made: three moments of it, as the keyboard will show them
+PASS  E2 a boot animation too, and it says how many places it takes
+PASS  E2 refused, and nothing is written: a GIF of another size
+PASS  E2 refused, and nothing is written: more than 255 frames
+PASS  E2 refused, and nothing is written: a PNG
+PASS  E2 refused, and nothing is written: no type
+PASS  E2 refused, and nothing is written: no author
+PASS  E2 refused, and nothing is written: no name in English
+PASS  E2 refused, and nothing is written: an id with a path
+PASS  E2 refused, and nothing is written: the id of another type
+PASS  E2 updated: what is not said again stays
+PASS  E2 removed with its files; an entry of a type to come is left alone
+PASS  E2 a longer boot animation goes in, and it says what the keyboard keeps of it
+PASS  E2 a theme: with the same command as before, and its type is written
+PASS  E2 the name of a theme cannot be a GIF's
+PASS  E2 the form asks for the type, and for the same two promises as before
+PASS  E2 nothing is published yet: the list of this repository is empty
+PASS  E3 the page gets the three types, the older one only the themes
+PASS  E3 nothing is said of what is left out, but in the log
+PASS  E3 a GIF installed: kept on this PC, as it was announced
+PASS  E3 it is in the draft, under its name, and it waits
+PASS  E3 what is ready is what the encoder makes of the file
+PASS  E3 the page is told of the one it has now
+PASS  E3 its picture is given from this PC
+PASS  E3 prepared another way: it is still the same one
+PASS  E3 a boot animation: it waits like a file of the user, and nothing else of the screen moves yet
+PASS  E3 in the draft of the screen: from the file, byte for byte what the encoder makes
+PASS  E3 a GIF and a boot animation installed, loaded, looked at: not one byte to the keyboard
+PASS  E3 the log says what was installed, and what is ready
+PASS  E4 a GIF waits: another one is not installed over it without a word
+PASS  E4 it is said before anything is downloaded
+PASS  E4 installed without loading it: it is on this PC, the draft is the same
+PASS  E4 loaded from this PC: the same question
+PASS  E4 the user agrees: it takes its place, without the Internet
+PASS  E4 the same one again replaces nothing: no question
+PASS  E4 only a clear yes counts
+PASS  E4 a file of the user waits: he is asked too
+PASS  E4 a boot animation waits: the same
+PASS  E4 the one of a theme that waits: he is asked, and the theme stays as it is
+PASS  E4 he agrees: only the boot animation of the draft is another one
+PASS  E4 a theme that waits without its boot animation: nothing to ask
+PASS  E4 all this time, not one byte to the keyboard
+PASS  E5 one byte is not the same: refused, nothing is kept, nothing is loaded
+PASS  E5 a longer file: refused, nothing is kept, nothing is loaded
+PASS  E5 nothing comes: refused, nothing is kept, nothing is loaded
+PASS  E5 the log says so
+PASS  E5 no more than 4 MB is ever read of it
+PASS  E5 announced as it is, but a GIF of another size (gif): refused, and what was on this PC stays
+PASS  E5 announced as it is, but a GIF of another size (boot): refused, and what was on this PC stays
+PASS  E5 announced as it is, but 300 frames (gif): refused, and what was on this PC stays
+PASS  E5 announced as it is, but 300 frames (boot): refused, and what was on this PC stays
+PASS  E5 announced as it is, but a PNG (gif): refused, and what was on this PC stays
+PASS  E5 announced as it is, but a PNG (boot): refused, and what was on this PC stays
+PASS  E5 announced as it is, but a damaged GIF (gif): refused, and what was on this PC stays
+PASS  E5 announced as it is, but a damaged GIF (boot): refused, and what was on this PC stays
+PASS  E5 announced as it is, but not a picture (gif): refused, and what was on this PC stays
+PASS  E5 announced as it is, but not a picture (boot): refused, and what was on this PC stays
+PASS  E5 the log says why
+PASS  E5 what is not in the list cannot be asked for
+PASS  E6 a gif of 255 frames of 40 ms: 255 places at most, on this PC as in the draft
+PASS  E6 a gif of 200 frames of 600 ms: 255 places at most, on this PC as in the draft
+PASS  E6 a boot of 255 frames of 100 ms: 72 places at most, on this PC as in the draft
+PASS  E7 the panel is started again: they are there, and nothing waits
+PASS  E7 loaded without the Internet, in the language of the page
+PASS  E7 a file that changed on the disk is not used
+PASS  E7 one that cannot be read any more is left out, not the others
+PASS  E7 it can be installed again
+PASS  E7 nothing else can be loaded, or removed, under these names
+PASS  E7 removed: gone from this PC, and the draft keeps what is ready
+PASS  E7 the log says it
+PASS  E7 still nothing to the keyboard
+PASS  E7 sent by another click: 04 72, with these very bytes
+PASS  E7 once it is sent, nothing waits any more: no question
+PASS  E8 another file under the same name is an update, gone once it is installed
+PASS  E8 the older one is gone, and nothing is left of the change
+PASS  E8 the disk says no in the middle: the one that was there is still whole
+PASS  E8 the older page installs a theme as before
+PASS  E8 a theme does not go in the draft by itself
+PASS  E8 without a word about the draft, it is only kept on this PC
+PASS  E8 nothing the keyboard did not expect
+PASS  E9 four animations and a theme to install, two GIFs to refuse, three entries that must not show
+PASS  E9 its launcher is plain text with the ends of line of Windows
+
+94/94 checks passed

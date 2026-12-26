@@ -1,5 +1,5 @@
 # python -I test_shared_themes.py
-# 2026-12-26T17:13Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T21:49Z, Python 3.13.18, Pillow 13.0.0
 PASS  X1 atome exported: its files and nothing else, clock included
 PASS  X1 grimoire exported: its files and nothing else, clock included
 PASS  X1 neon exported: its files and nothing else, clock included
@@ -66,7 +66,7 @@ PASS  X8 bad entries of the list are left out
 PASS  X8 a file that holds another theme is refused, and does not touch the one of that name
 PASS  X8 the panel only downloads from the gallery's folder
 PASS  X9 the tool removes a theme
-PASS  X9 the gallery of this repository is valid (0 themes)
+PASS  X9 the gallery of this repository is valid (0 entries)
 PASS  X9 page closed in the middle of an answer: no error in the panel's window
 PASS  X9 the fake keyboard never got anything it did not expect
 

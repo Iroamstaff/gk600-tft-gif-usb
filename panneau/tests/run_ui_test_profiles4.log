@@ -1,5 +1,5 @@
 # python -I ui_test_profiles4.py shots/
-# 2026-12-26T17:20Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T21:57Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  nothing yet: it is said, with the two ways to have one
 PASS  the rule about the screen is at the top, always
 PASS  two groups. The ones of this PC, the newest first: its name, its day, how many blocks

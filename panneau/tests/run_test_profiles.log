@@ -1,5 +1,5 @@
 # python -I test_profiles.py
-# 2026-12-26T17:13Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T21:48Z, Python 3.13.18, Pillow 13.0.0
 PASS  P1 a block, the way a file says it: the actions, the colours and the macros without any wrapping, the other two as they are
 PASS  P1 a block that never got anything, or that is damaged: nothing, and no error
 PASS  P1 the mode that shows the colours, and an effect that is off

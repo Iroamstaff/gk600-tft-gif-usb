@@ -1,5 +1,5 @@
 # python -I ui_test_ui4.py shots/
-# 2026-12-26T17:21Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T21:58Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  A01 four destinations in one bar, the editor first
 PASS  A01 at 1180 x 860: bar 72, scene 796, inspector 384
 PASS  A01 the keyboard: 728 x 278, a key of 36 every 40, 16 from the edge
@@ -96,6 +96,7 @@ PASS  the clock's tab goes with its keyboard: the themes open, the focus follows
 PASS  and the theme that waits is prepared again without the clock: this keyboard has none
 PASS  A02 V1.20 without the clock firmware: nothing of it anywhere, even asked for by address
 PASS  A02 nor in the settings
+PASS  A02 whichever comes first: the theme is prepared again with the clock
 PASS  A03 none installed: said so, only the time can be set
 PASS  A03 a button that waits does nothing
 PASS  A03 a theme that has no clock: choose another one
@@ -120,4 +121,4 @@ PASS  the theme chosen again there, as the new one says: prepared with the clock
 PASS  leaving with something waiting: the browser asks, then the panel is told, once, that the page is gone
 PASS  no error in the page, and nothing the keyboard did not expect
 
-119/119 checks passed
+120/120 checks passed

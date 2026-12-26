@@ -255,8 +255,8 @@ def pack_file(name, content):
 
 r1 = tool(pack_file("a.zip", theme()), "--version", "1")
 index = json.load(open(os.path.join(gallery, "index.json"), encoding="utf-8"))
-check("X6 the maintainer's tool adds a theme", r1.returncode == 0 and [e["id"] for e in index["themes"]] == ["aurora"]
-      and index["themes"][0]["author"] == "Sam" and sorted(os.listdir(os.path.join(gallery, "aurora"))) ==
+check("X6 the maintainer's tool adds a theme", r1.returncode == 0 and [(e["type"], e["id"]) for e in index["items"]] == [("theme", "aurora")]
+      and index["items"][0]["author"] == "Sam" and sorted(os.listdir(os.path.join(gallery, "aurora"))) ==
       ["aurora.gk600theme.zip", "preview_en.png", "preview_fr.png"], r1.stdout + r1.stderr)
 r2 = tool(pack_file("b.zip", dict(theme(), **{"home.png": png((10, 10))})))
 check("X6 and refuses what the panel would refuse", r2.returncode != 0 and "refused" in r2.stderr, r2.stdout + r2.stderr)
@@ -292,17 +292,17 @@ with open(os.path.join(gallery, "aurora", "aurora.gk600theme.zip"), "ab") as f:
     f.write(b"x")
 st, r = c.req("POST", "/api/community/install", {"id": "aurora"})
 check("X8 a file that does not match the list is refused", st == 400 and r["error"] == "community_mismatch", str(r))
-good = json.load(open(os.path.join(gallery, "index.json"), encoding="utf-8"))["themes"][0]
+good = json.load(open(os.path.join(gallery, "index.json"), encoding="utf-8"))["items"][0]
 bad = [dict(good, id="../x"), dict(good, id="b2", file="aurora/../../x.zip"), dict(good, id="b3", file="https://evil.example/x.zip"),
        dict(good, id="b4", sha256="0"), dict(good, id="b5", size=th.MAX_PACK + 1), {"id": "b6"}, "x", dict(good, id="b7", preview=[])]
 check("X8 bad entries of the list are left out", [e["id"] for e in P.community_entries(json.dumps(
-      {"format": 1, "themes": bad + [good]}).encode())] == ["aurora"])
+      {"format": 1, "items": bad + [good]}).encode())] == ["aurora"])
 send(theme(id="other", version="mine"))
 swapped = zipped(theme(id="other"))
 with open(os.path.join(gallery, "aurora", "aurora.gk600theme.zip"), "wb") as f:
     f.write(swapped)
 with open(os.path.join(gallery, "index.json"), "w", encoding="utf-8") as f:
-    json.dump({"format": 1, "themes": [dict(good, sha256=th.sha256(swapped), size=len(swapped))]}, f)
+    json.dump({"format": 1, "items": [dict(good, sha256=th.sha256(swapped), size=len(swapped))]}, f)
 c.req("GET", "/api/community?force=1")
 st, r = c.req("POST", "/api/community/install", {"id": "aurora"})
 check("X8 a file that holds another theme is refused, and does not touch the one of that name", st == 400
@@ -314,14 +314,14 @@ except ValueError:
     refused = True
 check("X8 the panel only downloads from the gallery's folder", refused and P.COMMUNITY_BASE.startswith("https://raw.githubusercontent.com/Iroamstaff/"))
 r3 = tool("--remove", "aurora")
-check("X9 the tool removes a theme", r3.returncode == 0 and json.load(open(os.path.join(gallery, "index.json")))["themes"] == []
+check("X9 the tool removes a theme", r3.returncode == 0 and json.load(open(os.path.join(gallery, "index.json")))["items"] == []
       and not os.path.exists(os.path.join(gallery, "aurora")), r3.stdout + r3.stderr)
 published = json.load(open(os.path.join(REPO, "community-themes", "index.json"), encoding="utf-8"))
-ok = published["format"] == 1 and len(P.community_entries(json.dumps(published).encode())) == len(published["themes"])
-for e in published["themes"]:
+ok = published["format"] == 1 and len(P.community_entries(json.dumps(published).encode())) == len(published["items"])
+for e in published["items"]:
     data = open(os.path.join(REPO, "community-themes", *e["file"].split("/")), "rb").read()
     ok = ok and len(data) == e["size"] and th.sha256(data) == e["sha256"]
-check("X9 the gallery of this repository is valid (%d themes)" % len(published["themes"]), ok)
+check("X9 the gallery of this repository is valid (%d entries)" % len(published["items"]), ok)
 caught = []
 server.handle_error = lambda *a: caught.append(sys.exc_info()[1])
 for _ in range(5):                                            # the window is closed while the server answers

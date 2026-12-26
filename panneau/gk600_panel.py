@@ -21,7 +21,8 @@ What it uses:
       gif                           04 72, the GIF slot at 0x3C0000, like MSI's software
       theme                         the themes (themes/), 04 72 for their GIF; the shared ones (state/themes), imported from
                                     a file or from the community gallery (community-themes/ in the repository, read only
-                                    when the user opens it), checked first
+                                    when the user opens it), checked first. The same gallery has GIFs and boot animations:
+                                    kept in state/clips (../gk600/app/clips.py), then ready like a file of the user
       home, boot                    the user's own home picture and boot animation
   the screen     ../gk600/app/draft.py  icons, menus, home picture, boot animation and the features' layers (the clock)
                                     put together, whoever gives them: one 04 38, one restart. The repair too: [0, 0x3C0000)
@@ -81,15 +82,16 @@ import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 from gk600 import core, features, hw  # noqa: E402
 from gk600.app import draft as drafts, page as step4  # noqa: E402
+from gk600.app.clips import Clips  # noqa: E402
 from gk600.app.profiles import Profiles  # noqa: E402
 from gk600.core import BadData, CoreError, code_of as error_key, schema  # noqa: E402
 from gk600.core.pictures import save_film  # noqa: E402
 from gk600.features.gif.stream import check_stream  # noqa: E402
 from gk600.features.theme import sharing, themes  # noqa: E402
-from gk600.features.theme.gallery import Gallery, entries as community_entries  # noqa: E402,F401
+from gk600.features.theme.gallery import Gallery, entries as community_entries, sign  # noqa: E402,F401
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.4.7"                   # the seventh part of step 4 of phase 2: the profiles
+__version__ = "0.7.0-phase2.4.8"                   # the eighth part of step 4 of phase 2: one gallery, three types
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
@@ -97,15 +99,15 @@ RELEASE = "v1.1.3"                                 # the GitHub release this pan
 RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releases/latest"
 UPDATE_EVERY_S = 24 * 3600
 LOG_LINES = 120                                    # how much of the log the page gets
-# community themes: a list kept in the repository, read only when the user opens the gallery
+# the community's gallery: a list kept in the repository, read only when the user opens it
 COMMUNITY_BASE = "https://raw.githubusercontent.com/Iroamstaff/gk600-tft-gif-usb/main/community-themes/"
 COMMUNITY_SUBMIT = REPO + "/issues/new?template=theme.yml"
 CODES = {                                          # what can go wrong here, besides gk600/core/errors.py
     "file_again": "the file chosen is not there any more",
     "theme_file": "not a theme, or a damaged one",
     "theme_user": "a theme that cannot be exported or removed",
-    "community_offline": "the gallery cannot be reached, or does not have that theme",
-    "community_download": "the download of a theme failed",
+    "community_offline": "the gallery cannot be reached, or does not have that entry",
+    "community_download": "the download of a file of the gallery failed",
     "community_mismatch": "the file downloaded is not the one the gallery announced",
 }
 MAX_UPLOAD = 64 << 20
@@ -212,8 +214,9 @@ class Panel:
         self.drafts = drafts.Drafts(self.features, self.board, self.state, self.reference, self.find_theme, self.log)
         self.user_themes = os.path.join(state_dir, "themes")   # themes the user imported or installed
         self.verify = {f.asset: f.code.verify_asset for f in self.features.folders() if f.asset}    # ... and what checks their files
+        self.clips = Clips(os.path.join(state_dir, "clips"))   # the GIFs and boot animations of the gallery that he installed
         self.fetch = fetch_url                # replaced in tests
-        self.gallery = Gallery(COMMUNITY_BASE, lambda url, limit: self.fetch(url, limit), self.themes, self.log)
+        self.gallery = Gallery(COMMUNITY_BASE, lambda url, limit: self.fetch(url, limit), self.themes, self.clips.all, self.log)
 
     # the last long write, and the lock the user lifted: both belong to the session
     job = property(lambda self: self.session.task, lambda self, job: setattr(self.session, "task", job))
@@ -338,7 +341,8 @@ class Panel:
             out["source"], out["sources"] = self._sources(name, item)
         if name == "theme":                                    # the ones of this PC, and the home picture that could be kept
             own = self.state.data.get("home") or {}
-            out.update(themes=[t.info() for t in self.themes()], submit=COMMUNITY_SUBMIT, device=self.state.data.get("keyboard"),
+            clips = [dict(c, sign=sign(c["sha256"])) for c in self.clips.all()]
+            out.update(themes=[t.info() for t in self.themes()], clips=clips, submit=COMMUNITY_SUBMIT, device=self.state.data.get("keyboard"),
                        home=own.get("name") or "" if self.drafts.own_picture() else None)
         return out
 
@@ -453,7 +457,7 @@ class Panel:
     def _prepared(item):
         """What the page may know about it: enough to show it again after it was loaded again."""
         keys = ("name", "info", "options") + (("parts", "included", "files", "device", "wish", "sent", "whole") if item and item["kind"] == "theme" else ())
-        return dict({k: item[k] for k in keys}, item=item["id"], theme=item.get("theme"),
+        return dict({k: item[k] for k in keys}, item=item["id"], theme=item.get("theme"), clip=sign(item["clip"]["sha256"]) if item.get("clip") else None,
                     layers=[k for k, blob in item.get("layers", {}).items() if blob]) if item else None
 
     def _put(self, item):
@@ -529,11 +533,12 @@ class Panel:
         old = self._item(kind)
         if not old or self.features[kind].kind != "media" or not self.features[kind].accepts:
             raise CoreError("choose the file again", "file_again")
-        item = {"id": secrets.token_hex(6), "kind": kind, "name": old["name"], "path": old["path"]}
+        item = {"id": secrets.token_hex(6), "kind": kind, "name": old["name"], "path": old["path"], "clip": old["clip"]}
         self._prepare_file(item, dict(old["options"], **options))
         self._ready(item)
 
-    def add_file(self, kind, name, data, fill=False):
+    def add_file(self, kind, name, data, fill=False, clip=None):
+        """clip: a file of the gallery, {id, sha256, title}: it goes by its title."""
         f = self.features[kind] if kind in self.features else None
         if f is None or f.kind != "media" or not f.accepts:
             raise CoreError("unknown file kind", "bad_request")
@@ -542,7 +547,7 @@ class Panel:
         path = os.path.join(self.work, item_id + ext)
         with open(path, "wb") as file:
             file.write(data)
-        item = {"id": item_id, "kind": kind, "name": os.path.basename(name)[:120], "path": path}
+        item = {"id": item_id, "kind": kind, "name": clip["title"] if clip else os.path.basename(name)[:120], "path": path, "clip": clip}
         self._prepare_file(item, {"fill": bool(fill)})
         self._ready(item)
         return {"id": item_id, "kind": kind, "name": item["name"], "info": item["info"],
@@ -554,7 +559,8 @@ class Panel:
             again = bool(screen) and screen["whole"] and screen["files"].get(item["kind"]) and self._is_waiting(screen)
             self._put(item)
             self._waits(item["kind"], item["id"], item["name"])
-            self.log("file %s: %s %s %s" % (item["kind"], item["name"], item["options"], item["info"]))
+            self.log("file %s: %s%s %s %s" % (item["kind"], item["name"], " (%s of the gallery)" % item["clip"]["id"] if item["clip"] else "",
+                                              item["options"], item["info"]))
             if again:                                          # it takes the place of the one that was in the draft
                 self._again(screen)
 
@@ -754,10 +760,6 @@ class Panel:
             len(data), sharing.sha256(data)[:16]))
         return {"theme": theme.info(), "replaced": replaced}
 
-    def install_community(self, theme_id):
-        name, data = self.gallery.download(theme_id)
-        return self.import_theme(name, data, origin="the community gallery", expect=theme_id)
-
     def export_theme(self, theme_id):
         try:
             return sharing.pack(self.find_theme(str(theme_id or "")))
@@ -775,6 +777,54 @@ class Panel:
             self.state.save()
         self._forget_theme(theme_id)
         self.log("theme %s removed" % theme_id)
+
+    # ------------------------------------------------------------ the gallery of the community, and its files on this PC
+    def install_community(self, entry_id, load=False, replace=False, lang="en"):
+        """An entry of the gallery: downloaded, compared with what the list announced, checked, and kept on this PC. load: a GIF or
+        a boot animation is then ready in the draft, like a file of the user. Nothing is sent to the keyboard."""
+        entry = self.gallery.entry(entry_id)
+        kind, name = entry["type"], os.path.basename(entry["file"])
+        if kind == "theme":
+            return self.import_theme(name, self.gallery.download(entry), origin="the community gallery", expect=entry["id"])
+        if load:
+            self._ask_first(kind, entry["sha256"], replace)    # before anything is downloaded
+        data = self.gallery.download(entry)
+        try:
+            with self._making:
+                replaced = self.clips.install(entry, data)
+        except CoreError as e:
+            self.log("%s %s of the community gallery refused: %s" % (kind, entry["id"], e))
+            raise
+        self.log("%s %s %s from the community gallery (%s, %d bytes, sha256 %s)" % (
+            kind, entry["id"], "replaced" if replaced else "installed", name, len(data), entry["sha256"][:16]))
+        self.board.touch("theme")
+        if load:
+            self.load_clip(kind, entry["id"], replace, lang)
+        return {"clip": {"type": kind, "id": entry["id"]}, "replaced": replaced, "loaded": bool(load)}
+
+    def _ask_first(self, kind, sha256, replace):
+        """What waits in the draft, a file of the user or the boot animation of a theme, is only replaced when he said so. The very
+        same file replaces nothing."""
+        own, screen = self._item(kind), self._item("theme")
+        waits = self.board.state(kind)["pending"] and not (own and own["clip"] and own["clip"]["sha256"] == sha256)
+        if kind == "boot" and screen and self._is_waiting(screen):
+            waits = waits or screen["parts"]["boot"]["from"] == "theme"
+        if waits and not replace:
+            raise CoreError("%s: something waits in the draft already" % kind, "draft_waits")
+
+    def load_clip(self, kind, clip_id, replace=False, lang="en"):
+        """A GIF or a boot animation of the gallery that is on this PC, in the draft. From there on, it is a file of the user."""
+        about, data = self.clips.read(kind, clip_id)
+        title = about["name"].get(str(lang)) or about["name"].get("en") or next(iter(about["name"].values()), clip_id)
+        with self._making:
+            self._ask_first(kind, about["sha256"], replace)
+            return self.add_file(kind, clip_id + ".gif", data, clip={"id": clip_id, "sha256": about["sha256"], "title": title})
+
+    def remove_clip(self, kind, clip_id):
+        """Off this PC. What was made ready from it is a copy: it still waits in the draft."""
+        self.clips.remove(kind, clip_id)
+        self.log("%s %s of the community gallery removed from this PC" % (kind, clip_id))
+        self.board.touch("theme")
 
     # ------------------------------------------------------------ writes
     def start_job(self, kind, item_id=None, keep_home=False, plug=None):
@@ -1021,9 +1071,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._error(400, error_key(e), str(e))
         if path == "/api/community":
             try:
-                return self._json(200, {"ok": True, "themes": panel.gallery.shown(self._query("force") == "1"), "submit": COMMUNITY_SUBMIT})
+                items = panel.gallery.shown(self._query("force") == "1")
             except g.RestoreError as e:
                 return self._error(502, error_key(e), str(e))
+            only = [e for e in items if e["type"] == "theme"]      # for the older page, that shows nothing else
+            return self._json(200, {"ok": True, "items": items, "themes": only, "submit": COMMUNITY_SUBMIT})
+        if path.startswith("/api/community/clip/"):
+            data = panel.clips.preview(*path.rsplit("/", 2)[1:])
+            return self._send(200, data, "image/png") if data else self._error(404, "not_found")
         if path.startswith("/api/community/preview/"):
             try:
                 return self._send(200, panel.gallery.preview(path.rsplit("/", 1)[1], self._query("lang", "en")), "image/png")
@@ -1097,7 +1152,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 panel.remove_theme(body.get("id"))
                 return self._json(200, {"ok": True})
             if u.path == "/api/community/install":
-                return self._json(200, dict(panel.install_community(body.get("id")), ok=True))
+                return self._json(200, dict(panel.install_community(
+                    body.get("id"), body.get("load") is True, body.get("replace") is True, body.get("lang")), ok=True))
+            if u.path == "/api/community/load":
+                return self._json(200, dict(panel.load_clip(
+                    body.get("type"), body.get("id"), body.get("replace") is True, body.get("lang")), ok=True))
+            if u.path == "/api/community/remove":
+                panel.remove_clip(body.get("type"), body.get("id"))
+                return self._json(200, {"ok": True})
             if u.path == "/api/light":
                 panel.apply_lighting(body)
                 return self._json(200, {"ok": True})

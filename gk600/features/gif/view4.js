@@ -4,6 +4,7 @@
    one picture at a time (player.js). The panel keeps the file: the page only shows what is ready. */
 
 import { icon, lock, make, note } from "/app/dom.js";
+import { way } from "/app/gallery.js";
 import { UserFile } from "/app/media.js";
 import { Film } from "/app/player.js";
 
@@ -19,7 +20,7 @@ export function mount(el, context) {
   $.file = new UserFile(ctx, () => {}, drop);
   $.count = measure(); $.pages = measure();
   $.about = make("div", { class: "stack" }, $.file.frame, $.file.fill.el, make("div", { class: "facts slim" }, line("slots", $.count), line("transfer", $.pages)));
-  el.append(make("h3", { w: "media.file" }), $.file.row, $.file.bad, $.about);
+  el.append(make("header", { class: "row slim" }, make("h3", { w: "media.file" }), way(ctx)), $.file.row, $.file.bad, $.about);
 
   $.why = note("info", { id: "gif-why" });
   $.send = make("button", { type: "button", class: "btn main", "data-do": "send", "aria-describedby": "gif-why", on: { click: go } }, icon("send"), make("span"));       // foot() writes its word

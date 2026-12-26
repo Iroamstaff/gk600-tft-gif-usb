@@ -190,8 +190,8 @@ c.req("POST", "/api/theme/remove", {"id": "aurora"})
 check("H6 another theme comes and goes: the draft stays", c.state()["prepared"]["item"] == other)
 
 # ---------------------------------------------------------------- H7 the gallery of the community
-index = {"format": 1, "themes": [{"id": "koi", "name": {"en": "Koi"}, "file": "koi/koi.zip", "sha256": "0" * 64, "size": 10, "preview": {"en": "koi/p.png"}},
-                                 {"id": "studio", "name": {"en": "Mine"}, "file": "studio/s.zip", "sha256": "0" * 64, "size": 10, "preview": {"en": "studio/p.png"}}]}
+index = {"format": 1, "items": [{"id": "koi", "type": "theme", "name": {"en": "Koi"}, "file": "koi/koi.zip", "sha256": "0" * 64, "size": 10, "preview": {"en": "koi/p.png"}},
+                                {"id": "studio", "type": "theme", "name": {"en": "Mine"}, "file": "studio/s.zip", "sha256": "0" * 64, "size": 10, "preview": {"en": "studio/p.png"}}]}
 net = {"on": True}
 
 
@@ -223,7 +223,7 @@ def code_of(fn):
 
 
 check("H7 no network: its own code, so that the page can say what still works", code_of(lambda: shown.shown(force=True)) == "community_offline")
-check("H7 the one of another file: refused, nothing kept", code_of(lambda: shown.download("nobody")) == "community_offline" and (net.update(on=True) or code_of(lambda: shown.download("koi"))) == "community_mismatch")
+check("H7 the one of another file: refused, nothing kept", code_of(lambda: shown.entry("nobody")) == "community_offline" and (net.update(on=True) or code_of(lambda: shown.download(shown.entry("koi")))) == "community_mismatch")
 check("H7 a picture that is not one is not passed on", code_of(lambda: shown.preview("koi", "en")) == "community_offline")
 check("H7 a theme never gives an address: only names of files", all(sharing.names_of(json.loads(z.read("theme.json"))) and "/" not in n for n in sharing.names_of(json.loads(z.read("theme.json")))))
 

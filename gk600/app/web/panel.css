@@ -428,7 +428,7 @@ div.hole { display: flex; align-items: center; gap: var(--space-4); padding-left
 .zone.slim { justify-items: start; padding: calc(var(--space-16) - var(--line)); text-align: left; }
 
 /* ---------------------------------------------------------------- the user's own pictures */
-.row > h3 { font: var(--text-corps) var(--font-interface); }
+.row:not(header) > h3 { font: var(--text-corps) var(--font-interface); }
 .facts > progress { margin: var(--space-4) 0; }
 /* marks over the preview, where the keyboard draws something itself: each one can be seen on any picture */
 .overlay { position: relative; width: calc(var(--zoom, 2) * var(--tft-width)); height: calc(var(--zoom, 2) * var(--tft-height)); pointer-events: none; }
@@ -452,7 +452,10 @@ div.hole { display: flex; align-items: center; gap: var(--space-4); padding-left
 .instead > .back { align-self: flex-start; }
 .instead > .opener { align-self: flex-end; margin-bottom: calc(-1 * var(--target-command)); }
 .instead > [role=tabpanel], .instead > [role=tabpanel] > .stack:not([hidden]) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.instead > [role=tabpanel] { gap: var(--space-16); }
 .instead .last { margin-top: auto; }
+.filter { flex-wrap: wrap; }
+.filter .seg { width: calc(9 * var(--space-48)); }                 /* the same, whichever is chosen */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--tft-width) + var(--space-48)), 1fr)); gap: var(--space-12); }
 .theme { display: grid; align-content: start; justify-items: center; gap: var(--space-8); min-width: 0; padding: calc(var(--space-16) - var(--stroke-selection)); border: var(--stroke-selection) solid transparent; border-radius: var(--radius-group);
   min-height: calc(var(--tft-height) + 5 * var(--space-16)); background: var(--panneau); box-shadow: 0 0 0 var(--line) var(--separateur); text-align: left; transition: background var(--time-hover) var(--ease); }
@@ -466,6 +469,10 @@ div.hole { display: flex; align-items: center; gap: var(--space-4); padding-left
 .thumb img { position: absolute; top: 0; left: calc(var(--view, 0) * -102.5%); width: calc(var(--views, 1) * 100%); height: 100%; image-rendering: pixelated; }
 .shared { display: flex; align-items: center; gap: var(--space-16); padding: calc(var(--space-16) - var(--line)); }
 .shared .what { flex: 1; min-width: 0; display: grid; gap: var(--space-4); }
+.instead .shared { flex-wrap: wrap; }                              /* what can be done goes below when there is no room beside */
+.instead .shared .what { flex-basis: calc(5 * var(--space-48)); }
+.instead .shared > .actions { margin-left: auto; }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); }
 .shared .btn, .says .btn { flex: none; }
 .says header { display: flex; align-items: center; gap: var(--space-12); }
 .says > .actions { margin-top: var(--space-24); }

@@ -556,6 +556,24 @@ with sync_playwright() as pw:
     server.shutdown()
     panel.close()
 
+    # the same, when the answer of the clock comes to the page before the one that says what is ready
+    kb = keyboard(options={"idle_s": 300})
+    usb, panel, server = fake.new_panel(kb)
+    page, held = opened(server), []
+    page.click("[data-do=see]")
+    page.route("**/api/features/theme", lambda route: held.append(route))
+    page.click("[data-theme=studio]")
+    until(page, lambda: ready() == {})
+    panel.session.catch_up()
+    page.wait_for_selector("[data-tab=clock]:not([hidden])", timeout=8000)
+    for route in held:
+        route.continue_()
+    page.unroute("**/api/features/theme")
+    check("A02 whichever comes first: the theme is prepared again with the clock", held and until(page, lambda: ready().get("clock", {}).get("idle_s") == 300), str(ready()))
+    page.close()
+    server.shutdown()
+    panel.close()
+
     # ================================================================ the other cases of the clock (A03)
     kb = keyboard(installed=False)
     usb, panel, server = fake.new_panel(kb, thread=True)

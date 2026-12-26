@@ -1,24 +1,48 @@
-# Thèmes de la communauté / Community themes
+# Galerie de la communauté / Community gallery
 
 ← [Panneau / panel](../panneau/README.md) · [Format d'un thème / theme format](../panneau/themes/README.md)
 
-Des thèmes d'écran faits par d'autres utilisateurs, à installer depuis l'onglet **Thèmes** du
-panneau. *Screen themes made by other users, installed from the panel's **Themes** tab.*
+Des GIF, des animations de démarrage et des thèmes d'écran faits par d'autres utilisateurs, à installer
+depuis le panneau. *GIFs, startup animations and screen themes made by other users, installed from the
+panel.*
 
-## 🇫🇷 Installer un thème
+## 🇫🇷 Ce qu'on y trouve
 
-- **Depuis la galerie** : onglet Thèmes → **Thèmes de la communauté** → **Installer**. La liste n'est
-  téléchargée que quand vous ouvrez la galerie.
-- **Depuis un fichier** `.gk600theme.zip` reçu ou téléchargé : onglet Thèmes → **Importer un thème…**
+| Type | Fichier | Limites | Sur le clavier |
+|---|---|---|---|
+| GIF | `.gif`, 160 × 96 | 255 images, 4 Mo | remplace le GIF de l'écran, sans redémarrage |
+| Démarrage | `.gif`, 160 × 96 | 255 images, 4 Mo. Le clavier a 72 emplacements, environ 36 s : une animation plus longue est allégée | remplace l'animation de démarrage, avec un redémarrage |
+| Thème | `.gk600theme.zip` | 8 Mo | change les icônes, les menus, l'accueil et le démarrage, avec un redémarrage |
 
-Le thème rejoint les autres. Rien n'est écrit sur le clavier avant **Appliquer le thème**. Un thème
-partagé ne contient aucun programme : seulement des images, son horloge et leurs noms. Le panneau
-contrôle tout avant de l'installer (tailles, formats, nombre d'images, et les adresses, qui doivent être
-celles des thèmes intégrés) ; un fichier qui ne passe pas est refusé, et le panneau dit pourquoi.
+## 🇫🇷 Installer
 
-## 🇫🇷 Faire le vôtre
+- **Depuis la galerie** : dans la nouvelle interface (`/?ui=4`), onglet **Thèmes** de l'écran →
+  **Communauté**, avec un filtre : Tout, GIF, Démarrage, Thèmes. L'interface actuelle montre seulement
+  les thèmes : onglet Thèmes → **Thèmes de la communauté**. La liste n'est téléchargée que quand vous
+  ouvrez la galerie.
+- **Depuis un fichier** reçu ou téléchargé : un `.gk600theme.zip` s'importe avec les thèmes, un GIF ou
+  un démarrage se choisit dans son onglet.
 
-1. Dans le panneau, choisissez le thème le plus proche de votre idée → **Exporter pour partager**.
+**Installer** télécharge le fichier, compare sa taille et son SHA-256 à ceux de la liste, le contrôle et
+le garde sur ce PC. Un GIF ou un démarrage se charge aussi dans le brouillon ; si quelque chose y attend
+déjà, le panneau demande avant de le remplacer. Un thème rejoint les autres. Rien n'est écrit sur le
+clavier avant votre propre envoi.
+
+Rien de ce qui est partagé ne contient de programme : seulement des images, l'horloge d'un thème et leurs
+noms. Le panneau contrôle tout avant de l'installer (tailles, formats, nombre d'images et, pour un thème,
+les adresses, qui doivent être celles des thèmes intégrés) ; un fichier qui ne passe pas est refusé, et
+le panneau dit pourquoi.
+
+## 🇫🇷 Faire un GIF ou un démarrage
+
+Enregistrez votre animation en `.gif`, 160 × 96, puis choisissez-la dans l'onglet **GIF** ou
+**Démarrage** du panneau : vous la voyez jouer comme sur l'écran avant d'écrire quoi que ce soit. Une
+image dure entre 32 et 510 ms à l'écran ; une image plus longue prend plusieurs emplacements. L'écran
+s'allume une demi-seconde après le clavier : le panneau tient la première image pendant ce temps.
+
+## 🇫🇷 Faire un thème
+
+1. Dans le panneau, choisissez le thème le plus proche de votre idée et exportez-le.
 2. Décompressez le fichier et remplacez les images, **mêmes noms et mêmes tailles** :
    - `home.png` : image d'accueil, 160 × 65 ;
    - `screen.gif`, `boot.gif` : GIF et animation de démarrage, 160 × 96, 255 images au plus ;
@@ -37,26 +61,48 @@ celles des thèmes intégrés) ; un fichier qui ne passe pas est refusé, et le 
 
 ## 🇫🇷 Le proposer à la galerie
 
-**Proposer mon thème** (onglet Thèmes) ouvre un formulaire GitHub : joignez-y le fichier. Les images
-doivent être **de vous** : pas de personnage, logo ou dessin de jeu, film ou marque. Elles sont publiées
-sous [CC BY 4.0](../LICENSE-docs.md).
+[Le formulaire GitHub](https://github.com/Iroamstaff/gk600-tft-gif-usb/issues/new?template=theme.yml)
+s'ouvre aussi depuis le panneau : choisissez le type et joignez le fichier. Les images doivent être **de
+vous** : pas de personnage, logo ou dessin de jeu, film ou marque. Elles sont publiées sous
+[CC BY 4.0](../LICENSE-docs.md).
 
 ---
 
-## 🇬🇧 Install a theme
+## 🇬🇧 What is in it
 
-- **From the gallery**: Themes tab → **Community themes** → **Install**. The list is only downloaded
-  when you open the gallery.
-- **From a file** (`.gk600theme.zip`) you received or downloaded: Themes tab → **Import a theme…**
+| Type | File | Limits | On the keyboard |
+|---|---|---|---|
+| GIF | `.gif`, 160 × 96 | 255 frames, 4 MB | replaces the GIF of the screen, without a restart |
+| Startup | `.gif`, 160 × 96 | 255 frames, 4 MB. The keyboard has 72 places, about 36 s: a longer animation is made lighter | replaces the startup animation, with a restart |
+| Theme | `.gk600theme.zip` | 8 MB | changes the icons, the menus, the home picture and the startup, with a restart |
 
-The theme joins the others. Nothing is written to the keyboard before **Apply the theme**. A shared theme
-holds no program: only pictures, its clock and their names. The panel checks everything before
-installing it (sizes, formats, number of frames, and the addresses, which must be the built-in themes'
-own); a file that fails is refused, and the panel says why.
+## 🇬🇧 Install
 
-## 🇬🇧 Make your own
+- **From the gallery**: in the new interface (`/?ui=4`), **Themes** tab of the screen → **Community**,
+  with a filter: All, GIF, Startup, Themes. The current interface only shows the themes: Themes tab →
+  **Community themes**. The list is only downloaded when you open the gallery.
+- **From a file** you received or downloaded: a `.gk600theme.zip` is imported with the themes, a GIF or a
+  startup animation is chosen in its own tab.
 
-1. In the panel, pick the theme closest to your idea → **Export to share**.
+**Install** downloads the file, compares its size and its SHA-256 with the ones of the list, checks it and
+keeps it on this PC. A GIF or a startup animation is also loaded in the draft; when something is waiting
+there already, the panel asks before it replaces it. A theme joins the others. Nothing is written to the
+keyboard before you send it yourself.
+
+Nothing that is shared holds a program: only pictures, the clock of a theme and their names. The panel
+checks everything before installing it (sizes, formats, number of frames and, for a theme, the addresses,
+which must be the built-in themes' own); a file that fails is refused, and the panel says why.
+
+## 🇬🇧 Make a GIF or a startup animation
+
+Save your animation as a `.gif`, 160 × 96, then choose it in the **GIF** or **Startup** tab of the panel:
+you see it play as it will on the screen before anything is written. A frame lasts from 32 to 510 ms on
+the screen; a longer one takes several places. The screen lights up half a second after the keyboard: the
+panel holds the first frame during that time.
+
+## 🇬🇧 Make a theme
+
+1. In the panel, pick the theme closest to your idea and export it.
 2. Unzip the file and replace the pictures, **same names and same sizes**:
    - `home.png`: home picture, 160 × 65;
    - `screen.gif`, `boot.gif`: GIF and boot animation, 160 × 96, 255 frames at most;
@@ -74,8 +120,9 @@ own); a file that fails is refused, and the panel says why.
 
 ## 🇬🇧 Submit it to the gallery
 
-**Share my theme** (Themes tab) opens a GitHub form: attach the file to it. The pictures must be **your
-own work**: no characters, logos or artwork from games, films or brands. They are published under
+[The GitHub form](https://github.com/Iroamstaff/gk600-tft-gif-usb/issues/new?template=theme.yml) also
+opens from the panel: choose the type and attach the file. The pictures must be **your own work**: no
+characters, logos or artwork from games, films or brands. They are published under
 [CC BY 4.0](../LICENSE-docs.md).
 
 ---
@@ -83,15 +130,23 @@ own work**: no characters, logos or artwork from games, films or brands. They ar
 ## Pour le mainteneur / for the maintainer
 
 ```
-python community-themes/add_theme.py mytheme.gk600theme.zip      # check, add or update
-python community-themes/add_theme.py --remove mytheme
+python community-themes/add_theme.py mytheme.gk600theme.zip
+python community-themes/add_theme.py rain.gif --type gif --id neon-rain --name "Neon rain" --name-fr "Pluie néon" --author "Camille"
+python community-themes/add_theme.py glow.gif --type boot --id glow --name "Glow" --author "Camille"
+python community-themes/add_theme.py --remove neon-rain
 ```
 
 Le fichier passe exactement les contrôles du panneau, puis il est copié tel quel dans
-`community-themes/<id>/` avec ses aperçus, et `index.json` reçoit sa taille et son SHA-256. Regardez
-les images avant de publier : aucun contrôle ne dit à qui elles appartiennent. Le panneau lit la
-galerie sur la branche `main` ; un fichier différent du précédent est proposé en mise à jour. *The file
-goes through exactly the panel's checks, then it is copied unchanged into `community-themes/<id>/` with
-its previews, and `index.json` gets its size and SHA-256. Look at the pictures before publishing: no
-check can tell who owns them. The panel reads the gallery from the `main` branch; a file that differs
-from the previous one is offered as an update.*
+`community-themes/<id>/` avec son aperçu, et `index.json` reçoit son type, sa taille et son SHA-256. Un
+`id` sert une seule fois dans toute la galerie, tous types confondus. Regardez les images avant de
+publier : aucun contrôle ne dit à qui elles appartiennent. Le panneau lit la galerie sur la branche
+`main` ; un fichier différent du précédent est proposé en mise à jour. *The file goes through exactly the
+panel's checks, then it is copied unchanged into `community-themes/<id>/` with its preview, and
+`index.json` gets its type, its size and its SHA-256. An `id` is used once in the whole gallery, whatever
+the type. Look at the pictures before publishing: no check can tell who owns them. The panel reads the
+gallery from the `main` branch; a file that differs from the previous one is offered as an update.*
+
+Chaque entrée de `items` a un `type` : `gif`, `boot` ou `theme`. Une entrée sans type, ou d'un type que le
+panneau ne connaît pas, est ignorée : un type peut donc être ajouté plus tard sans changer `format`. *Each
+entry of `items` has a `type`: `gif`, `boot` or `theme`. An entry without one, or of a type the panel does
+not know, is left out: a type can be added later without changing `format`.*

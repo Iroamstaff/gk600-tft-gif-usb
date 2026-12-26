@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: MIT
 /* The themes, in the interface of step 4. Beside the keyboard: the theme that was chosen, and how it is prepared. In the
-   place of the keyboard (ctx.over), when the user opens them: the themes of this PC, the ones the community shares, the
-   import of a file. Choosing one prepares it; nothing here writes to the keyboard.
-
-   The shared ones are asked for when their tab is opened, not before: without the Internet, the rest works. Their names
-   and descriptions are written by others: they are shown as text, never as anything else. */
+   place of the keyboard (ctx.over), when the user opens it: the gallery (gallery.js), with the themes of this PC, the GIFs and the
+   boot animations that came from the community, and what the community shares; the import of a theme from a file. Choosing a theme
+   prepares it; nothing here writes to the keyboard. */
 
 import { Picture, chip, choice, icon, lock, make, note, picker, save, tabs, tick } from "/app/dom.js";
+import { Gallery, Thumbs, address, read } from "/app/gallery.js";
 
 const PAGES = ["local", "shared"];
-const THIRD = 488 / 160;                                   // a picture of the catalogue: three views of the screen, 4 dots apart
 const EXT = ".gk600theme.zip";
+const PICS = { gif: "image", home: "image", boot: "play" };                    // the files of the user
 
-let ctx, state = null, page = null, listed = "";
-const $ = {}, thumbs = new Map(), cards = new Map();
-const shared = { list: null, error: null, loading: false, busy: null, wrong: {} };
+let ctx, state = null, page = null, type = "all", listed = "";
+const $ = {}, cards = new Map();
 const file = { it: null, about: null, error: null, busy: false, names: null, done: null };
 
 /* A word of this feature, or of the page: written now, and again when the language changes. */
@@ -28,25 +26,15 @@ const sent = () => (state.held && state.held.active ? state.held : null);
 const wish = () => (ctx.screen.running ? ctx.screen.last : state.pending && state.prepared ? state.prepared.wish : { theme: null });
 const chosen = () => mine(wish().theme) || null;
 
-/* ---------------------------------------------------------------- pictures of the catalogue */
-/* One view of a theme (0: its home screen, 1: a menu). Only what the theme's author drew: what will be written is shown by
-   the preview, and checked in the draft. */
-function thumb(path, view = 0) {
-  const img = make("img", { alt: "", hidden: true });
-  img.style.setProperty("--view", view); img.style.setProperty("--views", THIRD);
-  if (!thumbs.has(path)) thumbs.set(path, ctx.panel.get(path).then((blob) => URL.createObjectURL(blob)));
-  thumbs.get(path).then((url) => { img.src = url; img.hidden = false; }, () => { thumbs.delete(path); none.hidden = false; });
-  const none = word("noPicture", { class: "help", hidden: true });
-  return make("span", { class: "thumb" }, img, none);
-}
-
 const picture = (id) => `/api/theme/preview/${encodeURIComponent(id)}?lang=${state.lang}`;
 
 /* Another file under the same name: its pictures are asked for again. */
-function forget(id) {
-  for (const [path, url] of thumbs) if (path.includes(`/${encodeURIComponent(id)}?`)) { thumbs.delete(path); url.then(URL.revokeObjectURL, () => {}); }
-  listed = "";
-}
+function forget(id) { $.thumbs.forget((path) => path.startsWith(`/api/theme/preview/${encodeURIComponent(id)}?`)); listed = ""; }
+
+/* Is the user looking at files that are not themes? They have a tab each. */
+const elsewhere = () => page && page !== "import" && (type === "gif" || type === "boot");
+/* Where the draft is, for what he is looking at. */
+const draft = () => (elsewhere() ? ctx.go(type) : ctx.go("theme", "local"));
 
 /* ---------------------------------------------------------------- drawn once */
 export function mount(el, context) {
@@ -64,29 +52,35 @@ export function mount(el, context) {
   $.see = act("see", "layers", "wide", () => ctx.go("theme", "local"), { "data-do": "see" });
   $.problem = note("warning", { role: "alert" });
   $.now = make("p", { class: "lead" });
-  $.layers = make("div", { class: "stack" });
-  $.current = make("div", { class: "stack" }, make("h2", { w: "current" }), $.now, $.layers, note("info", { w: "harmless" }));
+  $.layers = make("div", { class: "stack", hidden: true });
+  $.files = make("div", { class: "rows" });
+  $.current = make("div", { class: "stack" }, make("h2", { w: "current" }), $.now, $.layers, $.files, note("info", { w: "harmless" }));
   el.append($.none, $.chosen, $.current, $.problem, $.see);
 
   // its own button, when the draft is not what the user is looking at
   $.why = note("info", { id: "theme-why" });
-  $.go = act("backToDraft", "back", "main", () => (page === "import" && !file.done ? installFile() : ctx.go("theme", "local")), { "aria-describedby": "theme-why" });
+  $.go = act("backToDraft", "back", "main", () => (page === "import" && !file.done ? installFile() : draft()), { "aria-describedby": "theme-why" });
 
   // in the place of the keyboard
   $.file = picker(".zip,.json", check, { "data-do": "file" });
-  $.back = make("button", { type: "button", class: "back", on: { click: () => (page === "import" ? ctx.go("theme", "local") : ctx.go("theme")) } }, icon("back"), make("span"));
+  $.back = make("button", { type: "button", class: "back", on: { click: () => (page === "import" ? ctx.go("theme", "local") : ctx.go(elsewhere() ? type : "theme")) } }, icon("back"), make("span"));
   $.export = act("export", "send", "small", () => exportTheme(chosen()), { "data-do": "export" });
-  $.head = make("header", { class: "head" }, make("h1", { tabindex: "-1", w: "title" }), make("div", { class: "actions" }, act("import", "receive", "small", () => { fresh(); ctx.go("theme", "import"); }, { "data-do": "import" }), $.export));
-  $.tabs = tabs(PAGES.map((id) => [id, { w: id }]), (id) => ctx.go("theme", id), { label: "tft.themes", panel: "themes" });
-  $.grid = make("div", { class: "grid" });
-  $.local = make("div", { class: "stack" }, $.grid, make("div", { class: "row last" }, note("info", { w: "offlineToo" }), $.submit = make("a", { class: "btn small", target: "_blank", rel: "noopener noreferrer" }, icon("open"), word("submit"))));
-  $.refresh = act("theme.refresh", "refresh", "small", () => load(true), { "data-do": "refresh" });
-  $.rows = make("div", { class: "stack" });
-  $.shared = make("div", { class: "stack" }, make("div", { class: "row" }, word("source", { class: "help" }), $.refresh), $.rows, note("info", { w: "installHelp" }));
-  $.pages = make("div", { id: "themes", role: "tabpanel" }, $.local, $.shared);
+  $.head = make("header", { class: "head" }, make("h1", { tabindex: "-1", w: "gallery.title" }), make("div", { class: "actions" }, act("import", "receive", "small", () => { fresh(); ctx.go("theme", "import"); }, { "data-do": "import" }), $.export));
+  $.tabs = tabs(PAGES.map((id) => [id, { w: "gallery." + id }]), (id) => ctx.go("theme", address(id, type)), { label: "gallery.title", panel: "themes" });
+  $.thumbs = new Thumbs(ctx);
+  $.gallery = new Gallery(ctx, $.thumbs, { lang: () => state.lang, replace, came: forget, other: importHere, paint });
+  $.themes = make("h2", { w: "gallery.theme" }); $.grid = make("div", { class: "grid" });
+  $.local = make("div", { class: "stack" }, $.themes, $.grid, $.gallery.kept);
+  $.shared = make("div", { class: "stack" }, $.gallery.shared);
+  $.hint = make("span");
+  $.below = make("div", { class: "row last" }, make("p", { class: "hint" }, icon("info"), $.hint), $.submit = make("a", { class: "btn small", target: "_blank", rel: "noopener noreferrer" }, icon("open"), word("gallery.submit")));
+  $.pages = make("div", { id: "themes", role: "tabpanel" }, $.gallery.tools, $.local, $.shared, $.below, $.gallery.voice);
   $.import = make("div", { class: "stack" }, make("h1", { tabindex: "-1", w: "importTitle" }), make("p", { class: "lead", w: "importText" }), $.card = make("section", { class: "card", "aria-live": "polite" }), note("info", { w: "checked" }));
   ctx.over.append($.back, $.head, $.tabs.el, $.pages, $.import, $.file);
 }
+
+/* The way to another tab of the screen, with what is there. */
+const link = (id, pic, text) => make("button", { type: "button", class: "link full", "data-layer": id, on: { click: () => ctx.go(id) } }, icon(pic), make("span", {}, text), icon("next"));
 
 async function drop() {
   if (!await ctx.ask({ title: "pending.remove", text: "pending.removeText", yes: "pending.remove" })) return;
@@ -94,13 +88,15 @@ async function drop() {
   ctx.drop();
 }
 
-/* What takes the place of the keyboard: "local", "shared", "import", or null: the keyboard is back. */
+/* What takes the place of the keyboard: "local", "shared", both with the type that is looked at ("shared-gif"), "import", or null: the
+   keyboard is back. */
 export function open(what) {
-  const before = page;
-  page = ["local", "shared", "import"].includes(what) ? what : what ? "local" : null;
+  const before = page, to = read(what);
+  page = to.page === "import" || PAGES.includes(to.page) ? to.page : what ? "local" : null;
+  ({ type } = to);
   if (!state) return;
   paint();
-  if (page === "shared" && before !== "shared") load(false);
+  $.gallery.open(page, type);
   if (page === "import") paintImport();
   if (page && page !== "import" && !before) $.head.querySelector("h1").focus();
   else if (page === "import" && before !== "import") $.import.querySelector("h1").focus();
@@ -109,7 +105,7 @@ export function open(what) {
 /* ---------------------------------------------------------------- the themes of this PC */
 function card(theme) {
   const c = { chips: make("span", { class: "chips-row" }), mark: make("span", { class: "mark" }), name: make("strong") };
-  c.el = make("button", { type: "button", class: "theme", "data-theme": theme.id, on: { click: () => choose(theme.id) } }, thumb(picture(theme.id)), make("span", { class: "row" }, c.name, c.mark), c.chips);
+  c.el = make("button", { type: "button", class: "theme", "data-theme": theme.id, on: { click: () => choose(theme.id) } }, $.thumbs.show(picture(theme.id), 0), make("span", { class: "row" }, c.name, c.mark), c.chips);
   return c;
 }
 
@@ -162,56 +158,16 @@ async function removeTheme() {
 
 function say(e) { $.wrong = e && (e.key || "failed"); paint(); }
 
-/* ---------------------------------------------------------------- the shared ones */
-async function load(force) {
-  if (shared.loading) return;
-  Object.assign(shared, { loading: true, error: null, wrong: {} });
-  paintShared();
-  try { shared.list = (await ctx.panel.get("/api/community" + (force ? "?force=1" : ""))).themes; } catch (e) { shared.error = e.key; }
-  shared.loading = false;
-  paintShared();
+/* ---------------------------------------------------------------- the ones of the gallery */
+/* Another version of one that is on this PC: he can keep the older one first. */
+function replace(theme) {
+  const old = mine(theme.id);
+  return !old || ctx.ask({ title: "theme.update", body: replacing(theme.id, inLang(theme.name, theme.id)), yes: "theme.update", other: { word: "theme.exportFirst", run: () => exportTheme(old) } });
 }
 
-async function install(theme) {
-  if (shared.busy) return;
-  const old = mine(theme.id), name = inLang(theme.name, theme.id);
-  if (theme.update && old && !await ctx.ask({ title: "theme.update", body: replacing(theme.id, name), yes: "theme.update", other: { word: "theme.exportFirst", run: () => exportTheme(old) } })) return;
-  Object.assign(shared, { busy: theme.id, wrong: {} });
-  paintShared();
-  try {
-    await ctx.panel.post("/api/community/install", { id: theme.id });
-    forget(theme.id);
-    shared.list = (await ctx.panel.get("/api/community")).themes;
-  } catch (e) { shared.wrong[theme.id] = e.key; }          // the one of this PC is as it was
-  shared.busy = null;
-  paintShared();
-  ctx.now();
-}
-
-function paintShared() {
-  const t = ctx.t, { list, error, loading, busy, wrong } = shared;
-  lock($.refresh, loading || !!busy);
-  if (loading && !list) return void $.rows.replaceChildren(make("p", { class: "card lead", role: "status" }, t("loading")));
-  if (error) {
-    return void $.rows.replaceChildren(make("section", { class: "card says", "data-role": "offline", role: "status" }, make("header", {}, make("span", { class: "tile" }, icon("offline")), make("div", {}, make("h2", {}, t("offline")), make("p", { class: "lead" }, t(error === "community_offline" ? "offlineHelp" : "e_" + error)))),
-      make("div", { class: "actions" }, act("nav.retry", "refresh", "main", () => load(true), { "data-do": "retry" }), act("openLocal", "layers", "", () => ctx.go("theme", "local")))),
-    make("section", { class: "card" }, make("h2", {}, icon("folder"), t("importHere")), make("p", { class: "lead" }, t("importText")),
-      make("div", { class: "actions" }, act("chooseFile", "folder", "", () => $.file.click()))));
-  }
-  if (!list || !list.length) return void $.rows.replaceChildren(make("p", { class: "card lead", "data-role": "none", role: "status" }, t("empty")));
-  $.rows.replaceChildren(...list.map((theme) => {
-    const by = theme.author ? t("by", { name: theme.author }) : "", size = `${theme.version ? `v${theme.version} / ` : ""}${t("size", { n: Math.ceil(theme.size / 1024) })}`, why = "why-" + theme.id;
-    let b;
-    if (theme.clash) b = act("clash", "lock", "small", () => {});
-    else if (theme.installed && !theme.update) b = act("seeLocal", "check", "small", () => ctx.go("theme", "local"));
-    else b = act(busy === theme.id ? "installing" : theme.update ? "update" : "install", theme.update ? "refresh" : "receive", "small", () => install(theme));
-    lock(b, theme.clash || !!busy);
-    b.dataset.do = "install"; b.setAttribute("aria-describedby", why);
-    return make("article", { class: "card shared", "data-shared": theme.id }, thumb(`/api/community/preview/${encodeURIComponent(theme.id)}?lang=${state.lang}`, 1),
-      make("div", { class: "what" }, make("h2", {}, inLang(theme.name, theme.id)), inLang(theme.description) && make("p", { class: "help" }, inLang(theme.description)), by && make("p", { class: "help" }, by), make("p", { class: "measure", id: why }, size),
-        wrong[theme.id] && make("p", { class: "hint", role: "alert" }, icon("warning"), make("span", {}, t("e_" + wrong[theme.id])))), b);
-  }));
-}
+/* What can still be done when the gallery is out of reach. */
+const importHere = () => make("section", { class: "card" }, make("h2", {}, icon("folder"), ctx.t("importHere")), make("p", { class: "lead" }, ctx.t("importText")),
+  make("div", { class: "actions" }, act("chooseFile", "folder", "", () => $.file.click())));
 
 /* ---------------------------------------------------------------- a file of this PC */
 function fresh() { Object.assign(file, { it: null, about: null, error: null, detail: "", names: null, done: null }); }
@@ -261,7 +217,7 @@ function paintImport() {
     const { theme, replaced } = about, holds = ["gif", "boot", "clock"].filter((k) => theme[k]).map((k) => t("holds." + k));
     kids.push(make("header", { class: "row" }, make("h2", {}, inLang(theme.name, theme.id)), make("span", { class: "chip" }, t("format"))),
       make("div", { class: "row" }, make("span", { class: "measure" }, it.name), make("span", { class: "measure" }, theme.id)),
-      make("p", { class: "lead" }, [theme.author && t("by", { name: theme.author }), theme.version && "v" + theme.version, inLang(theme.description)].filter(Boolean).join(" · ")),
+      make("p", { class: "lead" }, [theme.author && t("gallery.by", { name: theme.author }), theme.version && "v" + theme.version, inLang(theme.description)].filter(Boolean).join(" · ")),
       make("p", { class: "help" }, [t("holds"), holds.join(", ") || t("holds.nothing")].join(" ")),
       replaced && alert("warning", t("replaces"), ...replacing(theme.id, inLang((mine(theme.id) || theme).name, theme.id))),
       make("div", { class: "actions" }, choose(), replaced && act("theme.exportFirst", "send", "", () => exportTheme(mine(theme.id)))));
@@ -279,27 +235,29 @@ function paintImport() {
 
 /* The button of the inspector: the draft is not what is being looked at. */
 function foot() {
-  if (page !== "shared" && page !== "import") return ctx.foot.replaceChildren();
-  const { about, busy, names, done } = file, there = page === "shared" || done;
-  const [w, pic] = done && page === "import" ? ["seeLocal", "layers"] : there ? ["backToDraft", "back"] : ["installHere", about && !busy ? "receive" : "lock"];
+  if (page !== "shared" && page !== "import" && !elsewhere()) return ctx.foot.replaceChildren();
+  const { about, busy, names, done } = file, there = page !== "import" || done;
+  const [w, pic] = done && page === "import" ? ["gallery.seeLocal", "layers"] : there ? ["backToDraft", "back"] : ["installHere", about && !busy ? "receive" : "lock"];
   $.go.firstChild.replaceWith(icon(pic));
   $.go.lastChild.textContent = ctx.t(w);
   $.go.dataset.do = there ? "local" : "install";
   lock($.go, !there && (busy || !about));
-  $.why.firstChild.replaceWith(icon(there || about ? about && about.replaced ? "warning" : "info" : "lock"));
-  $.why.lastChild.textContent = ctx.t(page === "shared" ? "stays" : done ? "doneText" : about ? about.replaced ? "replaces" : "harmless" : names ? "notEnough" : "first");
+  $.why.firstChild.replaceWith(icon(there ? "info" : about ? about.replaced ? "warning" : "info" : "lock"));
+  $.why.lastChild.textContent = ctx.t(page !== "import" ? "stays" : done ? "doneText" : about ? about.replaced ? "replaces" : "harmless" : names ? "notEnough" : "first");
   if (!$.go.isConnected) ctx.foot.replaceChildren($.why, $.go);
 }
 
 /* ---------------------------------------------------------------- what the panel says */
 function paint() {
-  const theme = chosen(), away = page === "shared" || page === "import";
+  const theme = chosen(), away = page === "shared" || page === "import" || elsewhere();
   for (const id of PAGES) $[id].hidden = id !== page;
   $.head.hidden = $.tabs.el.hidden = $.pages.hidden = page === "import";
   $.import.hidden = page !== "import";
   $.back.lastChild.textContent = ctx.t(page === "import" ? "openLocal" : "tft.back");
   $.tabs.show(page);
   $.pages.setAttribute("aria-labelledby", "themes-" + page);
+  $.themes.hidden = type !== "all" || !state.clips.length; $.grid.hidden = elsewhere();
+  $.hint.textContent = ctx.t(page === "shared" ? "gallery.help" : "gallery.offlineToo");
   lock($.export, !theme);
   $.export.setAttribute("title", theme ? "" : ctx.t("pick"));
 
@@ -321,11 +279,11 @@ function paint() {
     $.boot.el.hidden = !theme.boot; $.boot.input.checked = boot === "theme";
     $.keep.el.hidden = state.home == null; $.keep.input.checked = home === "kept"; $.home.textContent = state.home || "";
     // what the user has of his own in it, then what comes with the theme: each one has its tab
-    const { parts } = state.prepared || {}, own = [["home", home], ["boot", boot]].filter(([id, from]) => from === "file" && parts && parts[id].from === "file").map(([id]) => [id, id === "home" ? "image" : "play", `${ctx.nameOf(id)} · ${parts[id].name}`]);
+    const { parts } = state.prepared || {}, own = [["home", home], ["boot", boot]].filter(([id, from]) => from === "file" && parts && parts[id].from === "file").map(([id]) => [id, PICS[id], `${ctx.nameOf(id)} · ${parts[id].name}`]);
     const links = own.concat(ctx.layers().map((def) => [def.id, def.icon, inLang({ fr: def.texts.fr.title, en: def.texts.en.title })])), sign = JSON.stringify([state.lang, theme.source, links]);
     if (sign !== $.linked) {
       $.linked = sign;
-      $.links.replaceChildren(...links.map(([id, pic, text]) => make("button", { type: "button", class: "link full", "data-layer": id, on: { click: () => ctx.go(id) } }, icon(pic), make("span", {}, text), icon("next"))),
+      $.links.replaceChildren(...links.map((one) => link(...one)),
         ...(theme.source === "user" ? [make("button", { type: "button", class: "btn wide quiet", "data-do": "remove", on: { click: removeTheme } }, icon("close"), make("span", {}, ctx.t("remove")))] : []));
     }
   }
@@ -334,11 +292,14 @@ function paint() {
 
 /* What goes with the theme, while the draft is not on the screen. */
 function paintLayers(theme) {
+  const files = Object.keys(PICS).map((id) => [id, ctx.screen.state(id)]).filter(([, s]) => s && s.pending && s.prepared).map(([id, s]) => [id, PICS[id], `${ctx.nameOf(id)} · ${s.prepared.name}`]), sign = JSON.stringify(files);
+  if (sign !== $.filed) { $.filed = sign; $.files.hidden = !files.length; $.files.replaceChildren(...files.map((one) => link(...one))); }
   const all = theme ? ctx.layers().map((def) => [def, ctx.layer(def.id)]).filter(([, l]) => l) : [], ids = all.map(([def]) => def.id).join();
   if (ids !== $.layered) {
     $.layered = ids;
     $.pictured = all.map(([def]) => { const p = new Picture(ctx.panel.get, "thumb"), name = make("strong"), text = make("p", { class: "help" }); return { def, p, name, text, el: make("div", { class: "row" }, p.el, make("div", { class: "what" }, name, text)) }; });
     $.layers.replaceChildren(...$.pictured.map((x) => x.el));
+    $.layers.hidden = !all.length;
   }
   all.forEach(([def, l], i) => {
     const x = $.pictured[i];
@@ -352,6 +313,7 @@ export function update(s) {
   state = s;
   if (other) { cards.clear(); listed = ""; }
   paintLocal();
-  if (other) { paintShared(); paintImport(); $.linked = ""; }
+  $.gallery.update(s.clips);
+  if (other) { paintImport(); $.linked = ""; }
   paint();
 }

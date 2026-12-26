@@ -1,19 +1,37 @@
-name: Share a screen theme / Proposer un thème
-description: Submit a theme for the panel's community gallery. / Proposer un thème pour la galerie de la communauté du panneau.
-title: "Theme: "
+name: Share a GIF, a startup animation or a theme / Proposer un GIF, un démarrage ou un thème
+description: Submit something for the panel's community gallery. / Proposer quelque chose pour la galerie de la communauté du panneau.
+title: "Gallery: "
 labels: ["theme"]
 body:
   - type: markdown
     attributes:
       value: |
-        In the panel: **Themes** tab, pick your theme, **Export to share**. Attach the `.gk600theme.zip` file below (drag it into the box).
-        Dans le panneau : onglet **Thèmes**, choisis ton thème, **Exporter pour partager**. Joins le fichier `.gk600theme.zip` ci-dessous (glisse-le dans la case).
+        **GIF, startup animation:** attach a `.gif` file of 160 × 96, 255 frames and 4 MB at most. The keyboard has 72 places for a startup animation, about 36 seconds: a longer one is made lighter.
+        **Theme:** in the panel, pick your theme and export it, then attach the `.gk600theme.zip` file, 8 MB at most.
+
+        **GIF, démarrage :** joins un fichier `.gif` de 160 × 96, 255 images et 4 Mo au plus. Le clavier a 72 emplacements pour un démarrage, environ 36 secondes : une animation plus longue est allégée.
+        **Thème :** dans le panneau, choisis ton thème et exporte-le, puis joins le fichier `.gk600theme.zip`, 8 Mo au plus.
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - GIF
+        - Startup animation / Démarrage
+        - Theme / Thème
+    validations:
+      required: true
   - type: input
     id: name
     attributes:
-      label: Theme name / Nom du thème
+      label: Name / Nom
+      description: In English, and in French if you can. / En anglais, et en français si tu peux.
     validations:
       required: true
+  - type: input
+    id: about
+    attributes:
+      label: A sentence about it / Une phrase pour le décrire
   - type: input
     id: author
     attributes:
@@ -23,8 +41,8 @@ body:
   - type: textarea
     id: file
     attributes:
-      label: Theme file / Fichier du thème
-      description: Drag the .gk600theme.zip file here. A photo of the theme on your keyboard is welcome too. / Glisse le fichier .gk600theme.zip ici. Une photo du thème sur ton clavier est bienvenue.
+      label: File / Fichier
+      description: Drag the .gif or the .gk600theme.zip file here. A photo of it on your keyboard is welcome too. / Glisse le fichier .gif ou .gk600theme.zip ici. Une photo du résultat sur ton clavier est bienvenue.
     validations:
       required: true
   - type: textarea

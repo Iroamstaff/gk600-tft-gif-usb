@@ -285,7 +285,7 @@ with sync_playwright() as pw:
     page.wait_for_selector("[data-role=offline]", timeout=15000)
     check("A10 the gallery is asked for when its tab is opened, not before", len(asked) >= 1 and set(asked) == {"index.json"}, str(asked))
     offline = says(page, ".instead:visible")
-    check("A10 no network: said, with what can still be done", "Galerie injoignable" in offline and "Réessayer" in offline and "Thèmes de ce PC" in offline and "Choisir une archive" in offline, offline)
+    check("A10 no network: said, with what can still be done", "Galerie injoignable" in offline and "Réessayer" in offline and "Voir sur ce PC" in offline and "Choisir une archive" in offline, offline)
     check("A10 the draft is still there, and the way back to it", "Sakura · menus en anglais" in says(page, "[data-feature=theme]") and says(page, "[data-do=local]") == "Revenir au brouillon"
           and says(page, ".strip strong") == "1 modification en attente")
     picture(page, "g04_offline")
@@ -324,7 +324,7 @@ with sync_playwright() as pw:
     index = os.path.join(gallery, "index.json")
     with open(index, encoding="utf-8") as f:
         listing = json.load(f)
-    entry = next(e for e in listing["themes"] if e["id"] == "koi")
+    entry = next(e for e in listing["items"] if e["id"] == "koi")
     shutil.copytree(os.path.join(gallery, "koi"), os.path.join(gallery, "studio"))
     entry.update(json.loads(json.dumps(entry).replace('"koi/', '"studio/')), id="studio")
     with open(index, "w", encoding="utf-8") as f:
@@ -334,9 +334,9 @@ with sync_playwright() as pw:
     check("G4 a name that is a built-in theme's: nothing can be done with it", "Nom réservé à un thème intégré" in says(page, "[data-shared=studio]")
           and page.get_attribute("[data-shared=studio] [data-do=install]", "aria-disabled") == "true")
     with open(index, "w", encoding="utf-8") as f:
-        json.dump({"format": 1, "themes": []}, f)
+        json.dump({"format": 1, "items": []}, f)
     page.click("[data-do=refresh]")
-    check("G4 a gallery with nothing in it", until(page, lambda: "Aucun thème publié pour le moment" in says(page, ".instead:visible")))
+    check("G4 a gallery with nothing in it", until(page, lambda: "Rien n’est publié pour le moment" in says(page, ".instead:visible")))
 
     # ============================================================ removing one of this PC
     page.click("#themes-local")

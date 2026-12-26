@@ -95,7 +95,9 @@ def _clean_text(v, limit):
     return out
 
 
-def _check_picture(data, key, kind, atlas_h):
+def check_picture(data, key, kind, atlas_h=0):
+    """One picture of format 1, or ThemeError. key: how it is called in what is said. The gallery's GIFs and boot animations
+    go through here too: they are the ones a theme could hold."""
     want = {"atlas": ("PNG", (160, atlas_h)), "home_picture": ("PNG", (HOME_W, HOME_H)),
             "preview": ("PNG", (488, 96)), "gif": ("GIF", (160, 96)), "boot": ("GIF", (160, 96))}[kind]
     Image = pictures.pil()
@@ -193,7 +195,7 @@ def unpack(data, user_folder, folder, verify=None, expect=None, keep=True, kind=
                 except ValueError as e:
                     raise ThemeError("%s: %s" % (n, e))
             elif k in PICTURES:
-                _check_picture(files[n], n, k, atlas_h)
+                check_picture(files[n], n, k, atlas_h)
             elif k != "map":                         # nobody here can tell what is in it
                 raise ThemeError("%s: cannot be checked" % n)
     clean = {"format": 1, "id": tid}

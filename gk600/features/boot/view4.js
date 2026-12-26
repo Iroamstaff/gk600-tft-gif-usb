@@ -6,6 +6,7 @@
    It goes with everything else that changes on the screen: the draft shows it whole, and sends it. */
 
 import { make } from "/app/dom.js";
+import { way } from "/app/gallery.js";
 import { Source, UserFile } from "/app/media.js";
 import { Film } from "/app/player.js";
 
@@ -20,11 +21,13 @@ export function mount(el, context) {
   $.file = new UserFile(ctx, () => ctx.screen.own("boot"), drop);
   $.from = new Source(ctx, $.file);
   $.says = make("p", { class: "help" });
+  $.about = make("div", { class: "row slim" }, $.says, way(ctx));
+  $.file.out.before($.way = way(ctx, true));                // no room for its word there
   $.fit = make("div", { class: "row" }, $.file.frame, $.file.fill.el);
   $.count = make("span", { class: "measure" }); $.time = make("span", { class: "measure" });
   $.bar = make("progress");
   $.facts = make("div", { class: "facts slim" }, line("slots", $.count), $.bar, line("time", $.time));
-  el.append($.from.el, $.says, $.file.row, $.file.bad, $.fit, $.facts);
+  el.append($.from.el, $.about, $.file.row, $.file.bad, $.fit, $.facts);
   ctx.scene.append($.file.zone, $.film.el);
 }
 
@@ -41,7 +44,8 @@ export function update(s) {
   $.from.update(s);
   $.file.update(s);
   $.file.row.hidden = $.fit.hidden = !file;
-  $.says.hidden = file;
+  $.about.hidden = file;
+  $.way.title = ctx.t("gallery.title");
   $.says.textContent = source === "theme" ? ctx.t("ofTheme", { name: draft ? draft.name : "" }) : [held && ctx.t("there", { name: held.name }), ctx.t("stays")].filter(Boolean).join(" ");
   $.facts.hidden = !info;
   $.file.zone.hidden = !!info;

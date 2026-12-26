@@ -73,6 +73,15 @@ export class Screen {
   /* The user has just chosen a file of his own. When the draft already had one, the panel has put this one in its place. */
   own(id) { return this.wish[id] === "file" ? this.app.now() : this.change({ [id]: "file" }); }
 
+  /* The same, with a file of the gallery: the panel has just put it where his own would be. The GIF goes alone, it is in no draft. */
+  async loaded(id) {
+    await this.fresh(id);
+    if (FILES.includes(id)) this.own(id);
+  }
+
+  /* What the panel says of a part of the screen, now. */
+  fresh(id) { return this.app.features.fresh(id); }
+
   /* Is what is ready not what a write should hold any more: a file that waits and is not in it, a layer that was set another way, or
      another keyboard, when it holds what the last one had? */
   get stale() {
@@ -145,6 +154,8 @@ export class Screen {
       } catch (e) { this.error = e.key; }
       if (this.error) for (const { id } of this.parts) this.app.features.repaint(id);        // their choices are the ones they had
       await Promise.all(this.parts.map((def) => this.app.features.fresh(def.id)));      // a change may come meanwhile too
+      // the answer of a layer may have come before the one that says what is ready: looked at again now that both are there
+      for (const def of this.layers) if (this.state(def.id)) this.changed(def, this.state(def.id), null, false);
     }
     this.app.now();
   }

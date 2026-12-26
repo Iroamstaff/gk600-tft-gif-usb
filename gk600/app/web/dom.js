@@ -181,7 +181,7 @@ export class Menu {
     this.close();
     if (again) return;
     this.from = from;
-    this.el.setAttribute("aria-label", from.getAttribute("aria-label"));
+    this.el.setAttribute("aria-label", from.getAttribute("aria-label") || from.textContent);
     this.el.replaceChildren(...items.map(({ text, pic, run, off }) => make("button", { type: "button", role: "menuitem", tabindex: "-1", "aria-disabled": !!off, on: { click: () => { this.close(); run(); } } }, icon(pic), make("span", {}, text))));
     from.setAttribute("aria-expanded", true);
     this.el.showPopover();

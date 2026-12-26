@@ -144,8 +144,9 @@ def shown(page):
 
 
 def lines(page):
-    """The list: {"01": "Coller 4 événements F6", ...}, and the slots without anything: ["03 Emplacement vide", "Emplacements vides · 05 à 06"...]"""
-    all_ = page.eval_on_selector_all(".slots > *", "(all) => all.map((e) => [e.className, e.querySelector('summary') ? e.querySelector('summary').textContent : e.innerText])")
+    """The list: {"01": "Coller 4 événements F6", ...}, and the slots without anything: ["03 Emplacement vide", "Emplacements vides · 05 à 06"...]
+    Found and read at once: in a line that was replaced in between, the words would stick together."""
+    all_ = page.evaluate("[...document.querySelectorAll('.slots > *')].map((e) => [e.className, e.querySelector('summary') ? e.querySelector('summary').textContent : e.innerText])")
     all_ = [(kind, re.sub(r"\s+", " ", words).strip()) for kind, words in all_]
     return {w[:w.index(" ")]: w[w.index(" ") + 1:] for kind, w in all_ if kind == "line"}, [w for kind, w in all_ if kind == "hole"]
 

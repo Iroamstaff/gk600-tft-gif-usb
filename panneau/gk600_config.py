@@ -46,6 +46,7 @@ from gk600.hw.blocks import read_block, write_block  # noqa: E402,F401
 from gk600.hw.actions import MACRO_SLOTS, pack as encode_action, unpack as decode_entry  # noqa: E402,F401
 from gk600.hw.errors import NotSupported  # noqa: E402
 from gk600.hw.keys import LAST as MAX_INDEX  # noqa: E402,F401
+from gk600.app.profiles import words as _words  # noqa: E402
 from gk600.core import keymap as _keymap  # noqa: E402
 from gk600.core.keymap import pack as build_keys  # noqa: E402,F401
 from gk600.core.schema import rgb as parse_colour  # noqa: E402,F401
@@ -102,17 +103,7 @@ def macro_capacity():
 # ---------------------------------------------------------------- whole configuration
 def parse(part, data):
     """What a block means, in the words of the older page and of the profiles. None: the keyboard cannot give it."""
-    if data is None:
-        return None
-    if part in ("keys", "fnkeys"):
-        return {str(k): v for k, v in parse_keys(data).items()} if keys_valid(data) else {}
-    if part == "colours":
-        return {str(k): v for k, v in parse_colours(data).items()} if keys_valid(data) else {}
-    if part == "lighting":
-        return parse_lighting(data)
-    if part == "settings":
-        return parse_settings(data)
-    return parse_macros(data)
+    return None if data is None else _words(part, data)
 
 
 def read_all(t, parts=ORDER, log=print):

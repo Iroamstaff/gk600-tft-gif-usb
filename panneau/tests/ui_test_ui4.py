@@ -146,8 +146,9 @@ with sync_playwright() as pw:
     check("no key of the session in an address", not any(server.token in u for _, u in seen))
     page.click("[data-help]")
     check("the question mark opens About", page.get_attribute("[data-place=settings]", "aria-current") == "page" and P.__version__ in page.inner_text(".scene:visible"))
+    check("the way to the older interface is there, and it says that it opens by default", page.locator("a[href='/']:visible").count() == 1 and "par défaut" in page.inner_text(".later:visible"))
     page.click("[data-place=profiles]")
-    check("Profils: still in the older interface, and it says so", page.inner_text("h1:visible") == "Profils" and page.locator("a[href='/']:visible").count() == 1)
+    check("the four destinations are in this interface: none sends the user to the older one", page.inner_text("h1:visible") == "Profils" and page.locator("a[href='/']:visible").count() == 0)
 
     # ================================================================ the settings of the keyboard (board 22)
     n = len(kb.sent)
@@ -700,7 +701,7 @@ with sync_playwright() as pw:
     # ================================================================ leaving
     asked, waiting = [], panel.status()["pending"]
     page.on("dialog", lambda d: (asked.append(d.type), d.accept()))
-    page.click("[data-place=profiles]")
+    page.click("[data-help]")
     page.click("main [data-older]:visible")
     page.wait_for_selector("#nav button[data-tab=gif]", timeout=15000)
     check("to the older interface: the same window, no question, what is waiting is still there", not asked and waiting and panel.status()["pending"] == waiting, "%s %s" % (asked, panel.status()["pending"]))

@@ -6,7 +6,7 @@
    what the user asks. gk600/app/README.md says how a view is made. */
 
 import { Words } from "/app/actions.js";
-import { ask, dot, icon, later, logo, make } from "/app/dom.js";
+import { ask, dot, icon, logo, make } from "/app/dom.js";
 import { Editor } from "/app/editor.js";
 import { Features } from "/app/features.js";
 import { fields } from "/app/fields.js";
@@ -14,11 +14,13 @@ import { journal } from "/app/log.js";
 import { Macros } from "/app/macros.js";
 import { Detail, Strip, strip, where } from "/app/pending.js";
 import { Preferences } from "/app/preferences.js";
+import { Profiles } from "/app/profiles.js";
 import { Repair } from "/app/repair.js";
 import { Review } from "/app/review.js";
 import { Warning, missing } from "/app/risk.js";
 import { Screen } from "/app/screen.js";
 import { Sequences } from "/app/sequences.js";
+import { Shelf } from "/app/shelf.js";
 import { Transfer } from "/app/transfer.js";
 import { follow, transport, writing } from "/app/transport.js";
 
@@ -32,13 +34,6 @@ function remember(key, value) {
     localStorage.setItem(key, value);
     return localStorage.getItem(key) === value;
   } catch (e) { return value === undefined ? null : false; }
-}
-
-/* A destination that is still in the older interface. */
-class Older {
-  constructor(word, text) { this.el = make("div", { class: "place alone" }, make("section", { class: "scene" }, make("h1", { t: word }), make("section", { class: "card" }, later(text)))); }
-  enter() { }
-  update() { }
 }
 
 export class App {
@@ -91,13 +86,14 @@ export class App {
     this.wide = [["two", seuilDoubleColonne], ["over", seuilCompact]].map(([name, n]) => [name, matchMedia(`(min-width: ${n}px)`)]);
     for (const [, query] of this.wide) query.addEventListener("change", () => this.resize());
     this.resize();
-    addEventListener("beforeunload", (e) => { if (!this.leaving && this.status && (this.status.pending.length || writing(this.status) || this.places && this.places.macros.recording)) { e.preventDefault(); e.returnValue = ""; } });
+    addEventListener("beforeunload", (e) => { if (!this.leaving && this.status && (this.status.pending.length || writing(this.status) || this.places && (this.places.macros.recording || this.shelf.writing))) { e.preventDefault(); e.returnValue = ""; } });
     addEventListener("pagehide", () => this.panel.bye());
     addEventListener("pageshow", (e) => { if (e.persisted) { this.leaving = false; this.now(); } });      // back from the other interface
     document.addEventListener("click", (e) => {
       if (e.target.closest("[aria-disabled=true]")) { e.preventDefault(); e.stopImmediatePropagation(); }
       else if (e.target.closest("[data-older]")) this.leaving = true;                      // the panel keeps what is waiting
     }, true);
+    document.addEventListener("keydown", (e) => this.shortcut(e));
     addEventListener("hashchange", () => { if (this.places) this.go(location.hash.slice(1).split("/")); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) this.now(); });
     await this.now();
@@ -117,6 +113,14 @@ export class App {
     this.fill(document.body);
   }
 
+  /* Ctrl + S: what the keyboard has, on this PC. Never the page, that the browser would offer to keep. While the keys of the user are listened to
+     (capture.js), it does not come here. */
+  shortcut(e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key || "").toLowerCase() !== "s") return;
+    e.preventDefault();
+    if (this.places && !e.repeat) this.shelf.keep();
+  }
+
   /* "two" columns, the inspector "over" the scene, or everything one below the other ("tall"). */
   resize() {
     this.width = (this.wide.find(([, query]) => query.matches) || ["tall"])[0];
@@ -129,13 +133,14 @@ export class App {
     this.catalogue = await this.panel.get("/api/catalog");
     this.macros = new Macros(this);
     this.names = new Words(this, this.macros);
+    this.shelf = new Shelf(this);
     this.screen = new Screen(this);
     this.detail = new Detail(this); this.review = new Review(this); this.repair = new Repair(this); this.transfer = new Transfer(this);
     this.over = { detail: this.detail, review: this.review, repair: this.repair, job: this.transfer };
     const places = {
       editor: new Editor(this),
       macros: new Sequences(this),
-      profiles: new Older("nav.profiles", "later.profiles"),
+      profiles: new Profiles(this),
       settings: new Preferences(this),
     };
     this.main.replaceChildren(...Object.values(places).concat(Object.values(this.over)).map((p) => p.el));
@@ -232,7 +237,7 @@ export class App {
     this.paint();
   }
 
-  /* What the keyboard has just accepted: said for a moment, then the strip goes back to the rest. */
+  /* What the keyboard has just accepted, or what is kept on this PC now: said for a moment, then the strip goes back to the rest. */
   confirm(what) {
     this.sent = what;
     clearTimeout(this.sentTimer);
@@ -316,6 +321,7 @@ export class App {
 
     if (!this.places) return;
     this.transfer.tell();
+    this.shelf.follow();
     if (this.shown === "review" && !this.review.alive) { this.hide(); return; }
     for (const [id, place] of Object.entries(this.places)) {
       const gone = !place.el.hidden && (!!this.shown || id !== this.path[0]);

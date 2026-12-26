@@ -17,8 +17,9 @@
      means(data)             what counts when two of them are compared
      changed(state)          what is waiting, in a few words, for the list */
 
-import { icon, lock, make, tabs } from "/app/dom.js";
+import { button, lock, make, pictogram, tabs } from "/app/dom.js";
 import { History } from "/app/history.js";
+import { KEEP } from "/app/shelf.js";
 
 /* What is shown can be changed: it was read from the keyboard on the cable (here), or it is all that anyone can know (its firmware
    does not give it back), or the user is already changing it. Never what is only a guess, or what another keyboard held: sending
@@ -38,7 +39,8 @@ export class Modes {
     this.panel = make("div", { id: panel, role: "tabpanel" }, all("panel"));
     this.scenes = all("scene");
     this.feet = all("foot");
-    this.reread = make("button", { type: "button", class: "btn small", "data-do": "reread", on: { click: () => this.now && app.features.read(this.now, true) } }, icon("refresh"), make("span", { t: "read_kb" }));
+    this.reread = pictogram("reread", "refresh", "read_kb", () => this.now && app.features.read(this.now, true));
+    this.keep = make("div", { class: "actions" }, this.reread, button("profile.save", () => app.shelf.keep(), { pic: "save", cls: "small", attrs: KEEP }));       // under the keyboard
   }
 
   async mount() {
@@ -123,6 +125,7 @@ export class Modes {
     if (sig !== this.sig) { this.sig = sig; for (const id of this.ids) app.features.repaint(id); }
     if (this.open) app.features.show(this.mode);            // it is read now, and not when the panel says something next
     const { now } = this;
+    this.reread.title = app.t("read_kb");
     lock(this.reread, !now || !now.state || app.why() || now.busy);
   }
 

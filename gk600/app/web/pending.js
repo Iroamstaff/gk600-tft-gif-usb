@@ -17,7 +17,8 @@ export function pendingSummary({ pending, features }) {
 /* Where each feature is shown: destination, tab, tab of the screen. Its folder in gk600/features says its group. */
 export const where = (id, group) => (group === "macros" ? [group] : ["screen", "keys", "light"].includes(group) ? ["editor", group, id] : ["settings", "keyboard"]);
 
-const several = (word, n) => [word + (n === 1 ? ".one" : ".many"), { n }];
+/* The word for that many of them: t(...several("pending", 3)). */
+export const several = (word, n) => [word + (n === 1 ? ".one" : ".many"), { n }];
 
 /* "3 changes waiting", or "5 features waiting" as long as one of them cannot be counted; then what they are. */
 export function pendingWords(sum, features, t, name) {
@@ -27,8 +28,8 @@ export function pendingWords(sum, features, t, name) {
 }
 
 /* What the strip says, the most urgent thing first; null: nothing, it goes away. sent: what the keyboard has just
-   accepted, a feature or a long write; moved: another keyboard came while something was waiting. t, name and error give the
-   words: of the page, of a feature, of what went wrong with it. */
+   accepted, a feature or a long write, or something else that is done (word, and what it is about); moved: another keyboard came while
+   something was waiting. t, name and error give the words: of the page, of a feature, of what went wrong with it. */
 export function strip({ status, lost, sent, moved, shown }, t, name, error) {
   if (lost) return { kind: "lost", pic: "warning", title: t("strip.lost"), parts: [t("e_" + lost)], action: "retry" };
   if (!status) return null;
@@ -45,6 +46,7 @@ export function strip({ status, lost, sent, moved, shown }, t, name, error) {
   // what went wrong in one write is said once, however many things were in it
   if (failed.length) return { kind: "failed", dot: true, title: t("state.failed"), action: next,
     parts: (long.length > 1 ? [`${t("nav.screen")} · ${error(long[0])}`] : []).concat(failed.filter((id) => long.length < 2 || !long.includes(id)).map((id) => `${name(id)} · ${error(id)}`), long.length && job.gif_sent ? t("strip.gifKept") : []) };
+  if (sent && sent.word) return { kind: "done", pic: "check", title: t(sent.word), parts: sent.parts };
   if (sent) return sent.job ? { kind: "written", pic: "check", title: t("job.confirmed"), parts: [sent.job.name || t("part." + sent.job.kind)] } : { kind: "sent", pic: "check", title: t("strip.sent"), parts: [name(sent.id)] };
   if (missing(status, false)) return { kind: "locked", pic: "lock", title: t("risk.allTitle"), parts: [t("strip.locked")], action: "risk" };
   if (!pending.length) return null;

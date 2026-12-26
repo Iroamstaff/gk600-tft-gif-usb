@@ -17,7 +17,7 @@ export class Keymap extends Modes {
     this.macros = this.app.macros;
     this.words = this.app.names;
     this.el = make("div", { class: "stack about" }, this.panel);
-    this.under = make("section", { class: "card layers" }, make("header", { class: "row" }, make("h2", { t: "keys.layer" }), this.tabs.el, this.reread), this.scenes);
+    this.under = make("section", { class: "card layers" }, make("header", { class: "row" }, make("h2", { t: "keys.layer" }), this.tabs.el, this.keep), this.scenes);
   }
 
   more(id) { return { words: this.words, macros: this.macros, need: (yes) => { if (yes !== this.modes[id].needs) { this.modes[id].needs = yes; this.look(); } }, pick: (key) => this.editor.pick(key) }; }

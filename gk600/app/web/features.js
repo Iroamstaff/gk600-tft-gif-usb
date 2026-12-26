@@ -239,6 +239,7 @@ export class Features {
       if (v.saving) await v.saving;
       v.asked += 1;
       const state = (await this.host.post(`/api/features/${v.id}/${verb}`, body)).state, key = done(state);
+      v.asked += 1;                                        // whatever was asked meanwhile is older, even if it is answered later
       v.busy = false;
       if (!quiet || !state.pending) { v.message = key ? () => this.t(v.def, key) : null; v.ok = key ? key !== "read_unsupported" || null : null; }
       this.got(v, state, true);

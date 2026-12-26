@@ -26,8 +26,8 @@ What it uses:
   the screen     ../gk600/app/draft.py  icons, menus, home picture, boot animation and the features' layers (the clock)
                                     put together, whoever gives them: one 04 38, one restart. The repair too: [0, 0x3C0000)
                                     from the dump
-Not in a folder yet:
-  profiles       saved by the panel (state/profiles), like MSI's: the keyboard holds one setup
+  the profiles   ../gk600/app/profiles.py  saved on this PC (state/profiles), like MSI's: the keyboard holds one setup. The
+                                    automatic backup of what it held is one of them
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
 on the Womier SK80 (05AC:024F, same board): the only public backup is a standard GK600's, so they
@@ -81,6 +81,7 @@ import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 from gk600 import core, features, hw  # noqa: E402
 from gk600.app import draft as drafts, page as step4  # noqa: E402
+from gk600.app.profiles import Profiles  # noqa: E402
 from gk600.core import BadData, CoreError, code_of as error_key, schema  # noqa: E402
 from gk600.core.pictures import save_film  # noqa: E402
 from gk600.features.gif.stream import check_stream  # noqa: E402
@@ -88,7 +89,7 @@ from gk600.features.theme import sharing, themes  # noqa: E402
 from gk600.features.theme.gallery import Gallery, entries as community_entries  # noqa: E402,F401
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.4.6b"                  # the sixth part of step 4 of phase 2: the keys, then the macros
+__version__ = "0.7.0-phase2.4.7"                   # the seventh part of step 4 of phase 2: the profiles
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
@@ -200,11 +201,8 @@ class Panel:
         self.board = core.Board(self.features, self.session, self.log)
         self.board.last_sent, self.board.sent, self.board.noted = self._last_sent, self._sent, self._noted
         # the automatic backup of what a keyboard held before the panel changes anything
-        copies = self.session.copies
-        copies.new_keyboard, copies.first_read, copies.sent = self._new_keyboard, self._back_up, self._keep_content
-        self.backup = None                    # what this keyboard held
-        self.backup_file = None               # ... on disk, once it holds something the panel did not know
-        self.kept = set()                     # contents already in a backup, or sent by the panel, this session
+        self.shelf, copies = Profiles(os.path.join(state_dir, "profiles"), self.board, self.log), self.session.copies
+        copies.new_keyboard, copies.first_read, copies.sent = self.shelf.new_keyboard, self.shelf.first_read, self.shelf.sent
         # files, themes
         self.work = tempfile.mkdtemp(prefix="gk600_panel_")
         self.items = {}                       # what is ready to be written: a GIF, the user's files, the draft of the screen
@@ -617,155 +615,30 @@ class Panel:
             raise BadData("invalid data")
         self.board.send(part, data)
 
-    # ------------------------------------------------------------ the automatic backup
-    @staticmethod
-    def _content(part, data):
-        """What a block means, to compare two of them (a macro block is read with what follows it)."""
-        return part, json.dumps(cfg.parse(part, data), sort_keys=True)
-
-    def _keep_content(self, part, data):
-        self.kept.add(self._content(part, data))
-
-    def _new_keyboard(self):
-        self.backup = self.backup_file = None
-
-    def _back_up(self, part, data):
-        """The first time a block is read since the keyboard was plugged in, it goes into this keyboard's backup: a
-        profile named "Keyboard backup <date>" (state/profiles), which can be applied to put everything back. The
-        raw bytes are kept in it as well. The file is only written once it holds something new: the same keyboard,
-        switched off and on, is known."""
-        if self.backup is None:
-            stamp = time.strftime("%Y-%m-%d %H:%M")
-            self.backup = {"format": "gk600-profile", "version": 1, "backup": True, "saved": stamp,
-                           "name": "Keyboard backup %s" % stamp, "raw": {}}
-        b = self.backup
-        b["raw"][part] = data.hex()
-        parsed = cfg.parse(part, data)
-        if part in ("keys", "fnkeys"):
-            b[part] = parsed
-        elif part == "colours" and parsed:               # empty: never set (see _without_black)
-            b["colours"] = {"colours": parsed, "brightness": (b.get("lighting") or {}).get("brightness", 5)}
-        elif part == "lighting" and parsed and parsed.get("effect") is not None:
-            b["lighting"] = parsed
-            if b.get("colours") and parsed.get("effect") == "custom":
-                b["colours"]["brightness"] = parsed.get("brightness", 5)
-        elif part == "settings" and parsed:
-            b["settings"] = parsed
-        elif part == "macros":
-            b["macros"] = parsed
-        if self.backup_file is None:
-            if self._content(part, data) in self.kept:
-                return
-            self.backup_file = self._new_backup_file()
-        try:
-            os.makedirs(self._profiles_dir(), exist_ok=True)
-            with open(self.backup_file, "w", encoding="utf-8") as f:
-                json.dump(b, f, indent=1, ensure_ascii=False)
-            self.kept.update(self._content(p, bytes.fromhex(raw)) for p, raw in b["raw"].items())
-        except OSError as e:
-            self.log("could not save the backup: %s" % e)
-
-    def _new_backup_file(self):
-        base, n = os.path.join(self._profiles_dir(), "backup-" + time.strftime("%Y%m%d-%H%M%S")), 1
-        path = base + ".json"
-        while os.path.exists(path):                      # never over the backup of another keyboard
-            n += 1
-            path = "%s-%d.json" % (base, n)
-        return path
-
-    # ------------------------------------------------------------ profiles
-    def _profiles_dir(self):
-        return os.path.join(self.state.folder, "profiles")
-
-    @staticmethod
-    def _profile_id(pid):
-        if not isinstance(pid, str) or not pid or len(pid) > 80 or not all(c.isalnum() or c in "-_" for c in pid):
-            raise ValueError("invalid profile")
-        return pid
-
-    @staticmethod
-    def _without_black(p):
-        """A keyboard that never got per-key colours gives an empty table. Sending it would show the
-        per-key colours with every key black, lights off: leave it out (panels up to 0.6.2 saved it)."""
-        if isinstance(p, dict) and isinstance(p.get("colours"), dict) and p["colours"].get("colours") == {}:
-            p = {k: v for k, v in p.items() if k != "colours"}
-        return p
+    # ------------------------------------------------------------ profiles, and the automatic backup: gk600/app/profiles.py
+    @property
+    def backup(self):
+        """What this keyboard held before the panel changed anything."""
+        return self.shelf.backup
 
     def profiles(self):
-        out = []
-        folder = self._profiles_dir()
-        try:
-            names = sorted(os.listdir(folder))
-        except OSError:
-            names = []
-        for n in names:
-            if not n.endswith(".json"):
-                continue
-            try:
-                with open(os.path.join(folder, n), encoding="utf-8") as f:
-                    p = self._without_black(json.load(f))
-            except (OSError, ValueError):
-                continue
-            out.append({"id": n[:-5], "name": p.get("name") or n[:-5], "saved": p.get("saved", ""),
-                        "backup": bool(p.get("backup")), "parts": [k for k in cfg.ORDER if p.get(k) is not None]})
-        out.sort(key=lambda p: p["saved"], reverse=True)
-        return out
+        return self.shelf.list()
 
-    @staticmethod
-    def _profile_part(part, value):
-        """A part of a profile, as config_write takes it."""
-        return {"actions": value} if part in ("keys", "fnkeys") else {"macros": value} if part == "macros" else value
+    def profile_save(self, profile):
+        return self.shelf.save(profile)
 
-    def _check_profile(self, p):
-        """Every part must build into a valid block before anything is written."""
-        p = self._without_black(p)
-        if not isinstance(p, dict) or p.get("format") != "gk600-profile":
-            raise BadData("invalid profile")
-        try:
-            for part in cfg.ORDER:
-                if p.get(part) is not None:
-                    self.features[part].verify(self._profile_part(part, p[part]))
-        except (TypeError, AttributeError, KeyError, g.RestoreError):
-            raise BadData("invalid profile")
-        return p
+    def profile_get(self, pid):
+        return self.shelf.get(pid)
+
+    def profile_delete(self, pid):
+        self.shelf.delete(pid)
+
+    def profile_apply(self, profile, plug=None):
+        return self.shelf.apply(profile, plug)
 
     @staticmethod
     def macro_bytes(macros):
         return {"used": cfg.macro_bytes(macros or []), "capacity": cfg.macro_capacity()}
-
-    def profile_save(self, profile):
-        p = self._check_profile(profile)
-        name = str(p.get("name") or "Profil")[:60]
-        p = dict(p, name=name, saved=time.strftime("%Y-%m-%d %H:%M"))
-        slug = "".join(c if c.isalnum() else "-" for c in name.lower())[:40].strip("-") or "profil"
-        pid = "%s-%s" % (slug, secrets.token_hex(3))
-        os.makedirs(self._profiles_dir(), exist_ok=True)
-        with open(os.path.join(self._profiles_dir(), pid + ".json"), "w", encoding="utf-8") as f:
-            json.dump(p, f, indent=1, ensure_ascii=False)
-        self.log("profile saved: %s" % name)
-        return pid
-
-    def profile_get(self, pid):
-        try:
-            with open(os.path.join(self._profiles_dir(), self._profile_id(pid) + ".json"), encoding="utf-8") as f:
-                return self._without_black(json.load(f))
-        except (OSError, ValueError):
-            raise CoreError("unknown profile", "bad_request")
-
-    def profile_delete(self, pid):
-        path = os.path.join(self._profiles_dir(), self._profile_id(pid) + ".json")
-        if not os.path.isfile(path):
-            raise CoreError("unknown profile", "bad_request")
-        os.remove(path)
-        self.log("profile deleted: %s" % pid)
-
-    def profile_apply(self, profile):
-        p = self._check_profile(profile)
-        done = [part for part in cfg.ORDER if p.get(part) is not None]
-        for part in done:
-            self.config_write(part, self._profile_part(part, p[part]))
-        self.log("profile applied: %s (%s)" % (p.get("name"), ", ".join(done)))
-        return done
 
     # ------------------------------------------------------------ themes
     def themes(self):
@@ -1130,7 +1003,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                         macro_packets=cfg.MACRO_PACKETS, packet=cfg.PACKET,
                                         macro_buttons=list(cfg.MACRO_BUTTONS), macro_delays=[cfg.MIN_DELAY, cfg.MAX_DELAY]))
         if path == "/api/profiles":
-            return self._json(200, {"profiles": panel.profiles()})
+            return self._json(200, {"profiles": panel.profiles(), "blocks": list(cfg.ORDER)})
         if path == "/api/config/cached":
             return self._json(200, {"config": panel.state.data.get("config", {})})
         if path.startswith("/api/theme/preview/"):
@@ -1273,7 +1146,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, {"ok": True})
             if u.path == "/api/profiles/apply":
                 prof = body.get("profile") if body.get("profile") is not None else panel.profile_get(body.get("id"))
-                return self._json(200, {"ok": True, "parts": panel.profile_apply(prof)})
+                return self._json(200, {"ok": True, "parts": panel.profile_apply(prof, body.get("plug"))})
             self._error(404, "not_found")
         except (g.RestoreError, ValueError) as e:             # every one of ours has a code
             self._error(400, error_key(e), str(e))

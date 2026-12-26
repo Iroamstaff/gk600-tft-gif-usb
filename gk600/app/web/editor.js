@@ -35,7 +35,8 @@ export class Editor {
     const { app } = this;
     this.maker = make("p", { class: "eyebrow" }); this.model = make("h1");
     this.drawer = new Drawer(app);
-    const opener = () => this.drawer.opener();
+    const opener = () => this.drawer.opener(), { shelf } = app;
+    this.profile = make("button", { type: "button", class: "btn small profile", "data-do": "profile", "aria-haspopup": "menu", "aria-expanded": false, on: { click: () => shelf.choose(this.profile) } }, icon("layers"), this.profileName = make("span"), icon("down"));
     this.tabs = tabs(TABS, (id, clicked) => { app.go(["editor", id]); if (clicked && id === "screen") this.open(this.tabs.get(id)); }, { label: "nav.editor", panel: "under" });
     this.layout = list((v) => app.setLayout(v), { "t-label": "prefs.layout" });
     this.layout.el.classList.add("plain");
@@ -46,7 +47,7 @@ export class Editor {
     this.overs = Object.fromEntries(this.features.filter((def) => def.kind === "media").map((def) => [def.id, make("section", { class: "scene instead", hidden: true }, opener())]));       // in its place
     this.under.screen.append(...Object.values(this.scenes));
     this.scene = make("section", { class: "scene" },
-      make("header", { class: "head" }, make("div", {}, this.maker, this.model), opener()),
+      make("header", { class: "head" }, make("div", {}, this.maker, this.model), make("div", { class: "actions" }, this.profile, opener())),
       make("div", { class: "tabrow" }, this.tabs.el, make("div", { class: "tools" }, this.layout.el, this.steps.el)), this.keyboard.el,
       this.underPanel = make("div", { id: "under", role: "tabpanel" }, Object.values(this.under)));
 
@@ -201,6 +202,8 @@ export class Editor {
     this.maker.textContent = `${maker} / ${app.t("keyboard.kind")}`;
     this.model.textContent = model || app.t("keyboard.unknown");
     this.layout.fill(LAYOUTS, app.layout);
+    const { current } = app.shelf, held = current ? app.t("profile.current", { name: current.name }) : app.t("nav.profiles");       // the one the keyboard has, as far as anybody knows
+    if (this.profileName.textContent !== held) this.profileName.textContent = this.profile.title = held;             // a long name is cut
     if (app.catalogue && this.drawn !== app.layout) { this.drawn = app.layout; this.keyboard.draw(app.catalogue, app.layout); }
 
     this.chooseSub();

@@ -15,7 +15,7 @@ export class Lights extends Modes {
     this.el = make("div", { class: "stack" }, make("header", { class: "row" }, make("h2", { t: "nav.lighting" })), this.ids.length > 1 && this.tabs.el, make("hr"), this.panel);
     this.told = note("info", { id: "light-told" });
     this.reread.setAttribute("aria-describedby", "light-told");
-    this.under = make("div", { class: "stack" }, this.scenes, some && make("div", { class: "row told" }, this.told, this.reread));
+    this.under = make("div", { class: "stack" }, this.scenes, some && make("div", { class: "row told" }, this.told, this.keep));
   }
 
   get picture() { return { leds: this.marks, selected: this.editor.key }; }

@@ -66,7 +66,6 @@ h1:focus-visible { outline: none; }                        /* it only holds the 
 /* ---------------------------------------------------------------- a destination: the scene and its inspector */
 main { position: relative; min-height: 0; }
 .place { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) var(--inspector); }
-.place.alone { grid-template-columns: minmax(0, 1fr); }
 .scene { min-width: 0; padding: var(--space-24) var(--space-24) var(--space-24) var(--space-32); }
 .inspector { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--panneau); box-shadow: inset var(--line) 0 0 var(--separateur); }
 /* the bar that scrolls stands in the margin: what is beside it does not move when it comes */
@@ -83,7 +82,6 @@ main { position: relative; min-height: 0; }
 .card > header.row { min-height: 0; }
 .card h2 .icon { width: var(--icon-large); height: var(--icon-large); }
 .card.clock { padding: calc(var(--space-16) - var(--line)); }
-.alone .card { margin-top: var(--space-24); }
 .link, .back { display: inline-flex; align-items: center; gap: var(--space-8); justify-self: start; min-height: var(--target-command); padding: 0; border: 0; border-radius: var(--radius-key); background: none; font: var(--text-aide) var(--font-interface); color: var(--discret); }
 .link:hover, .back:hover { color: var(--texte); }
 .later { display: grid; gap: var(--space-12); }
@@ -230,7 +228,7 @@ kbd { display: grid; place-items: center; min-width: var(--space-32); min-height
 /* with the strip below, a line of keys still fits without scrolling */
 .layers { padding-block: calc(var(--space-16) - var(--line)); }
 .layers > header.row { justify-content: flex-start; flex-wrap: wrap; gap: var(--space-8) var(--space-16); margin-bottom: var(--space-12); padding-bottom: var(--space-12); border-bottom: var(--line) solid var(--separateur); }
-.layers > header > .btn { margin-left: auto; }
+.layers > header > .actions { margin-left: auto; }
 .layers .modes button { padding: 0 var(--space-16); }
 .does { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); min-height: var(--space-32); }
 .does .to { font: var(--text-section) var(--font-interface); color: var(--discret); }
@@ -258,7 +256,7 @@ kbd { display: grid; place-items: center; min-width: var(--space-32); min-height
 .gauge i { display: block; width: calc(var(--part, 0) * 100%); height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--time-progress) linear; }
 .gauge[data-over] .measure { color: var(--accent); }
 .card.slots { margin: 0; padding: calc(var(--space-8) - var(--line)); }
-.slots > .lead { padding: var(--space-12) var(--space-16); }
+.slots .lead { padding: var(--space-12) var(--space-16); }
 .slots .line { padding: calc(var(--space-12) - var(--stroke-selection)) calc(var(--space-16) - var(--stroke-selection)); border: var(--stroke-selection) solid transparent; border-radius: var(--radius-field); }
 .slots .line[aria-current] { border-color: var(--accent); background: var(--selection); }
 .slots > * { scroll-margin: calc(2 * var(--space-48) + var(--space-16)) 0; }               /* neither under the gauges nor under what is said below */
@@ -308,10 +306,44 @@ div.hole { display: flex; align-items: center; gap: var(--space-4); padding-left
 .sequence .alert .btn { margin-top: var(--space-8); }
 .menu { position: fixed; inset: var(--top) auto auto var(--left); margin: 0; padding: var(--space-4); border: var(--line) solid var(--contour); border-radius: var(--radius-field); background: var(--panneau); color: var(--texte); }
 .menu:popover-open { display: grid; }
+.menu span { max-width: calc(6 * var(--space-48)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu button { display: flex; align-items: center; gap: var(--space-12); min-height: var(--target-command); padding: 0 var(--space-16) 0 var(--space-12); border: 0; border-radius: var(--radius-key); background: none; text-align: left; }
 .menu button:hover { background: var(--controle); }
 .menu button[aria-disabled=true] { color: var(--contour); cursor: not-allowed; }
 .came { margin-top: calc(-1 * var(--space-8)); }
+
+/* ---------------------------------------------------------------- the profiles: the ones of this PC, the backups, and what is in one of them */
+.profiles .head + .lead { margin: var(--space-16) 0; }
+.profiles .scene > header.row { justify-content: flex-start; min-height: var(--space-24); margin: var(--space-16) 0; gap: var(--space-12); }
+.profiles .scene > header.row > .chip { margin-left: 0; }
+.profiles .scene > header.row > .btn { margin-left: auto; }
+.profiles .slots > .hint { margin: var(--space-8) calc(var(--space-8) - var(--line)) 0; padding: var(--space-12) 0 var(--space-8); border-top: var(--line) solid var(--separateur); }
+.profiles .slots > .link { margin-left: var(--space-16); }
+.link .icon:first-child { transition: transform var(--time-selection) var(--ease); }
+.link[data-on] .icon:first-child { transform: rotate(180deg); }
+.line strong .name { min-width: 0; white-space: nowrap; }
+.profiles .about > .stack { gap: var(--space-12); }
+.profiles .about h2 { overflow-wrap: anywhere; }
+.profiles .about .pair { margin-top: var(--space-4); }
+/* one line for each block of a profile */
+.blocks { display: grid; margin: 0; padding: 0; list-style: none; }
+.blocks li { display: flex; align-items: center; gap: var(--space-16); min-height: var(--space-32); }
+.blocks .help { margin-left: auto; text-align: right; }
+/* what the last action came to stays in sight, however long the lists are */
+.profiles .scene > .alert { position: sticky; top: 0; z-index: 1; }
+/* which profile the keyboard has, over the editor: a long name gives way */
+.head > .actions:has(> .profile) { flex-wrap: nowrap; min-width: 0; }
+.profile { min-width: 0; }
+.profile span { max-width: calc(5 * var(--space-48)); overflow: hidden; text-overflow: ellipsis; }
+
+/* the windows that ask before one of them is kept, imported, opened or applied */
+.asks > .stack { margin-top: var(--space-24); }
+.asks .stack p { margin: 0; }
+.asks .stack > .stack { gap: var(--space-12); }
+.asks .check { align-items: flex-start; min-height: 0; }
+.asks .picks { display: grid; gap: var(--space-4); }
+.asks .picks .check { align-items: center; min-height: var(--target-action); }
+.asks .picks .what { display: grid; }
 
 /* ---------------------------------------------------------------- the lights */
 .tools, .ways-back { flex: none; display: flex; align-items: center; }
@@ -346,6 +378,7 @@ div.hole { display: flex; align-items: center; gap: var(--space-4); padding-left
 .slide .select select { width: 100%; }
 [data-width=two] .told { margin-bottom: calc(-1 * var(--space-12)); }
 .told > .hint { flex: 1; }
+.told > .actions { flex: none; }
 .row > h3 + .switch { gap: var(--space-12); font: var(--text-aide) var(--font-interface); color: var(--secondaire); }
 .glow { height: var(--space-24); margin: var(--space-16) 0 var(--space-12); border-radius: var(--radius-field); background: var(--colour); opacity: calc(.25 + .75 * var(--level)); }
 .glow[data-many] { background: linear-gradient(to right in hsl longer hue, var(--accent), var(--accent)); }
@@ -500,7 +533,7 @@ progress:indeterminate::-webkit-progress-bar { background: none; }
 .back + h1, .row + h1 { margin: var(--space-16) 0; }
 .lines { margin-top: var(--space-16); padding: var(--space-8) var(--space-16); }
 .line { width: 100%; display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) var(--space-16); border: 0; border-bottom: var(--line) solid var(--separateur); background: none; text-align: left; }
-.line:last-child { border-bottom: 0; }
+.line:last-child:not(.slots *) { border-bottom: 0; }
 button.line:hover { background: var(--controle); }
 .line > .icon:first-child { width: var(--icon-large); height: var(--icon-large); }
 .line .what { flex: 1; min-width: 0; display: grid; gap: var(--space-4); font: var(--text-aide) var(--font-interface); color: var(--discret); }
@@ -551,17 +584,20 @@ summary:hover { color: var(--texte); }
   background: var(--controle); color: var(--texte); font: var(--text-aide) var(--font-interface); white-space: nowrap; }
 .icon-button:has(span:not([hidden])):hover { background: var(--survol); }
 
+/* a window about one thing: its tile, what it is about, its title; then what it is about, in a box */
+:is(.risk, .asks) .head { justify-content: flex-start; gap: var(--space-12); }
+:is(.risk, .asks) .head > div { flex: 1; min-width: 0; }
+:is(.risk, .asks) .head p { margin: 0; }
+:is(.risk, .asks) .about { padding: calc(var(--space-16) - var(--line)); background: var(--fond); }
+:is(.risk, .asks) .about .row { min-height: 0; }
+:is(.risk, .asks) .about p { margin: var(--space-8) 0 0; }
+:is(.risk, .asks) .actions .btn { min-height: var(--target-action); }
+
 /* what the user types before a keyboard, or a write, nobody tried */
-.risk .head { justify-content: flex-start; gap: var(--space-12); }
-.risk .head > div { flex: 1; min-width: 0; }
-.risk .head p { margin: 0; }
-.risk .about { margin-top: var(--space-24); padding: calc(var(--space-16) - var(--line)); background: var(--fond); }
-.risk .about .row { min-height: 0; }
-.risk .about p { margin: var(--space-8) 0 0; }
+.risk .about { margin-top: var(--space-24); }
 .risk label { display: block; margin-top: var(--space-24); cursor: auto; }
 .risk .help { margin: var(--space-12) 0 0; color: var(--discret); }
 .risk .hint { margin: var(--space-12) 0 0; color: var(--texte); }
-.risk .actions .btn { min-height: var(--target-action); }
 .field { width: 100%; min-height: var(--target-action); margin-top: var(--space-12); padding: 0 var(--space-16); border: var(--line) solid var(--contour); border-radius: var(--radius-field); background: var(--controle); }
 
 /* ---------------------------------------------------------------- narrower windows (shell.js says which one it is) */
@@ -580,6 +616,7 @@ summary:hover { color: var(--texte); }
 [data-width=over] .over .panel > .stack:not(.about) > :first-child, [data-width=over] .over .panel > .about header { padding-left: var(--target-command); }
 [data-width=over] .over .panel > .about { padding-top: var(--space-12); }
 [data-width=over] .sequences .closer { top: var(--space-16); }
+[data-width=over] .profiles .eyebrow { padding-left: var(--target-command); }
 [data-width=over] main { overflow: hidden; }
 
 /* everything one below the other; what sends stays in sight */

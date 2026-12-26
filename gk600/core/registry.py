@@ -25,7 +25,7 @@ from .errors import BadData
 LANGS = ("fr", "en")
 KINDS = {"block": ("parse", "build"), "layer": ("layer",), "live": (), "media": ()}      # and the functions each one must have
 ABILITIES = {"blocks", "gif.write", "screen.write", "fw.clock"}               # hw.devices.abilities
-GROUPS = ("screen", "keyboard", "keys", "light")
+GROUPS = ("screen", "keyboard", "keys", "light", "macros")
 REGIONS = set(hw.memmap.REGIONS) - {hw.memmap.GIF.name}                       # what one 04 38 can write: 04 72 has its own
 ID = re.compile(r"^[a-z][a-z0-9_]{1,23}$")
 
@@ -40,8 +40,8 @@ def changes(a, b):
 
 
 class Feature:
-    """One folder. The board (board.py) only uses the methods at the end, so that anything with the same ones can
-    stand beside the folders: the parts of the older panel that are not folders yet do.
+    """One folder. The board (board.py) only uses the methods at the end: anything with the same ones could stand beside the
+    folders.
 
     A "media" has no settings of its own on the keyboard: it is prepared first, from a file or from what this PC has, and
     its change is the very bytes that are ready ({"item", "name"}), until a long write has sent them. With a region, these
@@ -87,12 +87,13 @@ class Feature:
         self.views = {n: "/features/%s/%s.js" % (self.id, n) for n in ("view", "view4")
                       if os.path.isfile(os.path.join(folder, n + ".js"))}
         if "view4" not in self.views and any(d["type"] not in schema.DRAWN for d in self.settings.values()):
-            raise ValueError("settings: a colour, what a key does, or a table of the keys, needs a view of its own (view4.js)")
+            raise ValueError("settings: only bool, choice and number have a form; the others need a view of their own (view4.js)")
         self.code = importlib.import_module("%s.%s.feature" % (package, self.id))
         needed = KINDS[self.kind] + (("act",) if self.actions else ()) + (("picture",) if self.pictures else ())
         if self.kind == "layer" and self.greets:
             needed += ("held",)                          # its settings, as the keyboard says them
         needed += (("prepare",) if self.accepts else ()) + (("verify_asset",) if self.asset else ())
+        needed += ("check",) * any(d["type"] == "own" for d in self.settings.values())
         missing = [n for n in needed if not hasattr(self.code, n)]
         if missing:
             raise ValueError("feature.py has no %s()" % ", ".join(missing))
@@ -129,6 +130,12 @@ class Feature:
     def greets(self):
         return hasattr(self.code, "greet")
 
+    @property
+    def recalls(self):
+        """This PC knows something of it that the keyboard does not keep: recall(held, last) puts it back. For a block that does
+        not greet: `last` is what this keyboard got last from the panel."""
+        return self.kind == "block" and not self.greets and hasattr(self.code, "recall")
+
     # ------------------------------------------------------------ its blocks
     def _raw(self, get):
         """The bytes of its blocks: {block: bytes}, each one from get(block). None as long as one of them is not known."""
@@ -163,7 +170,8 @@ class Feature:
         """What the keyboard holds, as the page shows it. None when it is not known, or when it holds nothing."""
         if self.kind == "block":
             raw = self._raw(copies.get)
-            return None if raw is None else self._parse(raw)
+            data = None if raw is None else self._parse(raw)
+            return self.code.recall(data, live) if data and self.recalls else data
         return self.code.held(live) if live and hasattr(self.code, "held") else live
 
     def known(self, copies, live):

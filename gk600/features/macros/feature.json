@@ -1,0 +1,12 @@
+{
+ "id": "macros",
+ "group": "macros",
+ "order": 10,
+ "kind": "block",
+ "block": "macros",
+ "needs": ["blocks"],
+ "settings": {
+  "macros": {"type": "own", "default": []}
+ },
+ "icon": "M3 5.5h12M3 12h7M3 18.5h7M14 10.5v8.5l7-4.25z"
+}

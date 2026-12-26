@@ -7,23 +7,17 @@
    ctx.pick(key), which selects a key. What it draws on the keys: { hold, words }, see Keyboard.show(). It can export spot(state): the number of a
    key that was changed, to open it from the list of what is waiting. */
 
-import { Words, sign } from "/app/actions.js";
+import { sign } from "/app/actions.js";
 import { make } from "/app/dom.js";
-import { Macros } from "/app/macros.js";
 import { Modes } from "/app/modes.js";
 
 export class Keymap extends Modes {
   constructor(editor) {
     super(editor, "keys", { label: "keys.layer", panel: "layer" });
-    this.macros = new Macros(this.app);
-    this.words = new Words(this.app, this.macros);
+    this.macros = this.app.macros;
+    this.words = this.app.names;
     this.el = make("div", { class: "stack about" }, this.panel);
     this.under = make("section", { class: "card layers" }, make("header", { class: "row" }, make("h2", { t: "keys.layer" }), this.tabs.el, this.reread), this.scenes);
-  }
-
-  async mount() {
-    await this.macros.mount();
-    await super.mount();
   }
 
   more(id) { return { words: this.words, macros: this.macros, need: (yes) => { if (yes !== this.modes[id].needs) { this.modes[id].needs = yes; this.look(); } }, pick: (key) => this.editor.pick(key) }; }

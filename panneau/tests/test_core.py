@@ -128,7 +128,7 @@ for name, tree in trees.items():
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and opens.match(node.func.attr):
             owner = ast.unparse(node.func.value)
             if owner not in ("os", "Image", "socket", "z", "webbrowser") and not (
-                    name.startswith("panneau/gk600_") and name != "panneau/gk600_panel.py" and name != "panneau/gk600_parts.py"):
+                    name.startswith("panneau/gk600_") and name != "panneau/gk600_panel.py"):
                 bad.append("%s line %d: %s.%s" % (name, node.lineno, owner, node.func.attr))
 check("C1 in the panel, only the core's session opens the keyboard or writes to it", not bad, str(bad))
 bad = [name for name in trees if name.startswith("gk600/core/") and re.search(r"features[./][a-z]", open(os.path.join(REPO, name), encoding="utf-8").read())
@@ -216,9 +216,11 @@ WRONG = {"w_json": "{", "w_id": dict(base), "w_kind": dict(base, id="w_kind", ki
          "w_empty": dict(base, **dict(PLACED, id="w_empty", accepts=[])), "w_alone": dict(base, **dict(PLACED, id="w_alone", needs=[])),
          "w_blocks": dict(base, id="w_blocks", block=["settings", "nothing"]), "w_twice": dict(base, id="w_twice", block=["settings", "settings"]), "w_none": dict(base, id="w_none", block=[]),
          "w_colour": dict(base, id="w_colour", settings={"on": {"type": "colour", "default": "#ff0000"}}),       # no form can show it
+         "w_own": dict(base, id="w_own", settings={"on": {"type": "own", "default": []}}),                       # nobody says what is right in it
+         "w_inside": dict(base, id="w_inside", settings={"on": {"type": "table", "of": {"type": "own"}, "default": {}}}),
          "two": dict(base, id="two", group="light", block=["settings", "lighting"]),
          "fine": dict(base, id="fine"), "placed": dict(base, **dict(PLACED, id="placed"))}
-REASON = {"w_blocks": "block", "w_twice": "block", "w_none": "block", "w_colour": "view4.js", "w_group": "group", "w_both": "region", "w_layer": "region", "w_attic": "region", "w_gif": "region", "w_block": "block", "w_alone": "screen.write", "w_empty": "accepts",
+REASON = {"w_own": "check()", "w_inside": "or own", "w_blocks": "block", "w_twice": "block", "w_none": "block", "w_colour": "view4.js", "w_group": "group", "w_both": "region", "w_layer": "region", "w_attic": "region", "w_gif": "region", "w_block": "block", "w_alone": "screen.write", "w_empty": "accepts",
           "w_needs": "needs", "w_held": "held()", "w_asset": "verify_asset()", "w_file": "prepare()", "w_shows": "picture()", "w_acts": "act()"}
 for name, meta in WRONG.items():
     shutil.copytree(os.path.join(DEMO, "gamemode"), os.path.join(broken, name))
@@ -226,6 +228,7 @@ for name, meta in WRONG.items():
         f.write(meta if isinstance(meta, str) else json.dumps(meta))
 with open(os.path.join(broken, "w_words", "en.json"), "w", encoding="utf-8") as f:
     f.write('{"title": "x"}')
+open(os.path.join(broken, "w_own", "view4.js"), "w").close()                       # it has a view: that is not what is missing
 for name, code in [("w_code", "import nothing_of_the_kind"), ("w_held", "layer = greet = lambda *a: None"), ("w_asset", "layer = lambda *a: None")] + [
         (n, "prepare = lambda *a: None") for n in ("w_attic", "w_gif", "w_empty", "w_alone", "placed")]:
     with open(os.path.join(broken, name, "feature.py"), "a", encoding="utf-8") as f:
@@ -839,7 +842,7 @@ panel.close()
 r = subprocess.run([sys.executable, "-I", "-c", script, copy], capture_output=True, text=True, timeout=300)
 got = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {"stderr": r.stderr[-1500:]}
 check("C12 two folders dropped in gk600/features of a copy: found, nothing else was changed", got.get("errors") == {}
-      and got.get("found") == ["gamemode", "settings", "keys", "fnkeys", "colours", "lighting", "gif", "theme", "home", "boot", "clock", "badge"], str(got)[:1500])
+      and got.get("found") == ["gamemode", "settings", "keys", "fnkeys", "colours", "lighting", "macros", "gif", "theme", "home", "boot", "clock", "badge"], str(got)[:1500])
 check("C12 a block feature: read, changed, counted, sent, the other bytes kept", got.get("read") == {"on": False, "response": 2}
       and got.get("waiting") == [2, ["gamemode"]] and got.get("block") == "000101010100030003", str(got)[:1500])
 check("C12 another feature on the same block sees it at once", (got.get("both") or {}).get("no_win") is True and got["both"]["sleep"] == 3, str(got.get("both")))

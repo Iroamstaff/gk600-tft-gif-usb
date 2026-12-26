@@ -244,6 +244,75 @@ kbd { display: grid; place-items: center; min-width: var(--space-32); min-height
 .field-of > .row { justify-content: space-between; }
 .hint[data-on] { color: var(--accent); }
 
+/* ---------------------------------------------------------------- the macros: the slots, how much room they take, and one of them beside the list */
+.place.sequences > .scene { padding-block: 0; }
+.sequences .head { padding: var(--space-24) 0; }
+.sequences .stack > header.row { min-height: 0; }
+.sequences .tools { gap: var(--space-8); }
+.sequences .ways-back::before { display: none; }
+/* how much room there is stays in sight, whatever the list shows; so does what is said under it */
+.gauges { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(3 * var(--space-48)), 1fr)); gap: var(--space-12) var(--space-16); box-shadow: 0 0 0 var(--space-8) var(--fond); }
+.low { position: sticky; bottom: 0; z-index: 1; display: grid; gap: var(--space-12); padding: var(--space-16) 0 var(--space-24); background: var(--fond); }
+.low:not(:has(> :not([hidden]))) { position: static; padding-top: 0; }
+.gauge .part { display: block; height: var(--space-8); margin-top: var(--space-4); border-radius: var(--space-4); background: var(--separateur); overflow: hidden; }
+.gauge i { display: block; width: calc(var(--part, 0) * 100%); height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--time-progress) linear; }
+.gauge[data-over] .measure { color: var(--accent); }
+.card.slots { margin: 0; padding: calc(var(--space-8) - var(--line)); }
+.slots > .lead { padding: var(--space-12) var(--space-16); }
+.slots .line { padding: calc(var(--space-12) - var(--stroke-selection)) calc(var(--space-16) - var(--stroke-selection)); border: var(--stroke-selection) solid transparent; border-radius: var(--radius-field); }
+.slots .line[aria-current] { border-color: var(--accent); background: var(--selection); }
+.slots > * { scroll-margin: calc(2 * var(--space-48) + var(--space-16)) 0; }               /* neither under the gauges nor under what is said below */
+.slots .line strong { min-width: 0; }
+.who { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-4); max-width: 50%; }
+.hole { padding: var(--space-4) var(--space-16); }
+div.hole { display: flex; align-items: center; gap: var(--space-4); padding-left: var(--space-8); }
+.hole summary { display: list-item; min-height: 0; padding: var(--space-8) 0; }
+.hole .btn { min-width: var(--target-command); padding: 0 var(--space-8); border-color: transparent; background: none; font: var(--text-mesure) var(--font-mesures); color: var(--secondaire); }
+.hole .btn:hover { background: var(--controle); color: var(--texte); }
+.numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--target-command), 1fr)); gap: var(--space-4); }
+.shared > .actions { flex: none; margin: 0; }
+
+.named { display: flex; align-items: center; gap: var(--space-12); min-height: var(--target-command); padding: 0 var(--space-12); border: var(--line) solid var(--contour); border-radius: var(--radius-field); background: var(--controle); cursor: text; }
+.named input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; }
+.named input::placeholder { color: var(--discret); }
+.named:has(:focus-visible) { outline: var(--stroke-focus) solid var(--focus); outline-offset: var(--gap-focus); }
+.named input:focus-visible { outline: none; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+.adding .seg { grid-auto-columns: auto; }
+/* the events take what is left of the window, and scroll by themselves: what records, moves or simulates them stays in sight */
+.sequences .panel, .sequences .panel > .stack, .sequence { display: flex; flex-direction: column; }
+.sequences .panel > .stack, .sequence { flex: 1; min-height: 0; gap: var(--space-12); }
+.sequences .panel > .stack > *, .sequence > * { flex: none; }
+.sequences .panel > .stack > .sequence { flex: 1; }
+.sequence > .stack { gap: var(--space-8); }
+.sequence > .events { flex: 0 1 auto; min-height: calc(3 * var(--target-action)); margin: calc(-1 * var(--space-8)) 0 0; padding: 0; overflow: auto; list-style: none; }
+.events:has(> :nth-child(-n + 2):last-child) { min-height: min-content; }
+.event { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-8); min-height: var(--target-action); border-bottom: var(--line) solid var(--separateur); border-radius: var(--radius-key); }
+.event button { background: none; }
+.pick { flex: 1; display: flex; align-items: center; gap: var(--space-12); min-width: 0; min-height: var(--target-command); padding: 0 0 0 var(--space-4); border: 0; border-radius: var(--radius-key); text-align: left; }
+.pick span { min-width: 0; }
+.pick:has(.help) { flex-wrap: wrap; gap: 0; padding-block: var(--space-4); }
+.pick .help { flex-basis: 100%; }
+.event kbd { flex: none; border-color: transparent; font: var(--text-mesure) var(--font-mesures); }
+.pick:focus-visible, .event .measure:focus-visible, .event .icon-button:focus-visible { outline-offset: calc(-1 * var(--stroke-focus)); }
+.event .measure { min-height: var(--target-command); padding: 0 var(--space-8); border: 0; border-radius: var(--radius-key); }
+.event .measure:not([aria-disabled=true]):hover { background: var(--controle); color: var(--texte); }
+.event .code { width: calc(2 * var(--space-48)); min-height: var(--space-32); }
+.event .hint { flex-basis: 100%; padding: 0 var(--space-4) var(--space-8); color: var(--texte); }
+.event[data-on] { background: var(--selection); box-shadow: inset 0 0 0 var(--stroke-selection) var(--accent); }
+.event[data-now] { background: var(--survol); }
+.event[data-now] .pick > span { color: var(--accent); }
+.toolbar { min-height: var(--target-command); }
+.holding { justify-content: flex-start; min-height: var(--space-32); }
+.sequence .alert { padding: var(--space-12); }
+.sequence .alert .btn { margin-top: var(--space-8); }
+.menu { position: fixed; inset: var(--top) auto auto var(--left); margin: 0; padding: var(--space-4); border: var(--line) solid var(--contour); border-radius: var(--radius-field); background: var(--panneau); color: var(--texte); }
+.menu:popover-open { display: grid; }
+.menu button { display: flex; align-items: center; gap: var(--space-12); min-height: var(--target-command); padding: 0 var(--space-16) 0 var(--space-12); border: 0; border-radius: var(--radius-key); background: none; text-align: left; }
+.menu button:hover { background: var(--controle); }
+.menu button[aria-disabled=true] { color: var(--contour); cursor: not-allowed; }
+.came { margin-top: calc(-1 * var(--space-8)); }
+
 /* ---------------------------------------------------------------- the lights */
 .tools, .ways-back { flex: none; display: flex; align-items: center; }
 .ways-back::before { content: ""; width: var(--line); height: var(--space-24); margin-right: var(--space-4); background: var(--separateur); }
@@ -299,7 +368,6 @@ kbd { display: grid; place-items: center; min-width: var(--space-32); min-height
 .chip { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-8); border-radius: var(--radius-field); background: var(--controle); font: var(--text-aide) var(--font-interface); color: var(--secondaire); }
 .clock .row { min-height: var(--space-24); }
 .row.tall { min-height: var(--target-action); }
-.drops { display: grid; }
 .clock .lead { margin-top: var(--space-12); }
 .clock .actions { margin: var(--space-16) 0 var(--space-12); }
 .clock [data-ck=sync] { margin-left: auto; }
@@ -511,6 +579,7 @@ summary:hover { color: var(--texte); }
 [data-width=over] .closer { display: grid; position: absolute; left: var(--space-16); top: calc(var(--space-16) + var(--space-4)); }
 [data-width=over] .over .panel > .stack:not(.about) > :first-child, [data-width=over] .over .panel > .about header { padding-left: var(--target-command); }
 [data-width=over] .over .panel > .about { padding-top: var(--space-12); }
+[data-width=over] .sequences .closer { top: var(--space-16); }
 [data-width=over] main { overflow: hidden; }
 
 /* everything one below the other; what sends stays in sight */
@@ -530,6 +599,19 @@ summary:hover { color: var(--texte); }
 [data-width=tall] .bar nav, [data-width=tall] .tabs { min-width: 0; overflow: auto hidden; scrollbar-width: none; }
 [data-width=tall] .bar nav [aria-current]::after, [data-width=tall] .tabs [aria-selected=true]::after { bottom: 0; }
 [data-width=tall] .facts, [data-width=tall] .seg, [data-width=tall] .modes, [data-width=tall] .slide { max-width: calc(12 * var(--space-48)); }
+[data-width=tall] .events { max-height: calc(8 * var(--target-action)); }
+/* the gauges stay in sight there too: over the list, then over the macro that is below it. What is said under the list comes before it */
+[data-width=tall] .place.sequences { display: flex; flex-direction: column; }
+[data-width=tall] .sequences > .scene, [data-width=tall] .sequences > .scene > .stack { display: contents; }
+[data-width=tall] .sequences > .scene > header, [data-width=tall] .sequences > .scene > .stack > * { flex: none; margin: 0 var(--space-16) var(--space-16); }
+[data-width=tall] .sequences .head { order: -3; padding: var(--space-16) 0 0; }
+[data-width=tall] .gauges { order: -2; }
+[data-width=tall] .low { position: static; order: -1; flex: none; padding: 0 var(--space-16) var(--space-16); }
+[data-width=tall] .low:not(:has(> :not([hidden]))) { padding: 0; }
+[data-width=tall] .low .shared { flex-wrap: wrap; }
+[data-width=tall] .low .what { flex-basis: 70%; }
+[data-width=tall] .sequences .panel, [data-width=tall] .sequences .foot { flex: none; }
+[data-width=tall] .sequences .panel { scroll-margin-top: calc(2 * var(--space-48)); }
 [data-width=tall] .strip { flex-wrap: wrap; padding: var(--space-8) var(--space-16); }
 
 @media (forced-colors: active) {

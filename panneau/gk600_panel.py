@@ -15,6 +15,7 @@ What it uses:
   features       ../gk600/features  one folder each:
       settings, clock               the keyboard's settings, the standby clock
       keys, fnkeys                  04 11 and 04 27, what each key does: the main layer and the Fn one, each sent on its own
+      macros                        04 15, the 100 macros that the keys can play
       lighting, colours             04 13, one effect for the whole keyboard; 04 23, a colour for each key, sent with the mode
                                     that shows them
       gif                           04 72, the GIF slot at 0x3C0000, like MSI's software
@@ -25,8 +26,7 @@ What it uses:
   the screen     ../gk600/app/draft.py  icons, menus, home picture, boot animation and the features' layers (the clock)
                                     put together, whoever gives them: one 04 38, one restart. The repair too: [0, 0x3C0000)
                                     from the dump
-Not in a folder yet (gk600_parts.py shows them to the core as if they were):
-  macros         gk600_config.py    04 15, read back with 14, every write checked by the keyboard's own sum
+Not in a folder yet:
   profiles       saved by the panel (state/profiles), like MSI's: the keyboard holds one setup
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
@@ -79,7 +79,6 @@ import gk600_restore as g  # noqa: E402
 import gk600_lighting as light  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
-import gk600_parts as parts  # noqa: E402
 from gk600 import core, features, hw  # noqa: E402
 from gk600.app import draft as drafts, page as step4  # noqa: E402
 from gk600.core import BadData, CoreError, code_of as error_key, schema  # noqa: E402
@@ -89,7 +88,7 @@ from gk600.features.theme import sharing, themes  # noqa: E402
 from gk600.features.theme.gallery import Gallery, entries as community_entries  # noqa: E402,F401
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.4.6a"                  # the sixth part of step 4 of phase 2: the keys, then the macros
+__version__ = "0.7.0-phase2.4.6b"                  # the sixth part of step 4 of phase 2: the keys, then the macros
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
@@ -198,11 +197,8 @@ class Panel:
         self.link = self.session.link                         # which keyboard is on the cable
         self.link.on_change(self._keyboard_changed)
         self.features = core.Registry(features, self.log)
-        for part in parts.BLOCKS:                             # the ones that have no folder yet
-            if part.id not in self.features:
-                self.features.add(part)
         self.board = core.Board(self.features, self.session, self.log)
-        self.board.last_sent, self.board.sent = self._last_sent, self._sent
+        self.board.last_sent, self.board.sent, self.board.noted = self._last_sent, self._sent, self._noted
         # the automatic backup of what a keyboard held before the panel changes anything
         copies = self.session.copies
         copies.new_keyboard, copies.first_read, copies.sent = self._new_keyboard, self._back_up, self._keep_content
@@ -593,6 +589,11 @@ class Panel:
         self.state.try_to_save()
         self.log("wrote %s" % part)
 
+    def _noted(self, part, data):
+        """The keyboard has it already; what is new is what only this PC knows of it: the name of a macro."""
+        self.state.data.setdefault("config", {})[part] = data
+        self.state.try_to_save()
+
     def apply_lighting(self, s):
         self.config_write("lighting", s)
 
@@ -601,7 +602,7 @@ class Panel:
         if not names:
             raise BadData("invalid parts")
         raw = self.board.read(names)
-        out = {p: parts.parse(p, raw[p]) for p in names}
+        out = {p: cfg.parse(p, raw[p]) for p in names}
         now, stored = out.get("lighting"), self.state.data
         if now and now.get("effect") is not None and now != stored.get("lighting"):
             stored["lighting"] = now                     # the keyboard has the last word
@@ -620,7 +621,7 @@ class Panel:
     @staticmethod
     def _content(part, data):
         """What a block means, to compare two of them (a macro block is read with what follows it)."""
-        return part, json.dumps(parts.parse(part, data), sort_keys=True)
+        return part, json.dumps(cfg.parse(part, data), sort_keys=True)
 
     def _keep_content(self, part, data):
         self.kept.add(self._content(part, data))
@@ -639,7 +640,7 @@ class Panel:
                            "name": "Keyboard backup %s" % stamp, "raw": {}}
         b = self.backup
         b["raw"][part] = data.hex()
-        parsed = parts.parse(part, data)
+        parsed = cfg.parse(part, data)
         if part in ("keys", "fnkeys"):
             b[part] = parsed
         elif part == "colours" and parsed:               # empty: never set (see _without_black)
@@ -730,10 +731,7 @@ class Panel:
 
     @staticmethod
     def macro_bytes(macros):
-        try:
-            return {"used": cfg.macro_bytes(macros or []), "capacity": cfg.macro_capacity()}
-        except (TypeError, AttributeError):
-            raise ValueError("invalid macros")
+        return {"used": cfg.macro_bytes(macros or []), "capacity": cfg.macro_capacity()}
 
     def profile_save(self, profile):
         p = self._check_profile(profile)
@@ -1128,8 +1126,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             picture = panel.feature_picture(m.group(1), self._query("view")) if m.group(2) == "picture" else None
             return self._send(200, *picture) if picture else self._error(404, "not_found")
         if path == "/api/catalog":
-            return self._json(200, dict(lay.catalog(), macro_capacity=cfg.macro_capacity(),
-                                        macro_slots=cfg.MACRO_SLOTS))
+            return self._json(200, dict(lay.catalog(), macro_capacity=cfg.macro_capacity(), macro_slots=cfg.MACRO_SLOTS,
+                                        macro_packets=cfg.MACRO_PACKETS, packet=cfg.PACKET,
+                                        macro_buttons=list(cfg.MACRO_BUTTONS), macro_delays=[cfg.MIN_DELAY, cfg.MAX_DELAY]))
         if path == "/api/profiles":
             return self._json(200, {"profiles": panel.profiles()})
         if path == "/api/config/cached":

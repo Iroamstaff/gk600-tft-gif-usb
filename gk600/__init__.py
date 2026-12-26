@@ -7,8 +7,8 @@
     core        what every feature needs once: the keyboard one operation at a time, what is waiting to be sent, how
                 far a long write is, the screen's layers put together
     features    one folder for each feature. So far: the keyboard's settings, what its keys do (the main layer, the Fn one),
-                its lighting and the colours of its keys, the standby clock, the GIF, the themes, the user's own home
-                picture and boot animation
+                the macros they can play, its lighting and the colours of its keys, the standby clock, the GIF, the
+                themes, the user's own home picture and boot animation
     app         the page. So far: the new interface (/?ui=4), built part by part, and what both interfaces share. The
                 older one, that opens by default, is panneau/web/index.html
 

@@ -7,10 +7,12 @@
     {"type": "colour", "offer": ["#ff8547", "#f5f6f8"], "default": "#ff0000"}
     {"type": "table", "of": {"type": "colour", "offer": [...]}, "default": {}}
     {"type": "table", "of": {"type": "action"}, "default": {}}
+    {"type": "own", "default": []}
 
 offer: the values a form proposes, when any other one would do. table: one value, described by "of", for each key of the
 keyboard that has one: {"39": "#ff8547"}, by the number of the key (hw.keys). A key that is not in it has none. action: what a
-key does, {"type": "key", "mods": 8, "code": 7} for instance (hw.actions has them all). One description serves twice: the page
+key does, {"type": "key", "mods": 8, "code": 7} for instance (hw.actions has them all). own: something only this feature
+understands (a list of macros); the check() of its feature.py says whether it is one. One description serves twice: the page
 draws the form from it, and clean() checks what comes back."""
 
 import re
@@ -20,7 +22,8 @@ from .errors import BadData
 
 COLOUR = re.compile(r"#[0-9a-f]{6}", re.I)
 KEY = re.compile(r"[1-9][0-9]{0,2}")                 # the number of a key, as JSON writes it
-TYPES = {"bool": (), "choice": ("values",), "number": ("min", "max"), "colour": (), "action": (), "table": ("of",)}       # and what each one needs
+TYPES = {"bool": (), "choice": ("values",), "number": ("min", "max"), "colour": (), "action": (), "table": ("of",),
+         "own": ()}                                  # and what each one needs
 DRAWN = {"bool", "choice", "number"}                 # what a form can show by itself: the others need a view
 
 
@@ -39,6 +42,8 @@ def _known(d, value):
             return actions.unpack(actions.pack(value))           # the one way of writing it that the keyboard gives back
         except ValueError:
             return None
+    if d["type"] == "own":
+        return value
     if d["type"] == "table":
         if not isinstance(value, dict) or not all(isinstance(n, str) and KEY.fullmatch(n) and int(n) <= keys.LAST for n in value):
             return None
@@ -50,8 +55,8 @@ def _known(d, value):
 def _check(name, d, own=True):
     """own: a setting, with its default. Otherwise what each value of a table is."""
     needed = TYPES.get(d.get("type")) if isinstance(d, dict) else None
-    if needed is None or any(k not in d for k in needed) or d["type"] == "table" and not own:
-        raise ValueError("setting %s: type bool, choice (values), number (min, max), colour, action or table (of: one of the others)" % name)
+    if needed is None or any(k not in d for k in needed) or d["type"] in ("table", "own") and not own:
+        raise ValueError("setting %s: type bool, choice (values), number (min, max), colour, action, table (of: one of those), or own" % name)
     if d["type"] == "table":
         _check(name, d["of"], own=False)
     for v in [d.get("default")] * own + list(d.get("offer", ())):
@@ -66,7 +71,7 @@ def check(schema):
 
 
 def defaults(schema):
-    return {name: dict(d["default"]) if d["type"] == "table" else d["default"] for name, d in schema.items()}
+    return {name: type(d["default"])(d["default"]) for name, d in schema.items()}         # a table of its own each time
 
 
 def clean(schema, data):

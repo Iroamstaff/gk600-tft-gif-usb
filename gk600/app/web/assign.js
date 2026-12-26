@@ -5,30 +5,15 @@
 
 import { CTRL, DEFAULT, TIMES, join, sign, split } from "/app/actions.js";
 import { listen } from "/app/capture.js";
-import { icon, list, make, note } from "/app/dom.js";
+import { icon, list, make, note, say, tool } from "/app/dom.js";
 
 const KINDS = ["default", "key", "media", "mouse", "macro", "disabled"];       // disabled: whole by itself, so nobody goes through it on the way to another
 const NONE = "";                                           // nothing chosen yet, in a list
 const TWICE = 2;                                           // how many times a macro is played, until the user says it
 const BOXES = [0, 1, 2, 3, 6, 4, 5, 7];                    // the ones that are held: on the left, Alt Gr, then on the right
-const FAMILIES = ["letters", "digits", "symbols", "editing", "functions", "numpad"];
-const within = (n, low, high) => n >= low && n <= high;
-
-/* Where a key goes in the list of all of them: by what is printed on it, then by its usage. */
-function family(usage, name) {
-  if (/^[A-Z]$/.test(name)) return "letters";
-  if (within(usage, 0x1e, 0x27)) return "digits";
-  if (within(usage, 0x3a, 0x45) || within(usage, 0x68, 0x73)) return "functions";
-  if (within(usage, 0x53, 0x63)) return "numpad";
-  return within(usage, 0x28, 0x2c) || within(usage, 0x39, 0x52) || usage === 0x65 ? "editing" : "symbols";
-}
 
 /* The keys of a shortcut, drawn one by one. */
 export const caps = (names) => make("span", { class: "caps" }, names.flatMap((name, i) => [i > 0 && make("span", {}, "+"), make("kbd", {}, name)]));
-
-/* A button whose words change: say(button, text). */
-export const tool = (what, pic, cls, click, props = {}) => make("button", Object.assign({ type: "button", class: "btn " + cls, "data-do": what, on: { click } }, props), icon(pic), make("span"));
-export const say = (e, text) => { if (e.lastChild.textContent !== text) e.lastChild.textContent = text; };          // otherwise a screen reader says it again
 
 export class Assign {
   /* id: what the names of its fields begin with. give(action): a whole choice. draw(): something else has changed in the form; whoever has it
@@ -77,7 +62,7 @@ export class Assign {
   drawMacro() {
     const id = (name) => `${this.id}-${name}`;
     this.slot = this.list("slot", "macro.slot", (index) => this.play({ index: Number(index) }));
-    this.edit = tool("macros", "macros", "", () => this.macros.edit(this.shown.index));
+    this.edit = tool("macros", "macros", "", () => this.macros.edit(this.shown.index, { layer: this.ctx.def.id, key: this.key, action: this.now }));
     this.slot.box.append(this.edit);
     this.mode = this.list("mode", "macro.mode", (mode) => this.play({ mode: Number(mode) }));
     this.count = make("input", { type: "number", class: "code", min: 1, max: 255, step: 1, "aria-labelledby": id("count"), "aria-describedby": id("wrong"), on: { change: () => this.repeat() } });
@@ -112,7 +97,7 @@ export class Assign {
   }
 
   repeat() {
-    const n = Number(this.count.value), right = Number.isInteger(n) && within(n, Number(this.count.min), Number(this.count.max));
+    const n = Number(this.count.value), right = Number.isInteger(n) && n >= Number(this.count.min) && n <= Number(this.count.max);
     this.bad(!right);
     if (right) this.play({ count: n });
   }
@@ -159,7 +144,7 @@ export class Assign {
   offer(l, options, value) { l.fill((value === undefined ? [[NONE, this.ctx.t("action.choose")]] : []).concat(options), value === undefined ? NONE : value); }
 
   showShortcut(a) {
-    const { ctx, words, ear } = this, { mods, code } = split(a), any = !!(mods || code), { shortcuts, usages } = words.lists;
+    const { ctx, words, ear } = this, { mods, code } = split(a), any = !!(mods || code), { shortcuts } = words.lists;
     this.combination.replaceChildren(any ? caps(words.caps(a)) : make("span", { class: "help" }, ctx.t("key.none")));
     say(this.hear, ctx.t(ear ? "key.stop" : any ? "key.change" : "key.press"));
     this.hear.setAttribute("aria-pressed", !!ear);
@@ -167,16 +152,14 @@ export class Assign {
     say(this.heard, ctx.t(ear ? "key.listening" : this.away ? "key.away" : "key.reserved"));
     const ready = shortcuts.findIndex((s) => s.mods === mods && s.code === code);
     this.known.fill([[NONE, ctx.t("action.choose")], ...this.named(shortcuts, (s) => shortcuts.indexOf(s))], ready < 0 ? NONE : ready);
-    const groups = Object.fromEntries(FAMILIES.map((f) => [f, []]));
-    for (const u of usages) if (u.code < CTRL || u.code === code) groups[family(u.code, words.printed(u))].push([u.code, words.printed(u)]);       // Ctrl, Shift... have their boxes
-    groups.letters.sort(([, x], [, y]) => (x < y ? -1 : 1));
-    this.usage.fill([[0, ctx.t("key.noKey")], ...FAMILIES.map((f) => [ctx.t("usage." + f), groups[f]])], code);
+    this.usage.fill([[0, ctx.t("key.noKey")], ...words.families(code)], code);                   // Ctrl, Shift... have their boxes
     for (const { mod, input, says } of this.boxes) { input.checked = !!(mods & mod.bit); says.textContent = words.printed(mod); }
   }
 
   showMacro({ index, mode = 0, count = TWICE }) {
-    const { ctx, macros } = this, { slots, known, readable, view } = macros, slot = slots[index];
-    const line = (s) => [s.index, [s.number, s.name || s.size && ctx.t("macro.size" + (s.size === 1 ? ".one" : ".many"), { n: s.size }), !s.empty && s.waits && ctx.t("macro.toSend")].filter(Boolean).join(" · "), s.empty];
+    const { ctx, macros } = this, { slots, known, readable, view, full } = macros, slot = slots[index];
+    // one that waits cannot be sent any more once there are too many of them: no key can get it
+    const line = (s) => [s.index, [s.number, s.name || s.size && ctx.t("macro.size" + (s.size === 1 ? ".one" : ".many"), { n: s.size }), !s.empty && s.waits && ctx.t(full ? "macro.tooLong" : "macro.toSend")].filter(Boolean).join(" · "), s.empty || full && s.waits];
     const group = (title, some) => (some.length ? [[ctx.t(title), some.map(line)]] : []);
     this.offer(this.slot, known ? [...group("macro.used", slots.filter((s) => !s.empty)), ...group("macro.free", slots.filter((s) => s.empty))] : slots.map(line), index);
     say(this.edit, ctx.t(known && slot && !slot.empty ? "macro.edit" : "macro.pick"));

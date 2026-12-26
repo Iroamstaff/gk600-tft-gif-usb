@@ -7,7 +7,7 @@
    (kind "media") can also draw over the preview (ctx.overlay), and take the place of the keyboard for a while (ctx.over): the
    address says what is open there, and its view is told (open). gk600/app/README.md says what else ctx holds. */
 
-import { button, choice, icon, list, lock, make, note, tabs } from "/app/dom.js";
+import { Drawer, button, choice, icon, list, lock, make, note, tabs } from "/app/dom.js";
 import { Steps } from "/app/history.js";
 import { Keyboard, modelOf } from "/app/keyboard.js";
 import { Keymap } from "/app/keymap.js";
@@ -34,7 +34,8 @@ export class Editor {
   build() {
     const { app } = this;
     this.maker = make("p", { class: "eyebrow" }); this.model = make("h1");
-    const opener = () => { const b = button("nav.openPanel", () => this.open(b), { pic: "panel", cls: "small opener" }); return b; };
+    this.drawer = new Drawer(app);
+    const opener = () => this.drawer.opener();
     this.tabs = tabs(TABS, (id, clicked) => { app.go(["editor", id]); if (clicked && id === "screen") this.open(this.tabs.get(id)); }, { label: "nav.editor", panel: "under" });
     this.layout = list((v) => app.setLayout(v), { "t-label": "prefs.layout" });
     this.layout.el.classList.add("plain");
@@ -49,15 +50,11 @@ export class Editor {
       make("div", { class: "tabrow" }, this.tabs.el, make("div", { class: "tools" }, this.layout.el, this.steps.el)), this.keyboard.el,
       this.underPanel = make("div", { id: "under", role: "tabpanel" }, Object.values(this.under)));
 
-    this.closer = make("button", { type: "button", class: "icon-button closer", "t-label": "nav.closePanel", on: { click: () => this.close() } }, icon("close"));
     this.beside = { keys: keys.el, light: light.el, screen: this.aboutScreen() };
     this.review = button("tft.review", () => app.show("review"), { pic: "next", cls: "main", attrs: { "aria-describedby": "review-why", "data-do": "review" } });
     this.foot = make("div", { class: "foot" }, this.reviewWhy = note("info", { id: "review-why" }), this.review);
     this.feet = Object.fromEntries(Object.keys(this.overs).map((id) => [id, make("div", { class: "foot", hidden: true })]));       // the button of a view, when it is not the draft's
-    const escape = (e) => { if (e.key === "Escape" && this.el.hasAttribute("data-open")) { e.stopPropagation(); this.close(); } };
-    this.side = make("aside", { class: "inspector", "t-label": "nav.inspector", on: { keydown: escape } },
-      make("div", { class: "panel" }, this.closer, Object.values(this.beside)), this.foot, Object.values(this.feet), keys.feet, light.feet);
-    this.el = make("div", { class: "place over" }, this.scene, Object.values(this.overs), this.side);
+    this.el = make("div", { class: "place over" }, this.scene, Object.values(this.overs), this.drawer.draw(Object.values(this.beside), [this.foot, Object.values(this.feet), keys.feet, light.feet].flat()));
     if ("ResizeObserver" in window) new ResizeObserver(() => this.fit()).observe(this.frame.parentElement);
   }
 
@@ -126,15 +123,8 @@ export class Editor {
     this.open(from);
   }
 
-  /* On a narrow window the inspector comes over the keyboard, and gives the focus back when it goes. */
-  open(from) {
-    if (this.app.width !== "over") return;
-    this.from = from;
-    this.el.dataset.open = "";
-    this.closer.focus();
-  }
-
-  close() { delete this.el.dataset.open; if (this.from) this.from.focus(); }
+  /* On a narrow window the inspector comes over the keyboard. */
+  open(from) { this.drawer.open(from); }
 
   /* What goes on its own (the GIF): what is ready now, to the keyboard that is shown now. */
   async send(id) {

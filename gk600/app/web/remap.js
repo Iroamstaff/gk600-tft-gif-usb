@@ -3,11 +3,12 @@
    The two layers are drawn the same way (keys/view4.js, fnkeys/view4.js); what they do not say the same way is in their own words.
 
    One whole choice is one change that waits, and one step to go back. Nothing goes to the keyboard before the button, and the button
-   sends this layer: the other one is another block, and stays as it is. */
+   sends this layer: the other one is another block, and stays as it is. As long as a key plays a macro that the keyboard does not have, the
+   button leads to the macros instead: they go first. */
 
 import { DEFAULT, sign } from "/app/actions.js";
-import { Assign, caps, say, tool } from "/app/assign.js";
-import { icon, lock, make, note } from "/app/dom.js";
+import { Assign, caps } from "/app/assign.js";
+import { icon, lock, make, note, say, tool } from "/app/dom.js";
 import { FN } from "/app/keyboard.js";
 import { sure } from "/app/modes.js";
 
@@ -45,11 +46,12 @@ export function layer() {
     ctx = context;
     form = new Assign(ctx, ctx.def.id, { give, draw });
     $.title = make("h2");
+    $.came = make("p", { class: "help came", t: "keys.came" });
     $.hint = note("info", { t: "keyboard.hint" });
     $.fn = make("div", { class: "alert" }, icon("lock"), make("div", {}, make("strong", { t: "keys.fn" }), make("p", { t: "keys.fnWhy" })));
     $.reset = tool("reset", "undo", "small", () => ctx.change({ ...state.data, actions: {} }));
     $.more = make("details", {}, make("summary", { t: "keys.more" }), $.reset);
-    el.append(make("header", { class: "row" }, $.title, make("span", { class: "chip" }, icon("layers"), make("span", { w: "title" }))), $.hint, $.fn, form.el, $.more);
+    el.append(make("header", { class: "row" }, $.title, make("span", { class: "chip" }, icon("layers"), make("span", { w: "title" }))), $.came, $.hint, $.fn, form.el, $.more);
 
     $.line = make("p", { class: "does" });
     $.given = make("div", { class: "given" });
@@ -58,13 +60,15 @@ export function layer() {
     $.why = note("info", { id: ctx.def.id + "-why" });
     $.drop = tool("drop", "close", "wide quiet", () => ctx.back(state.held && { ...state.data, actions: state.held.actions }));
     $.send = tool("send", "send", "main", () => ctx.send(true), { "aria-describedby": ctx.def.id + "-why" });
-    ctx.foot.append($.why, $.drop, $.send);
+    $.first = tool("first", "back", "main", () => { const { key, slot } = early(); ctx.macros.edit(slot.index, { layer: ctx.def.id, key: Number(key), action: state.data.actions[key] }); }, { "aria-describedby": ctx.def.id + "-why" });
+    ctx.foot.append($.why, $.drop, $.send, $.first);
   }
 
   /* ---------------------------------------------------------------- what is shown */
   function draw() {
     const k = selected(), on = may(), { actions } = state.data, open = on && k != null && k !== FN;
     $.title.textContent = k == null ? ctx.t("keyboard.choose") : combo(k);
+    $.came.hidden = !ctx.macros.came(ctx.def.id, k);
     $.hint.hidden = k != null;
     $.fn.hidden = k !== FN;
     form.el.hidden = !open;
@@ -108,16 +112,21 @@ export function layer() {
     if (focused) $.given.querySelector(`[data-given="${focused}"]`)?.focus();
   }
 
+  /* A key that was given a macro that the keyboard does not have, and the slot of this macro; no slot: there is none. */
+  function early() {
+    const { data: { actions }, held } = state, key = (held ? changes(state) : Object.keys(actions)).find((k) => ctx.macros.lacks(actions[k]));
+    return { key, slot: ctx.macros.lacks(actions[key]) };
+  }
+
   /* Why the button waits, or how the last exchange went, or what it will send, and what it leaves alone. A key is not given a macro that the
      keyboard does not have: the macros go first. A keyboard that cannot say what it has may have lost it: what it got last can be sent again. */
   function foot() {
-    const s = state, { actions } = s.data, t = (word, params) => ctx.t(word, params), n = changes(s).length;
-    const early = (s.held ? changes(s) : Object.keys(actions)).find((k) => ctx.macros.lacks(actions[k])), slot = ctx.macros.lacks(actions[early]);
+    const s = state, { actions } = s.data, t = (word, params) => ctx.t(word, params), n = changes(s).length, { key, slot } = early();
     const last = !!s.held || !s.pending && Object.keys(actions).length > 0;                    // what is shown comes from what the panel sent last
     const goes = (s.pending || !s.readable && last) && !slot, mute = !s.readable && t(last ? "keys.unreadable" : "keys.unknown");
     const [pic, text] = s.why ? ["lock", s.why] : s.busy && s.message && s.ok !== false ? ["info", s.message] : s.ok === false || s.error ? ["warning", s.message || ctx.sentence(s.error)]
       : !may() ? ["lock", t("keys.unread")] : !s.pending && s.ok && s.message === t("sent_ok") ? ["check", s.message]
-        : slot ? ["lock", t(slot.empty ? "keys.macroNone" : "keys.macroFirst", { key: combo(early), n: slot.number })]
+        : slot ? ["lock", t(slot.empty ? "keys.macroNone" : "keys.macroFirst", { key: combo(key), n: slot.number })]
           : goes ? ["info", [n && some("keys.changed", n), mute, t("scope")].filter(Boolean).join(" ")] : ["lock", mute || t("keys.nothing")];
     $.why.firstChild.replaceWith(icon(pic));
     say($.why, text);
@@ -126,6 +135,9 @@ export function layer() {
     say($.send, t("send"));
     lock($.drop, s.busy);
     lock($.send, !s.ready || !may() || !goes);
+    $.first.hidden = !slot || !may();
+    $.send.hidden = !$.first.hidden;
+    say($.first, t("keys.toMacros"));
   }
 
   return {

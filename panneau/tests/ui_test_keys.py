@@ -2,9 +2,9 @@
 """
 ui_test_keys.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), sixth part: what the keys do. Two
 layers, a key chosen on the picture of the keyboard, everything that can be given to it, the way back from each choice, one layer
-sent and the other one left alone, and a macro that exists given to a key (board 02, and board 19 for the macro). What is looked at
-each time: what the user sees, what the page asked the panel, and what the keyboard received. On a fake keyboard: no hardware, no
-MSI file.
+sent and the other one left alone, and a macro that exists given to a key (board 02, and board 19 for the macro). The macros themselves,
+and the way from a key to them and back, are in ui_test_macros.py. What is looked at each time: what the user sees, what the page asked
+the panel, and what the keyboard received. On a fake keyboard: no hardware, no MSI file.
 
 Usage:  python ui_test_keys.py <out dir> [chrome]
 """
@@ -141,6 +141,7 @@ SHOT, PLAY, OFF = shortcut(10, 0x16), {"type": "media", "code": 0xCD}, {"type": 
 MAIN = {ISO["caps"]: shortcut(0, 0xE0)}
 FNS = {ISO["f5"]: SHOT, ISO["f6"]: PLAY}
 MACROS = [None, {"name": "Copier", "steps": ctrl(0x06)}, None, {"name": "Coller", "steps": ctrl(0x19)}]
+FIRST = ".foot:visible [data-do=first]"               # in the place of the button that sends, as long as the macros have to go first
 SEND, DROP, UNDO, REDO, HEAR = ".foot:visible [data-do=send]", ".foot:visible [data-do=drop]", "[data-do=undo]", "[data-do=redo]", ".inspector [data-do=hear]:visible"
 WHY, LINE, GIVEN = ".foot:visible .hint", ".does:visible", ".given:visible"
 TITLE = ".about h2:visible"
@@ -437,9 +438,9 @@ with sync_playwright() as pw:
     wide = page.evaluate("(() => { const edge = document.querySelector('.about').getBoundingClientRect().right; return [...document.querySelectorAll('.about *')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > edge + .5).map((e) => e.outerHTML.slice(0, 80)); })()")
     check("the longest words stay in the inspector", not wide, str(wide))
     page.click("[data-do=macros]:visible")
-    there = page.evaluate("location.hash"), page.is_visible("main [data-older]")
+    there = page.evaluate("location.hash"), text(page, "main h1:visible"), text(page, ".sequences .inspector h2")
     page.click("[data-place=editor]")
-    check("the way to the macros says which slot; coming back, the layer and the key are still chosen", there == ("#macros/02", True) and text(page, TITLE) == "Fn + F5" and page.input_value(field("slot")) == "1", str(there))
+    check("the way to the macros says which slot; coming back, the layer and the key are still chosen", there == ("#macros/02", "Macros", "Séquence 02") and text(page, TITLE) == "Fn + F5" and page.input_value(field("slot")) == "1", str(there))
     n = len(kb.sent)
     page.click(SEND)
     check("a macro the keyboard already has: the layer goes alone", until(page, lambda: not standing()["pending"]) and blocks(n, *ANY) == ["04 27 x9"] and kb.blocks["fnkeys"][int(ISO["f5"]) * 4:][:4].hex() == "06010301", str(blocks(n, *ANY)))
@@ -449,15 +450,17 @@ with sync_playwright() as pw:
     check("one that was made and not sent is offered, and marked", until(page, lambda: "05 · Rafale · à envoyer" in str(options(page, "slot"))), str(options(page, "slot"))[:300])
     pick(page, "slot", 4)
     quiet(page)
-    check("board 19: given to the key, but this layer waits: the macros go first, and it is said twice", locked(page, SEND) and text(page, WHY) == "Envoie d’abord les macros : celle de l’emplacement 05, donnée à Fn + F5, n’est pas encore dans le clavier."
+    check("board 19: given to the key, but this layer waits: the macros go first, it is said twice, and the button leads to them", page.is_hidden(SEND) and text(page, FIRST) == "Revenir aux macros" and text(page, WHY) == "Envoie d’abord les macros : celle de l’emplacement 05, donnée à Fn + F5, n’est pas encore dans le clavier."
           and text(page, ".about .alert:visible") == "Macro à envoyer L’emplacement 05 a été modifié. Envoie d’abord les macros pour que Fn + F5 lance la bonne séquence." and page.is_visible("[data-place=macros] .dot"), text(page, WHY))
     page.screenshot(path=os.path.join(out, "u05_macro_first.png"))
     n = len(kb.sent)
-    page.click(SEND, force=True)
+    page.click(FIRST)
     quiet(page)
-    check("the button does nothing meanwhile", not blocks(n, *ANY) and standing()["pending"])
+    there = page.evaluate("location.hash")
+    page.click("[data-place=editor]")
+    check("it sends nothing", there == "#macros/05" and not blocks(n, *ANY) and standing()["pending"], there)
     panel.board.send("macros")
-    check("once they are sent, it can go", until(page, lambda: not locked(page, SEND)) and page.locator(".about .alert:visible").count() == 0 and text(page, WHY).startswith("1 touche modifiée."), text(page, WHY))
+    check("once they are sent, it can go", until(page, lambda: page.is_visible(SEND) and not locked(page, SEND)) and page.is_hidden(FIRST) and page.locator(".about .alert:visible").count() == 0 and text(page, WHY).startswith("1 touche modifiée."), text(page, WHY))
     page.click(SEND)
     until(page, lambda: not standing()["pending"])
     panel.board.draft("macros", {"macros": MACROS})
@@ -529,7 +532,7 @@ with sync_playwright() as pw:
     n = len(mute.sent)
     check("the button says what it starts from", until(page, lambda: not locked(page, SEND), 120) and text(page, WHY) == "This firmware does not give its keys back: the panel starts from what it sent last. Sending replaces the whole Fn layer. The main layer stays as it is.", text(page, WHY))
     page.click(SEND)
-    check("and does it", until(page, lambda: blocks(n, "27") == ["04 27 x9"]) and not standing()["pending"], str(blocks(n, *ANY)))
+    check("and does it", until(page, lambda: blocks(n, "27") == ["04 27 x9"] and not standing()["pending"]), str(blocks(n, *ANY)))
     page.keyboard.press("Escape")
     page.click(GIVEN + " [data-given='%s']" % ISO["f5"])
     check("one of the keys under the keyboard opens the inspector too", until(page, lambda: page.is_visible(TITLE)) and text(page, LINE) == "Fn + F5 → Ctrl + C Copy", text(page, LINE))

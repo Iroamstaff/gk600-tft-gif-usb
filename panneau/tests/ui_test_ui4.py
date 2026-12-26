@@ -146,9 +146,8 @@ with sync_playwright() as pw:
     check("no key of the session in an address", not any(server.token in u for _, u in seen))
     page.click("[data-help]")
     check("the question mark opens About", page.get_attribute("[data-place=settings]", "aria-current") == "page" and P.__version__ in page.inner_text(".scene:visible"))
-    for place, title in (("macros", "Macros"), ("profiles", "Profils")):
-        page.click("[data-place=%s]" % place)
-        check("%s: still in the older interface, and it says so" % title, page.inner_text("h1:visible") == title and page.locator("a[href='/']:visible").count() == 1)
+    page.click("[data-place=profiles]")
+    check("Profils: still in the older interface, and it says so", page.inner_text("h1:visible") == "Profils" and page.locator("a[href='/']:visible").count() == 1)
 
     # ================================================================ the settings of the keyboard (board 22)
     n = len(kb.sent)
@@ -441,11 +440,10 @@ with sync_playwright() as pw:
     check("closed: back where we were, the focus on what opened it", page.get_attribute("[data-tab=screen]", "aria-selected") == "true" and page.evaluate("document.activeElement.closest('.strip') !== null"))
     page.click(".strip .btn")
     page.click("[data-line=macros]")
-    check("a line opens the place of its feature", page.inner_text("h1:visible") == "Macros" and page.is_visible("[data-drop=macros]"))
-    page.click("[data-drop=macros]")
-    page.click("dialog [data-do=yes]")
+    check("a line opens the place of its feature, on what was changed", page.inner_text("h1:visible") == "Macros" and page.evaluate("location.hash") == "#macros/01", page.evaluate("location.hash"))
+    page.click(".foot:visible [data-do=drop]")
     when(page, "document.querySelector('.strip strong').textContent === '6 modifications en attente'", timeout=8000)
-    check("a part that is still in the older interface can be dropped from here", not standing(panel, "macros")["pending"] and standing(panel, "fnkeys")["pending"])
+    check("dropped there, it does not wait any more, and the rest still does", not standing(panel, "macros")["pending"] and standing(panel, "fnkeys")["pending"])
 
     # ================================================================ another keyboard (A13)
     other = keyboard(settings=cfg.build_settings({"sleep": 0, "debounce": 1}))
@@ -702,7 +700,7 @@ with sync_playwright() as pw:
     # ================================================================ leaving
     asked, waiting = [], panel.status()["pending"]
     page.on("dialog", lambda d: (asked.append(d.type), d.accept()))
-    page.click("[data-place=macros]")
+    page.click("[data-place=profiles]")
     page.click("main [data-older]:visible")
     page.wait_for_selector("#nav button[data-tab=gif]", timeout=15000)
     check("to the older interface: the same window, no question, what is waiting is still there", not asked and waiting and panel.status()["pending"] == waiting, "%s %s" % (asked, panel.status()["pending"]))

@@ -5,17 +5,20 @@
    preferences of this PC, the features. It decides nothing about the keyboard: it shows what the panel says, and passes on
    what the user asks. gk600/app/README.md says how a view is made. */
 
+import { Words } from "/app/actions.js";
 import { ask, dot, icon, later, logo, make } from "/app/dom.js";
 import { Editor } from "/app/editor.js";
 import { Features } from "/app/features.js";
 import { fields } from "/app/fields.js";
 import { journal } from "/app/log.js";
-import { Detail, Drops, Strip, strip, where } from "/app/pending.js";
+import { Macros } from "/app/macros.js";
+import { Detail, Strip, strip, where } from "/app/pending.js";
 import { Preferences } from "/app/preferences.js";
 import { Repair } from "/app/repair.js";
 import { Review } from "/app/review.js";
 import { Warning, missing } from "/app/risk.js";
 import { Screen } from "/app/screen.js";
+import { Sequences } from "/app/sequences.js";
 import { Transfer } from "/app/transfer.js";
 import { follow, transport, writing } from "/app/transport.js";
 
@@ -31,14 +34,11 @@ function remember(key, value) {
   } catch (e) { return value === undefined ? null : false; }
 }
 
-/* A destination that is still in the older interface. ids: the parts it is about. */
+/* A destination that is still in the older interface. */
 class Older {
-  constructor(app, word, text, ids) {
-    this.drops = new Drops(app, ids);
-    this.el = make("div", { class: "place alone" }, make("section", { class: "scene" }, make("h1", { t: word }), make("section", { class: "card" }, later(text), this.drops.el)));
-  }
+  constructor(word, text) { this.el = make("div", { class: "place alone" }, make("section", { class: "scene" }, make("h1", { t: word }), make("section", { class: "card" }, later(text)))); }
   enter() { }
-  update() { this.drops.update(); }
+  update() { }
 }
 
 export class App {
@@ -91,7 +91,7 @@ export class App {
     this.wide = [["two", seuilDoubleColonne], ["over", seuilCompact]].map(([name, n]) => [name, matchMedia(`(min-width: ${n}px)`)]);
     for (const [, query] of this.wide) query.addEventListener("change", () => this.resize());
     this.resize();
-    addEventListener("beforeunload", (e) => { if (!this.leaving && this.status && (this.status.pending.length || writing(this.status))) { e.preventDefault(); e.returnValue = ""; } });
+    addEventListener("beforeunload", (e) => { if (!this.leaving && this.status && (this.status.pending.length || writing(this.status) || this.places && this.places.macros.recording)) { e.preventDefault(); e.returnValue = ""; } });
     addEventListener("pagehide", () => this.panel.bye());
     addEventListener("pageshow", (e) => { if (e.persisted) { this.leaving = false; this.now(); } });      // back from the other interface
     document.addEventListener("click", (e) => {
@@ -110,7 +110,7 @@ export class App {
       make("nav", { "t-label": "nav.main" }, [...this.links.values()]), this.link,
       this.help = make("button", { type: "button", class: "icon-button", "data-help": true, on: { click: () => this.go(["settings", "about"]) } }, icon("help"), make("span")));
     this.main = make("main");
-    this.strip = new Strip((what) => ({ detail: () => this.show("detail"), job: () => this.show("job"), close: () => this.hide(), log: () => journal(this), risk: () => this.warn(false), retry: () => this.now() }[what]()));
+    this.strip = new Strip((what) => ({ detail: () => this.show("detail"), job: () => this.show("job"), close: () => this.hide(), log: () => journal(this), risk: () => this.warn(false), retry: () => this.now(), fix: () => this.go(this.spot("macros")) }[what]()));
     this.voice = make("div", { class: "unseen", "aria-live": "polite" });
     document.body.replaceChildren(this.bar, this.main, this.strip.el, this.voice);
     document.documentElement.lang = this.lang;
@@ -127,21 +127,22 @@ export class App {
   async open() {
     await this.features.load();
     this.catalogue = await this.panel.get("/api/catalog");
+    this.macros = new Macros(this);
+    this.names = new Words(this, this.macros);
     this.screen = new Screen(this);
     this.detail = new Detail(this); this.review = new Review(this); this.repair = new Repair(this); this.transfer = new Transfer(this);
     this.over = { detail: this.detail, review: this.review, repair: this.repair, job: this.transfer };
     const places = {
       editor: new Editor(this),
-      macros: new Older(this, "nav.macros", "later.macros", ["macros"]),
-      profiles: new Older(this, "nav.profiles", "later.profiles", []),
+      macros: new Sequences(this),
+      profiles: new Older("nav.profiles", "later.profiles"),
       settings: new Preferences(this),
     };
     this.main.replaceChildren(...Object.values(places).concat(Object.values(this.over)).map((p) => p.el));
     this.places = places;
     this.fill(this.main);
     this.go(location.hash.length > 1 ? location.hash.slice(1).split("/") : FIRST);
-    await places.settings.mount();
-    await places.editor.mount();
+    for (const place of [places.settings, places.macros, places.editor]) await place.mount();
     this.fill(this.main);
     this.features.update(this.status);
     if (writing(this.status) && !this.shown) this.show("job");        // the page was loaded again in the middle of a write
@@ -151,16 +152,18 @@ export class App {
 
   /* ---------------------------------------------------------------- where we are */
   /* path: a destination, then a tab, then a part of this tab (of the screen, the lights, the layers of the keys), then what is open there: something
-     in place of the keyboard, or the number of a key. */
+     in place of the keyboard, or the number of a key. The macros: the number of a slot. */
   go(path) {
-    const [place, ...rest] = Object.hasOwn(this.places, path[0]) ? path : FIRST;
-    this.path = [place, ...rest];
+    const [place, ...rest] = Object.hasOwn(this.places, path[0]) ? path : FIRST, was = this.path[0];
+    this.address([place, ...rest]);
     this.shown = null;
-    history.replaceState(null, "", "#" + this.path.join("/"));
-    this.places[place].enter(rest);
+    this.places[place].enter(rest, was);
     this.paint();
     this.links.get(place).scrollIntoView({ block: "nearest", inline: "nearest" });       // a narrow window does not show them all
   }
+
+  /* The same place, said more precisely. */
+  address(path) { this.path = path; history.replaceState(null, "", "#" + path.join("/")); }
 
   /* "detail", "review", "repair" or "job", in place of the destination; then back to it, where the user was. */
   show(what) {
@@ -252,7 +255,7 @@ export class App {
     const v = this.features.views.get(id), d = this.def(id);
     if (v && v.state && v.state.prepared) return v.state.prepared.name;
     if (v && v.state && v.view.changed) return v.view.changed(v.state) || this.t("pending.toSend");
-    if (!d || !v || !v.state || !v.state.held) return this.t(d ? "pending.toSend" : "later.send");
+    if (!v || !v.state || !v.state.held) return this.t("pending.toSend");
     const names = Object.keys(d.settings).filter((k) => v.state.data[k] !== v.state.held[k]);
     const sections = d.sections.filter((s) => s.settings.some((k) => names.includes(k))).map((s) => this.features.t(d, "section." + s.id));
     return (sections.length ? sections : names.map((k) => this.features.t(d, k))).join(" / ");
@@ -314,7 +317,11 @@ export class App {
     if (!this.places) return;
     this.transfer.tell();
     if (this.shown === "review" && !this.review.alive) { this.hide(); return; }
-    for (const [id, place] of Object.entries(this.places)) place.el.hidden = !!this.shown || id !== this.path[0];
+    for (const [id, place] of Object.entries(this.places)) {
+      const gone = !place.el.hidden && (!!this.shown || id !== this.path[0]);
+      place.el.hidden = !!this.shown || id !== this.path[0];
+      if (gone && place.leave) place.leave();              // the user looks at something else now
+    }
     for (const [id, one] of Object.entries(this.over)) one.el.hidden = id !== this.shown;
     (this.shown ? this.over[this.shown] : this.places[this.path[0]]).update();
     document.title = `GK600 · ${this.shown === "job" ? this.transfer.title.textContent : this.t({ detail: "pending.title", review: "tft.draft", repair: "repair.title" }[this.shown] || "nav." + this.path[0])}`;

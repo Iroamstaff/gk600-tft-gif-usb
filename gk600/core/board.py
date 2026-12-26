@@ -35,6 +35,7 @@ class Board:
         self._live = {}                              # id -> (link.plug, what that keyboard answered)
         self._count = {}
         self.sent = lambda name, data: None          # called after each successful send(): the panel keeps it
+        self.noted = lambda name, data: None         # ... and when only what this PC knows of it has changed: a name
         self.last_sent = lambda name: None           # ... and gives it back, when a keyboard cannot tell by itself
         for f in registry:
             if f.greets:
@@ -148,15 +149,19 @@ class Board:
 
     def _settle(self, name):
         """A change that ends up being what the keyboard holds is not one any more. It is still kept when the page
-        would show something else without it: no clock wanted, on a keyboard that has none but could have one."""
+        would show something else without it: no clock wanted, on a keyboard that has none but could have one. What only this
+        PC knows (the name of a macro) never waits: there is nothing to send, and the panel keeps it at once."""
         f, draft = self.registry[name], self._drafts.get(name)
         try:
-            if draft is not None and f.difference(draft, *self._known(f)) == 0 and f.same(draft, self._shown(f)):
-                self._drafts.pop(name)
-                self._errors.pop(name, None)
-                self.touch(name)
+            if draft is None or f.difference(draft, *self._known(f)) != 0 or not f.same(draft, self._shown(f)):
+                return
         except ValueError:                           # not valid yet: the user is still at it
-            pass
+            return
+        if f.recalls and draft != self._shown(f):
+            self.noted(name, draft)
+        self._drafts.pop(name)
+        self._errors.pop(name, None)
+        self.touch(name)
 
     # ------------------------------------------------------------ exchanges with the keyboard
     @contextlib.contextmanager

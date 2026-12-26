@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-/* dom.js - the pieces the interface is made of: elements, pictograms, buttons, tabs, choices, lists, switches, and the
-   question asked before something is dropped. Every text goes through textContent: nothing is ever read as HTML.
+/* dom.js - the pieces the interface is made of: elements, pictograms, buttons, tabs, choices, lists, switches, menus, the inspector beside
+   a scene, and the question asked before something is dropped. Every text goes through textContent: nothing is ever read as HTML.
 
    In the properties of make(): "t" is a word of the page (shell.js writes it, in the right language), "t-label" the same
    for the name a screen reader says, "w" a word of a feature (features.js writes it), "on" the events. */
@@ -45,6 +45,13 @@ export const dot = () => make("i", { class: "dot", hidden: true }, make("span", 
 export function button(word, click, { cls = "", pic, attrs = {} } = {}) {
   return make("button", Object.assign({ type: "button", class: "btn " + cls, on: { click } }, attrs), pic && icon(pic), make("span", { t: word }));
 }
+
+/* A button whose words change: say(button, text). what: its data-do. */
+export const tool = (what, pic, cls, click, props = {}) => make("button", Object.assign({ type: "button", class: "btn " + cls, "data-do": what, on: { click } }, props), icon(pic), make("span"));
+export const say = (e, text) => { if (e.lastChild.textContent !== text) e.lastChild.textContent = text; };          // otherwise a screen reader says it again
+
+/* A button without a word: its pictogram, and its name for those who do not see it. */
+export const pictogram = (what, pic, word, click) => make("button", { type: "button", class: "icon-button", "data-do": what, "t-label": word, on: { click } }, icon(pic));
 
 /* A button that cannot be used now keeps its place, the focus and its reason (aria-describedby): shell.js stops the click. */
 export const lock = (b, on) => b.setAttribute("aria-disabled", !!on);
@@ -127,6 +134,83 @@ export function tick(change, inside, { cls = "check" } = {}) {      // cls "swit
   return { el: make("label", { class: cls }, ...(cls === "switch" ? [inside, box] : [box, inside])), input };
 }
 
+/* What is beside a scene. On a narrow window ("over": see shell.js) it comes over the scene once it is opened, and gives the focus back when
+   it goes; instead(): who gets it when the button that opened it was drawn again meanwhile. The place that holds both has the classes
+   "place over". */
+export class Drawer {
+  constructor(app, instead = () => null) {
+    Object.assign(this, { app, instead });
+    this.closer = make("button", { type: "button", class: "icon-button closer", "t-label": "nav.closePanel", on: { click: () => this.close() } }, icon("close"));
+  }
+
+  /* inside: what it holds. feet: what stays at its bottom. */
+  draw(inside, feet) {
+    const escape = (e) => { if (e.key === "Escape" && this.place.hasAttribute("data-open")) { e.stopPropagation(); this.close(); } };
+    this.el = make("aside", { class: "inspector", "t-label": "nav.inspector", on: { keydown: escape } }, make("div", { class: "panel" }, this.closer, inside), feet);
+    return this.el;
+  }
+
+  get place() { return this.el.parentElement; }
+  opener() { const b = button("nav.openPanel", () => this.open(b), { pic: "panel", cls: "small opener" }); return b; }
+
+  open(from) {
+    if (this.app.width !== "over") return;
+    this.from = from;
+    this.place.dataset.open = "";
+    this.closer.focus();
+  }
+
+  close() {
+    const { from } = this, back = from && from.isConnected ? from : this.instead();
+    delete this.place.dataset.open;
+    if (back) back.focus();
+  }
+}
+
+/* What can be done to one thing of a list, over the page: one menu for all of them. The arrows, Home and End go through it; Escape, Tab or
+   a click elsewhere closes it, and the focus is back on the button that opened it. */
+export class Menu {
+  constructor() {
+    this.el = make("div", { class: "menu", role: "menu", popover: "manual", on: { keydown: (e) => this.move(e) } });
+    this.away = (e) => { if (!this.el.contains(e.target) && !this.from.contains(e.target)) this.close(); };
+  }
+
+  /* items: { text, pic, run, off }. The same button again: it closes. */
+  open(from, items) {
+    const again = this.from === from;
+    this.close();
+    if (again) return;
+    this.from = from;
+    this.el.setAttribute("aria-label", from.getAttribute("aria-label"));
+    this.el.replaceChildren(...items.map(({ text, pic, run, off }) => make("button", { type: "button", role: "menuitem", tabindex: "-1", "aria-disabled": !!off, on: { click: () => { this.close(); run(); } } }, icon(pic), make("span", {}, text))));
+    from.setAttribute("aria-expanded", true);
+    this.el.showPopover();
+    const { right, top, bottom } = from.getBoundingClientRect(), { offsetWidth, offsetHeight } = this.el;
+    this.el.style.setProperty("--left", right - offsetWidth + "px");
+    this.el.style.setProperty("--top", (bottom + offsetHeight > innerHeight ? top - offsetHeight : bottom) + "px");
+    document.addEventListener("pointerdown", this.away, true);
+    this.el.firstChild.focus();
+  }
+
+  close() {
+    const { from } = this;
+    if (!from) return;
+    document.removeEventListener("pointerdown", this.away, true);
+    if (this.el.contains(document.activeElement)) from.focus();
+    this.from = null;
+    from.setAttribute("aria-expanded", false);
+    this.el.hidePopover();
+  }
+
+  move(e) {
+    const all = [...this.el.children], at = all.indexOf(document.activeElement), to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (e.key === "Escape" || e.key === "Tab") { e.stopPropagation(); this.close(); }           // Tab goes on from the button
+    if (to === undefined) return;
+    e.preventDefault();
+    all[(to + all.length) % all.length].focus();
+  }
+}
+
 /* A small label: a state, an origin. set(pictogram, text): another one. */
 export const chip = (props = {}, pic) => {
   const span = make("span", props), e = make("span", { class: "chip" }, pic && icon(pic), span);
@@ -171,14 +255,15 @@ export function save(blob, name) {
 }
 
 /* A question before something is dropped or replaced: a promise, true when the user agrees. Escape says no. body: more
-   sentences, already in the user's language. other: { word, run }, something to do first; the question stays. */
+   sentences, already in the user's language. other: { word, run }, something to do first; the question stays, unless it leads
+   somewhere else (leaves). */
 export function ask(app, { title, text, yes, body = [], other }) {
   return new Promise((answer) => {
     const [head, about] = [newId("ask"), newId("ask")];
     const dialog = make("dialog", { class: "dialog", "aria-labelledby": head, "aria-describedby": about },
       make("h2", { id: head, t: title }), make("div", { id: about }, text && make("p", { t: text }), body.map((s) => make("p", {}, s))),
       make("div", { class: "actions" }, button("nav.cancel", () => dialog.close("no"), { attrs: { "data-do": "no" } }),
-        other && button(other.word, other.run, { cls: "quiet", attrs: { "data-do": "other" } }),
+        other && button(other.word, () => { if (other.leaves) dialog.close("no"); other.run(); }, { cls: "quiet", attrs: { "data-do": "other" } }),
         button(yes, () => dialog.close("yes"), { cls: "main", attrs: { "data-do": "yes" } })));
     dialog.addEventListener("close", () => { dialog.remove(); answer(dialog.returnValue === "yes"); });
     document.body.append(dialog);

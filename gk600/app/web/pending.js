@@ -14,9 +14,8 @@ export function pendingSummary({ pending, features }) {
   return { ids, total: known.reduce((n, id) => n + features[id].changes, 0), unknown: ids.filter((id) => !known.includes(id)) };
 }
 
-/* Where each part of the panel is shown: destination, tab, tab of the screen. A folder of gk600/features says it itself. */
-const WHERE = { macros: ["macros"] };
-export const where = (id, group) => WHERE[id] || (["screen", "keys", "light"].includes(group) ? ["editor", group, id] : ["settings", "keyboard"]);
+/* Where each feature is shown: destination, tab, tab of the screen. Its folder in gk600/features says its group. */
+export const where = (id, group) => (group === "macros" ? [group] : ["screen", "keys", "light"].includes(group) ? ["editor", group, id] : ["settings", "keyboard"]);
 
 const several = (word, n) => [word + (n === 1 ? ".one" : ".many"), { n }];
 
@@ -50,6 +49,8 @@ export function strip({ status, lost, sent, moved, shown }, t, name, error) {
   if (missing(status, false)) return { kind: "locked", pic: "lock", title: t("risk.allTitle"), parts: [t("strip.locked")], action: "risk" };
   if (!pending.length) return null;
   if (moved) return { kind: "moved", pic: "warning", title: t("strip.moved"), parts: [t("strip.movedNext")], action: "detail" };
+  // the macros alone, and they do not fit: there is nothing else to look at than the one to make shorter
+  if (pending.length === 1 && pending[0] === "macros" && features.macros.error === "too_long") return { kind: "over", dot: true, title: t("strip.macros"), parts: [t("strip.uncounted"), t("strip.tooLong")], action: shown === "detail" ? shown : "fix" };
   return Object.assign({ kind: "pending", dot: true, action: "detail" }, pendingWords(pendingSummary(status), features, t, name));
 }
 
@@ -76,31 +77,9 @@ export class Strip {
     this.parts.replaceChildren(...what.parts.map((p) => make("span", {}, p)));
     this.button.hidden = !this.action;
     if (!this.action) return;
-    const [word, pic] = { detail: ["pending.open", "list"], close: ["nav.close", "close"], retry: ["nav.retry", "refresh"], job: ["job.view", "list"], log: ["prefs.log", "list"], risk: ["risk.warning", "lock"] }[this.action];
+    const [word, pic] = { detail: ["pending.open", "list"], close: ["nav.close", "close"], retry: ["nav.retry", "refresh"], job: ["job.view", "list"], log: ["prefs.log", "list"], risk: ["risk.warning", "lock"], fix: ["strip.fix", "pencil"] }[this.action];
     this.button.replaceChildren(icon(pic), make("span", { t: word }));
     app.fill(this.button);
-  }
-}
-
-/* For what is still in the older interface: a button for each part that is waiting, to drop it from here. */
-export class Drops {
-  constructor(app, ids) {
-    this.app = app;
-    this.buttons = ids.map((id) => [id, button("pending.remove", () => this.drop(id), { pic: "close", cls: "wide quiet", attrs: { "data-drop": id } })]);
-    this.el = make("div", { class: "drops" }, this.buttons.map(([, b]) => b));
-  }
-
-  update() {
-    const { app } = this;
-    this.el.hidden = !this.buttons.some(([id]) => app.waits(id));
-    for (const [id, b] of this.buttons) { b.hidden = !app.waits(id); b.lastChild.textContent = `${app.t("pending.remove")} · ${app.nameOf(id)}`; }
-  }
-
-  async drop(id) {
-    const { app } = this;
-    if (!await app.ask({ title: "pending.remove", text: "pending.removeText", yes: "pending.remove" })) return;
-    try { await app.panel.post(`/api/features/${id}/draft`, { data: null }); } catch (e) { app.say(app.sentence(e.key)); }
-    app.now();
   }
 }
 

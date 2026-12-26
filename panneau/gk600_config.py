@@ -5,9 +5,8 @@ MSI Forge GK600 TKL Wireless, over USB, without MSI's software.
 
 What the bytes of each block mean. Sending and reading the blocks, the way MSI's own software does
 (DeviceDriver.exe of the "MSI FORGE GK600 Driver 1.0.0.8") and with a check of every write, is in
-gk600/hw/blocks.py. The keys and the Fn layer, the settings, the per-key colours and the lighting are
-features of their own, in gk600/features. Their names are repeated here for the scripts that used them;
-the macros are still here.
+gk600/hw/blocks.py. The keys and the Fn layer, the macros, the settings, the per-key colours and the lighting
+are features of their own, in gk600/features. Their names are repeated here for the scripts that used them.
 
     block               write  read  packets  MCU flash (Frieren V1.17)
     keys, main layer     11     10     9      0x9400   4 bytes per key at key number x 4
@@ -48,19 +47,19 @@ from gk600.hw.actions import MACRO_SLOTS, pack as encode_action, unpack as decod
 from gk600.hw.errors import NotSupported  # noqa: E402
 from gk600.hw.keys import LAST as MAX_INDEX  # noqa: E402,F401
 from gk600.core import keymap as _keymap  # noqa: E402
-from gk600.core.errors import TooLong  # noqa: E402
 from gk600.core.keymap import pack as build_keys  # noqa: E402,F401
 from gk600.core.schema import rgb as parse_colour  # noqa: E402,F401
 from gk600.features.colours import feature as _colours  # noqa: E402
 from gk600.features.colours.feature import pack as build_colours  # noqa: E402,F401
 from gk600.features.lighting import feature as _lighting  # noqa: E402
+from gk600.features.macros.feature import CAPACITY as _CAPACITY, DIRECTORY as MACRO_DIR  # noqa: E402,F401
+from gk600.features.macros.feature import pack as build_macros, size as macro_bytes, unpack as parse_macros  # noqa: E402,F401
+from gk600.features.macros.steps import BUTTONS as MACRO_BUTTONS, LONGEST as MAX_DELAY, SHORTEST as MIN_DELAY  # noqa: E402,F401
 from gk600.features.settings.feature import SLEEP, build as build_settings, parse as parse_settings  # noqa: E402,F401
 from gk600.hw.protocol import CLOSE, DATA_DELAY, OPEN, OPEN_MACROS, PACKET, REFRESH  # noqa: E402,F401
 from gk600.hw.protocol import SET_TIME as CLOCK, set_time as set_clock  # noqa: E402,F401
 
 __version__ = "0.2-experimental"
-
-MACRO_DIR = MACRO_SLOTS * 4          # directory: 100 x 4 bytes
 
 
 # ---------------------------------------------------------------- keys
@@ -95,150 +94,27 @@ def parse_lighting(data):
 
 
 # ---------------------------------------------------------------- macros
-# Steps of a macro, as the panel stores them, and the 4 bytes of each in the keyboard
-# (MSI's encoding, DeviceDriver.exe):
-#   {"t": "down", "code": usage}        00 00 usage B0
-#   {"t": "up", "code": usage}          00 00 usage 30
-#   {"t": "mdown", "button": b}         00 00 mask 90    (left 1, right 2, middle 4)
-#   {"t": "mup", "button": b}           00 00 mask 10
-#   {"t": "delay", "ms": n}             lo hi 00 50      (10 to 65535 ms)
-# MSI puts a delay after every key or mouse step; the panel does the same (10 ms by default).
-# Directory: 100 x [offset LE16, 00, 00]; MSI writes FF FF FF FF for a macro without steps and
-# leaves the slots after its last macro at 00 00 00 00. The panel writes FF FF FF FF for every
-# unused slot, so a key left pointing at a deleted macro finds MSI's own "empty" mark.
-MACRO_BUTTONS = {"left": 1, "right": 2, "middle": 4}
-MIN_DELAY, MAX_DELAY = 10, 65535
-
-
-def _int(v, lo, hi, what):
-    try:
-        n = int(v)
-    except (TypeError, ValueError):
-        raise ValueError("invalid %s" % what)
-    if not lo <= n <= hi:
-        raise ValueError("invalid %s" % what)
-    return n
-
-
-def _macro_actions(steps):
-    acts = []
-    for s in steps:
-        if not isinstance(s, dict):
-            raise ValueError("invalid macro step")
-        t = s.get("t")
-        if t == "delay":
-            ms = min(MAX_DELAY, max(MIN_DELAY, _int(s.get("ms", MIN_DELAY), 0, 10 ** 7, "delay")))
-            if acts and acts[-1][3] == 0x50:                 # two delays in a row: one delay
-                ms = min(MAX_DELAY, ms + (acts[-1][0] | (acts[-1][1] << 8)))
-                acts[-1] = (ms & 0xFF, ms >> 8, 0, 0x50)
-            else:
-                acts.append((ms & 0xFF, ms >> 8, 0, 0x50))
-            continue
-        if t in ("down", "up"):
-            code = _int(s.get("code"), 1, 255, "macro key")
-            if code not in lay.USAGE_CODES:
-                raise ValueError("invalid macro key")
-            ev = (0, 0, code, 0xB0 if t == "down" else 0x30)
-        elif t in ("mdown", "mup"):
-            mask = MACRO_BUTTONS.get(s.get("button"))
-            if not mask:
-                raise ValueError("invalid macro mouse button")
-            ev = (0, 0, mask, 0x90 if t == "mdown" else 0x10)
-        elif t == "raw":                                     # unknown step read from the keyboard
-            try:
-                b = bytes.fromhex(s.get("bytes", ""))
-            except ValueError:
-                raise ValueError("invalid macro step")
-            if len(b) != 4:
-                raise ValueError("invalid macro step")
-            ev = tuple(b)
-        else:
-            raise ValueError("invalid macro step")
-        if acts and acts[-1][3] != 0x50:                     # keep MSI's event / delay rhythm
-            acts.append((MIN_DELAY, 0, 0, 0x50))
-        acts.append(ev)
-    if acts and acts[-1][3] != 0x50:
-        acts.append((MIN_DELAY, 0, 0, 0x50))
-    return acts
-
-
-def build_macros(macros):
-    """List of macros ({"name", "steps"}) -> the macro block. Macro number = position."""
-    if len(macros) > MACRO_SLOTS:
-        raise TooLong("too many macros (%d at most)" % MACRO_SLOTS)
-    buf = bytearray(MACRO_PACKETS * PACKET)
-    buf[:MACRO_DIR] = b"\xFF" * MACRO_DIR      # every unused slot marked empty, as MSI marks an empty macro
-    off = MACRO_DIR
-    for i, m in enumerate(macros):
-        acts = _macro_actions((m or {}).get("steps") or [])
-        if not acts:
-            buf[i * 4:i * 4 + 4] = b"\xFF\xFF\xFF\xFF"
-            continue
-        need = 8 + 4 * len(acts)
-        if off + need > len(buf):
-            raise TooLong("macros too long")
-        buf[i * 4:i * 4 + 4] = bytes([off & 0xFF, off >> 8, 0, 0])
-        buf[off] = len(acts) & 0xFF
-        buf[off + 1] = len(acts) >> 8
-        for k, a in enumerate(acts):
-            buf[off + 8 + 4 * k:off + 12 + 4 * k] = bytes(a)
-        off += need
-    packets = off // PACKET + (1 if off % PACKET == 0 else 2)     # MSI's count: room for AA 55
-    if packets > MACRO_PACKETS:
-        raise TooLong("macros too long: %d bytes, %d at most" % (off, macro_capacity()))
-    data = buf[:packets * PACKET]
-    data[-2:] = b"\xAA\x55"
-    return bytes(data)
-
-
 def macro_capacity():
     """Largest macro data (directory included) that still fits in 48 packets with MSI's count."""
-    return (MACRO_PACKETS - 1) * PACKET
-
-
-def macro_bytes(macros):
-    """Bytes used by these macros (directory included), to show how full the keyboard is."""
-    return MACRO_DIR + sum(8 + 4 * len(_macro_actions((m or {}).get("steps") or []))
-                           for m in macros if _macro_actions((m or {}).get("steps") or []))
-
-
-def parse_macros(data):
-    """Macro block -> list of {"name", "steps"} (None for a slot without a macro). Trailing
-    empty slots are dropped."""
-    out = []
-    for i in range(MACRO_SLOTS):
-        d = data[i * 4:i * 4 + 4]
-        if len(d) < 4 or d == b"\xFF\xFF\xFF\xFF" or d == b"\x00\x00\x00\x00":
-            out.append(None)
-            continue
-        off = d[0] | (d[1] << 8)
-        if off < MACRO_DIR or off + 8 > len(data):
-            out.append(None)
-            continue
-        n = data[off] | (data[off + 1] << 8)
-        if off + 8 + 4 * n > len(data):
-            out.append(None)
-            continue
-        steps = []
-        for k in range(n):
-            a = data[off + 8 + 4 * k:off + 12 + 4 * k]
-            kind = a[3]
-            if kind == 0x50:
-                steps.append({"t": "delay", "ms": a[0] | (a[1] << 8)})
-            elif kind in (0xB0, 0x30):
-                steps.append({"t": "down" if kind == 0xB0 else "up", "code": a[2]})
-            elif kind in (0x90, 0x10):
-                btn = {v: k2 for k2, v in MACRO_BUTTONS.items()}.get(a[2], "left")
-                steps.append({"t": "mdown" if kind == 0x90 else "mup", "button": btn})
-            else:
-                steps.append({"t": "raw", "bytes": bytes(a).hex()})
-        out.append({"name": "Macro %d" % (i + 1), "steps": steps})
-    while out and out[-1] is None:
-        out.pop()
-    return out
+    return _CAPACITY
 
 
 # ---------------------------------------------------------------- whole configuration
+def parse(part, data):
+    """What a block means, in the words of the older page and of the profiles. None: the keyboard cannot give it."""
+    if data is None:
+        return None
+    if part in ("keys", "fnkeys"):
+        return {str(k): v for k, v in parse_keys(data).items()} if keys_valid(data) else {}
+    if part == "colours":
+        return {str(k): v for k, v in parse_colours(data).items()} if keys_valid(data) else {}
+    if part == "lighting":
+        return parse_lighting(data)
+    if part == "settings":
+        return parse_settings(data)
+    return parse_macros(data)
+
+
 def read_all(t, parts=ORDER, log=print):
     """Reads what the keyboard holds. Returns ({part: parsed}, {part: raw bytes}, {part: error})."""
     parsed, raw, errors = {}, {}, {}

@@ -11,7 +11,7 @@ JavaScript) and [`badge`](../../panneau/tests/demo/badge) (a layer of the screen
 | `feature.py` | what its bytes mean |
 | `fr.json`, `en.json` | its words, the same ones in both |
 | `view.js` | optional: its view. Without it, a form is drawn from the settings |
-| `view4.js` | optional: its view in the interface of step 4 (`/?ui=4`), as long as there are two: see [gk600/app](../app/README.md) |
+| `view4.js` | optional: its view in the interface of step 4 (`/?ui=4`), as long as there are two: see [gk600/app](../app/README.md). Alone, without a `view.js`: the older interface has a tab of its own for that, and leaves this one out |
 | `test_<id>.py` | its test, on the fake keyboard (`panneau/tests/fake_keyboard.py`) |
 
 A folder that is not well made is left out and the reason goes to the panel's log; the others work.
@@ -41,12 +41,12 @@ A folder that is not well made is left out and the reason goes to the panel's lo
 | Key | Meaning |
 |---|---|
 | `id` | the name of the folder: small letters, digits, `_` |
-| `group`, `order` | where it goes: `screen` or `keyboard`, then a number |
+| `group`, `order` | where it goes: `screen`, `keyboard` or `light` (the lights of the keys), then a number |
 | `kind` | `block`: a block of the keyboard's own memory. `layer`: a part of the screen's memory, written with the theme. `media`: prepared first (from a file of the user, or a theme), then written page by page; it has `options` instead of `settings`, and may have a `region`. `live`: nothing is kept, it only asks and acts (no settings; the widgets of step 5 will say more) |
-| `block` | for a block: `keys`, `fnkeys`, `colours`, `lighting`, `macros` or `settings` |
+| `block` | for a block: `keys`, `fnkeys`, `colours`, `lighting`, `macros` or `settings`. Or a list of them, when they only make sense together: its own first, then the ones that are written with it. `["colours", "lighting"]`: the colours of the keys only show in one mode of the lighting |
 | `region` | for a layer: a region of [`memmap.json`](../hw/memmap.json). For a media whose file goes in the write of the screen, next to the theme (the home picture, the boot animation): its region too. Both then need `screen.write` |
 | `needs` | what the keyboard must be able to do: `blocks`, `gif.write`, `screen.write`, `fw.clock`. Otherwise the feature is "absent" on it |
-| `settings` | what the user chooses: `bool`, `choice` (`values`), `number` (`min`, `max`; `offer`: the values a form proposes). Always a `default` |
+| `settings` | what the user chooses: `bool`, `choice` (`values`), `number` (`min`, `max`; `offer`: the values a form proposes), `colour` (`"#ff8547"`; `offer`: the ones that are ready), `table` (`of`: what one value is, described the same way): `{"39": "#ff8547"}`, one value for each key that has one, by its number. Always a `default`. A form cannot show a colour or a table: these need a `view4.js` |
 | `options` | for a media: how it is prepared, described like `settings` |
 | `accepts` | for a media: the types of the files it is made from. With it, `prepare()` is needed |
 | `asset` | for a layer: the name of its file in `theme.json`. A shared theme that has one goes through `verify_asset()` |
@@ -62,8 +62,9 @@ It may use `gk600.core` and `gk600.hw`, the standard library and Pillow. Never a
 
 | Function | For | What it does |
 |---|---|---|
-| `parse(raw)` | block | what the bytes mean: a dict with the names of `settings`, or `None` when they mean nothing |
-| `build(data, base)` | block | the bytes to write. `base`: what this keyboard holds, read just before; keep the bytes you do not know. `None`: not known. Raise `core.errors.BadData` when it cannot be done |
+| `parse(raw)` | block | what the bytes mean: a dict with the names of `settings`, or `None` when they mean nothing. It may say more than that: only its settings can be changed. With a list of blocks, `raw` is `{block: bytes}` |
+| `build(data, base)` | block | the bytes to write. `base`: what this keyboard holds, read just before; keep the bytes you do not know. `None`: not known. When you know them all, write `build(data)`: nothing is read again first. With a list of blocks, it returns `{block: bytes}`, and they are written in the order of the list. Raise `core.errors.BadData` when it cannot be done |
+| `count(new, old)` | block, optional | how many changes there are between two results of `parse()`. Otherwise, the entries that differ |
 | `layer(data, ctx)` | layer | the bytes from the start of its region, or `None`: nothing to write, what was there is taken away. `ctx.lang`; `ctx.asset(name)`: a file of the theme being written, or `None` |
 | `held(answer)` | layer with `greet` | the settings the keyboard holds, from its answer. `None`: it holds none |
 | `means(data)` | layer, optional | what counts when two settings are compared; `data` may be `None` |
@@ -101,16 +102,18 @@ export function update(state) { }       // each time something about the feature
 | `ctx.t(key, params)`, `ctx.has(key)` | a word (`{n}` is replaced by `params.n`); is there one? |
 | `ctx.def` | `feature.json`, as the page got it |
 | `ctx.draft(data)` | the user changed something: the panel keeps it, nothing is sent. Call it as often as you like |
-| `ctx.send()`, `ctx.read()` | write what is waiting (a block); read the keyboard again and forget what was waiting (`ctx.read(true)` keeps it) |
+| `ctx.send()`, `ctx.read()` | write what is waiting (a block); read the keyboard again and forget what was waiting (`ctx.read(true)` keeps it). `ctx.send(true)`: when nothing waits, what is shown goes once more, for a keyboard that may be doing something else without saying so |
 | `ctx.drop()` | forget what was waiting, without a word to the keyboard |
 | `ctx.act(action)` | a button of `actions` |
+| `ctx.sentence(code)` | what to say for an error, `state.error` for instance |
 | `ctx.choose(file)`, `ctx.prepare(options)` | a media: a file of the user; the same one, with other options. Nothing is sent |
 | `ctx.picture(name)` | a promise of an address for an `<img>`; call `URL.revokeObjectURL` when it is loaded |
 
 | `state` | |
 |---|---|
 | `data` | what to show: what is waiting, or what the keyboard holds, or the defaults |
-| `held` | what the keyboard holds; `null` when it is not known |
+| `held` | what the keyboard holds; `null` when it is not known, or when it means nothing |
+| `unread` | for a block. `true`: the panel does not know what the keyboard holds. Never take it for an empty value: `held` can be `{}`, read and empty |
 | `status`, `pending`, `changes`, `error`, `locked` | where the feature stands: see [gk600/core](../core/README.md) |
 | `live` | the last answer of `greet()` or `act()`; `null` when there is none |
 | `readable` | `false`: this firmware cannot give the block back |

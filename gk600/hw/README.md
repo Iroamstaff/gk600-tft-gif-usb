@@ -10,6 +10,8 @@ bytes go in and out. Everything above it ([gk600/core](../core/README.md), `pann
 | `memmap.json`, `memmap.py` | the screen's 16 MiB: which area starts and ends where, and the icons the firmware draws over the home screen. An area over another one, or an icon out of its place, is refused when the file is loaded |
 | `protocol.py` | commands, handshake, pages of the screen (`04 38`, `04 72`), time (`04 28`), standby clock (`04 CB`) |
 | `blocks.py` | keys, Fn layer, colours, lighting, macros, settings: checked writes, double reads |
+| `keys.py` | the numbers of the keys, which are those of their lights: two of them have two |
+| `lights.py` | the 64 bytes that say how the keyboard is lit: an effect, or a colour for each key |
 | `usb.py` | hidapi: what is plugged in, `select_keyboard`, `HidTransport`, `Watch`, and `UsbBackend`, which puts them together |
 | `link.py` | which keyboard is on the cable, and since when |
 | `errors.py` | `HwError` and its codes. A decision is taken from the code, never from the words |

@@ -7,22 +7,11 @@
 
 The other bytes are not known. They stay what this keyboard holds."""
 
-from ...core.errors import BadData
+from ...core.schema import number
 
 SIZE = 64
 END = b"\xAA\x55"
 SLEEP = (0, 1, 2, 3)            # never, 1 min, 5 min, 30 min
-
-
-def _number(settings, name, low, high, what):
-    """Profiles come from files: a number may be written as a text there."""
-    try:
-        n = int(settings.get(name, 2))
-    except (TypeError, ValueError):
-        raise BadData("invalid %s" % what)
-    if not low <= n <= high:
-        raise BadData("invalid %s" % what)
-    return n
 
 
 def build(settings, base=None):
@@ -36,8 +25,8 @@ def build(settings, base=None):
     p[3] = 1 if settings.get("no_alt_f4") else 0
     p[4] = 1 if settings.get("no_win") else 0
     p[5] = 1 if settings.get("fn_toggle") else 0
-    p[6] = _number(settings, "sleep", SLEEP[0], SLEEP[-1], "sleep time")
-    p[8] = _number(settings, "debounce", 1, 5, "key response")
+    p[6] = number(settings.get("sleep", 2), SLEEP[0], SLEEP[-1], "sleep time")
+    p[8] = number(settings.get("debounce", 2), 1, 5, "key response")
     p[62:64] = END
     return bytes(p)
 

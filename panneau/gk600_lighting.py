@@ -3,16 +3,18 @@
 gk600_lighting.py - EXPERIMENTAL - keyboard lighting (one effect for the whole keyboard) of the
 MSI Forge GK600 TKL Wireless, over USB, without MSI's software.
 
+The lighting is a feature of its own now: gk600/features/lighting (its settings, the names of the effects), on the 64
+bytes described in gk600/hw/lights.py. The names it had here are repeated for the scripts that use them; this file is
+the command line.
+
 Protocol (64-byte feature reports on the command interface, usage page FF13), the way MSI's
-software (DeviceDriver.exe 1.0.0.8) sends it, through gk600_config.write_block:
+software (DeviceDriver.exe 1.0.0.8) sends it, through gk600/hw/blocks.py:
     04 18                -> open                     (acknowledged: byte 3 = 01)
     04 13 .. byte 8 = 01 -> select the lighting block (acknowledged)
     64-byte settings     -> stored by the keyboard
     04 02                -> apply and close          (acknowledged; bytes 4-7 = sum read back,
                                                       checked against what was sent)
     04 F0                -> refresh, as MSI's software does
-Settings: [0] effect, [1:4] colour R G B, [8] multicolour, [9] brightness 1-5, [10] speed 1-5,
-[11] direction 0-3, [14:16] AA 55. Effect 0x80 = the per-key colours (gk600_config.py).
 
 Source: the open-source GK600 panel "MSI-Forge-GK600-Software" (ahmettahaklc, MIT licence, see
 THIRD_PARTY_NOTICES.md), which checked it on a GK600 and took it from the AULA F75 Max, a keyboard
@@ -28,42 +30,37 @@ Usage (gk600_restore.py in ../restauration):
 """
 
 import argparse
+import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "restauration"))
 import gk600_restore as g  # noqa: E402
+from gk600.core import BadData  # noqa: E402
+from gk600.features.lighting import feature  # noqa: E402
+from gk600.hw import blocks  # noqa: E402
 
 __version__ = "0.1-experimental"
 
-# (id used in the protocol, English name in MSI's software, French name in traduction-fr)
-EFFECTS = [
-    ("off", "Off", "Éteint"),
-    ("static", "Static", "Fixe"),
-    ("singleon", "SingleOn", "Touche allumée"),
-    ("singleoff", "SingleOff", "Touche éteinte"),
-    ("glittering", "Glittering", "Scintillement"),
-    ("falling", "Falling", "Chute"),
-    ("colourful", "Colourful", "Multicolore"),
-    ("breath", "Breath", "Respiration"),
-    ("spectrum", "Spectrum", "Spectre"),
-    ("outward", "Outward", "Vers l'extérieur"),
-    ("scrolling", "Scrolling", "Défilement"),
-    ("rolling", "Rolling", "Roulement"),
-    ("rotating", "Rotating", "Rotation"),
-    ("explode", "Explode", "Explosion"),
-    ("launch", "Launch", "Lancement"),
-    ("ripples", "Ripples", "Ondulations"),
-    ("flowing", "Flowing", "Écoulement"),
-    ("pulsating", "Pulsating", "Pulsation"),
-    ("tilt", "Tilt", "Inclinaison"),
-    ("shuttle", "Shuttle", "Navette"),
-]
+
+def _words(lang):
+    with open(os.path.join(os.path.dirname(feature.__file__), lang + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _effects(keys, en, fr):
+    return [(k, en["effect.%d" % i], fr["effect.%d" % i].replace("\u2019", "'")) for i, k in enumerate(keys)]
+
+
+# (id used here, English name in MSI's software, French name in traduction-fr)
+EFFECTS = _effects(("off", "static", "singleon", "singleoff", "glittering", "falling", "colourful", "breath", "spectrum", "outward",
+                    "scrolling", "rolling", "rotating", "explode", "launch", "ripples", "flowing", "pulsating", "tilt", "shuttle"),
+                   _words("en"), _words("fr"))
 DEFAULT = {"effect": 11, "color": (255, 0, 0), "multicolour": False, "brightness": 5, "speed": 3,
            "direction": 0}                      # rgb-keyboard.xml: default_mode 11, brightness 5, speed 3
 DEFAULT_JSON = dict(DEFAULT, color="#ff0000")
-LIGHT_BLOCK = 0x13
+LIGHT_BLOCK = blocks.BLOCKS["lighting"].write
 
 
 def effect_index(name):
@@ -74,29 +71,17 @@ def effect_index(name):
 
 
 def payload(effect, color, brightness, speed, direction, multicolour):
-    if not 0 <= effect < len(EFFECTS):
-        raise g.RestoreError("effect must be 0 to %d" % (len(EFFECTS) - 1), "bad_request")
-    if not (1 <= brightness <= 5 and 1 <= speed <= 5 and 0 <= direction <= 3):
-        raise g.RestoreError("brightness and speed 1 to 5, direction 0 to 3", "bad_request")
-    if len(color) != 3 or not all(0 <= c <= 255 for c in color):
-        raise g.RestoreError("colour: three values from 0 to 255", "bad_request")
-    p = bytearray(64)
-    p[0] = effect
-    if effect:
-        p[1:4] = bytes(color)
-        p[8] = 1 if multicolour else 0
-        p[9] = brightness
-        p[10] = speed
-        p[11] = direction
-    p[14:16] = b"\xaa\x55"
-    return bytes(p)
+    try:
+        return feature.build({"effect": effect, "color": color, "brightness": brightness, "speed": speed, "direction": direction,
+                              "multicolour": multicolour})
+    except BadData as e:
+        raise g.RestoreError("%s (effect 0 to %d, brightness and speed 1 to 5, direction 0 to 3)" % (e, len(EFFECTS) - 1), "bad_request")
 
 
 def set_lighting(t, effect, color, brightness, speed, direction, multicolour, log=print):
     """Sends one lighting setting. Raises RestoreError when the keyboard does not store it."""
-    import gk600_config as cfg
     data = payload(effect, color, brightness, speed, direction, multicolour)
-    cfg.write_block(t, "lighting", data, log=log)
+    blocks.write_block(t, "lighting", data, log=log)
     return data
 
 

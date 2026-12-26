@@ -12,6 +12,7 @@ every folder of it that holds a feature.json. One that is not well made is left 
 and the others work."""
 
 import importlib
+import inspect
 import itertools
 import json
 import os
@@ -24,6 +25,7 @@ from .errors import BadData
 LANGS = ("fr", "en")
 KINDS = {"block": ("parse", "build"), "layer": ("layer",), "live": (), "media": ()}      # and the functions each one must have
 ABILITIES = {"blocks", "gif.write", "screen.write", "fw.clock"}               # hw.devices.abilities
+GROUPS = ("screen", "keyboard", "light")
 REGIONS = set(hw.memmap.REGIONS) - {hw.memmap.GIF.name}                       # what one 04 38 can write: 04 72 has its own
 ID = re.compile(r"^[a-z][a-z0-9_]{1,23}$")
 
@@ -43,7 +45,10 @@ class Feature:
 
     A "media" has no settings of its own on the keyboard: it is prepared first, from a file or from what this PC has, and
     its change is the very bytes that are ready ({"item", "name"}), until a long write has sent them. With a region, these
-    bytes go there, in the same write as the layers and the rest of the screen."""
+    bytes go there, in the same write as the layers and the rest of the screen.
+
+    A "block" may be made of several blocks of the keyboard, written one after the other: the first one is its own, the
+    others go with it (the colours of the keys only show in a mode that another block holds)."""
 
     def __init__(self, folder, package):
         self.folder, self.id = folder, os.path.basename(folder)
@@ -51,11 +56,12 @@ class Feature:
         if m.get("id") != self.id or not ID.match(self.id):
             raise ValueError("id: %r, in a folder called %s" % (m.get("id"), self.id))
         self.kind, self.group, self.order = m.get("kind"), m.get("group"), m.get("order", 100)
-        if self.kind not in KINDS or self.group not in ("screen", "keyboard") or not isinstance(self.order, int):
-            raise ValueError("kind (%s), group (screen, keyboard) or order (a number)" % ", ".join(sorted(KINDS)))
-        self.block, self.region = m.get("block"), m.get("region")
-        if not (self.block in hw.blocks.BLOCKS if self.kind == "block" else self.block is None):
-            raise ValueError("block: one of the keyboard's, for a block feature and no other")
+        if self.kind not in KINDS or self.group not in GROUPS or not isinstance(self.order, int):
+            raise ValueError("kind (%s), group (%s) or order (a number)" % (", ".join(sorted(KINDS)), ", ".join(GROUPS)))
+        block, self.region = m.get("block"), m.get("region")
+        self.blocks = (block,) if isinstance(block, str) else tuple(block or ())
+        if bool(self.blocks) != (self.kind == "block") or set(self.blocks) - set(hw.blocks.BLOCKS) or len(set(self.blocks)) < len(self.blocks):
+            raise ValueError("block: one of the keyboard's, or a list of them, for a block feature and no other")
         if not (self.region in REGIONS if self.kind == "layer" or self.kind == "media" and self.region else self.region is None):
             raise ValueError("region: one of 04 38, for a layer feature, or for a media feature whose file goes there")
         self.needs = set(m.get("needs", ()))
@@ -80,6 +86,8 @@ class Feature:
         self.sections = self._sections(m.get("sections"))
         self.views = {n: "/features/%s/%s.js" % (self.id, n) for n in ("view", "view4")
                       if os.path.isfile(os.path.join(folder, n + ".js"))}
+        if "view4" not in self.views and any(d["type"] not in schema.DRAWN for d in self.settings.values()):
+            raise ValueError("settings: a colour, or a table of the keys, needs a view of its own (view4.js)")
         self.code = importlib.import_module("%s.%s.feature" % (package, self.id))
         needed = KINDS[self.kind] + (("act",) if self.actions else ()) + (("picture",) if self.pictures else ())
         if self.kind == "layer" and self.greets:
@@ -88,6 +96,7 @@ class Feature:
         missing = [n for n in needed if not hasattr(self.code, n)]
         if missing:
             raise ValueError("feature.py has no %s()" % ", ".join(missing))
+        self.based = self.kind == "block" and len(inspect.signature(self.code.build).parameters) > 1      # it keeps bytes of the keyboard's
 
     def _json(self, name):
         with open(os.path.join(self.folder, name), encoding="utf-8") as f:
@@ -120,6 +129,21 @@ class Feature:
     def greets(self):
         return hasattr(self.code, "greet")
 
+    # ------------------------------------------------------------ its blocks
+    def _raw(self, get):
+        """The bytes of its blocks: {block: bytes}, each one from get(block). None as long as one of them is not known."""
+        raw = {b: get(b) for b in self.blocks}
+        return None if any(v is None for v in raw.values()) else raw
+
+    def _parse(self, raw):
+        """feature.py gets the bytes of its only block, or all of them by name."""
+        return self.code.parse(raw if len(self.blocks) > 1 else raw[self.blocks[0]])
+
+    def _build(self, data, raw=None):
+        one = len(self.blocks) == 1
+        new = self.code.build(data, *([raw and raw[self.blocks[0]] if one else raw] * self.based))
+        return {self.blocks[0]: new} if one else new
+
     # ------------------------------------------------------------ what the board asks
     def check(self, data):
         """What the page sent, or BadData."""
@@ -133,17 +157,17 @@ class Feature:
     def verify(self, data):
         """Raises BadData when it cannot be written. More patient than check(): it is also asked about profiles
         that were saved by an older panel."""
-        self.code.build(data, None)
+        self._build(data)
 
     def held(self, copies, live):
         """What the keyboard holds, as the page shows it. None when it is not known, or when it holds nothing."""
         if self.kind == "block":
-            raw = copies.get(self.block)
-            return None if raw is None else self.code.parse(raw)
+            raw = self._raw(copies.get)
+            return None if raw is None else self._parse(raw)
         return self.code.held(live) if live and hasattr(self.code, "held") else live
 
     def known(self, copies, live):
-        return copies.get(self.block) is not None if self.kind == "block" else bool(live) or not self.greets and self.kind != "media"
+        return self._raw(copies.get) is not None if self.kind == "block" else bool(live) or not self.greets and self.kind != "media"
 
     def difference(self, data, copies, live):
         """How many settings of `data` are not what the keyboard holds. None when that cannot be told yet."""
@@ -152,8 +176,9 @@ class Feature:
         if not self.known(copies, live):
             return None
         if self.kind == "block":
-            raw = copies.get(self.block)
-            return changes(self.code.parse(self.code.build(data, raw)), self.code.parse(raw))
+            raw = self._raw(copies.get)
+            new, old = self._parse(self._build(data, raw)), self._parse(raw)
+            return int(new != old) if None in (new, old) else getattr(self.code, "count", changes)(new, old)
         means = getattr(self.code, "means", lambda d: d)
         new, old, nothing = means(data), means(self.held(copies, live)), means(None)
         return int(new != old) if nothing in (new, old) else changes(new, old)
@@ -164,14 +189,15 @@ class Feature:
         return self.kind == "block" or not changes(means(a), means(b))
 
     def write(self, t, copies, data):
-        """Sends it, with the keyboard open. The block is read again first: the bytes this feature does not know
-        stay the keyboard's own, whatever another program did to them meanwhile."""
-        base = copies.read(t, self.block) or copies.get(self.block)
-        copies.write(t, self.block, self.code.build(data, base))
+        """Sends it, with the keyboard open. When build() asks for what the keyboard holds, it is read again first: the
+        bytes this feature does not know stay the keyboard's own, whatever another program did to them meanwhile."""
+        new = self._build(data, self._raw(lambda b: copies.read(t, b) or copies.get(b)) if self.based else None)
+        for b in self.blocks:
+            copies.write(t, b, new[b])
 
     def reads(self):
-        """The blocks to read from the keyboard to know what it holds."""
-        return (self.block,) if self.kind == "block" else ()
+        """The blocks to read from the keyboard to know what it holds: its own first, then the ones written with it."""
+        return self.blocks
 
 
 class Registry:

@@ -19,10 +19,13 @@ The < > key (111) has no second number; it was confirmed on a V1.20 (its LED and
 Positions are in key units (1 = one key), for drawing only.
 """
 
-HOME_ALT = 113          # second number written for Home (see above)
-ISO_HASH_ALT = 110      # second number written for the ISO * µ key (see above)
-ALT = {117: HOME_ALT, 67: ISO_HASH_ALT}   # key number -> second number
-_CANON = {v: k for k, v in ALT.items()}
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from gk600.hw.keys import SECOND as ALT, both as mirrors, first as canonical, fold  # noqa: E402,F401
+
+HOME_ALT, ISO_HASH_ALT = ALT[117], ALT[67]      # the second numbers of Home and of the ISO * µ key (see above)
 
 # id, idx, default HID usage, x, y, width, height, layouts, US legend, French legend
 _KEYS = [
@@ -123,27 +126,6 @@ def keys(layout="iso"):
 def all_indexes():
     """Every key number the panel may write (both layouts, plus the second numbers)."""
     return sorted({k[1] for k in _KEYS} | set(ALT.values()))
-
-
-def canonical(idx):
-    """The number the panel uses for a key, if idx is a second number."""
-    return _CANON.get(idx, idx)
-
-
-def mirrors(idx):
-    """Numbers written together for one key."""
-    idx = canonical(idx)
-    return (idx, ALT[idx]) if idx in ALT else (idx,)
-
-
-def fold(table):
-    """{number: value} read from the keyboard -> second numbers folded into the panel's numbers."""
-    out = dict(table)
-    for idx, alt in ALT.items():
-        if alt in out and idx not in out:
-            out[idx] = out[alt]
-        out.pop(alt, None)
-    return out
 
 
 # ---------------------------------------------------------------- what a key can do

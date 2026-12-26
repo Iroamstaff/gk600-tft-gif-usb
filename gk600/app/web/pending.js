@@ -15,9 +15,8 @@ export function pendingSummary({ pending, features }) {
 }
 
 /* Where each part of the panel is shown: destination, tab, tab of the screen. A folder of gk600/features says it itself. */
-const WHERE = { keys: ["editor", "keys"], fnkeys: ["editor", "keys"], lighting: ["editor", "light"], colours: ["editor", "light"],
-  macros: ["macros"] };
-export const where = (id, group) => WHERE[id] || (group === "screen" ? ["editor", "screen", id] : ["settings", "keyboard"]);
+const WHERE = { keys: ["editor", "keys"], fnkeys: ["editor", "keys"], macros: ["macros"] };
+export const where = (id, group) => WHERE[id] || (group === "screen" ? ["editor", "screen", id] : group === "light" ? ["editor", "light", id] : ["settings", "keyboard"]);
 
 const several = (word, n) => [word + (n === 1 ? ".one" : ".many"), { n }];
 
@@ -105,7 +104,7 @@ export class Drops {
   }
 }
 
-const PICS = { screen: "screen", gif: "image", keys: "keyboard", fnkeys: "keyboard", lighting: "sun", colours: "sun", macros: "macros", settings: "sliders" };
+const PICS = { screen: "screen", gif: "image", keys: "keyboard", fnkeys: "keyboard", macros: "macros", settings: "sliders" };
 
 /* The list: one line for each thing that is sent on its own. A line opens the view where it is checked, or dropped. */
 export class Detail {

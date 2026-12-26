@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MIT
 /* editor.js - the first destination: the keyboard in the middle, and beside it what is done to the thing that was chosen.
-   Three tabs: the keys, the lights, the screen. The screen has its own tabs: one for each feature of the group "screen"
-   that this keyboard has.
+   Three tabs: the keys, the lights (lights.js), the screen. The screen has its own tabs: one for each feature of the group
+   "screen" that this keyboard has.
 
    A feature of the screen draws in its tab, and under the keyboard (ctx.scene). One that is prepared from files or themes
    (kind "media") can also draw over the preview (ctx.overlay), and take the place of the keyboard for a while (ctx.over): the
    address says what is open there, and its view is told (open). gk600/app/README.md says what else ctx holds. */
 
-import { button, choice, fact, icon, later, list, lock, make, note, tabs } from "/app/dom.js";
+import { button, choice, icon, later, list, lock, make, note, tabs } from "/app/dom.js";
 import { Keyboard, modelOf } from "/app/keyboard.js";
+import { Lights } from "/app/lights.js";
 import { Drops } from "/app/pending.js";
 
 const TABS = [["keys", "nav.keys", "keyboard"], ["light", "nav.lighting", "sun"], ["screen", "nav.screen", "screen"]];
@@ -18,9 +19,10 @@ export const LAYOUTS = [["fr", "AZERTY · ISO"], ["us", "QWERTY · ANSI"]];
 
 export class Editor {
   constructor(app) {
-    Object.assign(this, { app, tab: "screen", wanted: null, sub: "theme", over: null, key: null, leds: null, zoom: 2, urls: {}, frames: {}, home: null });
+    Object.assign(this, { app, tab: "screen", wanted: null, sub: "theme", over: null, key: null, zoom: 2, urls: {}, frames: {}, home: null });
     this.screen = app.screen;                              // its draft
-    this.keyboard = new Keyboard(app, (idx) => this.pick(idx));
+    this.keyboard = new Keyboard(app, (idx, painted) => this.pick(idx, painted));
+    this.lights = new Lights(this);
     this.features = app.features.list.filter((def) => def.group === "screen");
     this.subs = this.features.map((def) => [def.id, def.id === "theme" ? "tft.themes" : "feature." + def.id]);
     this.build();
@@ -35,48 +37,33 @@ export class Editor {
     this.layout = list((v) => app.setLayout(v), { "t-label": "prefs.layout" });
     this.layout.el.classList.add("plain");
 
-    this.under = { keys: make("div"), light: this.legend(), screen: make("div", { class: "stack" }) };
+    this.under = { keys: make("div"), light: this.lights.under, screen: make("div", { class: "stack" }) };
     this.scenes = Object.fromEntries(this.features.map((def) => [def.id, make("div", { hidden: true })]));       // under the keyboard
     this.overs = Object.fromEntries(this.features.filter((def) => def.kind === "media").map((def) => [def.id, make("section", { class: "scene instead", hidden: true }, opener())]));       // in its place
     this.under.screen.append(...Object.values(this.scenes));
     this.scene = make("section", { class: "scene" },
       make("header", { class: "head" }, make("div", {}, this.maker, this.model), opener()),
-      make("div", { class: "tabrow" }, this.tabs.el, this.layout.el), this.keyboard.el,
+      make("div", { class: "tabrow" }, this.tabs.el, make("div", { class: "tools" }, this.layout.el, this.lights.steps)), this.keyboard.el,
       this.underPanel = make("div", { id: "under", role: "tabpanel" }, Object.values(this.under)));
 
     this.closer = make("button", { type: "button", class: "icon-button closer", "t-label": "nav.closePanel", on: { click: () => this.close() } }, icon("close"));
     this.drops = [];
-    this.beside = { keys: this.aboutKey("later.keys", ["keys", "fnkeys"]), light: this.aboutKey("later.light", ["colours", "lighting"], true), screen: this.aboutScreen() };
+    this.beside = { keys: this.aboutKey(), light: this.lights.el, screen: this.aboutScreen() };
     this.review = button("tft.review", () => app.show("review"), { pic: "next", cls: "main", attrs: { "aria-describedby": "review-why", "data-do": "review" } });
     this.foot = make("div", { class: "foot" }, this.reviewWhy = note("info", { id: "review-why" }), this.review);
     this.feet = Object.fromEntries(Object.keys(this.overs).map((id) => [id, make("div", { class: "foot", hidden: true })]));       // the button of a view, when it is not the draft's
     const escape = (e) => { if (e.key === "Escape" && this.el.hasAttribute("data-open")) { e.stopPropagation(); this.close(); } };
     this.side = make("aside", { class: "inspector", "t-label": "nav.inspector", on: { keydown: escape } },
-      make("div", { class: "panel" }, this.closer, Object.values(this.beside)), this.foot, Object.values(this.feet));
+      make("div", { class: "panel" }, this.closer, Object.values(this.beside)), this.foot, Object.values(this.feet), this.lights.feet);
     this.el = make("div", { class: "place over" }, this.scene, Object.values(this.overs), this.side);
     if ("ResizeObserver" in window) new ResizeObserver(() => this.fit()).observe(this.frame.parentElement);
   }
 
-  /* How to read a key: the square is its light, the outline says it is selected, the ring outside it has the focus. */
-  legend() {
-    const sample = (word, on, led, focus) => {
-      const k = make("span", { class: "key sample" + (focus ? " focused" : ""), "aria-pressed": on, "data-painted": led }, make("span", { class: "legend" }, "Z"));
-      k.style.setProperty("--led", this.app.tokens.couleur.accent);
-      return make("div", {}, k, make("span", { t: word }));
-    };
-    return make("section", { class: "card" }, make("header", { class: "row" }, make("h2", { t: "led.read" }), make("span", { class: "measure" }, "LED " + this.app.tokens.couleur.accent)),
-      make("div", { class: "samples", "aria-hidden": "true" }, sample("led.rest", false), sample("led.isPainted", false, true), sample("led.isSelected", true),
-        sample("led.both", true, true), sample("led.focus", true, true, true)));
-  }
-
   /* What is still in the older interface can be dropped from here. */
-  dropsFor(...ids) { const d = new Drops(this.app, ids); this.drops.push(d); return d.el; }
-
-  aboutKey(word, ids, light) {
-    const name = make("h2"), hint = note("info", { t: light ? "led.hint" : "keyboard.hint" });
-    const led = light && fact("led.colour", make("span", { class: "led" }, make("i"), make("span", { class: "measure" })));
-    const el = make("div", { class: "stack about" }, name, led, hint, light && make("p", { class: "hint", "data-role": "leds" }, icon("info"), make("span")), this.dropsFor(...ids), later(word));
-    return Object.assign(el, { name, led, hint });
+  aboutKey() {
+    const name = make("h2"), hint = note("info", { t: "keyboard.hint" }), drops = new Drops(this.app, ["keys", "fnkeys"]);
+    this.drops.push(drops);
+    return Object.assign(make("div", { class: "stack about" }, name, hint, drops.el, later("later.keys")), { name, hint });
   }
 
   aboutScreen() {
@@ -96,9 +83,9 @@ export class Editor {
       this.subtabs.el, this.subPanel = make("div", { id: "sub", role: "tabpanel" }, Object.values(this.parts)));
   }
 
-  /* The features that draw here, and the lights of the keys, which have no folder yet. */
+  /* The features that draw here. */
   async mount() {
-    const { app } = this, words = { fr: {}, en: {} };
+    const { app } = this;
     for (const { id, kind } of [...this.features].sort((a, b) => (a.kind === "media" ? 0 : 1) - (b.kind === "media" ? 0 : 1))) {
       const more = { scene: this.scenes[id], ask: app.ask, show: (url) => this.show(id, url), go: (...path) => app.go(["editor", "screen", ...path]), pick: () => app.go(["editor", "screen", "theme", "local"]) };
       if (kind === "media") Object.assign(more, { over: this.overs[id], foot: this.feet[id], overlay: this.overlays[id].firstChild, panel: app.panel, screen: this.screen, now: () => app.now(), beside: () => this.open(document.activeElement),
@@ -106,8 +93,7 @@ export class Editor {
       if (id === "theme") Object.assign(more, { layers: () => this.screen.layers.filter((def) => this.visible(def.id)), layer: (other) => this.screen.layer(other), nameOf: (other) => app.nameOf(other) });
       await app.features.mount(id, this.parts[id], more);
     }
-    await app.features.mount("colours", this.under.light, {}, { def: { id: "colours", kind: "block", settings: {}, texts: words },
-      view: { mount() {}, update: (s) => { this.leds = s.held || s.pending || !s.readable ? s.data.colours || {} : null; this.lights = s; this.update(); } } });
+    await this.lights.mount();
     this.told = null;
     this.tellViews();
   }
@@ -115,6 +101,7 @@ export class Editor {
   /* ---------------------------------------------------------------- what is chosen */
   enter([tab, sub, over]) {
     if (TABS.some(([id]) => id === tab)) this.tab = tab;
+    if (tab === "light") this.lights.enter(sub);
     if (this.subs.some(([id]) => id === sub)) this.wanted = sub;
     this.over = this.tab === "screen" && this.overs[sub] && over ? over : null;
     this.update();
@@ -135,10 +122,12 @@ export class Editor {
     this.showFoot();
   }
 
-  pick(idx) {
+  /* painted: its light was. The brush stays in the user's hand: nothing opens over the keyboard. */
+  pick(idx, painted) {
     const from = document.activeElement;
-    if (idx === "screen") this.app.go(["editor", "screen"]);
-    else { this.key = idx; this.app.go(["editor", this.tab === "screen" ? "keys" : this.tab]); }
+    if (idx !== "screen") this.key = idx;
+    if (painted) { this.app.paint(); return; }
+    this.app.go(idx === "screen" ? ["editor", "screen"] : ["editor", this.tab === "screen" ? "keys" : this.tab]);
     this.open(from);
   }
 
@@ -246,10 +235,13 @@ export class Editor {
       if (this.overs[id]) this.overs[id].hidden = !(id === this.sub && this.over);
     }
     this.scene.hidden = !!this.over;
+    this.lights.steps.hidden = this.tab !== "light";
+    this.lights.update();
     this.showFoot();
     this.subPanel.setAttribute("aria-labelledby", "sub-" + this.sub);
 
-    this.keyboard.show({ leds: this.tab === "light" ? this.leds : null, selected: this.tab === "screen" ? "screen" : this.key });
+    this.keyboard.use(this.tab === "light" ? this.lights.brush : null);
+    this.keyboard.show({ leds: this.tab === "light" ? this.lights.leds : null, selected: this.tab === "screen" ? "screen" : this.key });
     this.updateKey();
     this.updateDraft();
     this.drops.forEach((d) => d.update());
@@ -257,16 +249,9 @@ export class Editor {
   }
 
   updateKey() {
-    const { app } = this, name = this.key == null ? "" : this.keyboard.name(this.key), colour = (this.leds || {})[this.key];
-    for (const el of [this.beside.keys, this.beside.light]) el.name.textContent = name || app.t("keyboard.choose");
-    const { led } = this.beside.light, s = this.lights;
+    const name = this.key == null ? "" : this.keyboard.name(this.key);
+    this.beside.keys.name.textContent = name || this.app.t("keyboard.choose");
     this.beside.keys.hint.hidden = !!name;
-    led.hidden = !name || !this.leds;
-    led.querySelector("i").style.setProperty("--led", colour || "transparent");
-    led.querySelector(".measure").textContent = colour ? colour.toUpperCase() : app.t("led.none");
-    const say = this.beside.light.querySelector("[data-role=leds]"), text = !s ? "" : s.why || (s.message && s.ok !== true ? s.message : "");
-    say.hidden = !text;
-    say.lastChild.textContent = text;
   }
 
   /* A view that put something in its own foot gets it; the others lead to the draft. */

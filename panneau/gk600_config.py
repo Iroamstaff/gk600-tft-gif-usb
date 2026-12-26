@@ -5,8 +5,8 @@ MSI Forge GK600 TKL Wireless, over USB, without MSI's software.
 
 What the bytes of each block mean. Sending and reading the blocks, the way MSI's own software does
 (DeviceDriver.exe of the "MSI FORGE GK600 Driver 1.0.0.8") and with a check of every write, is in
-gk600/hw/blocks.py, and the settings are a feature of their own, gk600/features/settings; their names are
-repeated here for the scripts that used them.
+gk600/hw/blocks.py. The settings, the per-key colours and the lighting are features of their own, in
+gk600/features. Their names are repeated here for the scripts that used them.
 
     block               write  read  packets  MCU flash (Frieren V1.17)
     keys, main layer     11     10     9      0x9400   4 bytes per key at key number x 4
@@ -44,7 +44,12 @@ import gk600_layout as lay  # noqa: E402
 from gk600.hw.blocks import BLOCKS, MACRO_PACKETS, ORDER, READ_DELAY, TABLE, Block  # noqa: E402,F401
 from gk600.hw.blocks import read_block, write_block  # noqa: E402,F401
 from gk600.hw.errors import NotSupported  # noqa: E402
+from gk600.hw.keys import LAST as MAX_INDEX  # noqa: E402
 from gk600.core.errors import TooLong  # noqa: E402
+from gk600.core.schema import rgb as parse_colour  # noqa: E402,F401
+from gk600.features.colours import feature as _colours  # noqa: E402
+from gk600.features.colours.feature import pack as build_colours  # noqa: E402,F401
+from gk600.features.lighting import feature as _lighting  # noqa: E402
 from gk600.features.settings.feature import SLEEP, build as build_settings, parse as parse_settings  # noqa: E402,F401
 from gk600.hw.protocol import CLOSE, DATA_DELAY, OPEN, OPEN_MACROS, PACKET, REFRESH  # noqa: E402,F401
 from gk600.hw.protocol import SET_TIME as CLOCK, set_time as set_clock  # noqa: E402,F401
@@ -53,7 +58,6 @@ __version__ = "0.2-experimental"
 
 MACRO_SLOTS = 100           # directory: 100 x 4 bytes
 MACRO_DIR = MACRO_SLOTS * 4
-MAX_INDEX = 142             # entry 143 holds the AA 55 end mark
 
 
 # ---------------------------------------------------------------- key entries
@@ -177,64 +181,22 @@ def keys_valid(data):
 
 
 # ---------------------------------------------------------------- per-key colours
-def parse_colour(c):
-    if isinstance(c, (list, tuple)) and len(c) == 3:
-        rgb = tuple(_int(v, 0, 255, "colour") for v in c)
-    else:
-        s = str(c).strip().lstrip("#")
-        if len(s) != 6:
-            raise ValueError("invalid colour")
-        try:
-            rgb = tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
-        except ValueError:
-            raise ValueError("invalid colour")
-    return rgb
-
-
-def build_colours(colours):
-    """{key number: colour} -> the 576-byte table ([number, R, G, B] at number x 4)."""
-    out = bytearray(TABLE)
-    for idx, c in colours.items():
-        idx = _int(idx, 1, MAX_INDEX, "key number")
-        r, gr, b = parse_colour(c)
-        for i in lay.mirrors(idx):
-            out[i * 4:i * 4 + 4] = bytes([i, r, gr, b])
-    out[574:576] = b"\xAA\x55"
-    return bytes(out)
-
-
 def parse_colours(data):
     """576-byte table -> {key number: "#rrggbb"} for the entries the keyboard holds."""
     if len(data) < TABLE:
         raise g.RestoreError("short colour table", "internal")
-    out = {}
-    for idx in range(1, MAX_INDEX + 1):
-        e = data[idx * 4:idx * 4 + 4]
-        if e[0] == idx:
-            out[idx] = "#%02x%02x%02x" % tuple(e[1:4])
-    return lay.fold(out)
+    return _colours.unpack(data)
 
 
 def custom_mode(brightness):
     """Lighting block that switches the keyboard to its per-key colours (effect 0x80)."""
-    p = bytearray(PACKET)
-    p[0] = 0x80
-    p[9] = _int(brightness, 1, 5, "brightness")
-    p[14:16] = b"\xAA\x55"
-    return bytes(p)
+    return _lighting.build({"effect": "custom", "brightness": brightness})
 
 
 def parse_lighting(data):
     """Lighting block -> {"effect": n | "custom", ...}. effect None: nothing valid stored."""
-    if len(data) < 16 or data[14:16] != b"\xAA\x55":
-        return {"effect": None}
-    e = data[0]
-    if e == 0x80:
-        return {"effect": "custom", "brightness": data[9] or 5}
-    if e >= 20:
-        return {"effect": None}
-    return {"effect": e, "color": "#%02x%02x%02x" % tuple(data[1:4]), "multicolour": bool(data[8]),
-            "brightness": data[9] or 5, "speed": data[10] or 3, "direction": data[11] & 3}
+    held = _lighting.parse(data)
+    return _lighting.tidy(held) if held else {"effect": None}
 
 
 # ---------------------------------------------------------------- macros

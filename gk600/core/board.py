@@ -100,20 +100,24 @@ class Board:
             return {f.id: self.state(f.id) for f in self.registry}
 
     def full(self, name):
-        """The same, with the data. data: what the page shows; held: what the keyboard holds (null: not known)."""
+        """The same, with the data. data: what the page shows; held: what the keyboard holds (null: not known, or nothing that
+        means something); unread, for a block: the panel does not know what it holds. That is never the same as an empty table."""
         f, out = self.registry[name], self.state(name)
         copies, live = self._known(f)
         with self._lock:
             draft = self._drafts.get(name)
         return dict(out, data=self._shown(f) if draft is None else dict(schema.defaults(f.settings), **draft),
-                    held=f.held(copies, live), live=live if f.greets else None,
+                    held=f.held(copies, live), live=live if f.greets else None, unread=f.kind == "block" and not f.known(copies, live),
                     readable=not any(copies.cannot(b) for b in f.reads()))
 
     def _shown(self, f):
         """The data the page shows when the user has not changed anything: what the keyboard holds, or what it got
-        last from the panel, or the default settings."""
-        held = f.held(*self._known(f))
-        return dict(schema.defaults(f.settings), **((held if held is not None else self.last_sent(f.id)) or {}))
+        last from the panel, or the default settings. A block that was read and means nothing never got anything."""
+        known = self._known(f)
+        data = f.held(*known)
+        if data is None and not (f.kind == "block" and f.known(*known)):
+            data = self.last_sent(f.id)
+        return dict(schema.defaults(f.settings), **{k: v for k, v in (data or {}).items() if k in f.settings or not f.settings})
 
     def wanted(self, name):
         """What a write of this feature would send now: the change that is waiting, or what the page shows."""
@@ -121,17 +125,20 @@ class Board:
 
     # ------------------------------------------------------------ changes not sent yet
     def draft(self, name, data):
-        """Keeps what the user changed. None forgets it."""
+        """Keeps what the user changed. None forgets it. What is put back by hand as it was shown without any change is not one
+        any more, whatever else a write of this feature would do. During an exchange about it, it is too early to say."""
         f = self.registry[name]
         data = None if data is None else f.check(data)
         with self._lock:
-            if data is None:
+            still = name not in self._doing
+            if data is None or still and f.kind == "block" and data == self._shown(f):
                 self._drafts.pop(name, None)
             else:
                 self._drafts[name] = data
             self._errors.pop(name, None)
             self.touch(name)
-            self._settle(name)
+            if still:
+                self._settle(name)
 
     def drop(self, names):
         """Forgets what was changed in all of them. Whoever looks sees them all waiting, or none."""
@@ -153,11 +160,12 @@ class Board:
 
     # ------------------------------------------------------------ exchanges with the keyboard
     @contextlib.contextmanager
-    def working(self, names, what="sending", forget=True):
+    def working(self, names, what="sending", forget=True, over=()):
         """Around an exchange about these features. If it ends well, what was waiting when it began is forgotten;
-        if it does not, it stays, with the code of the error when it was being sent."""
+        if it does not, it stays, with the code of the error when it was being sent. over: the features whose own block goes
+        with theirs. What was waiting for them would undo what was just sent: it is forgotten too, at the same moment."""
         with self._lock:
-            before = {n: self._drafts.get(n) for n in names}
+            before = {n: self._drafts.get(n) for n in [*names, *over]}
             for n in names:
                 self._doing[n] = what
                 self.touch(n)
@@ -178,30 +186,47 @@ class Board:
                         self._errors.pop(n, None)
                         if error and error not in NOT_SENT:
                             self._errors[n] = error
-                    if well and forget and self._drafts.get(n) is before[n]:         # not changed again meanwhile
+                for n in before if well and forget else ():
+                    if self._drafts.get(n) is before[n]:             # not changed again meanwhile
                         self._drafts.pop(n, None)
+                        self._errors.pop(n, None)
+                for n in before:
                     self.touch(n)
+                for n in [n for n in self._drafts if n not in self._doing]:      # other features may be about the same blocks
                     self._settle(n)
 
     def read(self, names, keep=False):
         """Reads what the keyboard holds, in one exchange: {block: bytes, or None if it cannot give it}. keep: the
         changes not sent yet are kept, and compared with it; otherwise what the keyboard holds takes their place."""
-        blocks = [b for n in names for b in self.registry[n].reads()]
+        blocks = list(dict.fromkeys(b for n in names for b in self.registry[n].reads()))         # each one once
         with self.working(names, "reading", forget=not keep):
             return self.session.run(lambda t: {b: self.session.copies.read(t, b) for b in blocks})
 
-    def send(self, name, data=None):
+    def send(self, name, data=None, again=False):
         """Writes what is waiting, or `data`, into the keyboard's own memory. A layer of the screen does not go
-        this way: it is written with the rest of the screen."""
+        this way: it is written with the rest of the screen. again: when nothing is waiting, what the page shows goes once
+        more, because a keyboard may be doing something else without a word (an effect chosen with Fn). Never before it was
+        read: what the page shows is not this keyboard's own until then."""
         f = self.registry[name]
         with self._lock:
             data = self._drafts.get(name) if data is None else data
+            if data is None and again and f.reads() and self._sure(f):
+                data = self.wanted(name)
         if data is None or not f.reads():
             raise BadData("nothing to send")
         f.verify(data)                               # before the keyboard is opened
-        with self.working([name]):
+        if again:
+            with self._lock:
+                self._drafts.setdefault(name, data)  # it waits until it went through, like any change
+        over = [g.id for g in self.registry if set(g.reads()[:1]) & set(f.reads()[1:])]
+        with self.working([name], over=over):
             self.session.run(lambda t: f.write(t, self.session.copies, data))
         self.sent(name, data)
+
+    def _sure(self, f):
+        """Is what the page shows really what this keyboard should hold: read from it, or, when its firmware cannot give it back,
+        what it got last from the panel?"""
+        return f.known(*self._known(f)) or any(self.session.copies.cannot(b) for b in f.reads()) and self.last_sent(f.id) is not None
 
     def act(self, name, action):
         """A button that does something at once, on a keyboard that knows this feature."""

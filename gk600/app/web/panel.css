@@ -105,6 +105,8 @@ main { position: relative; min-height: 0; }
 .btn.main:active { background: var(--accent-presse); }
 .btn.btn.btn[aria-disabled=true] { border-color: var(--separateur); background: var(--controle); color: var(--discret); cursor: not-allowed; }
 .btn.btn.quiet[aria-disabled=true][aria-disabled] { border-color: transparent; background: none; }
+.btn[aria-pressed=true] { border-color: var(--accent); background: var(--selection); color: var(--accent); }
+.icon-button[aria-disabled=true] { background: none; color: var(--contour); cursor: not-allowed; }
 .card .later .btn.wide, .actions .btn.wide { width: auto; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .card > .actions { margin-top: var(--space-16); }
@@ -188,14 +190,17 @@ main { position: relative; min-height: 0; }
 .key[aria-pressed="true"], .case .key[aria-pressed="true"]:hover { color: var(--accent); background: var(--selection); box-shadow: inset 0 0 0 var(--stroke-selection) var(--accent); }
 .key[aria-pressed="true"] .legend { text-decoration: underline; text-decoration-thickness: var(--stroke-selection); text-underline-offset: var(--space-4); }
 /* its light: a square in the corner, with two thin edges so that it shows on any background */
-.key[data-painted] .legend { transform: translate(calc(-1 * var(--space-4)), var(--space-4)); }
+.key[data-painted] > :is(.legend, .icon) { transform: translate(calc(-1 * var(--space-4)), var(--space-4)); }
+.key.long[data-painted] > :is(.legend, .icon) { transform: translateY(var(--space-4)); }
 .key[data-painted]::after { content: ""; position: absolute; top: var(--space-4); right: var(--space-4); width: var(--space-8); height: var(--space-8); border-radius: 0; background: var(--led);
   box-shadow: 0 0 0 calc(var(--stroke-selection) / 2) var(--fond), 0 0 0 var(--stroke-selection) var(--contour); pointer-events: none; }
 /* the focus of the keyboard: outside, and in another colour */
 .key:focus-visible, .key.focused { outline: var(--stroke-focus) solid var(--focus); outline-offset: var(--gap-focus); z-index: 1; }
 
-/* the ISO Enter key is drawn: a box cannot have its shape */
+/* the ISO Enter key is drawn: a box cannot have its shape. Its box goes over the key on its left: only the drawing is clicked */
 .case .key.iso, .case .key.iso[aria-pressed="true"]:hover { background: none; box-shadow: none; }
+.case .key.iso { pointer-events: none; }
+.key .face { pointer-events: fill; }
 .key.iso:focus-visible { outline: none; }
 .key.iso svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .key.iso path { vector-effect: non-scaling-stroke; }
@@ -214,11 +219,46 @@ main { position: relative; min-height: 0; }
 
 /* the project's mark, where the keyboard has its maker's */
 .case .logo { position: absolute; left: calc(var(--space-16) + 1.3 * var(--pitch)); top: calc(var(--space-16) + .35 * var(--pitch)); width: var(--space-16); height: var(--space-16); fill: var(--contour); }
-.samples { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: var(--space-16); text-align: center; font: var(--text-aide) var(--font-interface); color: var(--discret); }
+.samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(2 * var(--space-48)), 1fr)); gap: var(--space-16) 0; margin-top: var(--space-16); text-align: center; font: var(--text-aide) var(--font-interface); color: var(--discret); }
 .samples > div { display: grid; gap: var(--space-12); justify-items: center; }
 .sample { width: var(--target-action); height: var(--target-action); font: var(--text-bouton) var(--font-interface); }
-.led { display: flex; align-items: center; gap: var(--space-8); }
-.led i { width: var(--space-16); height: var(--space-16); background: var(--led); border: var(--line) solid var(--contour); }
+
+/* ---------------------------------------------------------------- the lights */
+.tools, .ways-back { flex: none; display: flex; align-items: center; }
+.ways-back::before { content: ""; width: var(--line); height: var(--space-24); margin-right: var(--space-4); background: var(--separateur); }
+/* its modes: tabs, that look like one choice among a few */
+.modes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-4); padding: calc(var(--space-4) - var(--line)); border: var(--line) solid var(--separateur); border-radius: var(--radius-field); background: var(--fond); }
+.modes button { display: flex; align-items: center; justify-content: center; gap: var(--space-8); min-width: 0; min-height: var(--target-command); padding: 0 var(--space-8); border: 0; border-radius: var(--radius-key); background: none; font: var(--text-aide) var(--font-interface); color: var(--secondaire); white-space: nowrap; transition: background var(--time-selection) var(--ease); }
+.modes button:hover { color: var(--texte); }
+.modes [aria-selected=true] { background: var(--survol); font: var(--text-bouton) var(--font-interface); color: var(--texte); }
+/* a brush in the hand: a finger paints too, instead of scrolling */
+.case { user-select: none; }
+.case:is([data-brush=paint], [data-brush=pick]) { touch-action: none; }
+.case[data-brush=paint] .key:not(.display) { cursor: cell; }
+.case[data-brush=pick] .key:not(.display) { cursor: crosshair; }
+.swatches, .swatches > div, .groups { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.swatch { position: relative; flex: none; display: grid; width: var(--target-command); height: var(--target-command); border-radius: var(--radius-field); }
+.swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.swatch span { display: grid; place-items: center; border: var(--line) solid var(--contour); border-radius: inherit; background: var(--colour, var(--controle)); }
+.swatch[data-light] span { color: var(--sur-accent); }
+.swatch .icon { width: var(--icon-large); height: var(--icon-large); }
+.swatch:not([data-on]) input:not(:checked) + span .icon:first-child, .swatch[data-on] .icon:last-child { display: none; }
+.swatch input:checked + span, .swatch[data-on] span { box-shadow: 0 0 0 var(--gap-focus) var(--panneau), 0 0 0 calc(var(--gap-focus) + var(--stroke-selection)) var(--texte); }
+.swatch:has(:focus-visible) { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(2 * var(--gap-focus) + var(--stroke-selection)); }
+.brush { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-8); }
+.code { width: calc(var(--space-48) + var(--target-command)); min-height: var(--target-command); padding: 0; text-align: center; border: var(--line) solid var(--contour); border-radius: var(--radius-field); background: var(--controle); }
+.code[aria-invalid=true] { border-color: var(--accent); }
+.slider { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-12); }
+.slider input { flex: 1; min-width: 0; height: var(--target-command); margin: 0; cursor: pointer; }
+.slider input[aria-disabled=true] { opacity: .4; pointer-events: none; }
+.slide > :first-child { flex: none; min-width: calc(2 * var(--space-48)); }
+.slide > .select, .slide > .seg { flex: 1; min-width: 0; }
+.slide .select select { width: 100%; }
+[data-width=two] .told { margin-bottom: calc(-1 * var(--space-12)); }
+.told > .hint { flex: 1; }
+.row > h3 + .switch { gap: var(--space-12); font: var(--text-aide) var(--font-interface); color: var(--secondaire); }
+.glow { height: var(--space-24); margin: var(--space-16) 0 var(--space-12); border-radius: var(--radius-field); background: var(--colour); opacity: calc(.25 + .75 * var(--level)); }
+.glow[data-many] { background: linear-gradient(to right in hsl longer hue, var(--accent), var(--accent)); }
 
 .tft { width: calc(var(--zoom, 2) * var(--tft-width) + var(--space-16)); height: calc(var(--zoom, 2) * var(--tft-height) + var(--space-16)); margin: 0 auto; padding: calc(var(--space-8) - var(--line));
   border: var(--line) solid var(--separateur); border-radius: var(--radius-group); background: var(--fond); display: grid; place-items: center; text-align: center; font: var(--text-aide) var(--font-interface); color: var(--discret); }
@@ -468,9 +508,9 @@ summary:hover { color: var(--texte); }
 [data-width=tall] .bar nav { flex: 1; }
 [data-width=tall] .bar nav, [data-width=tall] .tabs { min-width: 0; overflow: auto hidden; scrollbar-width: none; }
 [data-width=tall] .bar nav [aria-current]::after, [data-width=tall] .tabs [aria-selected=true]::after { bottom: 0; }
-[data-width=tall] .facts, [data-width=tall] .seg { max-width: calc(12 * var(--space-48)); }
+[data-width=tall] .facts, [data-width=tall] .seg, [data-width=tall] .modes, [data-width=tall] .slide { max-width: calc(12 * var(--space-48)); }
 [data-width=tall] .strip { flex-wrap: wrap; padding: var(--space-8) var(--space-16); }
 
 @media (forced-colors: active) {
-  .key[data-painted]::after, .led i { forced-color-adjust: none; }
+  .key[data-painted]::after, .swatch span, .glow { forced-color-adjust: none; }
 }

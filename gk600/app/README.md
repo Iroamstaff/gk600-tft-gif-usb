@@ -5,7 +5,7 @@ default and does everything. `/?ui=4` is the new one, drawn from the design of s
 replaces the other once it does all that the other does. What it cannot do yet, it says, with a way to the older one.
 
 So far: the frame with its four destinations, what is waiting to be sent, the picture of the keyboard with the light of each
-key, the keyboard's settings, the standby clock, the themes (the ones of this PC, the shared ones, a file), the user's own home
+key, painted key by key or lit by one effect, the keyboard's settings, the standby clock, the themes (the ones of this PC, the shared ones, a file), the user's own home
 picture and boot animation, the GIF, the screen from its draft to the end of its write, its repair, and the panel itself: the state
 of the keyboard and its locks, the log, the versions.
 
@@ -21,8 +21,11 @@ of the keyboard and its locks, the log, the versions.
 | `web/shell.js` | the frame: the destinations, the words, the preferences of this PC, what the panel says |
 | `web/transport.js` | the only way to the panel: the key of the session, one question at a time |
 | `web/pending.js` | what is waiting: the counts, the strip at the bottom, the list |
-| `web/keyboard.js` | the picture of the keyboard |
+| `web/keyboard.js` | the picture of the keyboard, and what a brush does on it |
 | `web/editor.js` | the first destination, and the preview of the screen |
+| `web/lights.js` | the tab of the lights: its two modes, what the keyboard was told last, undo and redo |
+| `web/history.js` | the way back, one gesture at a time |
+| `web/colour.js` | a colour to choose: ready, any other, or its code |
 | `web/screen.js` | the draft of the screen, as the page wishes it: a theme, the user's files, the layers. One preparation at a time, and the last wish |
 | `web/review.js` | the draft, looked at before it is sent |
 | `web/risk.js` | the word typed before a keyboard, or a write, nobody tried |
@@ -105,6 +108,10 @@ that draft is made again: an older theme does not come back with it.
   `disabled`.
 - Three marks on a key, never one for another: a small square is the colour of its light, an orange outline and an underlined name
   say it is selected, a light outline outside it has the focus. Everywhere else, a round orange dot: something is waiting there.
+- One gesture is one change and one Ctrl+Z, however many keys it painted: the page shows it while the button is held, and tells the panel
+  once it is released. A slider too. Nothing of this goes to the keyboard: only the button that sends does.
+- What was not read is never shown as empty, and never painted on: one key would become the whole map, and wipe the others once sent. The
+  panel reads it as soon as somebody looks at it, and keeps what is waiting.
 - The word typed in a warning lifts a lock (`/api/risk`) and sends nothing. What sends (`/api/job`) is another click, with the number of
   what was looked at and of the keyboard it was looked at for. Anything else since, and it has to be looked at again.
 - A write is over when the panel says `done`, not when its last page is acknowledged. After a failure nothing starts again on its own, and
@@ -120,7 +127,7 @@ that draft is made again: an older theme does not come back with it.
 As long as there are two interfaces, a feature can have two views: `view.js` for the older one, `view4.js` for this one. Same two
 functions, same `ctx`, same `state`: see [gk600/features](../features/README.md). Without `view4.js`, `fields.js` draws a form from
 the settings, in the sections that `feature.json` gives. A feature of the group `keyboard` is a part of the settings; one of the group
-`screen` has a tab beside the themes. This interface adds to `ctx`:
+`screen` has a tab beside the themes; one of the group `light` is a mode of the lighting tab. This interface adds to `ctx`:
 
 | `ctx` | |
 |---|---|
@@ -148,13 +155,17 @@ A media (the GIF, the themes, the files of the user) also gets:
 
 A layer can also export `summary(settings)`: `{ text, detail }`, what the draft says of it.
 
+A mode of the lighting tab gets `ctx.keys` (the picture of the keyboard, and the brush), `ctx.change(data)` (one gesture: one change and one step
+to go back) and a few more: the top of `lights.js` says it all. Any view can export `changed(state)`: what is waiting, in a few words, for the list.
+
 ## Trying it
 
 Start `GK600-Panel.bat`, then open `http://127.0.0.1:47600/?ui=4` in a browser. An address can go straight to a place:
-`#settings`, `#settings/maintenance`, `#editor/light`, `#editor/screen/clock`, `#editor/screen/theme/shared`.
+`#settings`, `#settings/maintenance`, `#editor/light/colours`, `#editor/light/lighting`, `#editor/screen/clock`, `#editor/screen/theme/shared`.
 
 Checked by [`panneau/tests/test_ui4.py`](../../panneau/tests/test_ui4.py) (design, words, what the server gives, and to whom) and
 in a browser: [`ui_test_ui4.py`](../../panneau/tests/ui_test_ui4.py) (sizes, marks, focus, what the keyboard receives),
+[`ui_test_light.py`](../../panneau/tests/ui_test_light.py) (the brush, the effects, undo),
 [`ui_test_gallery.py`](../../panneau/tests/ui_test_gallery.py) (the themes and the GIF),
 [`ui_test_screen.py`](../../panneau/tests/ui_test_screen.py) (the draft, the warnings, the long writes),
 [`ui_test_media.py`](../../panneau/tests/ui_test_media.py) (the user's files, from their tab to the keyboard) and

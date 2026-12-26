@@ -102,8 +102,8 @@ for folder in ("gk600", "panneau", "restauration", "community-themes"):
         name = os.path.relpath(path, REPO).replace(os.sep, "/")
         if "/tests/" not in name and "/runtime/" not in name and not os.path.basename(name).startswith("test_"):
             trees[name] = ast.parse(open(path, encoding="utf-8").read())
-STDLIB = {"collections", "contextlib", "ctypes", "datetime", "hashlib", "importlib", "io", "itertools", "json", "os", "re", "secrets",
-          "shutil", "struct", "subprocess", "tempfile", "threading", "time", "traceback", "zipfile"}           # nothing that goes on the network
+STDLIB = {"collections", "contextlib", "ctypes", "datetime", "hashlib", "importlib", "inspect", "io", "itertools", "json", "os", "re",
+          "secrets", "shutil", "struct", "subprocess", "tempfile", "threading", "time", "traceback", "zipfile"}      # nothing that goes on the network
 LAYERS = {"gk600/hw/": ("gk600.hw",), "gk600/core/": ("gk600.hw", "gk600.core"), "gk600/features/": ("gk600.hw", "gk600.core")}
 bad = []
 for name, tree in trees.items():
@@ -178,6 +178,20 @@ bad = [d for d in ({"type": "text", "default": ""}, {"type": "bool"}, {"type": "
                    {"type": "choice", "values": [1, 2], "default": 3}, {"type": "number", "min": 1, "max": 5, "offer": [6], "default": 2}, {})
        if raises(schema.check, {"x": d}) is None]
 check("C3 a description that makes no sense is refused", not bad, str(bad))
+L = {"ink": {"type": "colour", "offer": ["#FF8547"], "default": "#ff0000"}, "map": {"type": "table", "of": {"type": "colour"}, "default": {}}}
+schema.check(L)
+check("C3 a colour, and one for each key that has one: always written the same way", schema.clean(L, {"ink": "#4FB9DE", "map": {"142": "#FF8547", "1": "#000000"}}) == {"ink": "#4fb9de", "map": {"142": "#ff8547", "1": "#000000"}}
+      and schema.clean(L, {}) == {"ink": "#ff0000", "map": {}} and schema.clean({"map": {"type": "table", "of": S["c"], "default": {}}}, {"map": {"7": 9}}) == {"map": {"7": 9}})
+bad = [d for d in ({"ink": "red"}, {"ink": "#ff85"}, {"ink": "#ff8547\n"}, {"ink": 5}, {"map": []}, {"map": {"0": "#000000"}}, {"map": {"143": "#000000"}}, {"map": {"07": "#000000"}},
+                   {"map": {"x": "#000000"}}, {"map": {"7\n": "#000000"}}, {"map": {"7": "red"}}, {"map": {"7": None}}) if raises(schema.clean, L, d) != "bad_request"]
+check("C3 what is not a colour, or not a key of the keyboard: refused", not bad, str(bad))
+bad = [d for d in ({"type": "colour"}, {"type": "colour", "offer": ["red"], "default": "#ff0000"}, {"type": "table", "default": {}}, {"type": "table", "of": "colour", "default": {}},
+                   {"type": "table", "of": {"type": "colour", "offer": ["red"]}, "default": {}}, {"type": "table", "of": L["map"], "default": {}}, {"type": "table", "of": {"type": "colour"}})
+       if raises(schema.check, {"x": d}) is None]
+check("C3 nor a table of nothing, or of tables", not bad, str(bad))
+got = [schema.number("4", 1, 5, "x"), schema.rgb("#FF8547"), schema.rgb(" ff8547 "), schema.rgb([255, "133", 71])]
+bad = [v for v in ("12", "#ff854", "#ff85477", "#ff854g", [1, 2], [1, 2, 256], None, 5) if raises(schema.rgb, v) != "bad_request"] + [v for v in (0, 6, "x", None) if raises(schema.number, v, 1, 5, "x") != "bad_request"]
+check("C3 a profile written by hand is read with more patience, not with less care", got == [4] + [(255, 133, 71)] * 3 and not bad, "%s %s" % (got, bad))
 
 # ---------------------------------------------------------------- C4 the features found
 lines = []
@@ -200,8 +214,11 @@ WRONG = {"w_json": "{", "w_id": dict(base), "w_kind": dict(base, id="w_kind", ki
          "w_asset": dict(base, id="w_asset", kind="layer", region="free", asset="clock", **SCREEN),
          "w_attic": dict(base, **dict(PLACED, id="w_attic", region="attic")), "w_gif": dict(base, **dict(PLACED, id="w_gif", region="gif")),      # 04 72 has its own
          "w_empty": dict(base, **dict(PLACED, id="w_empty", accepts=[])), "w_alone": dict(base, **dict(PLACED, id="w_alone", needs=[])),
+         "w_blocks": dict(base, id="w_blocks", block=["settings", "nothing"]), "w_twice": dict(base, id="w_twice", block=["settings", "settings"]), "w_none": dict(base, id="w_none", block=[]),
+         "w_colour": dict(base, id="w_colour", settings={"on": {"type": "colour", "default": "#ff0000"}}),       # no form can show it
+         "two": dict(base, id="two", group="light", block=["settings", "lighting"]),
          "fine": dict(base, id="fine"), "placed": dict(base, **dict(PLACED, id="placed"))}
-REASON = {"w_both": "region", "w_layer": "region", "w_attic": "region", "w_gif": "region", "w_block": "block", "w_alone": "screen.write", "w_empty": "accepts",
+REASON = {"w_blocks": "block", "w_twice": "block", "w_none": "block", "w_colour": "view4.js", "w_group": "group", "w_both": "region", "w_layer": "region", "w_attic": "region", "w_gif": "region", "w_block": "block", "w_alone": "screen.write", "w_empty": "accepts",
           "w_needs": "needs", "w_held": "held()", "w_asset": "verify_asset()", "w_file": "prepare()", "w_shows": "picture()", "w_acts": "act()"}
 for name, meta in WRONG.items():
     shutil.copytree(os.path.join(DEMO, "gamemode"), os.path.join(broken, name))
@@ -218,9 +235,11 @@ features.__path__.append(broken)
 lines = []
 mixed = core.Registry(features, lines.append)
 features.__path__.remove(broken)
-check("C4 one that is not well made is left out, with the reason in the log; the others work", set(mixed.errors) == set(WRONG) - {"fine", "placed"}
+GOOD = {"fine", "placed", "two"}
+check("C4 one that is not well made is left out, with the reason in the log; the others work", set(mixed.errors) == set(WRONG) - GOOD
       and "fine" in mixed and "settings" in mixed and len(lines) == len(mixed.errors) and "not_a_feature" not in mixed,
-      str(set(WRONG) - {"fine", "placed"} ^ set(mixed.errors)))
+      str(set(WRONG) - GOOD ^ set(mixed.errors)))
+check("C4 a feature made of two blocks: its own first, then the one that goes with it", mixed["two"].reads() == ("settings", "lighting") and mixed["fine"].reads() == ("settings",) and mixed["placed"].reads() == ())
 bad = {n: str(mixed.errors.get(n)) for n, word in REASON.items() if word not in str(mixed.errors.get(n))}
 check("C4 ... for the reason it is left out for", not bad, str(bad))
 check("C4 a file of the user may go in the write of the screen: the page is told where", (mixed["placed"].region, mixed["placed"].info()["region"], mixed["placed"].info()["needs"]) == ("home", "home", ["screen.write"]))
@@ -598,7 +617,7 @@ n = len(kb.sent)
 got = {"keys": draft("keys", {"actions": KEYS})["changes"], "fnkeys": draft("fnkeys", {"actions": {"6": KEYS["42"]}})["changes"],
        "colours": draft("colours", {"colours": {"41": "#ff0000", "42": "#000000"}, "brightness": 3})["changes"],
        "macros": draft("macros", {"macros": MACRO})["changes"], "lighting": draft("lighting", EFFECT)["pending"]}
-check("C8 changes are counted: keys, colours (a black key is a dark key), macros", got == {"keys": 2, "fnkeys": 1, "colours": 2, "macros": 1, "lighting": True}, str(got))
+check("C8 changes are counted: keys, colours (black was asked for: it counts), macros", got == {"keys": 2, "fnkeys": 1, "colours": 2, "macros": 1, "lighting": True}, str(got))
 check("C8 the whole list of what is waiting, for one mark on the page", set(c.status()["pending"]) == {"keys", "fnkeys", "colours", "macros", "lighting"} and len(kb.sent) == n)
 s = draft("macros", {"macros": MACRO * 101})
 check("C8 more macros than the keyboard can hold: known before anything is sent", (s["status"], s["pending"], s["changes"], s["error"]) == ("pending", True, None, "too_long"), str(s))
@@ -820,7 +839,7 @@ panel.close()
 r = subprocess.run([sys.executable, "-I", "-c", script, copy], capture_output=True, text=True, timeout=300)
 got = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {"stderr": r.stderr[-1500:]}
 check("C12 two folders dropped in gk600/features of a copy: found, nothing else was changed", got.get("errors") == {}
-      and got.get("found") == ["gamemode", "settings", "gif", "theme", "home", "boot", "clock", "badge"], str(got)[:1500])
+      and got.get("found") == ["gamemode", "settings", "colours", "lighting", "gif", "theme", "home", "boot", "clock", "badge"], str(got)[:1500])
 check("C12 a block feature: read, changed, counted, sent, the other bytes kept", got.get("read") == {"on": False, "response": 2}
       and got.get("waiting") == [2, ["gamemode"]] and got.get("block") == "000101010100030003", str(got)[:1500])
 check("C12 another feature on the same block sees it at once", (got.get("both") or {}).get("no_win") is True and got["both"]["sleep"] == 3, str(got.get("both")))

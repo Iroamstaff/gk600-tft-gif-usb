@@ -60,6 +60,7 @@ export class App {
   /* ---------------------------------------------------------------- words */
   t(key, params) {
     if (key.startsWith("feature.")) return this.nameOf(key.slice(8));
+    if (key.startsWith("mode.")) return this.features.t(this.def(key.slice(5)), "mode");
     let s = this.words[this.lang][key] ?? this.words.en[key] ?? (key.startsWith("e_") ? this.t("e_failed") : key);
     for (const [name, value] of Object.entries(params || {})) s = s.split("{" + name + "}").join(value);
     return s;
@@ -243,10 +244,11 @@ export class App {
   waitsIn(...path) { return !!this.status && this.status.pending.some((id) => path.every((p, i) => this.where(id)[i] === p)); }
   has(id) { return !!this.places && this.places.editor.visible(id) && !!this.def(id); }
 
-  /* Which sections of its form were changed: the words of the list. */
+  /* Which sections of its form were changed: the words of the list. A view may have better ones. */
   changedIn(id) {
     const v = this.features.views.get(id), d = this.def(id);
     if (v && v.state && v.state.prepared) return v.state.prepared.name;
+    if (v && v.state && v.view.changed) return v.view.changed(v.state) || this.t("pending.toSend");
     if (!d || !v || !v.state || !v.state.held) return this.t(d ? "pending.toSend" : "later.send");
     const names = Object.keys(d.settings).filter((k) => v.state.data[k] !== v.state.held[k]);
     const sections = d.sections.filter((s) => s.settings.some((k) => names.includes(k))).map((s) => this.features.t(d, "section." + s.id));

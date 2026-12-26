@@ -110,6 +110,16 @@ export function list(pick, props = {}) {
   } };
 }
 
+/* A number between two others. What it says moves with the handle, which nothing else moves meanwhile; done(value) comes once,
+   when the user lets go of it. */
+export function slider({ min, max }, done, props = {}) {
+  const says = make("output", { class: "measure" }), tell = () => { says.textContent = input.value; }, free = () => { held = false; };
+  let held = false;
+  const input = make("input", Object.assign({ type: "range", min, max, step: 1, on: { input: () => { held = true; tell(); },
+    change: () => { held = false; done(Number(input.value)); }, pointerup: free, pointercancel: free, blur: free } }, props));
+  return { el: make("span", { class: "slider" }, input, says), input, show: (value) => { if (!held) { input.value = value; tell(); } } };
+}
+
 export function tick(change, inside, { cls = "check" } = {}) {      // cls "switch": the same box, drawn as a switch
   const input = make("input", { type: "checkbox", role: cls === "switch" ? "switch" : null, on: { change: () => change(input.checked) } });
   const box = make("span", { class: "box" }, input, cls === "switch" ? make("i") : icon("check"));

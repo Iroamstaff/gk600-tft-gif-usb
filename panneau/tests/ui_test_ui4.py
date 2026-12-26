@@ -280,7 +280,7 @@ with sync_playwright() as pw:
     page.screenshot(path=os.path.join(out, "u04_light.png"))
     said = {k: page.get_attribute(KEYS % k, "aria-label") for k in ("w", "s", "esc", "e", "enter")}
     check("A20 said as well as shown", said == {"w": "Z, LED orange, FF8547", "s": "S, LED vert, 22C55E", "esc": "Échap, LED éteinte", "e": "E, couleur non définie", "enter": "Entrée, LED bleu, 3B82F6"}, str(said))
-    check("the colour of the chosen key, in the inspector", "#FF8547" in page.inner_text(".about:visible") and page.inner_text(".about:visible h2") == "Z")
+    check("the colour of the chosen key, in words", page.inner_text(".card:visible .measure") == "Z · LED #FF8547" and not standing(panel, "colours")["pending"], page.inner_text(".card:visible .measure"))
     page.click("[data-tab=keys]")
     check("the squares only show where lights are looked at, the selection stays", page.locator(".case [data-painted]").count() == 0 and page.get_attribute(Z, "aria-pressed") == "true"
           and page.locator(".case [aria-pressed=true]").count() == 1)
@@ -615,7 +615,7 @@ with sync_playwright() as pw:
     check("nor is there a clock, although its changes are still waiting", page.is_hidden("[data-tab=clock]") and page.is_hidden(".clock") and standing(panel, "clock")["pending"])
     page.click("[data-tab=light]")
     page.click(KEYS % "w")
-    check("and no key is said to be without a colour", page.get_attribute(KEYS % "w", "aria-label") == "Z" and page.is_hidden(".led") and "Branche un clavier" in page.inner_text("[data-role=leds]"),
+    check("and no key is said to be without a colour", page.get_attribute(KEYS % "w", "aria-label") == "Z" and page.inner_text(".card:visible .measure") == "" and "Branche un clavier" in page.inner_text(".foot:visible"),
           page.get_attribute(KEYS % "w", "aria-label"))
     panel.board.draft("settings", dict(panel.board.wanted("settings"), sleep=1))
     until(page, lambda: "Réglages à vérifier" in strip(page))
@@ -668,14 +668,14 @@ with sync_playwright() as pw:
         bad = []
         for width, height, zoom in ((1180, 860, 1), (1164, 820, 1), (1120, 860, 1), (1119, 860, 1), (840, 860, 1), (839, 860, 1), (944, 688, 1.25), (500, 860, 1)):
             page = opened(server, "#editor/screen", width, height, lang)
-            for where in ("#editor/screen/clock", "#editor/screen/gif", "#editor/screen/theme/local", "#editor/screen/theme/import", "#editor/light", "#settings/keyboard"):
+            for where in ("#editor/screen/clock", "#editor/screen/gif", "#editor/screen/theme/local", "#editor/screen/theme/import", "#editor/light/colours", "#editor/light/lighting", "#settings/keyboard"):
                 page.evaluate("(h) => { location.hash = h; }", where)
                 page.wait_for_timeout(120)
                 wide = page.evaluate("document.documentElement.scrollWidth > innerWidth || document.body.scrollHeight > innerHeight")
                 key = page.evaluate("(() => { const k = document.querySelector('.case [data-key=f1]').getBoundingClientRect(); return k.width; })()")
                 if wide or (key and key < T["ciblePx"]["toucheMin"] - 0.1):
                     bad.append((width, where, wide, key))
-                cut = page.evaluate("""() => { for (const e of document.querySelectorAll('.unseen')) e.hidden = true; return [...document.querySelectorAll('.bar button, .strip *, .tabs button, .btn, .foot *, h1, h2, .row > *')].filter((e) => e.offsetParent && !e.classList.contains('unseen') && !e.closest('.unseen')
+                cut = page.evaluate("""() => { for (const e of document.querySelectorAll('.unseen')) e.hidden = true; return [...document.querySelectorAll('.bar button, .strip *, .tabs button, .modes button, .btn, .code, .foot *, h1, h2, .row > *')].filter((e) => e.offsetParent && !e.classList.contains('unseen') && !e.closest('.unseen')
                     && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline' && !(document.documentElement.dataset.width === 'tall' && e.closest('nav, .tabs')))
                     .map((e) => e.className + ':' + e.textContent.slice(0, 30)); }""")
                 if cut:
@@ -689,7 +689,7 @@ with sync_playwright() as pw:
             page.close()
         check("A01 %s: at every width the whole fits, a key is 32 at least, and what sends is in sight" % lang[:2], not bad, str(bad)[:600])
 
-    page = opened(server, "#editor/light", 1000, 800)
+    page = opened(server, "#editor/keys", 1000, 800)
     about = page.locator(".about:visible")
     check("narrow: the inspector is closed, the keyboard has the whole width", page.get_attribute("html", "data-width") == "over" and about.count() == 0 and page.is_visible(".opener")
           and box(page, ".scene")[2] == 1000, str(box(page, ".scene")))

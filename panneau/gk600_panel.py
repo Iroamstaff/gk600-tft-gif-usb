@@ -14,6 +14,8 @@ What it uses:
                                     a long write is, the locks, one screen image out of several layers
   features       ../gk600/features  one folder each:
       settings, clock               the keyboard's settings, the standby clock
+      lighting, colours             04 13, one effect for the whole keyboard; 04 23, a colour for each key, sent with the mode
+                                    that shows them
       gif                           04 72, the GIF slot at 0x3C0000, like MSI's software
       theme                         the themes (themes/), 04 72 for their GIF; the shared ones (state/themes), imported from
                                     a file or from the community gallery (community-themes/ in the repository, read only
@@ -23,10 +25,9 @@ What it uses:
                                     put together, whoever gives them: one 04 38, one restart. The repair too: [0, 0x3C0000)
                                     from the dump
 Not in a folder yet (gk600_parts.py shows them to the core as if they were):
-  RGB effects    gk600_lighting.py  04 13, one effect for the whole keyboard
-  keys, Fn layer, per-key colours, macros
-                 gk600_config.py    04 11 / 27 / 23 / 15, read back with 10 / 26 / 22 / 14, every write
-                                    checked by the keyboard's own sum
+  keys, Fn layer, macros
+                 gk600_config.py    04 11 / 27 / 15, read back with 10 / 26 / 14, every write checked by the
+                                    keyboard's own sum
   profiles       saved by the panel (state/profiles), like MSI's: the keyboard holds one setup
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
@@ -89,7 +90,7 @@ from gk600.features.theme import sharing, themes  # noqa: E402
 from gk600.features.theme.gallery import Gallery, entries as community_entries  # noqa: E402,F401
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.4.4"                   # the fourth part of step 4 of phase 2
+__version__ = "0.7.0-phase2.4.5"                   # the fifth part of step 4 of phase 2
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
@@ -589,7 +590,7 @@ class Panel:
         if part == "colours":
             d["lighting"] = {"effect": "custom", "brightness": int(data.get("brightness", 5))}
         elif part == "lighting":
-            d["lighting"] = parts.lighting_block(data)[1]
+            d["lighting"] = self.features["lighting"].code.tidy(data)
         self.state.try_to_save()
         self.log("wrote %s" % part)
 
@@ -1172,7 +1173,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif verb == "read":
             panel.board.read([name], keep=bool(body.get("keep")))
         elif verb == "send":
-            panel.board.send(name)
+            panel.board.send(name, again=bool(body.get("again")))
         elif verb == "act":
             panel.board.act(name, body.get("action"))
         elif verb == "prepare":

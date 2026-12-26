@@ -11,7 +11,7 @@
    They go in ctx.foot when the page has a place for them. A layer of the screen is written with a theme: its form has no
    send and no read. */
 
-import { choice, icon, list, lock, make, note, tick } from "/app/dom.js";
+import { choice, icon, list, lock, make, note, slider, tick } from "/app/dom.js";
 
 const FEW = 9;                                             // more numbers than that: a slider
 
@@ -42,12 +42,7 @@ export function fields() {
     number(name, d) {
       if (d.offer) return listed(name, d.offer);
       const hint = make("p", { class: "help" }), box = make("div", {});
-      let c;
-      if (d.max - d.min < FEW) c = choice(Array.from({ length: d.max - d.min + 1 }, (_, i) => [d.min + i, String(d.min + i)]), (v) => change(name, v));
-      else {
-        const input = make("input", { type: "range", min: d.min, max: d.max, on: { input: () => change(name, Number(input.value)) } });
-        c = { el: input, show: (v) => { input.value = v; } };
-      }
+      const c = d.max - d.min < FEW ? choice(Array.from({ length: d.max - d.min + 1 }, (_, i) => [d.min + i, String(d.min + i)]), (v) => change(name, v)) : slider(d, (v) => change(name, v));
       box.append(row(name, c.el), hint);
       if (ctx.has(name + ".note")) box.append(note("info", { w: name + ".note" }));
       return { box, show: (v) => { c.show(v); hint.textContent = ctx.has(name + "." + v) ? ctx.t(name + "." + v) : ""; } };
@@ -99,7 +94,7 @@ export function fields() {
       $.drop.lastChild.textContent = ctx.t(dropping().yes);
       // why the buttons wait, or how the last exchange went, or what the button sends
       const pic = s.why ? "lock" : s.message && s.ok != null ? (s.ok ? "check" : "warning") : "info";
-      const unread = s.held == null && s.readable && !s.busy && ctx.def.kind === "block" ? ctx.t("unread") : "";
+      const unread = s.unread && s.readable && !s.busy && ctx.def.kind === "block" ? ctx.t("unread") : "";
       const text = [s.why || s.message, unread].filter(Boolean).join(" ") || (ctx.has("scope") ? ctx.t("scope") : "");
       $.says.hidden = !text;
       $.says.replaceChildren(icon(pic), make("span", {}, text));

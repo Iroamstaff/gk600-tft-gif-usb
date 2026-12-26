@@ -43,6 +43,22 @@
   d'abord. L'onglet Maintenance dit ce qui est branché, si son écran peut être écrit, remet les verrous en un clic et montre le
   journal, qui ne quitte jamais le PC tout seul. L'onglet À propos distingue le panneau, sa version publiée et le firmware du
   clavier.*
+- **Its fifth part: the lights of the keys.** A colour for each key, or one effect for the whole keyboard. Click a key, slide over
+  several or paint a whole group (WASD, the arrows, F1 to F12, the letters, all of them): one gesture is one change and one Ctrl+Z,
+  and nothing goes to the keyboard before you press Send. The colour is one of six, any other, a code, or the one of a key (right
+  click, or the Pick button). A key you turn off is black on purpose, never mixed up with a key whose colour is not known. The
+  keyboard's own colours are read first, and nothing can be painted before that: one key alone would wipe the others. The page
+  says what it sent last, and reminds you that an effect chosen on the keyboard itself cannot be read over USB. *Sa cinquième
+  partie : l'éclairage des touches. Une couleur pour chaque touche, ou un effet pour tout le clavier. Cliquez sur une touche,
+  glissez sur plusieurs ou peignez un groupe entier (ZQSD, les flèches, F1 à F12, les lettres, tout) : un geste, c'est une seule
+  modification et un seul Ctrl+Z, et rien ne part vers le clavier avant le bouton Envoyer. La couleur est une des six proposées,
+  n'importe quelle autre, un code, ou celle d'une touche (clic droit, ou bouton Prélever). Une touche éteinte est noire exprès,
+  jamais confondue avec une touche dont la couleur n'est pas connue. Les couleurs du clavier sont lues d'abord, et on ne peut rien
+  peindre avant : une seule touche effacerait toutes les autres. La page dit ce qu'elle a envoyé en dernier, et rappelle qu'un
+  effet choisi sur le clavier lui-même ne se lit pas par USB.*
+- **After a write the keyboard did not confirm, the panel no longer claims to know what is there**, until it reads that part
+  again. In both interfaces. *Après un envoi que le clavier n'a pas confirmé, le panneau ne prétend plus savoir ce qui s'y trouve,
+  jusqu'à la prochaine lecture. Dans les deux interfaces.*
 - **A photo taken with a phone is the right way up**, as a home picture, a boot animation or a GIF, and a boot animation longer
   than the keyboard can play (about 36 s) is shortened instead of refused. In both interfaces. *Une photo prise au téléphone
   est dans le bon sens, en image d'accueil, en animation de démarrage ou en GIF, et une animation de démarrage plus longue que

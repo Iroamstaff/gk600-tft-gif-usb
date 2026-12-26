@@ -2,13 +2,17 @@
 /* keyboard.js - the picture of the keyboard. Where a key is comes from the panel's catalogue (x, y, w, h, in keys), its
    size from the design tokens (panel.css). Three things can be seen on a key, never one for another: a square in its
    corner is the colour of its light, an orange outline and an underlined name say it is selected, a white outline outside
-   it is the focus of the keyboard. */
+   it is the focus of the keyboard.
+
+   A brush can be given to it (lights.js): the keys are then painted, in one gesture from the moment the button is pressed until it
+   is released, and whoever has the brush hears of each key once. */
 
 import { icon, logo, make } from "/app/dom.js";
 
 const SVG = "http://www.w3.org/2000/svg", FN = 96;
 const SCREEN = { idx: "screen", x: 15.5, y: 0, w: 2, h: 1 };                  // not a key: it opens the editor of the screen
 const COLOUR = /^#[0-9a-f]{6}$/i;
+const STEP = 6;                                            // how far apart a slide is looked at: less than the smallest key
 const HUES = [[15, "red"], [45, "orange"], [70, "yellow"], [165, "green"], [200, "cyan"], [255, "blue"], [290, "purple"], [340, "pink"], [360, "red"]];
 
 /* "MSI FORGE GK600 TKL WIRELESS (USB)" -> its maker and its model. */
@@ -57,14 +61,15 @@ function enter([w, h, notch, step, radius], by) {
 }
 
 export class Keyboard {
-  /* pick(key): a key was chosen, or "screen". */
+  /* pick(key, painted): a key was chosen, or "screen". */
   constructor(app, pick) {
     this.app = app; this.pick = pick;
-    this.keys = []; this.all = new Map(); this.leds = null; this.selected = null;
+    this.keys = []; this.all = new Map(); this.leds = null; this.selected = null; this.brush = null; this.stroke = null;
     const [width, height] = app.tokens.tft.tramePx;
     this.image = make("img", { alt: "", hidden: true });
     this.canvas = make("canvas", { hidden: true, width, height });
-    this.case = make("div", { class: "case", role: "toolbar", "t-label": "keyboard.name", on: { keydown: (e) => this.move(e) } });
+    this.case = make("div", { class: "case", role: "toolbar", "t-label": "keyboard.name", on: { keydown: (e) => this.move(e), contextmenu: (e) => this.sample(e),
+      pointerdown: (e) => this.press(e), pointermove: (e) => this.slide(e), pointerup: (e) => this.lift(e), pointercancel: (e) => this.lift(e), lostpointercapture: (e) => this.lift(e) } });
     this.el = make("div", { class: "deck" }, this.case);
   }
 
@@ -84,9 +89,10 @@ export class Keyboard {
 
   key(k) {
     const inside = k === SCREEN ? [this.image, this.canvas] : [k.idx === FN && icon("lock"), make("span", { class: "legend" }, k.short[this.layout])];
+    const long = k === SCREEN ? "" : k.idx === FN || k.short[this.layout].replace(/ /g, "").length > 2 ? " long" : "";       // no room to move its name aside
     const b = make("button", { type: "button", tabindex: "-1", "data-idx": k.idx, "data-key": k.id, title: k === SCREEN || k.short[this.layout] === k[this.layout] ? null : k[this.layout],
-      class: "key" + (k === SCREEN ? " display" : k.shape === "iso-enter" ? " iso" : /^[A-Z]$/.test(k[this.layout]) ? " letter" : k.id === "space" ? " space" : ""),
-      on: { click: () => { this.stop(k.idx); this.pick(k.idx); }, focus: () => this.stop(k.idx) } }, ...inside);
+      class: "key" + (k === SCREEN ? " display" : k.shape === "iso-enter" ? " iso" : /^[A-Z]$/.test(k[this.layout]) ? " letter" : k.id === "space" ? " space" : long),
+      on: { click: (e) => this.click(k.idx, e), focus: () => this.stop(k.idx) } }, ...inside);
     for (const n of ["x", "y", "w", "h"]) b.style.setProperty("--" + n, k[n]);
     if (k.shape === "iso-enter") b.prepend(this.outline(k));
     this.all.set(k.idx, b);
@@ -112,7 +118,73 @@ export class Keyboard {
     if (focus) this.all.get(idx).focus();
   }
 
+  /* ---------------------------------------------------------------- a brush on the keys */
+  /* brush: may() says if it can be used now, kind() what it does ("paint", "pick"); down(key), over(key)... up(): one gesture, or
+     cancel(); sample(key): the right button, which takes a colour instead. null: a key is only chosen. */
+  use(brush) {
+    if (brush !== this.brush) this.lift(null, true);
+    this.brush = brush;
+    this.case.dataset.brush = brush && brush.may() ? brush.kind() : "";
+  }
+
+  at(x, y) {                                               // the key there, or null: the screen is not one
+    const b = (document.elementFromPoint(x, y) || this.el).closest(".key"), idx = b && this.case.contains(b) ? Number(b.dataset.idx) : NaN;
+    return this.all.has(idx) ? idx : null;
+  }
+
+  press(e) {
+    if (this.stroke) return;                               // another finger
+    const { clientX: x, clientY: y, pointerId } = e, idx = this.at(x, y);
+    this.painted = false;
+    if (e.button !== 0 || idx === null || !this.brush || !this.brush.may()) return;
+    e.preventDefault();
+    this.painted = true;                                   // the click that follows has nothing left to do
+    this.case.setPointerCapture(pointerId);
+    this.stroke = { pointerId, x, y, keys: new Set([idx]) };
+    this.stop(idx, true);
+    this.pick(idx, true);
+    this.brush.down(idx);
+  }
+
+  /* The mouse is only seen now and then: the keys in between were passed over too. */
+  slide(e) {
+    const { stroke } = this;
+    if (!stroke || e.pointerId !== stroke.pointerId) return;
+    for (const { clientX: x, clientY: y } of [...(e.getCoalescedEvents?.() || []), e]) {
+      const n = Math.ceil(Math.hypot(x - stroke.x, y - stroke.y) / STEP);
+      for (let i = 1; i <= n; i++) {
+        const idx = this.at(stroke.x + (x - stroke.x) * i / n, stroke.y + (y - stroke.y) * i / n);
+        if (idx !== null && !stroke.keys.has(idx)) { stroke.keys.add(idx); this.brush.over(idx); }
+      }
+      Object.assign(stroke, { x, y });
+    }
+  }
+
+  lift(e, cancel) {
+    const { stroke } = this;
+    if (!stroke || e && e.pointerId !== stroke.pointerId) return;
+    this.stroke = null;
+    if (this.case.hasPointerCapture(stroke.pointerId)) this.case.releasePointerCapture(stroke.pointerId);
+    if (cancel) this.brush.cancel(); else this.brush.up();
+  }
+
+  click(idx, e) {
+    if (e.detail && this.painted) return;                  // the mouse has already painted it, or Escape dropped that
+    this.stop(idx);
+    const paints = idx !== SCREEN.idx && this.brush && this.brush.may();
+    this.pick(idx, paints);
+    if (paints) { this.brush.down(idx); this.brush.up(); }
+  }
+
+  sample(e) {
+    const b = e.target.closest(".key"), idx = b ? Number(b.dataset.idx) : NaN;
+    if (!this.all.has(idx) || !this.brush || !this.brush.may()) return;
+    e.preventDefault();
+    if (!this.stroke) this.brush.sample(idx);
+  }
+
   move(e) {
+    if (e.key === "Escape" && this.stroke) { e.stopPropagation(); this.lift(null, true); return; }
     const from = this.keys.find((k) => k.idx === this.focused);
     const to = e.key === "Home" ? this.keys[0] : e.key === "End" ? this.keys[this.keys.length - 1] : /^Arrow/.test(e.key) ? beside(from, e.key, this.keys) : null;
     if (!to && !/^Arrow/.test(e.key)) return;
@@ -145,6 +217,7 @@ export class Keyboard {
   }
 
   name(idx) { const k = this.keys.find((x) => x.idx === idx); return k && k !== SCREEN ? k[this.layout] : ""; }
+  get lit() { return this.keys.filter((k) => k !== SCREEN); }       // the ones with a light: all but the screen
 
   /* The small screen shows the picture of the large preview, reduced: where it is, not how it looks. moving: the one that
      is being drawn on its canvas. */

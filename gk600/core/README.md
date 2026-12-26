@@ -58,21 +58,33 @@ had 2 s to start and nothing else is going on, never in the middle of a long wri
 
 `changes` counts the settings, keys, colours or macros that differ from what the keyboard holds (`null`: not known yet).
 Put back by hand, a change is not one any more. It stays when the keyboard leaves, and is compared again once the keyboard
-is back and read. `error` also says why a change cannot be sent as it is (`too_long` for macros). `locked` is what the user must
+is back and read. After a write the keyboard did not confirm, what it holds there is not known any more (`copies.py`): it is
+`null` again until that block is read. `error` also says why a change cannot be sent as it is (`too_long` for macros). `locked` is what the user must
 accept first (`risk`, `replace`). `rev` changes with any of this, and with the data: ask `GET /api/features/<id>` then.
 
 | Request | |
 |---|---|
 | `GET /api/features` | what each feature is, with its words |
-| `GET /api/features/<id>` | where it stands, with its data: `data`, `held`, `live`, `readable`, `theme`, `prepared`, and `plug`: the number of the keyboard it is about |
+| `GET /api/features/<id>` | where it stands, with its data: `data`, `held`, `unread`, `live`, `readable`, `theme`, `prepared`, and `plug`: the number of the keyboard it is about |
 | `GET /api/features/<id>/picture?view=<name>` | PNG, or GIF when it moves, of what is ready to be written, drawn from its very bytes |
 | `POST /api/features/<id>/draft` | `{"data": {...}}` keeps a change, `null` forgets it (and the file or the theme that was chosen: the rest of the draft of the screen stays) |
 | `POST /api/features/<id>/prepare` | the same file again, with other `options` |
 | `POST /api/features/<id>/read` | `{"keep": true}` keeps what is waiting |
-| `POST /api/features/<id>/send` | writes what is waiting |
+| `POST /api/features/<id>/send` | writes what is waiting. `{"again": true}`: or what is shown, when nothing waits and this keyboard was read |
 | `POST /api/features/<id>/act` | `{"action": "..."}` |
 
 Each POST answers with the state that follows, or with `error` (a code) and `detail`.
+
+## Two features, one block
+
+A feature can write a block that is the own block of another one: the colours of the keys (`04 23`) are sent with the mode that shows
+them, which is the lighting (`04 13`). The board keeps the two together:
+
+- reading the first one reads both blocks, once each: the other feature is known as well;
+- once the colours went through, what was waiting for the lighting is forgotten at the same moment: it would undo what was just sent.
+  What was changed in the meantime stays;
+- the other way round, an effect that is sent leaves the colours that are waiting alone: they are compared again;
+- when the second block is refused, both still wait, and only the feature that was being sent has failed.
 
 ## A file, or a theme, that is ready
 

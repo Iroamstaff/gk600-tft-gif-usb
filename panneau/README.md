@@ -50,15 +50,18 @@ macros, settings, profiles).
   mention it and sends nothing more.
 - **Nouvelle interface** : en construction. Le panneau ouvre toujours l'interface habituelle ; pour voir l'autre,
   laissez-le ouvert et allez à `http://127.0.0.1:47600/?ui=4` dans Edge ou Chrome. Le cadre, les réglages du clavier,
-  l'horloge de veille, les thèmes, le GIF, et l'image d'accueil et l'animation de démarrage personnelles envoyées avec le
-  thème ont été essayés sur un vrai GK600 le 25 décembre 2026. La réparation, avec son aperçu, et les onglets Maintenance et
-  À propos n'y ont tourné qu'avec un clavier simulé. Le reste renvoie à l'interface habituelle. **New interface**: being built.
-  The panel still opens the usual one; to see the other, leave it open and go to `http://127.0.0.1:47600/?ui=4` in Edge or
-  Chrome. The frame, the keyboard's settings, the standby clock, the themes, the GIF, and your own home picture and boot
-  animation sent with the theme were tried on a real GK600 on 25 December 2026. The repair, with its preview, and the
-  Maintenance and About tabs were only tried there with a simulated keyboard. Everything else leads back to the usual one.
-- **Partage de thèmes** : nouveau, vérifié avec un clavier simulé et dans un navigateur.
-  **Sharing themes**: new, checked with a simulated keyboard and in a browser.
+  l'horloge de veille, les thèmes, le GIF, l'image d'accueil et l'animation de démarrage personnelles envoyées avec le thème,
+  l'aperçu de la réparation et les onglets Maintenance et À propos ont été essayés sur un vrai GK600 les 25 et 26 décembre 2026.
+  L'onglet Éclairage (une couleur par touche, ou un effet) et l'envoi de la réparation n'y ont tourné qu'avec un clavier
+  simulé. Le reste renvoie à l'interface habituelle. **New interface**: being built. The panel still opens the usual one; to
+  see the other, leave it open and go to `http://127.0.0.1:47600/?ui=4` in Edge or Chrome. The frame, the keyboard's settings,
+  the standby clock, the themes, the GIF, your own home picture and boot animation sent with the theme, the preview of the
+  repair, and the Maintenance and About tabs were tried on a real GK600 on 25 and 26 December 2026. The Lighting tab (a colour
+  for each key, or one effect) and the write of the repair were only tried there with a simulated keyboard. Everything else
+  leads back to the usual one.
+- **Partage de thèmes** : nouveau. Un thème importé d'un fichier et envoyé avec son GIF a été essayé sur un vrai GK600 le
+  26 décembre 2026 ; la galerie de la communauté est encore vide. **Sharing themes**: new. A theme imported from a file and
+  sent with its GIF was tried on a real GK600 on 26 December 2026; the community gallery is still empty.
 - **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur ; elle
   reprend le code de l'outil en ligne de commande, qui a servi sur de vrais claviers, mais l'envoi
   par le panneau reste à essayer. **Repair**: tested against the real firmware code in emulation
@@ -311,19 +314,24 @@ python -I tests/test_hw.py
 python -I tests/test_core.py
 python -I tests/test_reference.py
 python -I ../gk600/features/settings/test_settings.py
+python -I ../gk600/features/lighting/test_lighting.py
+python -I ../gk600/features/colours/test_colours.py
 python -I ../gk600/features/clock/test_clock.py
 python -I ../gk600/features/gif/test_gif.py
 python -I ../gk600/features/theme/test_theme.py
 python -I ../gk600/features/home/test_home.py
 python -I ../gk600/features/boot/test_boot.py
 python -I tests/test_draft.py
+python -I tests/test_repair.py
 python -I tests/test_shared_themes.py
 python -I tests/test_update.py
 python -I tests/test_ui4.py
 python -I tests/ui_test_ui4.py shots/
+python -I tests/ui_test_light.py shots/
 python -I tests/ui_test_gallery.py shots/
 python -I tests/ui_test_screen.py shots/
 python -I tests/ui_test_media.py shots/
+python -I tests/ui_test_maintenance.py shots/
 python -I tests/ui_test_features.py shots/
 python -I tests/ui_test_clock.py shots/
 python -I tests/ui_test_shared_themes.py shots/
@@ -336,7 +344,7 @@ python -I tests/ui_test_update.py shots/
   both languages), the names the older scripts keep, and **which keyboard is on the cable**: unplugged,
   swapped for an identical one in the same USB port between two looks, during a GIF, during the restart,
   still shown by Windows after it left, two at once, MSI's software in between. Result: [tests/run_test_hw.log](tests/run_test_hw.log).
-- `test_core.py` (96 checks): [gk600/core](../gk600/core/README.md). Its rules (it names no feature; only the
+- `test_core.py` (101 checks): [gk600/core](../gk600/core/README.md). Its rules (it names no feature; only the
   session opens the keyboard), the settings a `feature.json` describes, the layers of the screen, a folder that is
   not well made left out; **nothing is sent to the keyboard because the page asks for something**, a keyboard that
   arrives is greeted once, never during a long write; what is waiting to be sent, for every part of the panel; a long
@@ -354,6 +362,14 @@ python -I tests/ui_test_update.py shots/
 - `test_settings.py` (23 checks): what the 64 bytes of settings mean, the ones nobody knows left as this keyboard
   has them; a change waiting, sent, refused, still there when the keyboard comes back. Result:
   [tests/run_test_settings.log](tests/run_test_settings.log).
+- `test_lighting.py` (28 checks): the 64 bytes of an effect, the same as before for every effect; a block that means nothing is not
+  an effect; a keyboard whose effect was chosen with Fn gets it again; what waits, is sent, refused. Result:
+  [tests/run_test_lighting.log](tests/run_test_lighting.log).
+- `test_colours.py` (49 checks): the 576 bytes of the colours and their second numbers; a black key is not a key without a colour;
+  **the colours and the mode that shows them**: read together, sent in MSI's order, an effect that was waiting forgotten at the
+  same moment and never after a failure, each of the two refused in turn; a map that was not read never taken for an empty one.
+  Result:
+  [tests/run_test_colours.log](tests/run_test_colours.log).
 - `test_clock.py` (29 checks): the six clocks in both languages, at dates chosen to be the widest;
   400 clocks with random changes, refused cleanly or safe to draw; nothing sent to MSI's own
   firmware; time set when a keyboard arrives with a wrong one; the clock written with its theme, its settings
@@ -386,14 +402,17 @@ python -I tests/ui_test_update.py shots/
   Result: [tests/run_test_shared_themes.log](tests/run_test_shared_themes.log).
 - `test_ui4.py` (37 checks): the new interface (`/?ui=4`, [gk600/app](../gk600/app/README.md)) without a browser: its design in one
   file, its words, what the server gives and to whom. Result: [tests/run_test_ui4.log](tests/run_test_ui4.log).
-- `ui_test_ui4.py` (119 checks), `ui_test_gallery.py` (90 checks), `ui_test_screen.py` (114 checks), `ui_test_media.py`
-  (84 checks) and `ui_test_maintenance.py` (145 checks) need Playwright and Chrome: that interface in a real browser. The frame, what is waiting, the light of each key, the settings, the clock; the
+- `ui_test_ui4.py` (119 checks), `ui_test_light.py` (91 checks), `ui_test_gallery.py` (90 checks), `ui_test_screen.py` (114 checks),
+  `ui_test_media.py` (84 checks) and `ui_test_maintenance.py` (145 checks) need Playwright and Chrome: that interface in a real browser.
+  The frame, what is waiting, the light of each key, the settings, the clock; a key, a slide or a group painted, one change and one
+  Ctrl+Z each time, not a byte sent before the button, a map that is not read yet, the colours and the effect one after the other; the
   themes of this PC, the shared ones without a network, a file refused or that replaces another, the GIF; the draft of the
   screen, the words to type (wrong word, Escape, the keyboard swapped meanwhile), the writes to their real end, a GIF that
   went through and a screen that did not, cancelled or too late, the page loaded again in the middle; your picture and your
   animation from their tab to the keyboard, whose each part is, the marks over the preview that are never sent; the repair dot by dot, a draft in its way, the locks put
   back, the log copied or refused by the browser, a report nobody opens but you, the versions; six widths and
   both languages. Results: [tests/run_ui_test_ui4.log](tests/run_ui_test_ui4.log),
+  [tests/run_ui_test_light.log](tests/run_ui_test_light.log),
   [tests/run_ui_test_gallery.log](tests/run_ui_test_gallery.log), [tests/run_ui_test_screen.log](tests/run_ui_test_screen.log),
   [tests/run_ui_test_media.log](tests/run_ui_test_media.log),
   [tests/run_ui_test_maintenance.log](tests/run_ui_test_maintenance.log).
@@ -491,13 +510,13 @@ python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" 
 | `GK600-Panel.bat` | double-click: sets up and starts the panel (through `../restauration/gk600_easy.ps1`) |
 | `../gk600/hw/` | the keyboard itself: USB, commands, memory map, models, which one is on the cable ([README](../gk600/hw/README.md)) |
 | `../gk600/core/` | what every feature needs once: one exchange at a time, what is waiting, how far a write is, the locks ([README](../gk600/core/README.md)) |
-| `../gk600/features/` | one folder for each feature: settings, standby clock, GIF, themes, home picture, boot animation. **To add one, start with its [README](../gk600/features/README.md)** |
+| `../gk600/features/` | one folder for each feature: settings, lighting, colours of the keys, standby clock, GIF, themes, home picture, boot animation. **To add one, start with its [README](../gk600/features/README.md)** |
 | `../gk600/app/` | the new interface, `/?ui=4` ([README](../gk600/app/README.md)), and what both share: the views of the features, the form drawn from their settings |
 | `gk600_panel.py` | the local web server: previews, writes, profiles, protections |
 | `gk600_parts.py` | the parts that have no folder yet, shown to the core as if they had one |
 | `gk600_gif.py` | GIF to the screen's GIF slot (04 72): the command line. The code is now in `../gk600/features/gif/` |
-| `gk600_lighting.py` | lighting effects (04 13) |
-| `gk600_config.py` | keys, Fn layer, per-key colours, macros: what their bytes mean |
+| `gk600_lighting.py` | lighting effects (04 13): the command line. The code is now in `../gk600/features/lighting/` |
+| `gk600_config.py` | keys, Fn layer, macros: what their bytes mean. The per-key colours, under their older names, are now in `../gk600/features/colours/` |
 | `gk600_layout.py` | the keyboard picture (AZERTY ISO, QWERTY ANSI) and what a key can do |
 | `gk600_theme.py` | screen themes under their older name: they are now in `../gk600/features/theme/` |
 | `gk600_clock.py` | the standby clock under its older name: it is now in `../gk600/features/clock/` |

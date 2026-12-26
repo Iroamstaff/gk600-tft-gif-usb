@@ -14,8 +14,9 @@
                                      mine: it answers something this page did
      view(def)                       optional: the view of a feature, when it is not view.js or the form of form.js
      done(def, verb, ok)             optional: an exchange with the keyboard is over
-     send(path, file)                optional: a file of the user to the panel. A page without it does not get the
-                                     features that are prepared from files (kind "media"): the older one has its own tabs
+     send(path, file)                optional: a file of the user to the panel. A page without it, the older one, has tabs of its
+                                     own for what is prepared from files (kind "media") and for what only has a view4.js: it
+                                     does not get them
 
    Nothing about a feature is decided here: a change goes to the panel at once, and what the views show is what the
    panel answers. */
@@ -35,7 +36,7 @@ export class Features {
   }
 
   async load() {
-    this.list = (await this.host.get("/api/features")).features.filter((def) => def.kind !== "media" || this.host.send);
+    this.list = (await this.host.get("/api/features")).features.filter((def) => this.host.send || (def.kind !== "media" && (def.view || !def.view4)));
     return this.list;
   }
 
@@ -61,15 +62,14 @@ export class Features {
   }
 
   /* ---------------------------------------------------------------- views */
-  /* more: what the page adds to ctx (elements in it are other places the view draws in). own: { def, view } for a part of
-     the panel that has no folder yet. */
-  async mount(id, el, more = {}, own = {}) {
-    const def = own.def || this.list.find((d) => d.id === id);
+  /* more: what the page adds to ctx (elements in it are other places the view draws in). */
+  async mount(id, el, more = {}) {
+    const def = this.list.find((d) => d.id === id);
     const v = { id, def, el, view: null, state: null, known: null, rev: null, busy: false, message: null, ok: null,
                 sig: "", queued: null, saving: null, asked: 0, tries: 0, notBefore: 0, seen: false,
                 places: [el, ...Object.values(more).filter((x) => x instanceof Element)] };
     try {
-      v.view = own.view || await (this.host.view ? this.host.view(def) : def.view ? import(def.view) : form());
+      v.view = await (this.host.view ? this.host.view(def) : def.view ? import(def.view) : form());
       v.view.mount(el, Object.assign(this.ctx(v), more));
       this.views.set(id, v);
       this.fill(v);
@@ -87,10 +87,11 @@ export class Features {
       def: v.def,
       t: (key, params) => this.t(v.def, key, params),
       has: (key) => key in v.def.texts.en,
+      sentence: (code) => this.sentence(v.def, { key: code }),
       draft: (data) => this.draft(v, data),
-      send: () => this.exchange(v, "send", {}, "sending", () => "sent_ok"),
-      read: (keep) => this.exchange(v, "read", { keep: keep === true }, "reading", (s) => (s.readable ? "read_ok" : "read_unsupported")),
-      drop: () => this.exchange(v, "draft", { data: null }, null, () => null),
+      send: (again) => this.exchange(v, "send", { again: again === true }, "sending", () => "sent_ok"),
+      read: (keep) => this.read(v, keep === true),
+      drop: () => this.drop(v),
       act: (action) => this.exchange(v, "act", { action }, "sending", () => null),
       choose: (file) => this.choose(v, file),
       prepare: (options) => this.exchange(v, "prepare", options, "preparing", () => null),
@@ -100,14 +101,17 @@ export class Features {
 
   paint(v) {
     if (!v.state) return;
-    const why = this.host.why(), kb = this.last && this.last.keyboard;
+    const why = this.host.why();
     const state = Object.assign({}, v.state, { ready: !why && !v.busy, why: v.busy ? "" : why, busy: v.busy,
-      here: !!kb && kb.plug === v.state.plug, message: v.message ? v.message() : "", ok: v.ok, lang: this.host.lang() });
+      here: this.here(v), message: v.message ? v.message() : "", ok: v.ok, lang: this.host.lang() });
     const sig = JSON.stringify(state);
     if (sig === v.sig) return;
     v.sig = sig;
     try { v.view.update(state); } catch (e) { console.error("feature " + v.id, e); }
   }
+
+  /* Is what the page knows of it about the keyboard on the cable? Not for a moment, after this one left or another one came. */
+  here(v) { const kb = this.last && this.last.keyboard; return !!kb && !!v.state && kb.plug === v.state.plug; }
 
   /* Shown again although the panel said nothing new: a change of the user that came to nothing. */
   repaint(id) { const v = this.views.get(id); if (v) { v.sig = ""; this.paint(v); } }
@@ -119,7 +123,7 @@ export class Features {
     const before = v.known;
     v.state = v.known = this.states[v.id] = state;
     v.rev = state.rev;
-    v.seen = v.seen || state.held != null;
+    if (!state.unread) { v.seen = true; v.tries = 0; }
     this.paint(v);
     this.host.changed(v.def, state, before, mine);
   }
@@ -160,20 +164,20 @@ export class Features {
     await this.refresh(id);
   }
 
-  /* A block of the keyboard's memory is read when somebody looks at it, not before. What was changed and not sent yet
-     stays, and is compared with what was read. */
+  /* A block of the keyboard's memory is read when somebody looks at it, not before; and again after a write that went wrong:
+     nobody knows what is there then. What was changed and not sent yet stays, and is compared with what was read. */
   ensure(v) {
     const s = v.state, now = performance.now();
-    if (!s || v.def.kind !== "block" || s.held != null || !s.readable || v.busy || this.host.why() || document.hidden
+    if (!s || v.def.kind !== "block" || !s.unread || !s.readable || v.busy || this.host.why() || document.hidden
         || !v.el.offsetParent || v.tries >= TRIES || now < v.notBefore) return;
     v.tries += 1; v.notBefore = now + AGAIN_MS;
-    this.exchange(v, "read", { keep: true }, "reading", (r) => (r.readable ? "read_ok" : "read_unsupported"));
+    this.read(v, true, v.ok === false && s.pending);
   }
 
   /* Asked by the page: read again what was already shown once, if the keyboard left in between. */
   async need(id) {
     const v = this.views.get(id);
-    if (v && v.seen && v.state.held == null && !v.state.pending && !this.host.why()) await this.exchange(v, "read", { keep: true }, "reading", () => "read_ok");
+    if (v && v.seen && v.state.unread && !v.state.pending && !this.host.why()) await this.read(v, true);
   }
 
   /* Asked by the page: a profile was opened, its settings are now changes not sent yet. */
@@ -183,6 +187,9 @@ export class Features {
   }
 
   /* ---------------------------------------------------------------- what a view asks */
+  drop(v) { return this.exchange(v, "draft", { data: null }, null, () => null); }
+  read(v, keep, quiet) { return this.exchange(v, "read", { keep }, "reading", (s) => (s.readable ? "read_ok" : "read_unsupported"), quiet); }
+
   draft(v, data) {
     v.state = Object.assign({}, v.state, { data, pending: true });         // shown at once; the panel says the rest
     this.say(v, null);
@@ -222,16 +229,17 @@ export class Features {
   /* Until the panel has every change the user made. */
   async saved() { for (const v of this.views.values()) while (v.saving) await v.saving; }
 
-  async exchange(v, verb, body, doing, done) {
+  /* quiet: what was being said stays, the reason why the last write failed for instance, as long as something still waits. */
+  async exchange(v, verb, body, doing, done, quiet = false) {
     if (v.busy) return false;
     v.busy = true;
-    this.say(v, doing && (() => this.t(v.def, doing)));
+    if (quiet) this.paint(v); else this.say(v, doing && (() => this.t(v.def, doing)));
     try {
       if (v.saving) await v.saving;
       v.asked += 1;
       const state = (await this.host.post(`/api/features/${v.id}/${verb}`, body)).state, key = done(state);
       v.busy = false;
-      v.message = key ? () => this.t(v.def, key) : null; v.ok = key ? key !== "read_unsupported" || null : null;
+      if (!quiet || !state.pending) { v.message = key ? () => this.t(v.def, key) : null; v.ok = key ? key !== "read_unsupported" || null : null; }
       this.got(v, state, true);
       if (this.host.done) this.host.done(v.def, verb, true);
       return true;

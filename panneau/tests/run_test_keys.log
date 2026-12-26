@@ -1,0 +1,45 @@
+# python -I test_keys.py
+# 2026-12-26T11:43Z, Python 3.13.18, Pillow 13.0.0
+PASS  T1 every one of the 31693: the same bytes as before this folder existed, read back the same way
+PASS  T1 what TECHNICAL.md says of each kind
+PASS  T1 anything read from a keyboard can be sent back: what is not known, byte for byte
+PASS  T1 what the page sends is checked the same way, and written the one way the keyboard gives it back
+PASS  T1 a macro played 0 times, which nobody writes: kept as it is, it does not stop the rest
+PASS  T1 what is no action is refused
+PASS  T1 the lists: nothing in them twice, and every shortcut that is offered can be sent
+PASS  T1 the older script and the page still have them: the same catalogue
+PASS  T2 42 layers: the same bytes as before, and the same tables read back
+PASS  T2 each key at its number x 4, the end mark at 574; the two keys that have two numbers are written under both
+PASS  T2 a keyboard that only holds the second number says the same key
+PASS  T2 every key of both layouts comes back under the number the page knows it by
+PASS  T2 Fn: nothing can be given to it, and nothing is said of it
+PASS  T2 what is no layer is refused
+PASS  T2 a block that was never written: nothing was given to any key
+PASS  T2 the same thing said two ways is one thing: no change that nobody made
+PASS  T2 how many keys change: given, given something else, taken back
+PASS  T3 a layer that was not read is not an empty one: each says what it is
+PASS  T3 one exchange, about this layer only: read twice, and compared
+PASS  T3 changed before that keyboard was read: it waits, and cannot be counted yet
+PASS  T3 read then: nothing of it is lost, and it is compared
+PASS  T3 read without keeping: what the keyboard holds takes its place
+PASS  T4 one change for each key, whatever it is; put back, there is none
+PASS  T4 a draft that cannot be sent is refused at once, and what was there stays
+PASS  T4 nothing waits: nothing goes on its own
+PASS  T4 the whole layer goes in one write, and is checked
+PASS  T4 the Fn layer is not touched, nor anything else in the keyboard; what waited for it still does
+PASS  T4 read again: the same
+PASS  T5 refused by the keyboard: it failed, what waited still waits, and nobody knows what is there now
+PASS  T5 read again: counted again, still said as not sent
+PASS  T5 sent again: over
+PASS  T5 refused before anything was sent: it waits as it did, without a failure
+PASS  T5 the backup of the first day is what this keyboard held before anything was sent to it
+PASS  T6 it is said, and it is not an empty layer
+PASS  T6 nothing was ever sent to it: nothing to send again
+PASS  T6 a key can be changed all the same
+PASS  T6 plugged in again: what the panel sent last is shown, and can be sent again
+PASS  T7 the older page reads both layers its own way: they are known here too
+PASS  T7 it sends this layer its own way: what waited here is what it has sent, and no longer waits
+PASS  T7 a profile with both layers: one write for each, and both are known
+PASS  the fake keyboards never got anything they did not expect
+
+41/41 checks passed

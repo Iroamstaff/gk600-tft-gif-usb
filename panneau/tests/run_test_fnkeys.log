@@ -1,0 +1,22 @@
+# python -I test_fnkeys.py
+# 2026-12-26T11:43Z, Python 3.13.18, Pillow 13.0.0
+PASS  N1 written and read like the main layer
+PASS  N1 but in another block: 04 27 and 04 26, not 04 11 and 04 10
+PASS  N1 the page finds two features in the group of the keys: the main layer, then this one, each with a view and its words
+PASS  N2 read alone: twice, and compared. Nobody asked for the main layer
+PASS  N2 changed alone: the main layer has nothing to send, and nothing was asked to the keyboard
+PASS  N2 the same key in both layers: two changes, that do not know each other
+PASS  N2 this layer is sent, whole, and checked: 04 27, and nothing else
+PASS  N2 the main layer is as it was in the keyboard, byte for byte, and what waits for it still does
+PASS  N2 the other way round: 04 11, and this layer is as it was
+PASS  N2 a macro: its slot, the way it is played, how many times
+PASS  N3 refused by the keyboard: it failed, and only this layer did
+PASS  N3 read again, nothing is lost: counted against what is there now
+PASS  N3 sent again: over. The main layer still waits
+PASS  N3 what waited for the main layer is dropped: this one does not move
+PASS  N4 another keyboard: what waits is kept, and nothing is known of what this one holds
+PASS  N4 read then: compared with this one, not with the last one
+PASS  N4 a firmware that gives one of them back, and not the other: each says it for itself
+PASS  the fake keyboards never got anything they did not expect
+
+18/18 checks passed

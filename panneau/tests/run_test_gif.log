@@ -1,5 +1,5 @@
 # python -I test_gif.py
-# 2026-12-26T03:09Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T11:23Z, Python 3.13.18, Pillow 13.0.0
 PASS  G1 the 65,536 colours of the screen come back as they were
 PASS  G1 red, green and blue, low byte first
 PASS  G2 24 pictures: 24 on the screen, their time kept

@@ -1,5 +1,5 @@
 # python -I test_core.py
-# 2026-12-26T03:17Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T11:43Z, Python 3.13.18, Pillow 13.0.0
 PASS  C1 one way only: features use core and hw, core uses hw, no feature uses another one
 PASS  C1 in the panel, only the core's session opens the keyboard or writes to it
 PASS  C1 the core never names a feature
@@ -43,7 +43,7 @@ PASS  C6 never while the user is asked to switch the keyboard off and on: only o
 PASS  C6 what a keyboard answered is forgotten as soon as it leaves
 PASS  C6 it was changed in between and nobody knew: the new one is left alone for 2 s too
 PASS  C6 after a failed exchange, the keyboard is left alone for 2.5 s; not after a simple refusal
-PASS  C6 one exchange at a time, whoever asks (481 of them)
+PASS  C6 one exchange at a time, whoever asks (615 of them)
 PASS  C6 a bug in what it does is written in the log, the panel goes on
 PASS  C6 old news does not take the place of the last keyboard
 PASS  C7 each step counts its own pages, one by one, from zero

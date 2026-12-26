@@ -1,5 +1,5 @@
 # python -I test_update.py
-# 2026-12-26T03:06Z, Python 3.13.18
+# 2026-12-26T11:31Z, Python 3.13.18
 PASS  V1 version numbers: v1.2.3, 1.10 > 1.9, junk refused
 PASS  V2 fresh install: no update banner, no 'What's new', check on by default
 PASS  V3 newer release on GitHub: banner data with its tag and its page

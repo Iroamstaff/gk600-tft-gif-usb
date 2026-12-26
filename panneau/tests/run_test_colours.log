@@ -1,0 +1,53 @@
+# python -I test_colours.py
+# 2026-12-26T03:17Z, Python 3.13.18, Pillow 13.0.0
+PASS  K1 the same bytes as before this folder existed
+PASS  K1 the two keys that have two numbers are lit under both
+PASS  K1 a keyboard that only holds the second number says the same key
+PASS  K1 black was asked for; no colour was not: never one for the other
+PASS  K1 two blocks: the colours, then the mode that shows them, with their brightness
+PASS  K1 what cannot be a key, a colour or a brightness is refused
+PASS  K1 they come back as they were sent
+PASS  K1 a block that means nothing: an empty map, not shown
+PASS  K1 a map without its end mark is not one
+PASS  K1 the keyboard is doing something else: they are there, and not shown
+PASS  K1 the older script still has them
+PASS  K2 a map that was not read is not an empty one: each says what it is
+PASS  K2 one exchange: the colours, then the lighting that goes with them, each block read twice and compared
+PASS  K2 so the lighting is known as well
+PASS  K2 changed before that keyboard was read: it waits, and cannot be counted yet
+PASS  K2 read then: nothing of it is lost, and it is compared
+PASS  K2 read without keeping: what the keyboard holds takes its place
+PASS  K3 a key for each colour, black too; the keyboard showing them again is not one more, unless it is all there is
+PASS  K3 as long as they are not shown, the brightness is not theirs: not one more
+PASS  K3 once they are shown, their brightness counts too
+PASS  K4 sent: the colours, then the mode; each one checked
+PASS  K4 the lighting says so at once, and nothing waits
+PASS  K4 an effect and a colour wait
+PASS  K4 the colours are sent: the effect that was waiting would undo that. It goes, and leaves no mark
+PASS  K4 the effect is sent: the colours that wait are not lost, and still counted right
+PASS  K4 put back by hand while the keyboard does something else: no mark that nobody could explain
+PASS  K4 nothing waits: nothing goes on its own
+PASS  K4 asked for: the same colours once more, and the keyboard shows them again
+PASS  K4 an effect chosen while the colours were on their way: it came later, it stays
+PASS  K4 taken back while they were on their way: it waits, instead of being forgotten
+PASS  K5 the mode is refused after the colours went: it failed, and all that was waiting still is
+PASS  K5 nobody knows what that block holds now: it is not shown as known
+PASS  K5 read again: the colours are there, only their mode and brightness are still to send
+PASS  K5 sent again: over, for both
+PASS  K5 the mode was the same already, and is refused: still a failure, not a success
+PASS  K5 and reading shows what is left of it
+PASS  K5 the colours are refused: the mode is not sent after them
+PASS  K5 the backup of the first day is not touched by what is read after a failure
+PASS  K5 refused before anything was sent: it waits as it did, without a failure
+PASS  K5 then it goes
+PASS  K5 nothing waited, the same colours once more, refused: now they wait
+PASS  K5 their mode is sent from the other side: nothing is left of that change, even once an effect takes their place
+PASS  K6 it is said, and it is not an empty map
+PASS  K6 nothing was ever sent to it: nothing to send again
+PASS  K6 it can be painted all the same
+PASS  K6 plugged in again: what the panel sent last is shown, and can be sent again
+PASS  K7 it sends the colours its own way: the effect that was waiting goes too
+PASS  K7 a profile with both: the colours, then the effect, as they are in it
+PASS  the fake keyboards never got anything they did not expect
+
+49/49 checks passed

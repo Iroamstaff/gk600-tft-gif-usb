@@ -1,5 +1,5 @@
 # python -I ui_test_ui4.py shots/
-# 2026-12-25T18:11Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T03:20Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  A01 four destinations in one bar, the editor first
 PASS  A01 at 1180 x 860: bar 72, scene 796, inspector 384
 PASS  A01 the keyboard: 728 x 278, a key of 36 every 40, 16 from the edge
@@ -39,7 +39,7 @@ PASS  A20 only painted: no outline, no underline
 PASS  A20 selected too: its background, an outline of 2 inside, its name underlined, and the square is still there
 PASS  A20 with the focus: a light ring outside, besides the rest
 PASS  A20 said as well as shown
-PASS  the colour of the chosen key, in the inspector
+PASS  the colour of the chosen key, in words
 PASS  the squares only show where lights are looked at, the selection stays
 PASS  one stop for the Tab key in the whole picture
 PASS  the arrows go where they point, whatever the width of the keys

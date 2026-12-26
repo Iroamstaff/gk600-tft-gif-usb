@@ -1,0 +1,32 @@
+# python -I test_lighting.py
+# 2026-12-26T03:17Z, Python 3.13.18, Pillow 13.0.0
+PASS  L1 the 8005 possible settings: the same bytes as before this folder existed
+PASS  L1 they come back as they were sent; an effect that is off has nothing else
+PASS  L1 each setting in its byte
+PASS  L1 per key: the mode, its brightness and nothing else
+PASS  L1 nothing valid: nothing known. Odd values are shown as the usual ones
+PASS  L1 out of range, or missing: refused
+PASS  L1 a profile may hold numbers written as texts, and a colour without its #
+PASS  L2 the older script gives the same bytes, and its own errors
+PASS  L2 a RestoreError when the effect does not exist
+PASS  L2 what it read of a block that is off, or that means nothing
+PASS  L2 the names of the effects are in one place
+PASS  L3 before it is read: not known, and it says so
+PASS  L3 read: what a program sent last
+PASS  L3 three settings changed: they wait, nothing is sent
+PASS  L3 off: one change, whatever the settings it does not have
+PASS  L3 put back by hand: nothing waits any more
+PASS  L3 what the page may not say is refused, and changes nothing
+PASS  L3 sent: the keyboard has it, nothing waits
+PASS  L3 off, and another colour: no change
+PASS  L3 lit again: one change, the keyboard had no other setting
+PASS  L4 nothing waits: nothing goes on its own
+PASS  L4 asked for: what is shown goes once more, for an effect that was chosen with Fn
+PASS  L4 but never before that keyboard was read: what is shown is not its own
+PASS  L4 no program ever sent it anything: read, and nothing in it
+PASS  L4 another effect waits; the one that is shown at first does not
+PASS  L4 it can be sent all the same
+PASS  L4 the older page gets it too
+PASS  L4 the fake keyboards never got anything they did not expect
+
+28/28 checks passed

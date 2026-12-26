@@ -1,5 +1,5 @@
 # python -I test_reference.py
-# 2026-12-25T18:09Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T03:21Z, Python 3.13.18, Pillow 13.0.0
 PASS  keys, main layer: works, nothing a keyboard would refuse, same bytes through hidapi
 PASS  keys, Fn layer: works, nothing a keyboard would refuse, same bytes through hidapi
 PASS  per-key colours: works, nothing a keyboard would refuse, same bytes through hidapi

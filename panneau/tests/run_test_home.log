@@ -1,5 +1,5 @@
 # python -I test_home.py
-# 2026-12-25T18:11Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T03:09Z, Python 3.13.18, Pillow 13.0.0
 PASS  J1 its place: 160 x 65, the top of the screen, 20 800 bytes
 PASS  J1 a picture of that size is used as it is, dot for dot
 PASS  J1 20 800 bytes: already in the screen's format

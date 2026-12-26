@@ -1,5 +1,5 @@
 # python -I test_repair.py
-# 2026-12-25T18:49Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T03:09Z, Python 3.13.18, Pillow 13.0.0
 PASS  P1 ready: the whole backup, up to the end of the boot animation. 960 pages, 2.3 min
 PASS  P1 nothing is sent, and nothing waits: it is not a change of the user
 PASS  P1 three pictures, 480 x 288, drawn from these bytes: the home screen, a page of the menus, the boot animation

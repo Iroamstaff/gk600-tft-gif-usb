@@ -1,0 +1,95 @@
+# python -I ui_test_light.py shots/
+# 2026-12-26T03:17Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  without a keyboard: no colour is said, not even that there is none
+PASS  nor can anything be painted: one key would become the whole map
+PASS  the button says why it waits; the brush can be chosen meanwhile
+PASS  what the keyboard was told last is not known either
+PASS  a keyboard comes: it is read, and the page says so
+PASS  read: this one has no colour, and that is said
+PASS  one reading, that keeps what is waiting: the colours, and the lighting that goes with them
+PASS  an empty map is not sent: it would turn everything off
+PASS  what the keyboard was told last, and what it cannot say
+PASS  S1 the keys take the colour while the button is held, none is skipped
+PASS  S1 nothing is said to the panel before it is released, and what it says does not erase the gesture
+PASS  S1 released: one change, all of it
+PASS  S1 the first key is the one that is selected
+PASS  said in the inspector, on the strip, on the three dots
+PASS  S1 one Ctrl+Z takes the whole gesture back: nothing waits, nothing is shown
+PASS  S1 there is nothing more to take back
+PASS  S1 and it can be done again, once
+PASS  S1 the two buttons and Ctrl+Y do the same
+PASS  S1 all of this without a word to the keyboard
+PASS  S1 Escape in the middle: the gesture is dropped, and the rest of it does nothing
+PASS  S1 even when it is released on the key where it began
+PASS  S1 a way with corners, that ends outside the keyboard: the keys it went over, in one change
+PASS  S1 Ctrl+Z while the button is held does nothing; once it is released, it takes that gesture back and not the one before
+PASS  S1 the keyboard leaves in the middle: nothing is kept of the gesture, however late the panel's answer is
+PASS  S1 each group: one change, and one Ctrl+Z
+PASS  on a QWERTY keyboard, the groups are its own: WASD, and M where it is
+PASS  a key painted with the colour it has: selected, and no change for nothing
+PASS  with the keyboard only: the arrows go, Enter and Space paint
+PASS  A20 painted in the very colour of the outline, selected and with the focus, at 100 %: the square, the outline, the line under its name and the ring are all there
+PASS  A20 and the square does not touch the outline, although both are orange
+PASS  A20 painted in the very colour of the outline, selected and with the focus, at 125 %: the square, the outline, the line under its name and the ring are all there
+PASS  A20 and the square does not touch the outline, although both are orange
+PASS  the colours of the board, the first one in hand
+PASS  another one: its code follows
+PASS  a code: any colour, with or without its #
+PASS  three digits are enough
+PASS  what is not a code is said, and the brush keeps its colour
+PASS  any other one, in the browser's own window
+PASS  Ctrl+Z in the field is the field's own: the keys stay
+PASS  the right button takes the colour of a key, and paints nothing
+PASS  so does the button: the next key gives its colour
+PASS  a key without a colour says so, and the brush keeps its own
+PASS  Escape goes back to painting; what was said of a key goes away once it is painted
+PASS  off: black on the brush, and no swatch pretends to be it
+PASS  a key turned off shows a black square: it is not a key without a colour
+PASS  and that square can be seen on a dark key
+PASS  pressed again: the last colour is back on the brush
+PASS  the handle moves and says its value, nothing is said to the panel
+PASS  let go: one change, and not a word to the keyboard
+PASS  one Ctrl+Z for it too
+PASS  back to the keyboard's own colours: nothing waits, and that can be taken back
+PASS  taken back: all of it waits again
+PASS  the button sends the map, then the mode that shows it
+PASS  it says so, no dot is left, and the lighting follows
+PASS  Ctrl+Z after that: a change that waits, nothing on its own
+PASS  and done again: nothing waits any more
+PASS  an effect may have been chosen with Fn: the same colours can go once more
+PASS  sent again, and still no dot
+PASS  the other mode has its address, and says what the keyboard does now
+PASS  an effect: one change; the keys do not pretend to know how it looks
+PASS  brightness and speed: nothing before the handle is let go, then one change each
+PASS  and not a word to the keyboard
+PASS  one colour that does not move: that is sure, every key shows it
+PASS  every colour instead of one: nothing left to choose there
+PASS  off: a black square on each key, and nothing else to choose
+PASS  eight choices so far, eight changes
+PASS  and eight steps back, as fast as the user likes: nothing waits
+PASS  the way back is each mode's own
+PASS  any other colour: the keys show it while its window is open, and it is one change once it is closed
+PASS  the brush and the map are where they were
+PASS  both wait: a dot on each, and each one says what becomes of the other
+PASS  the colours are sent: the effect that waited is over, without a dot that nobody could explain
+PASS  nor a way back to something that is gone
+PASS  an effect is sent: the colours are still on the keyboard, and the page says they do not show
+PASS  painted and taken back meanwhile: no dot either
+PASS  the mode is refused after the colours: said, and they still wait
+PASS  the keyboard is read again on its own, and what waits is kept
+PASS  the reason stays in sight, on the strip too
+PASS  sent again: over
+PASS  painted while the others are on their way: they go, this one waits
+PASS  and it can be taken back alone
+PASS  the list says how many keys, and leads to them
+PASS  changed from somewhere else: shown, and the way back does not mix the two
+PASS  narrow: painting does not open the inspector over the keyboard
+PASS  the button does
+PASS  in English, on a keyboard that cannot say: painted all the same, and it is told
+PASS  the panel can only show what it sent itself
+PASS  nobody knows what this keyboard holds: there is no way back from a dropped change, so it is asked first
+PASS  sent
+PASS  no error in the page
+PASS  the fake keyboards never got anything they did not expect
+
+91/91 checks passed

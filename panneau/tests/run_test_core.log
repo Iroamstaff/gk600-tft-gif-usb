@@ -1,5 +1,5 @@
 # python -I test_core.py
-# 2026-12-25T18:09Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T03:17Z, Python 3.13.18, Pillow 13.0.0
 PASS  C1 one way only: features use core and hw, core uses hw, no feature uses another one
 PASS  C1 in the panel, only the core's session opens the keyboard or writes to it
 PASS  C1 the core never names a feature
@@ -10,8 +10,13 @@ PASS  C2 no decision is taken from the words of an error
 PASS  C3 what the page sends is completed and checked
 PASS  C3 another type, another value, an unknown name: refused
 PASS  C3 a description that makes no sense is refused
+PASS  C3 a colour, and one for each key that has one: always written the same way
+PASS  C3 what is not a colour, or not a key of the keyboard: refused
+PASS  C3 nor a table of nothing, or of tables
+PASS  C3 a profile written by hand is read with more patience, not with less care
 PASS  C4 the features of the repository are all in order
 PASS  C4 one that is not well made is left out, with the reason in the log; the others work
+PASS  C4 a feature made of two blocks: its own first, then the one that goes with it
 PASS  C4 ... for the reason it is left out for
 PASS  C4 a file of the user may go in the write of the screen: the page is told where
 PASS  C4 two features cannot have the same name
@@ -38,7 +43,7 @@ PASS  C6 never while the user is asked to switch the keyboard off and on: only o
 PASS  C6 what a keyboard answered is forgotten as soon as it leaves
 PASS  C6 it was changed in between and nobody knew: the new one is left alone for 2 s too
 PASS  C6 after a failed exchange, the keyboard is left alone for 2.5 s; not after a simple refusal
-PASS  C6 one exchange at a time, whoever asks (450 of them)
+PASS  C6 one exchange at a time, whoever asks (481 of them)
 PASS  C6 a bug in what it does is written in the log, the panel goes on
 PASS  C6 old news does not take the place of the last keyboard
 PASS  C7 each step counts its own pages, one by one, from zero
@@ -60,7 +65,7 @@ PASS  C7 agreed again, for the one that is there: written to it
 PASS  C8 the status says where every part stands
 PASS  C8 none is known before it was read
 PASS  C8 read: they show what the keyboard holds
-PASS  C8 changes are counted: keys, colours (a black key is a dark key), macros
+PASS  C8 changes are counted: keys, colours (black was asked for: it counts), macros
 PASS  C8 the whole list of what is waiting, for one mark on the page
 PASS  C8 more macros than the keyboard can hold: known before anything is sent
 PASS  C8 sent: not waiting any more, the others still are
@@ -97,4 +102,4 @@ PASS  C12 another feature on the same block sees it at once
 PASS  C12 a layer feature: waiting, then written with the theme, in the same 04 38
 PASS  C12 taken away with the next one
 
-96/96 checks passed
+101/101 checks passed

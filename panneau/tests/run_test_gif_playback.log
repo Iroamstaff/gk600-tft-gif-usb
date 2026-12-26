@@ -1,5 +1,5 @@
 # python -I test_gif_playback.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif
-# 2026-12-26T13:37Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T17:13Z, Python 3.13.18, Pillow 13.0.0
 PASS your GIF (12 frames)                          12 slot(s),   480 ms per loop
 PASS mixed times 100 / 200 / 300 / 60 ms            4 slot(s),   660 ms per loop
 PASS slideshow 3 x 2 s (long frames repeated)      12 slot(s),  6000 ms per loop

@@ -1,5 +1,5 @@
 # python -I test_macros.py
-# 2026-12-26T13:37Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T17:13Z, Python 3.13.18, Pillow 13.0.0
 PASS  O1 what TECHNICAL.md says of each kind
 PASS  O1 every key and every button: read back as it was written
 PASS  O1 anything read from a keyboard can be sent back, byte for byte: what is not known stays in bytes

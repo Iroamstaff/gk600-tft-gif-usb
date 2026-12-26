@@ -1,5 +1,5 @@
 # python -I test_colours.py
-# 2026-12-26T13:37Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T17:13Z, Python 3.13.18, Pillow 13.0.0
 PASS  K1 the same bytes as before this folder existed
 PASS  K1 the two keys that have two numbers are lit under both
 PASS  K1 a keyboard that only holds the second number says the same key

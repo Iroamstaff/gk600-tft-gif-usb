@@ -1,0 +1,59 @@
+# python -I test_profiles.py
+# 2026-12-26T17:13Z, Python 3.13.18, Pillow 13.0.0
+PASS  P1 a block, the way a file says it: the actions, the colours and the macros without any wrapping, the other two as they are
+PASS  P1 a block that never got anything, or that is damaged: nothing, and no error
+PASS  P1 the mode that shows the colours, and an effect that is off
+PASS  P1 the older scripts say the same, and nothing for a block that cannot be read
+PASS  P2 each time another file, even with the same name
+PASS  P2 everything is in it, as it was given, with the day it was kept
+PASS  P2 the list says its name, its day and its blocks, in the order they are written
+PASS  P2 a name of 60 letters at most, and one for a profile that has none
+PASS  P2 a backup that comes from somewhere else is the user's own profile: it is not one of the panel's any more; the rest stays in it
+PASS  P2 written by hand without a version: it is format 1, and the file says so
+PASS  P2 a file that an antivirus looks at for a moment is written all the same; one that cannot be written is said not to be
+PASS  P2 nothing was said to the keyboard
+PASS  P3 not a profile, not this format, without a block, or with one that makes no sense: neither kept nor sent
+PASS  P3 nothing given at all
+PASS  P3 more macros than there are slots, or than there is room: said as such
+PASS  P3 and no file, and not a word to the keyboard
+PASS  P3 an id never leads out of the folder
+PASS  P3 the key of the session is asked for
+PASS  P4 deleted: the files are gone, and there is nothing to delete twice
+PASS  P4 the newest first; within the same minute, the last one that was written
+PASS  P4 a file that is damaged, or that is not a profile of this panel, does not hide the others
+PASS  P4 without a name, its file gives it one
+PASS  P4 a file is read once, and once more when it has changed
+PASS  P4 a file that the user copied there himself can be used too, whatever its name
+PASS  P4 what can be in a profile, in the order it is written
+PASS  P5 nobody has read this keyboard yet: nobody knows
+PASS  P5 one block is known: it is said for that one
+PASS  P5 every block, one by one. The names of the macros do not count, nor what the panel does not know in the settings
+PASS  P5 the list says it without a word to the keyboard
+PASS  P5 colours alone are there when they are shown, with their brightness
+PASS  P5 with an effect after them, they only have to be in the keyboard
+PASS  P5 after a write that was not confirmed, nobody knows any more, until it is read again
+PASS  P5 the keyboard leaves, another one comes: nothing is known of it
+PASS  P6 in the order of MSI's software, each block once, and its mode after the colours
+PASS  P6 the keyboard has all of it, and its own byte that nobody knows
+PASS  P6 what waited in these blocks does not any more, and the list says that the keyboard has it
+PASS  P6 the names of its macros are known on this PC
+PASS  P6 the blocks that are not in it stay as they are, and so does what waits there; only an effect that waited is over once the colours are shown
+PASS  P7 the fourth one is not confirmed: the ones after it are not sent
+PASS  P7 the first three are there, the one that failed is in doubt, the last ones are not what is in the profile
+PASS  P7 what waited in them still does, and the error is said there
+PASS  P7 read again, with what waits: now it is known, block by block, and nothing was lost
+PASS  P7 once more: all of it is there
+PASS  P8 the keyboard was changed since the user agreed: refused, and the new one gets nothing
+PASS  P8 changed on the way: the first blocks went to the one he agreed to, and nothing to the other
+PASS  P8 no keyboard at all
+PASS  P9 nothing before the first read
+PASS  P9 a block that is read for the first time makes one
+PASS  P9 the next blocks join it: it is what this keyboard held, whatever is sent to it meanwhile
+PASS  P9 with the bytes themselves
+PASS  P9 the same keyboard, switched off and on: nothing new, no other file
+PASS  P9 another keyboard has its own
+PASS  P9 it can be put back like any other
+PASS  P9 and deleted
+PASS  the fake keyboards never got anything they did not expect
+
+55/55 checks passed

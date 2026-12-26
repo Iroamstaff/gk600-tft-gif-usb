@@ -1,5 +1,5 @@
 # python -I ui_test_features.py shots/
-# 2026-12-26T13:39Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T17:16Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  F1 a folder dropped in gk600/features gives a tab, in its group and at its place
 PASS  F2 its form is drawn from its settings, and filled with what the keyboard holds
 PASS  F2 no other folder was touched, and nothing was written

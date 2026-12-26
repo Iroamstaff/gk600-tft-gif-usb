@@ -1,5 +1,5 @@
 # python -I ui_test_macros.py shots/
-# 2026-12-26T13:42Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T17:18Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  without a keyboard: no macro is shown, and no room is said to be left
 PASS  nothing can be made nor sent, and it is said why
 PASS  a keyboard comes: its macros are read, then both layers of its keys

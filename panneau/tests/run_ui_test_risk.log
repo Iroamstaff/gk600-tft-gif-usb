@@ -1,5 +1,5 @@
 # python -I ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" picture.png shots/
-# 2026-12-26T13:48Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T17:24Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  V1.17: banner says not validated, offers 'Passer outre…' and a GitHub report
 PASS  report button: new GitHub issue, pre-filled with the firmware, opens in a new window
 PASS  dialog: what can go wrong, the reversible test, and the word RISQUE

@@ -1,5 +1,5 @@
 # python -I ui_test_keys.py shots/
-# 2026-12-26T13:40Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-26T17:16Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  without a keyboard: the key is named, and nothing is said of what it does
 PASS  the button says why it waits, and there is nothing to change
 PASS  a keyboard comes: this layer is read, and the page says so

@@ -1,5 +1,5 @@
 # python -I test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" anim.gif picture.png
-# 2026-12-26T13:37Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-26T17:13Z, Python 3.13.18, Pillow 13.0.0
 PASS  R1 GK600 V1.17: not validated, screen writes need RISK, nothing else locked, no risk yet
 PASS  R1 report link: a GitHub issue pre-filled with the keyboard, USB ids, firmware and panel version
 PASS  R2 locked: home picture refused before any restart, nothing written
@@ -38,4 +38,4 @@ PASS  R11 a GK600 and an unknown device plugged: the GK600 is chosen
 PASS  R11 an AJAZZ AK820 (128 x 128 screen) is refused by name, even in the panel
 PASS  R11 panel backend lists the SK80 with its family and vendor
 
-37/37 passed in 99 s
+37/37 passed in 87 s

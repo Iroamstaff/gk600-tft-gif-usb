@@ -150,7 +150,8 @@ export class App {
   }
 
   /* ---------------------------------------------------------------- where we are */
-  /* path: a destination, then a tab, then a tab of the screen, then what is open there in place of the keyboard. */
+  /* path: a destination, then a tab, then a part of this tab (of the screen, the lights, the layers of the keys), then what is open there: something
+     in place of the keyboard, or the number of a key. */
   go(path) {
     const [place, ...rest] = Object.hasOwn(this.places, path[0]) ? path : FIRST;
     this.path = [place, ...rest];
@@ -240,6 +241,8 @@ export class App {
   /* The order of the destinations and of their tabs, then the panel's own. */
   rank(id) { const [place, tab] = this.where(id), ids = Object.keys(this.status.features); return ORDER.indexOf(place === "editor" ? tab : place) * ids.length + ids.indexOf(id); }
   where(id) { return where(id, (this.def(id) || {}).group); }
+  /* The same, down to the very thing that was changed when its view says which one. */
+  spot(id) { const v = this.features.views.get(id), at = v && v.state && v.view.spot && v.view.spot(v.state); return this.where(id).concat(at || []); }
   waits(id) { return !!this.status && this.status.pending.includes(id); }
   waitsIn(...path) { return !!this.status && this.status.pending.some((id) => path.every((p, i) => this.where(id)[i] === p)); }
   has(id) { return !!this.places && this.places.editor.visible(id) && !!this.def(id); }

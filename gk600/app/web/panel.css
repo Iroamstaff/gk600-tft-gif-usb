@@ -223,6 +223,27 @@ main { position: relative; min-height: 0; }
 .samples > div { display: grid; gap: var(--space-12); justify-items: center; }
 .sample { width: var(--target-action); height: var(--target-action); font: var(--text-bouton) var(--font-interface); }
 
+/* ---------------------------------------------------------------- the keys: a layer under the keyboard, and what one of them does beside it */
+kbd { display: grid; place-items: center; min-width: var(--space-32); min-height: var(--space-32); padding: 0 var(--space-8); border: var(--line) solid var(--contour); border-radius: var(--radius-key); background: var(--controle); font: var(--text-bouton) var(--font-interface); white-space: nowrap; }
+.caps { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); color: var(--discret); }
+.caps kbd { color: var(--texte); }
+/* with the strip below, a line of keys still fits without scrolling */
+.layers { padding-block: calc(var(--space-16) - var(--line)); }
+.layers > header.row { justify-content: flex-start; flex-wrap: wrap; gap: var(--space-8) var(--space-16); margin-bottom: var(--space-12); padding-bottom: var(--space-12); border-bottom: var(--line) solid var(--separateur); }
+.layers > header > .btn { margin-left: auto; }
+.layers .modes button { padding: 0 var(--space-16); }
+.does { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); min-height: var(--space-32); }
+.does .to { font: var(--text-section) var(--font-interface); color: var(--discret); }
+.waits { display: inline-flex; align-items: center; gap: var(--space-8); margin-left: auto; font: var(--text-aide) var(--font-interface); color: var(--secondaire); white-space: nowrap; }
+.given { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-12); }
+.given .help { flex-basis: 100%; }
+.given .btn { max-width: 100%; }
+.given .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--secondaire); }
+.field-of { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+.field-of > .select, .field-of > .select select { width: 100%; }
+.field-of > .row { justify-content: space-between; }
+.hint[data-on] { color: var(--accent); }
+
 /* ---------------------------------------------------------------- the lights */
 .tools, .ways-back { flex: none; display: flex; align-items: center; }
 .ways-back::before { content: ""; width: var(--line); height: var(--space-24); margin-right: var(--space-4); background: var(--separateur); }
@@ -488,7 +509,7 @@ summary:hover { color: var(--texte); }
 [data-width=over] .place.over[data-open] > .inspector { visibility: visible; transform: none; transition: transform var(--time-inspector) var(--ease); }
 [data-width=over] .opener { display: inline-flex; }
 [data-width=over] .closer { display: grid; position: absolute; left: var(--space-16); top: calc(var(--space-16) + var(--space-4)); }
-[data-width=over] .over .panel > .stack > :first-child { padding-left: var(--target-command); }
+[data-width=over] .over .panel > .stack:not(.about) > :first-child, [data-width=over] .over .panel > .about header { padding-left: var(--target-command); }
 [data-width=over] .over .panel > .about { padding-top: var(--space-12); }
 [data-width=over] main { overflow: hidden; }
 

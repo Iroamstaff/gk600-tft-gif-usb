@@ -99,13 +99,14 @@ export function choice(options, pick, props = {}) {
     offer: (values) => inputs.forEach(([input, own]) => { input.parentElement.hidden = !values.includes(own); }) };       // the others go away
 }
 
-/* One value among many: the browser's own list. fill() only touches it when something in it is different. */
+/* One value among many: the browser's own list. fill() only touches it when something in it is different. options: [value, text, off],
+   off: it is only shown; or [name, options] for a group of them. */
 export function list(pick, props = {}) {
   const select = make("select", Object.assign({ on: { change: () => pick(select.value) } }, props));
   let sig = "";
   return { el: make("span", { class: "select" }, select, icon("down")), select, fill(options, value) {
-    const now = JSON.stringify(options);
-    if (now !== sig) { sig = now; select.replaceChildren(...options.map(([v, text]) => new Option(text, v))); }
+    const now = JSON.stringify(options), one = ([v, text, off]) => (Array.isArray(text) ? make("optgroup", { label: v }, text.map(one)) : Object.assign(new Option(text, v), { disabled: !!off }));
+    if (now !== sig) { sig = now; select.replaceChildren(...options.map(one)); }
     select.value = String(value);
   } };
 }

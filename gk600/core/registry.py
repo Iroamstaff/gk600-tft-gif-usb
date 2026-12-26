@@ -25,7 +25,7 @@ from .errors import BadData
 LANGS = ("fr", "en")
 KINDS = {"block": ("parse", "build"), "layer": ("layer",), "live": (), "media": ()}      # and the functions each one must have
 ABILITIES = {"blocks", "gif.write", "screen.write", "fw.clock"}               # hw.devices.abilities
-GROUPS = ("screen", "keyboard", "light")
+GROUPS = ("screen", "keyboard", "keys", "light")
 REGIONS = set(hw.memmap.REGIONS) - {hw.memmap.GIF.name}                       # what one 04 38 can write: 04 72 has its own
 ID = re.compile(r"^[a-z][a-z0-9_]{1,23}$")
 
@@ -87,7 +87,7 @@ class Feature:
         self.views = {n: "/features/%s/%s.js" % (self.id, n) for n in ("view", "view4")
                       if os.path.isfile(os.path.join(folder, n + ".js"))}
         if "view4" not in self.views and any(d["type"] not in schema.DRAWN for d in self.settings.values()):
-            raise ValueError("settings: a colour, or a table of the keys, needs a view of its own (view4.js)")
+            raise ValueError("settings: a colour, what a key does, or a table of the keys, needs a view of its own (view4.js)")
         self.code = importlib.import_module("%s.%s.feature" % (package, self.id))
         needed = KINDS[self.kind] + (("act",) if self.actions else ()) + (("picture",) if self.pictures else ())
         if self.kind == "layer" and self.greets:

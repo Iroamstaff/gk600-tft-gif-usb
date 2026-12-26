@@ -1,0 +1,7 @@
+{
+ "title": "Couche principale",
+ "mode": "Principale",
+ "factory": "Cette touche garde sa fonction d’origine.",
+ "send": "Envoyer la couche principale",
+ "scope": "L’envoi remplace toute la couche principale. La couche Fn reste intacte."
+}

@@ -4,12 +4,13 @@
    corner is the colour of its light, an orange outline and an underlined name say it is selected, a white outline outside
    it is the focus of the keyboard.
 
-   A brush can be given to it (lights.js): the keys are then painted, in one gesture from the moment the button is pressed until it
+   A brush can be given to it (colours/view4.js): the keys are then painted, in one gesture from the moment the button is pressed until it
    is released, and whoever has the brush hears of each key once. */
 
 import { icon, logo, make } from "/app/dom.js";
 
-const SVG = "http://www.w3.org/2000/svg", FN = 96;
+const SVG = "http://www.w3.org/2000/svg";
+export const FN = 96;                                      // it opens the other layer: nothing else can be given to it
 const SCREEN = { idx: "screen", x: 15.5, y: 0, w: 2, h: 1 };                  // not a key: it opens the editor of the screen
 const COLOUR = /^#[0-9a-f]{6}$/i;
 const STEP = 6;                                            // how far apart a slide is looked at: less than the smallest key
@@ -64,7 +65,7 @@ export class Keyboard {
   /* pick(key, painted): a key was chosen, or "screen". */
   constructor(app, pick) {
     this.app = app; this.pick = pick;
-    this.keys = []; this.all = new Map(); this.leds = null; this.selected = null; this.brush = null; this.stroke = null;
+    this.keys = []; this.all = new Map(); this.leds = this.does = this.selected = this.brush = this.stroke = null;
     const [width, height] = app.tokens.tft.tramePx;
     this.image = make("img", { alt: "", hidden: true });
     this.canvas = make("canvas", { hidden: true, width, height });
@@ -90,7 +91,7 @@ export class Keyboard {
   key(k) {
     const inside = k === SCREEN ? [this.image, this.canvas] : [k.idx === FN && icon("lock"), make("span", { class: "legend" }, k.short[this.layout])];
     const long = k === SCREEN ? "" : k.idx === FN || k.short[this.layout].replace(/ /g, "").length > 2 ? " long" : "";       // no room to move its name aside
-    const b = make("button", { type: "button", tabindex: "-1", "data-idx": k.idx, "data-key": k.id, title: k === SCREEN || k.short[this.layout] === k[this.layout] ? null : k[this.layout],
+    const b = make("button", { type: "button", tabindex: "-1", "data-idx": k.idx, "data-key": k.id,
       class: "key" + (k === SCREEN ? " display" : k.shape === "iso-enter" ? " iso" : /^[A-Z]$/.test(k[this.layout]) ? " letter" : k.id === "space" ? " space" : long),
       on: { click: (e) => this.click(k.idx, e), focus: () => this.stop(k.idx) } }, ...inside);
     for (const n of ["x", "y", "w", "h"]) b.style.setProperty("--" + n, k[n]);
@@ -192,24 +193,36 @@ export class Keyboard {
     if (to) this.stop(to.idx, true);
   }
 
-  /* leds: {key number: "#rrggbb"}, or null when the lights are not what is being looked at. selected: a key number, or
-     "screen". */
-  show({ leds, selected }) {
-    const sig = JSON.stringify([leds, selected, this.layout, this.app.lang]);
+  /* leds: {key number: "#rrggbb"}, or null when the lights are not what is being looked at. does: what the keys were given, or null
+     when that is not: { hold: ["Fn"], words: {key number: "Volume +"} }. selected: a key number, or "screen". */
+  show({ leds = null, does = null, selected }) {
+    const sig = JSON.stringify([leds, does, selected, this.layout, this.app.lang]);
     if (sig === this.sig) return;
-    this.sig = sig; this.leds = leds; this.selected = selected;
+    Object.assign(this, { sig, leds, does, selected });
     for (const k of this.keys) {
       const b = this.all.get(k.idx), colour = leds && COLOUR.test(leds[k.idx] || "") ? leds[k.idx] : null;
       b.setAttribute("aria-pressed", k.idx === selected);
       b.toggleAttribute("data-painted", !!colour);
       if (colour) b.style.setProperty("--led", colour); else b.style.removeProperty("--led");
       b.setAttribute("aria-label", this.says(k, colour));
+      const hint = this.hint(k);
+      if (hint) b.title = hint; else b.removeAttribute("title");
     }
   }
+
+  /* When it is pointed at: what it was given, or its whole name when there was no room for it. */
+  hint(k) {
+    if (k === SCREEN) return "";
+    const key = k[this.layout], given = this.does && this.does.words[k.idx];
+    return given ? `${this.combo(k)} → ${given}` : k.short[this.layout] === key ? "" : key;
+  }
+
+  combo(k) { return (k.idx === FN || !this.does ? [] : this.does.hold).concat(k[this.layout]).join(" + "); }
 
   says(k, colour) {
     if (k === SCREEN) return this.app.t("nav.screen");
     const key = k[this.layout];
+    if (this.does) return [this.combo(k), k.idx === FN ? this.app.t("keys.locked") : this.does.words[k.idx]].filter(Boolean).join(", ");
     if (!this.leds) return key;
     if (!colour) return this.app.t("led.unset", { key });
     if (/^#0{6}$/.test(colour)) return this.app.t("led.off", { key });

@@ -5,7 +5,7 @@
 
 import { BLACK, Colour } from "/app/colour.js";
 import { choice, icon, list, lock, make, note, slider, tick } from "/app/dom.js";
-import { sure } from "/app/lights.js";
+import { sure } from "/app/modes.js";
 
 const CUSTOM = "custom", OFF = 0, STATIC = 1;               // CUSTOM: each key has its own colour, which is the other mode
 

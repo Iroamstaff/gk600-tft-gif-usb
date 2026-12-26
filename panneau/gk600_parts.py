@@ -3,9 +3,9 @@
 gk600_parts.py - the parts of the panel that are not a folder of gk600/features yet, shown to the board (gk600/core)
 like the ones that are: is something waiting to be sent, what does the keyboard hold, did the last write fail?
 
-    Block   keys, Fn layer, macros: a block of the keyboard's own memory
+    Block   macros: a block of the keyboard's own memory
 
-Each one goes away the day it gets its folder. parse() says what any block means in the words of the profiles.
+It goes away the day it gets its folder. parse() says what any block means in the words of the profiles.
 """
 
 import gk600_config as cfg
@@ -35,13 +35,9 @@ class Block:
 
     def build(self, data):
         """Page data -> its block."""
-        if self.id == "macros":
-            if not isinstance(data.get("macros"), list):
-                raise BadData("invalid macros")
-            return cfg.build_macros(data["macros"])
-        if not isinstance(data.get("actions"), dict):
-            raise BadData("invalid keys")
-        return cfg.build_keys(data["actions"])
+        if not isinstance(data.get("macros"), list):
+            raise BadData("invalid macros")
+        return cfg.build_macros(data["macros"])
 
     # ------------------------------------------------------------ what the board asks
     def check(self, data):
@@ -57,7 +53,7 @@ class Block:
 
     def held(self, copies, live):
         v = parse(self.id, copies.get(self.id))
-        return None if v is None else {"macros" if self.id == "macros" else "actions": v}
+        return None if v is None else {"macros": v}
 
     def difference(self, data, copies, live):
         new, old = self.build(data), copies.get(self.id)
@@ -73,4 +69,4 @@ class Block:
         return (self.id,)
 
 
-BLOCKS = (Block("keys", 30), Block("fnkeys", 31), Block("macros", 40))
+BLOCKS = (Block("macros", 40),)

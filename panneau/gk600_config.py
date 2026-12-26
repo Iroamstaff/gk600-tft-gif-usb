@@ -5,8 +5,9 @@ MSI Forge GK600 TKL Wireless, over USB, without MSI's software.
 
 What the bytes of each block mean. Sending and reading the blocks, the way MSI's own software does
 (DeviceDriver.exe of the "MSI FORGE GK600 Driver 1.0.0.8") and with a check of every write, is in
-gk600/hw/blocks.py. The settings, the per-key colours and the lighting are features of their own, in
-gk600/features. Their names are repeated here for the scripts that used them.
+gk600/hw/blocks.py. The keys and the Fn layer, the settings, the per-key colours and the lighting are
+features of their own, in gk600/features. Their names are repeated here for the scripts that used them;
+the macros are still here.
 
     block               write  read  packets  MCU flash (Frieren V1.17)
     keys, main layer     11     10     9      0x9400   4 bytes per key at key number x 4
@@ -43,9 +44,12 @@ import gk600_restore as g  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 from gk600.hw.blocks import BLOCKS, MACRO_PACKETS, ORDER, READ_DELAY, TABLE, Block  # noqa: E402,F401
 from gk600.hw.blocks import read_block, write_block  # noqa: E402,F401
+from gk600.hw.actions import MACRO_SLOTS, pack as encode_action, unpack as decode_entry  # noqa: E402,F401
 from gk600.hw.errors import NotSupported  # noqa: E402
-from gk600.hw.keys import LAST as MAX_INDEX  # noqa: E402
+from gk600.hw.keys import LAST as MAX_INDEX  # noqa: E402,F401
+from gk600.core import keymap as _keymap  # noqa: E402
 from gk600.core.errors import TooLong  # noqa: E402
+from gk600.core.keymap import pack as build_keys  # noqa: E402,F401
 from gk600.core.schema import rgb as parse_colour  # noqa: E402,F401
 from gk600.features.colours import feature as _colours  # noqa: E402
 from gk600.features.colours.feature import pack as build_colours  # noqa: E402,F401
@@ -56,124 +60,15 @@ from gk600.hw.protocol import SET_TIME as CLOCK, set_time as set_clock  # noqa: 
 
 __version__ = "0.2-experimental"
 
-MACRO_SLOTS = 100           # directory: 100 x 4 bytes
-MACRO_DIR = MACRO_SLOTS * 4
+MACRO_DIR = MACRO_SLOTS * 4          # directory: 100 x 4 bytes
 
 
-# ---------------------------------------------------------------- key entries
-def _int(v, lo, hi, what):
-    try:
-        n = int(v)
-    except (TypeError, ValueError):
-        raise ValueError("invalid %s" % what)
-    if not lo <= n <= hi:
-        raise ValueError("invalid %s" % what)
-    return n
-
-
-def encode_action(a):
-    """One key setting -> the 4 bytes the keyboard stores."""
-    if not isinstance(a, dict):
-        raise ValueError("invalid key setting")
-    kind = a.get("type")
-    if kind == "default":
-        return b"\x00\x00\x00\x00"
-    if kind == "disabled":
-        return b"\x05\x03\x00\x00"
-    if kind == "key":
-        mods = _int(a.get("mods", 0), 0, 255, "modifiers")
-        code = _int(a.get("code", 0), 0, 255, "key")
-        if code and code not in lay.USAGE_CODES:
-            raise ValueError("invalid key")
-        if not code and not mods:
-            raise ValueError("invalid key: nothing to send")
-        if 0xE0 <= code <= 0xE7 and not mods:         # a modifier alone: MSI sends its bit
-            return bytes([0x02, 1 << (code - 0xE0), 0, 0])
-        return bytes([0x02, mods, code, 0])
-    if kind == "mouse":
-        mask = {m[0]: m[1] for m in lay.MOUSE}.get(a.get("button"))
-        if mask is None:
-            raise ValueError("invalid mouse button")
-        return bytes([0x01, 0x01, mask, 0])
-    if kind == "wheel":
-        v = {w[0]: w[1] for w in lay.WHEEL}.get(a.get("dir"))
-        if v is None:
-            raise ValueError("invalid wheel direction")
-        return bytes([0x01, 0x03, v, 0])
-    if kind == "media":
-        u = _int(a.get("code"), 1, 0x3FF, "media key")
-        if u not in lay.MEDIA_CODES:
-            raise ValueError("invalid media key")
-        return bytes([0x03, u & 0xFF, u >> 8, 0])
-    if kind == "macro":
-        idx = _int(a.get("index"), 0, MACRO_SLOTS - 1, "macro number")
-        mode = _int(a.get("mode", 0), 0, 3, "macro mode")
-        count = _int(a.get("count", 1), 1, 255, "repeat count") if mode == 1 else 1
-        return bytes([0x06, idx, mode, count])
-    if kind == "raw":
-        try:
-            b = bytes.fromhex(a.get("bytes", ""))
-        except ValueError:
-            raise ValueError("invalid raw entry")
-        if len(b) != 4:
-            raise ValueError("invalid raw entry")
-        return b
-    raise ValueError("invalid key setting")
-
-
-def decode_entry(b):
-    """4 stored bytes -> key setting (unknown entries are kept as raw bytes)."""
-    b = bytes(b)
-    if b == b"\x00\x00\x00\x00":
-        return {"type": "default"}
-    if b == b"\x05\x03\x00\x00":
-        return {"type": "disabled"}
-    t0, b1, b2, b3 = b
-    if t0 == 0x02 and b3 == 0:
-        if b2 == 0 and b1 and (b1 & (b1 - 1)) == 0:        # one modifier alone
-            return {"type": "key", "mods": 0, "code": 0xE0 + b1.bit_length() - 1}
-        if (b2 == 0 and b1) or b2 in lay.USAGE_CODES:
-            return {"type": "key", "mods": b1, "code": b2}
-    if t0 == 0x01 and b3 == 0:
-        if b1 == 0x01:
-            for i, m, _, _ in lay.MOUSE:
-                if m == b2:
-                    return {"type": "mouse", "button": i}
-        if b1 == 0x03:
-            for i, v, _, _ in lay.WHEEL:
-                if v == b2:
-                    return {"type": "wheel", "dir": i}
-    if t0 == 0x03 and b3 == 0 and (b1 | (b2 << 8)) in lay.MEDIA_CODES:
-        return {"type": "media", "code": b1 | (b2 << 8)}
-    if t0 == 0x06 and b1 < MACRO_SLOTS and b2 <= 3:
-        return {"type": "macro", "index": b1, "mode": b2, "count": b3 if b2 == 1 else 1}
-    return {"type": "raw", "bytes": b.hex()}
-
-
-def build_keys(actions):
-    """{key number: setting} -> the 576-byte layer. Keys not listed keep their default."""
-    out = bytearray(TABLE)
-    for idx, a in actions.items():
-        idx = _int(idx, 1, MAX_INDEX, "key number")
-        if idx in lay.NOT_REMAPPABLE and (a or {}).get("type") != "default":
-            raise ValueError("this key cannot be changed")
-        e = encode_action(a)
-        for i in lay.mirrors(idx):
-            out[i * 4:i * 4 + 4] = e
-    out[574:576] = b"\xAA\x55"
-    return bytes(out)
-
-
+# ---------------------------------------------------------------- keys
 def parse_keys(data):
     """576-byte layer -> {key number: setting} for every key that is not default."""
     if len(data) < TABLE:
         raise g.RestoreError("short key table", "internal")
-    out = {}
-    for idx in range(1, MAX_INDEX + 1):
-        e = data[idx * 4:idx * 4 + 4]
-        if e != b"\x00\x00\x00\x00":
-            out[idx] = decode_entry(e)
-    return lay.fold(out)                                 # second numbers (Home, ISO * µ)
+    return _keymap.unpack(data)
 
 
 def keys_valid(data):
@@ -213,6 +108,16 @@ def parse_lighting(data):
 # unused slot, so a key left pointing at a deleted macro finds MSI's own "empty" mark.
 MACRO_BUTTONS = {"left": 1, "right": 2, "middle": 4}
 MIN_DELAY, MAX_DELAY = 10, 65535
+
+
+def _int(v, lo, hi, what):
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        raise ValueError("invalid %s" % what)
+    if not lo <= n <= hi:
+        raise ValueError("invalid %s" % what)
+    return n
 
 
 def _macro_actions(steps):

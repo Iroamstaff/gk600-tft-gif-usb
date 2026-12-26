@@ -62,9 +62,8 @@ export class Features {
   }
 
   /* ---------------------------------------------------------------- views */
-  /* more: what the page adds to ctx (elements in it are other places the view draws in). */
-  async mount(id, el, more = {}) {
-    const def = this.list.find((d) => d.id === id);
+  /* more: what the page adds to ctx (elements in it are other places the view draws in). def: what has no folder yet. */
+  async mount(id, el, more = {}, def = this.list.find((d) => d.id === id)) {
     const v = { id, def, el, view: null, state: null, known: null, rev: null, busy: false, message: null, ok: null,
                 sig: "", queued: null, saving: null, asked: 0, tries: 0, notBefore: 0, seen: false,
                 places: [el, ...Object.values(more).filter((x) => x instanceof Element)] };
@@ -144,6 +143,8 @@ export class Features {
   }
 
   show(id) { const v = this.views.get(id); if (v) this.ensure(v); }
+  /* Somebody needs it, wherever its own view is: the macros, for a key. */
+  look(id) { const v = this.views.get(id); if (v) this.ensure(v, true); }
 
   async refresh(id) {
     const v = this.views.get(id);
@@ -166,10 +167,10 @@ export class Features {
 
   /* A block of the keyboard's memory is read when somebody looks at it, not before; and again after a write that went wrong:
      nobody knows what is there then. What was changed and not sent yet stays, and is compared with what was read. */
-  ensure(v) {
+  ensure(v, seen = !!v.el.offsetParent) {
     const s = v.state, now = performance.now();
     if (!s || v.def.kind !== "block" || !s.unread || !s.readable || v.busy || this.host.why() || document.hidden
-        || !v.el.offsetParent || v.tries >= TRIES || now < v.notBefore) return;
+        || !seen || v.tries >= TRIES || now < v.notBefore) return;
     v.tries += 1; v.notBefore = now + AGAIN_MS;
     this.read(v, true, v.ok === false && s.pending);
   }

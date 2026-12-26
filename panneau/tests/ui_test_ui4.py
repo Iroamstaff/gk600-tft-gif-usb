@@ -431,7 +431,7 @@ with sync_playwright() as pw:
     check("A16 board 26: five features, six changes counted, the macros still to check", strip(page) == "5 fonctions en attente 6 modifications comptées Macros à vérifier Voir le détail", strip(page))
     page.click(".strip .btn")
     lines = [re.sub(r"\s+", " ", b.inner_text()) for b in page.locator(".line:visible").all()]
-    check("one line for each thing that is sent on its own", lines == ["Écran TFT Thème · 1 / Horloge · 2 3", "Couche Fn À envoyer depuis l’interface actuelle 1",
+    check("one line for each thing that is sent on its own", lines == ["Écran TFT Thème · 1 / Horloge · 2 3", "Couche Fn Fn + F5 1",
           "Macros La capacité du clavier est dépassée. Réduis le contenu avant l’envoi. À vérifier", "Réglages Veille et anti-rebond 2"], str(lines))
     check("the title has the focus, the strip closes the list", page.evaluate("document.activeElement.textContent") == "Modifications en attente" and strip(page).endswith("Fermer")
           and "Macros" in page.inner_text(".alerts"))
@@ -668,7 +668,7 @@ with sync_playwright() as pw:
         bad = []
         for width, height, zoom in ((1180, 860, 1), (1164, 820, 1), (1120, 860, 1), (1119, 860, 1), (840, 860, 1), (839, 860, 1), (944, 688, 1.25), (500, 860, 1)):
             page = opened(server, "#editor/screen", width, height, lang)
-            for where in ("#editor/screen/clock", "#editor/screen/gif", "#editor/screen/theme/local", "#editor/screen/theme/import", "#editor/light/colours", "#editor/light/lighting", "#settings/keyboard"):
+            for where in ("#editor/screen/clock", "#editor/screen/gif", "#editor/screen/theme/local", "#editor/screen/theme/import", "#editor/keys/keys/54", "#editor/keys/fnkeys/6", "#editor/light/colours", "#editor/light/lighting", "#settings/keyboard"):
                 page.evaluate("(h) => { location.hash = h; }", where)
                 page.wait_for_timeout(120)
                 wide = page.evaluate("document.documentElement.scrollWidth > innerWidth || document.body.scrollHeight > innerHeight")
@@ -694,7 +694,7 @@ with sync_playwright() as pw:
     check("narrow: the inspector is closed, the keyboard has the whole width", page.get_attribute("html", "data-width") == "over" and about.count() == 0 and page.is_visible(".opener")
           and box(page, ".scene")[2] == 1000, str(box(page, ".scene")))
     page.click(KEYS % "d")
-    check("a key opens it, over the scene", until(page, lambda: about.count() == 1) and about.locator("h2").inner_text() == "D" and "closer" in page.evaluate("document.activeElement.className"),
+    check("a key opens it, over the scene", until(page, lambda: about.count() == 1) and about.locator("h2:visible").inner_text() == "D" and "closer" in page.evaluate("document.activeElement.className"),
           page.evaluate("document.activeElement.outerHTML")[:120])
     page.keyboard.press("Escape")
     check("closed: the focus is back on the key", page.evaluate("document.activeElement.dataset.key") == "d" and until(page, lambda: about.count() == 0))
@@ -702,9 +702,8 @@ with sync_playwright() as pw:
     # ================================================================ leaving
     asked, waiting = [], panel.status()["pending"]
     page.on("dialog", lambda d: (asked.append(d.type), d.accept()))
-    page.click("[data-tab=keys]")
-    page.click(KEYS % "e")
-    page.click(".about:visible [data-older]")
+    page.click("[data-place=macros]")
+    page.click("main [data-older]:visible")
     page.wait_for_selector("#nav button[data-tab=gif]", timeout=15000)
     check("to the older interface: the same window, no question, what is waiting is still there", not asked and waiting and panel.status()["pending"] == waiting, "%s %s" % (asked, panel.status()["pending"]))
     old = [i["id"] for i in panel.items.values()]

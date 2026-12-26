@@ -839,7 +839,7 @@ panel.close()
 r = subprocess.run([sys.executable, "-I", "-c", script, copy], capture_output=True, text=True, timeout=300)
 got = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {"stderr": r.stderr[-1500:]}
 check("C12 two folders dropped in gk600/features of a copy: found, nothing else was changed", got.get("errors") == {}
-      and got.get("found") == ["gamemode", "settings", "colours", "lighting", "gif", "theme", "home", "boot", "clock", "badge"], str(got)[:1500])
+      and got.get("found") == ["gamemode", "settings", "keys", "fnkeys", "colours", "lighting", "gif", "theme", "home", "boot", "clock", "badge"], str(got)[:1500])
 check("C12 a block feature: read, changed, counted, sent, the other bytes kept", got.get("read") == {"on": False, "response": 2}
       and got.get("waiting") == [2, ["gamemode"]] and got.get("block") == "000101010100030003", str(got)[:1500])
 check("C12 another feature on the same block sees it at once", (got.get("both") or {}).get("no_win") is True and got["both"]["sleep"] == 3, str(got.get("both")))

@@ -1,0 +1,8 @@
+{
+ "title": "Fn layer",
+ "mode": "Fn",
+ "hold": "Fn",
+ "factory": "This combination keeps what it did at the factory, if it did anything (media, lighting, screen…).",
+ "send": "Send the Fn layer",
+ "scope": "Sending replaces the whole Fn layer. The main layer stays as it is."
+}

@@ -1,0 +1,8 @@
+{
+ "title": "Couche Fn",
+ "mode": "Fn",
+ "hold": "Fn",
+ "factory": "Cette combinaison garde sa fonction d’origine, si elle en a une (multimédia, éclairage, écran…).",
+ "send": "Envoyer la couche Fn",
+ "scope": "L’envoi remplace toute la couche Fn. La couche principale reste intacte."
+}

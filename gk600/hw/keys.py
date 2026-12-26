@@ -11,6 +11,7 @@ backslash, 67). The same thing is written under both; the one that has no key be
 layer, a key only has the first one."""
 
 LAST = 142                      # entry 143 holds the AA 55 end mark
+FN = 96                         # it opens the other layer: the keyboard needs it, and nothing else can be given to it
 SECOND = {117: 113, 67: 110}    # number -> the other one of the same key
 _FIRST = {v: k for k, v in SECOND.items()}
 

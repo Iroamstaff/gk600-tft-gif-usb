@@ -4,7 +4,7 @@
 
 import { BLACK, Colour } from "/app/colour.js";
 import { icon, lock, make, note, slider } from "/app/dom.js";
-import { sure } from "/app/lights.js";
+import { sure } from "/app/modes.js";
 
 const ARROWS = ["up", "left", "down", "right"], MOVES = ["w", "a", "s", "d"];       // the places of a US keyboard: an AZERTY one says ZQSD there
 const GROUPS = { moves: (k) => MOVES.includes(k.id), arrows: (k) => ARROWS.includes(k.id), functions: (k) => /^f\d+$/.test(k.id), letters: (k, name) => /^[A-Z]$/.test(name), all: () => true };

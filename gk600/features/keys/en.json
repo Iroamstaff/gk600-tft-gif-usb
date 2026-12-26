@@ -1,0 +1,7 @@
+{
+ "title": "Main layer",
+ "mode": "Main",
+ "factory": "This key keeps what it did at the factory.",
+ "send": "Send the main layer",
+ "scope": "Sending replaces the whole main layer. The Fn layer stays as it is."
+}

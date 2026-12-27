@@ -1,0 +1,64 @@
+# python -I ui_test_about.py shots/
+# 2026-12-27T14:49Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+PASS  N1 the browser can draw both files of the icon
+PASS  N2 one number for the panel, and the one of the firmware
+PASS  N2 not on Windows: no shortcut is offered
+PASS  N2 nothing newer: no ring, no update
+PASS  N3 on Windows: what it does, and the black window that comes with it
+PASS  N3 one click: Windows makes it, and it is said
+PASS  N3 once more: it was there, it was made again
+PASS  N3 in the other language, what was said is too
+PASS  N3 Windows refuses: said, with the way to do it by hand
+PASS  N4 a ring on the settings and on their last tab, and nowhere else
+PASS  N4 hollow and grey: a round orange dot only says that something waits
+PASS  N4 a screen reader says it
+PASS  N4 from anywhere
+PASS  N4 what it means, and one button that stands out
+PASS  N5 first of all: what the user has is kept, and why
+PASS  N5 three steps, in order
+PASS  N5 the first one is a link to the ZIP of the last release, in another window; opening this one asked for nothing
+PASS  N5 it stands out, and has the focus
+PASS  N5 the folder is written: it can be selected
+PASS  N5 clicked: that address opens, for the browser to download it; then the next step stands out
+PASS  N6 the second one opens that very folder, then the last step stands out
+PASS  N6 Windows does not open it: said, where it is stays written
+PASS  N6 then it does: nothing is wrong any more
+PASS  N6 it can be closed, the panel goes on: the focus is back on the button
+PASS  N7 something waits: it is named before anything stops
+PASS  N7 no: the panel stays, and what waits too
+PASS  N7 a long write: this step waits, and says why
+PASS  N7 whatever is clicked
+PASS  N7 over: it can be done again
+PASS  N7 the panel refuses, a write began in another window: said, the window is as it was
+PASS  N8 fr, 1180 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 fr, 1180 px: the window too
+PASS  N8 fr, 1119 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 fr, 1119 px: the window too
+PASS  N8 fr, 840 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 fr, 840 px: the window too
+PASS  N8 fr, 839 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 fr, 839 px: the window too
+PASS  N8 fr, 500 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 fr, 500 px: the window too
+PASS  N8 en, 1180 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 en, 1180 px: the window too
+PASS  N8 en, 1119 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 en, 1119 px: the window too
+PASS  N8 en, 840 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 en, 840 px: the window too
+PASS  N8 en, 839 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 en, 839 px: the window too
+PASS  N8 en, 500 px: nothing cut, the ring is in sight, its buttons can be reached
+PASS  N8 en, 500 px: the window too
+PASS  N9 asked once, and the panel really stopped
+PASS  N9 the window stays, and says how to finish: the ZIP, the folder, replace the files, start again
+PASS  N9 its title has the focus: it is what is read first
+PASS  N9 Escape does not make it go: there is nothing behind it. Nothing is asked to the panel any more, and it is not said to be lost
+PASS  N9 the window can go without a question
+PASS  N10 meanwhile, nothing else can be clicked
+PASS  N10 it still answers after a while: the user is told to close its black window first
+PASS  Z nothing was asked to anybody else, but by a click on a link
+PASS  Z no error in the browser
+PASS  Z nothing the keyboard did not expect
+
+60/60 checks passed

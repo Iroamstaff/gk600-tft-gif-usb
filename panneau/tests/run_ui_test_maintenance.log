@@ -1,5 +1,5 @@
 # python -I ui_test_maintenance.py shots/
-# 2026-12-27T10:44Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-27T14:53Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  M1 the keyboard on the cable: what it is, the backup, and whether its screen may be written
 PASS  M1 nothing is wrong: no warning, no permission to take back
 PASS  M1 the way to the repair says what goes and what stays
@@ -101,7 +101,7 @@ PASS  S7 no keyboard: said, with what to do; the report is still about the last 
 PASS  S7 two of them: said too, neither is chosen
 PASS  S7 another program has it: which one, and what to do
 PASS  S7 nothing on the cable and nothing written: the form opens empty, and that is said
-PASS  V1 three versions that are not the same thing
+PASS  V1 two versions that are not the same thing
 PASS  V1 a project of its own, not MSI's; its code is MIT, its guides and pictures CC BY 4.0
 PASS  V1 updating the panel is not updating the keyboard: no firmware is ever installed
 PASS  V1 every address is the project's, in another window; the files are there
@@ -109,7 +109,7 @@ PASS  V1 the older interface is one click away
 PASS  V2 nothing new: it does not say that the last look went well
 PASS  V2 the notices turned off: kept by the panel, which asks GitHub nothing any more
 PASS  V2 and on again
-PASS  V3 a newer one: which, what it means, where it is. Nothing is downloaded from here
+PASS  V3 a newer one: which, what it means, where it is, and the way to it (ui_test_about.py). Nothing is downloaded from here
 PASS  V3 said at the top as well, beside the question mark, without an orange dot
 PASS  V3 ignored: that one only
 PASS  V3 the next one is said again

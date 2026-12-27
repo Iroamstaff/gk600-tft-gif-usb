@@ -1,5 +1,5 @@
 # python -I test_community.py
-# 2026-12-27T10:37Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-27T14:45Z, Python 3.13.18, Pillow 13.0.0
 PASS  E1 three types in one list, and each entry says its own
 PASS  E1 a type this panel does not know, or none: left out, and the others are there
 PASS  E1 one line in the log, with how many
@@ -24,7 +24,12 @@ PASS  E2 refused, and nothing is written: an id with a path
 PASS  E2 refused, and nothing is written: the id of another type
 PASS  E2 updated: what is not said again stays
 PASS  E2 removed with its files; an entry of a type to come is left alone
-PASS  E2 a longer boot animation goes in, and it says what the keyboard keeps of it
+PASS  E2 a boot of 71 frames of 40 ms: 72 places of 72, it goes in
+PASS  E2 a boot of 72 frames of 40 ms: 73 places, refused, and nothing is written
+PASS  E2 a boot of 40 frames of 1000 ms: 81 places, refused, and nothing is written
+PASS  E2 a gif of 255 frames of 40 ms: 255 places of 255, it goes in
+PASS  E2 a gif of 127 frames of 1020 ms: 254 places of 255, it goes in
+PASS  E2 a gif of 128 frames of 1020 ms: 256 places, refused, and nothing is written
 PASS  E2 a theme: with the same command as before, and its type is written
 PASS  E2 the name of a theme cannot be a GIF's
 PASS  E2 the form asks for the type, and for the same two promises as before
@@ -71,9 +76,12 @@ PASS  E5 announced as it is, but not a picture (gif): refused, and what was on t
 PASS  E5 announced as it is, but not a picture (boot): refused, and what was on this PC stays
 PASS  E5 the log says why
 PASS  E5 what is not in the list cannot be asked for
-PASS  E6 a gif of 255 frames of 40 ms: 255 places at most, on this PC as in the draft
-PASS  E6 a gif of 200 frames of 600 ms: 255 places at most, on this PC as in the draft
-PASS  E6 a boot of 255 frames of 100 ms: 72 places at most, on this PC as in the draft
+PASS  E6 a gif of 255 places: all of them, on this PC as in the draft
+PASS  E6 a boot of 72 places: all of them, on this PC as in the draft
+PASS  E6 a gif of 256 places, announced as it is: refused, nothing is kept, and the log says why
+PASS  E6 the same file, chosen by the user himself: made lighter, never more than 255 places
+PASS  E6 a boot of 73 places, announced as it is: refused, nothing is kept, and the log says why
+PASS  E6 the same file, chosen by the user himself: made lighter, never more than 72 places
 PASS  E7 the panel is started again: they are there, and nothing waits
 PASS  E7 loaded without the Internet, in the language of the page
 PASS  E7 a file that changed on the disk is not used
@@ -95,4 +103,4 @@ PASS  E8 nothing the keyboard did not expect
 PASS  E9 four animations and a theme to install, two GIFs to refuse, three entries that must not show
 PASS  E9 its launcher is plain text with the ends of line of Windows
 
-94/94 checks passed
+102/102 checks passed

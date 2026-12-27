@@ -1,0 +1,35 @@
+# python -I test_windows.py
+# 2026-12-27T15:02Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, in Wine 9.0. On Linux, W4 is left out and git is asked too: 26 checks
+PASS  W1 without the key of the session, or from another website: refused, and nothing is done
+PASS  W1 a GET never does any of it
+PASS  W2 the shortcut starts the launcher itself, with the panel's icon: both are there
+PASS  W2 there was one already: said
+PASS  W2 the folder that opens is the one that holds panneau/: what is in the ZIP goes there, not in a folder of its own
+PASS  W2 the log says it, without the name of the user that a path holds
+PASS  W2 Windows says no: a code, not a crash
+PASS  W2 the page knows whether this is Windows
+PASS  W3 no PowerShell, no script host, no other program: Windows' own functions only
+PASS  W3 no shortcut in the repository
+PASS  W4 Windows says where the desktop is
+PASS  W4 one file on the desktop, whatever its path; the second time, the same one is written again
+PASS  W4 it starts the launcher, in its folder, and nothing is added to it
+PASS  W4 with the panel's icon, its black window in the taskbar
+PASS  W4 from a folder with accents and spaces too
+PASS  W4 a desktop that cannot be written, a folder that is not there: each its own code
+PASS  W4 from any thread, several at once: each request has its own
+PASS  W5 not in the middle of a long write: refused, and everything goes on
+PASS  W5 as long as nobody asks, it stays
+PASS  W5 closed: the page has its answer, and nothing new can begin
+PASS  W5 then nobody answers any more, a second or two later
+PASS  W5 not a word to the keyboard, and the log says who closed it
+PASS  W5 the whole program: it ends by itself, without an error, and its black window says what comes next
+PASS  W6 the ZIP holds panneau/ and gk600/ directly: no folder around them
+PASS  W6 nothing in it that belongs to the user, or that was downloaded at the first start
+PASS  W6 put over an older folder: every file is the new one, and there is no second folder
+PASS  W6 profiles, names, themes, GIFs, log, Python and backup: all still there, untouched
+PASS  W7 the next number, and a copy that thinks it is out
+PASS  W7 in the copy, the ZIP comes from this PC; the real one is left alone
+PASS  W7 updated: the next number, its news, the address of GitHub again, and what the user has
+PASS  W7 and it starts with it
+
+31/31 checks passed

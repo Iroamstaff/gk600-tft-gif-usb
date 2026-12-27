@@ -1,9 +1,12 @@
 # python -I test_ui4.py
-# 2026-12-27T10:38Z, Python 3.13.18, Pillow 13.0.0
-PASS  I1 the older interface is the one that opens, as it is in its file
-PASS  I1 /?ui=4 gives the other one
+# 2026-12-27T15:02Z, Python 3.13.18, Pillow 13.0.0
+PASS  I1 the new interface is the one that opens, whatever else the address says
+PASS  I1 /?ui=1 gives the one of versions 1.x, as it is in its file
+PASS  I1 the way back from there, and the way there when a browser cannot start the new one
+PASS  I1 one number for the panel and for its release, written in one place
 PASS  I1 with the key of the session and the address of the project, as data
 PASS  I1 no code and no style in the page itself: its policy refuses any
+PASS  I1 what is shared or kept on the PC has a number of its own, that did not move: format 1 for the themes and the gallery, version 1 for the profiles
 PASS  I2 the page holds the very object of GK600_Tokens.json
 PASS  I2 the style sheet gets them as variables
 PASS  I2 every size and every duration has its variable, or is used by the modules
@@ -22,9 +25,10 @@ PASS  I4 no module asks for a word that does not exist
 PASS  I4 and no word is there for nothing
 PASS  I4 the views of the features find theirs too
 PASS  I4 what the last release brought: the page has it, for that release, and both interfaces tell the same
-PASS  I5 the page itself is only given with its data
-PASS  I5 every module and the style sheet are given as they are in their files
+PASS  I5 the page itself is only given with its data, and the icon at its own address
+PASS  I5 every module and the style sheet are given as they are in their files, byte for byte
 PASS  I5 a feature gives the view of each interface
+PASS  I5 the icon of the window, as it was drawn: 16, 32, 48, 64 and 256 pixels; the page names both files
 PASS  I5 nothing else can be asked for that way
 PASS  I5 another website gets none of it
 PASS  I5 all of this without a word to the keyboard
@@ -38,4 +42,4 @@ PASS  I6 a theme that is dropped is forgotten: the clock no longer says it is re
 PASS  I6 a short legend for every key, short enough for its picture
 PASS  I6 still nothing written to the keyboard
 
-37/37 checks passed
+41/41 checks passed

@@ -1,5 +1,5 @@
 # python -I test_windows.py
-# 2026-12-27T15:02Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, in Wine 9.0. On Linux, W4 is left out and git is asked too: 26 checks
+# 2026-12-27T17:38Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, on Windows 11 Pro 26300. On Linux, W4 and a part of W8 are left out and git is asked too: 32 checks
 PASS  W1 without the key of the session, or from another website: refused, and nothing is done
 PASS  W1 a GET never does any of it
 PASS  W2 the shortcut starts the launcher itself, with the panel's icon: both are there
@@ -31,5 +31,15 @@ PASS  W7 the next number, and a copy that thinks it is out
 PASS  W7 in the copy, the ZIP comes from this PC; the real one is left alone
 PASS  W7 updated: the next number, its news, the address of GitHub again, and what the user has
 PASS  W7 and it starts with it
+PASS  W8 Edge is there: a window of its own, as before
+PASS  W8 no Edge, and Chrome is the user's browser: a window of its own too
+PASS  W8 another browser, or Windows does not say: a tab, nothing is started
+PASS  W8 it does not start: a tab
+PASS  W8 the black window: the one of the launcher, by its title, and only when the panel stopped without an error
+PASS  W8 Windows says which program opens the web, or nothing
+PASS  W8 a window goes over the others, and the keyboard stays where it was
+PASS  W8 the folder that was just opened is the one; if it was open already, the one of that name
+PASS  W8 the black window that the shortcut left in the taskbar closes with the panel: nothing waits for a key
+PASS  W8 another program's window, or one that can be seen: it stays
 
-31/31 checks passed
+41/41 checks passed

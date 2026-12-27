@@ -1,5 +1,5 @@
 # python -I ui_test_about.py shots/
-# 2026-12-27T14:49Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-27T17:38Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  N1 the browser can draw both files of the icon
 PASS  N2 one number for the panel, and the one of the firmware
 PASS  N2 not on Windows: no shortcut is offered
@@ -52,7 +52,9 @@ PASS  N8 en, 500 px: nothing cut, the ring is in sight, its buttons can be reach
 PASS  N8 en, 500 px: the window too
 PASS  N9 asked once, and the panel really stopped
 PASS  N9 the window stays, and says how to finish: the ZIP, the folder, replace the files, start again
+PASS  N9 which ZIP is the new one when there was one already, what Windows asks and how it stops asking, and the number to read at the end
 PASS  N9 its title has the focus: it is what is read first
+PASS  N9 in a small window too: nothing cut, and its last line can be read
 PASS  N9 Escape does not make it go: there is nothing behind it. Nothing is asked to the panel any more, and it is not said to be lost
 PASS  N9 the window can go without a question
 PASS  N10 meanwhile, nothing else can be clicked
@@ -61,4 +63,4 @@ PASS  Z nothing was asked to anybody else, but by a click on a link
 PASS  Z no error in the browser
 PASS  Z nothing the keyboard did not expect
 
-60/60 checks passed
+62/62 checks passed

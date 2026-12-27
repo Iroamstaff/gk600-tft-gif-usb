@@ -324,13 +324,14 @@ for e in published["items"]:
 check("X9 the gallery of this repository is valid (%d entries)" % len(published["items"]), ok)
 caught = []
 server.handle_error = lambda *a: caught.append(sys.exc_info()[1])
-for _ in range(5):                                            # the window is closed while the server answers
+whole = ("GET /api/theme/export/neon HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nX-Token: %s\r\n\r\n" % (server.port, server.token)).encode()
+for said in (whole, whole[:20], b"") * 5:                      # the window is closed while the server answers, or while it reads (Windows)
     k = socket.create_connection(("127.0.0.1", server.port))
     k.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
-    k.sendall(("GET /api/theme/export/neon HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nX-Token: %s\r\n\r\n" % (server.port, server.token)).encode())
+    k.sendall(said)
     k.close()
 time.sleep(1)
-check("X9 page closed in the middle of an answer: no error in the panel's window", not caught
+check("X9 page closed in the middle of a request or of its answer: no error in the panel's window", not caught
       and c.req("GET", "/api/status")[0] == 200, str(caught[:2]))
 check("X9 the fake keyboard never got anything it did not expect", not kb.faults, str(kb.faults[:3]))
 

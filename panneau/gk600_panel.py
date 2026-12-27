@@ -961,6 +961,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def handle(self):
+        """The page can go away at any time. On Windows, this may show while its request is read: it is no error either."""
+        try:
+            super().handle()
+        except ConnectionError:
+            pass
+
     # ------------------------------------------------------------ helpers
     def _send(self, code, body, ctype):
         self.send_response(code)

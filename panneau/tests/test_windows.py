@@ -158,7 +158,7 @@ if os.name == "nt":
     shutil.copy(P.LAUNCHER, odd)
     W.shortcut(os.path.join(odd, "GK600-Panel.bat"), pages.ICON)
     made = read_link(os.path.join(desk, "GK600 Panel.lnk"))
-    check("W4 from a folder with accents and spaces too", os.path.normcase(made["target"]) == os.path.normcase(os.path.join(odd, "GK600-Panel.bat")), str(made))
+    check("W4 from a folder with accents and spaces too", os.path.samefile(made["target"], os.path.join(odd, "GK600-Panel.bat")), str(made))      # Windows gives the long name back
     W.desktop = lambda: os.path.join(work, "gone")
     wrong = []
     for call in (lambda: W.shortcut(P.LAUNCHER, pages.ICON), lambda: W.show(os.path.join(work, "gone"))):
@@ -346,27 +346,29 @@ if os.name == "nt":
     W.EXPLORER, W.OPEN_ALREADY = explorer, wait
     [u.DestroyWindow(w) for w in two]
 
-    # like the launcher: a black window with a title, the panel in it, then a key to wait for
-    said = os.path.join(work, "said.txt")
+    # like the launcher: a black window with a title, the panel in it, then something that lasts (here a few seconds, there a key)
+    seen, said = os.path.join(work, "seen.txt"), os.path.join(work, "said.txt")
     with open(os.path.join(work, "in_console.py"), "w", encoding="utf-8") as f:
         f.write("""import ctypes, sys
 sys.path.insert(0, %r)
 from gk600.app import windows as W
 k = ctypes.WinDLL("kernel32")
 k.GetConsoleWindow.restype = ctypes.c_void_p
-name = W._named(W._user32(), k.GetConsoleWindow())
-done = W.close_console(sys.argv[1])
 with open(%r, "w", encoding="utf-8") as f:
-    f.write(repr((name, done)))
-""" % (REPO, said))
+    f.write(W._named(W._user32(), k.GetConsoleWindow())[0])
+done = W.close_console(sys.argv[1])                        # when it closes, this program goes with it
+with open(%r, "w", encoding="utf-8") as f:
+    f.write(str(done))
+""" % (REPO, seen, said))
 
     def black(title, show):
-        """(what the program in the black window saw and did, whether that window is still there)"""
+        """(the class of the black window, what close_console() answered, whether that window is still there)"""
         bat = os.path.join(work, "black.bat")
         with open(bat, "w", encoding="ascii") as f:
-            f.write('@echo off\r\ntitle %s\r\n"%s" -I "%s" "%s"\r\npause\r\n' % (P.CONSOLE, sys.executable, os.path.join(work, "in_console.py"), title))
-        if os.path.exists(said):
-            os.remove(said)
+            f.write('@echo off\ntitle %s\n"%s" -I "%s" "%s"\nping -n 5 127.0.0.1 >nul\nexit 0\n' % (P.CONSOLE, sys.executable, os.path.join(work, "in_console.py"), title))
+        for path in (seen, said):
+            if os.path.exists(path):
+                os.remove(path)
         look = subprocess.STARTUPINFO()
         look.dwFlags, look.wShowWindow = subprocess.STARTF_USESHOWWINDOW, show
         p = subprocess.Popen([bat], creationflags=subprocess.CREATE_NEW_CONSOLE, startupinfo=look)
@@ -376,18 +378,16 @@ with open(%r, "w", encoding="utf-8") as f:
             time.sleep(0.1)
         time.sleep(1.5)
         stays = p.poll() is None
-        if stays:
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
-        with open(said, encoding="utf-8") as f:
-            return f.read(), stays
+        p.wait(20)
+        return tuple(held(work, os.path.basename(path)).decode() if os.path.exists(path) else None for path in (seen, said)) + (stays,)
 
     got = black(P.CONSOLE, 7)
-    if "ConsoleWindowClass" in got[0]:
-        check("W8 the black window that the shortcut left in the taskbar closes with the panel: nothing waits for a key", got[0].endswith(", True)") and not got[1], str(got))
+    if got[0] == "ConsoleWindowClass":
+        check("W8 the black window that the shortcut left in the taskbar closes with the panel: nothing waits for a key", got[1] != "False" and not got[2], str(got))
         got = black("another program", 7), black(P.CONSOLE, 4)
-        check("W8 another program's window, or one that can be seen: it stays", all(x.endswith(", False)") and stays for x, stays in got), str(got))
+        check("W8 another program's window, or one that can be seen: it stays", [x[1:] for x in got] == [("False", True)] * 2, str(got))
     else:
-        print("----  W8 the black window: Wine's is another one  %s" % got[0])
+        print("----  W8 the black window: Wine's is another one  %s" % (got,))
 else:
     check("W8 elsewhere there is nothing to close, and nothing to say about a browser", W.close_console(P.CONSOLE) is False and W.browser() == "")
     print("----  W8 the windows themselves: only on Windows, or in Wine")

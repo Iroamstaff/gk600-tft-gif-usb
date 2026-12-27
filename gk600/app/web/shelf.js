@@ -200,9 +200,15 @@ export class Shelf {
      read first where nobody did: only then can anybody say what changes. */
   open(p) {
     return this.with(p, async (profile) => {
-      const { app } = this, { features } = app, given = unpack(profile, this.blocks), ids = Object.keys(given);
-      await this.need(ids);
+      const { app } = this, { features } = app, given = unpack(profile, this.blocks);
+      await this.need(inside(profile, this.blocks));
       const same = (id, { data } = features.views.get(id).state) => text({ ...data, ...given[id] }) === text(data);
+      // the colours and their mode are one change. Where the keyboard has these colours already, the mode is all that can be left of it
+      if (given.colours && !given.lighting && profile.lighting && !app.waits("colours") && same("colours")) {
+        given.lighting = { ...profile.lighting, brightness: given.colours.brightness };
+        delete given.colours;
+      }
+      const ids = this.blocks.filter((id) => given[id]);
       const hits = ids.filter((id) => app.waits(id) && !same(id)), chosen = hits.length ? await this.show(new Open(app, p, ids, hits)) : ids;
       if (!chosen) return;
       const wrong = [];
@@ -214,9 +220,10 @@ export class Shelf {
     });
   }
 
-  /* One block. Where the user has a way back from each gesture, this is one of them. false: the panel does not take it. */
-  async propose(id, data) {
-    const { features, places } = this.app, v = features.views.get(id), group = places.editor.groups[v.def.group];
+  /* One block: what the profile says of it, the rest as it is. Where the user has a way back from each gesture, this is one of them.
+     false: the panel does not take it. */
+  async propose(id, said) {
+    const { features, places } = this.app, v = features.views.get(id), group = places.editor.groups[v.def.group], data = { ...v.state.data, ...said };
     // where nobody knows what the keyboard holds, there is nothing to go back to
     const made = id === "macros" ? places.macros.change(data) : group && group.sure(id) ? group.change(id, data) : !!features.draft(v, data);
     await features.saved();

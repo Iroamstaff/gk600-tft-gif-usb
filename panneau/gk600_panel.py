@@ -91,7 +91,7 @@ from gk600.features.theme import sharing, themes  # noqa: E402
 from gk600.features.theme.gallery import Gallery, entries as community_entries, sign  # noqa: E402,F401
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.4.8"                   # the eighth part of step 4 of phase 2: one gallery, three types
+__version__ = "0.7.0-phase2.4.8.1"                 # the eighth part of step 4 of phase 2: one gallery, three types; .1: what its trial found
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"

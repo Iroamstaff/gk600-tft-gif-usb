@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_maintenance.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), fourth part: the
+ui_test_maintenance.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright), fourth part: the
 settings about the panel itself. The repair of the screen, looked at before it is sent (board 31), the state of the keyboard, the
 locks, the log and the report (board 23), the versions and their notices (board 24). The names A12, A13... are those of the design
 specification. What is looked at each time: what the user sees, what the page asked the panel (and nobody else), and what the
@@ -102,7 +102,7 @@ def opened(where="#settings/maintenance", width=1180, height=860, locale="fr-FR"
             asks.append(path)
     page.on("request", seen)
     page.context.route(GITHUB, lambda r: r.fulfill(status=200, content_type="text/html", body="<title>GitHub</title>"))
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 
@@ -591,7 +591,7 @@ with sync_playwright() as pw:
     # ============================================================ the versions (board 24)
     page = opened("#settings/about")
     main = says(page, "#prefs")
-    check("V1 three versions that are not the same thing", "Panneau %s" % P.__version__ in main and "Version distribuée %s" % P.RELEASE in main and "Firmware du clavier V1.20" in main, main)
+    check("V1 two versions that are not the same thing", "Panneau %s" % P.__version__ in main and "Firmware du clavier V1.20" in main, main)
     check("V1 a project of its own, not MSI's; its code is MIT, its guides and pictures CC BY 4.0", "Projet communautaire" in main and "Projet indépendant, sans affiliation avec MSI." in main and "Code source · MIT" in main and "Guides et visuels · CC BY 4.0" in main, main)
     check("V1 updating the panel is not updating the keyboard: no firmware is ever installed", "Une mise à jour du panneau ne change pas le firmware du clavier." in says(page, ".foot:visible") and not [b for b in page.locator("button:visible, a:visible").all() if "irmware" in b.inner_text()])
     ways = page.evaluate("[...document.querySelectorAll('main a')].filter((a) => a.offsetParent).map((a) => [a.getAttribute('href'), a.target, a.rel, a.dataset.older !== undefined])")
@@ -599,7 +599,7 @@ with sync_playwright() as pw:
     files = [w[0][len(P.REPO + "/blob/main/"):] for w in away if w[0].startswith(P.REPO + "/blob/main/")]
     check("V1 every address is the project's, in another window; the files are there", len(away) >= 4 and all(w[0].startswith(P.REPO) and w[1:3] == ["_blank", "noopener noreferrer"] for w in away) and files == ["README.fr.md", "LICENSE-docs.md"]
           and all(os.path.isfile(os.path.join(ROOT, f)) for f in files), str(ways))
-    check("V1 the older interface is one click away", ["/", "", "", True] in ways, str(ways))
+    check("V1 the older interface is one click away", ["/?ui=1", "", "", True] in ways, str(ways))
     check("V2 nothing new: it does not say that the last look went well", "Aucune annonce disponible" in says(page, "[data-role=update]") and "a pu échouer" in says(page, "[data-role=update]") and page.is_hidden("[data-do=open]") and page.is_hidden("[data-do=dismiss]") and page.is_checked("[data-do=notices]"), says(page, "[data-role=update]"))
     picture(page, "m11_about")
     posts.clear()
@@ -608,16 +608,17 @@ with sync_playwright() as pw:
           and panel.check_update(fetch=lambda: 1 / 0) is False and not page.is_checked("[data-do=notices]"), str(posts))
     page.click(".switch:has([data-do=notices])")
     check("V2 and on again", until(page, lambda: "Aucune annonce" in says(page, "[data-role=update]")) and panel.update_info()["enabled"] is True)
-    panel.state.data["update"]["latest"] = {"tag": "v1.2.0", "url": P.REPO + "/releases/tag/v1.2.0"}
-    check("V3 a newer one: which, what it means, where it is. Nothing is downloaded from here", until(page, lambda: "Version v1.2.0 disponible" in says(page, "[data-role=update]")) and "Tu as la %s" % P.RELEASE in says(page, "[data-role=update]") and "panneau\\state" in says(page, "[data-role=update]")
-          and page.get_attribute("[data-do=open]", "href") == P.REPO + "/releases/tag/v1.2.0" and page.is_visible("[data-do=dismiss]"), says(page, "[data-role=update]"))
-    check("V3 said at the top as well, beside the question mark, without an orange dot", says(page, "[data-help]") == "Version v1.2.0" and "Version v1.2.0" in page.get_attribute("[data-help]", "aria-label") and page.locator(".dot:visible").count() == 0, says(page, "[data-help]"))
+    panel.state.data["update"]["latest"] = {"tag": "v2.2.0", "url": P.REPO + "/releases/tag/v2.2.0"}
+    check("V3 a newer one: which, what it means, where it is, and the way to it (ui_test_about.py). Nothing is downloaded from here", until(page, lambda: "Version v2.2.0 disponible" in says(page, "[data-role=update]")) and "Tu as la %s" % P.RELEASE in says(page, "[data-role=update]")
+          and page.get_attribute("[data-do=open]", "href") == P.REPO + "/releases/tag/v2.2.0" and page.is_visible("[data-do=update]") and page.is_visible("[data-do=dismiss]"), says(page, "[data-role=update]"))
+    check("V3 said at the top as well, beside the question mark, without an orange dot", says(page, "[data-help]") == "Version v2.2.0" and "Version v2.2.0" in page.get_attribute("[data-help]", "aria-label") and page.locator(".dot:visible").count() == 0, says(page, "[data-help]"))
     picture(page, "m12_newer")
     posts.clear()
     page.click("[data-do=dismiss]")
-    check("V3 ignored: that one only", until(page, lambda: "Version v1.2.0 ignorée" in says(page, "[data-role=update]")) and posts == [("api/update", '{"dismiss":"v1.2.0"}')] and says(page, "[data-help]") == "" and page.is_hidden("[data-do=open]") and focus(page) == "notices", str((posts, focus(page))))
-    panel.state.data["update"]["latest"] = {"tag": "v1.3.0", "url": P.REPO + "/releases/tag/v1.3.0"}
-    check("V3 the next one is said again", until(page, lambda: says(page, "[data-help]") == "Version v1.3.0") and page.is_visible("[data-do=dismiss]"))
+    check("V3 ignored: that one only", until(page, lambda: "Version v2.2.0 ignorée" in says(page, "[data-role=update]")) and posts == [("api/update", '{"dismiss":"v2.2.0"}')] and says(page, "[data-help]") == "" and page.is_hidden("[data-do=open]") and page.is_hidden("[data-do=update]")
+          and page.locator(".ring:visible").count() == 0 and focus(page) == "notices", str((posts, focus(page))))
+    panel.state.data["update"]["latest"] = {"tag": "v2.3.0", "url": P.REPO + "/releases/tag/v2.3.0"}
+    check("V3 the next one is said again", until(page, lambda: says(page, "[data-help]") == "Version v2.3.0") and page.is_visible("[data-do=dismiss]"))
     page.click("[data-do=dismiss]")
     page.route("**/api/update", lambda r: r.fulfill(status=500, content_type="application/json", body='{"ok": false, "error": "state_not_saved", "detail": ""}'))
     page.click(".switch:has([data-do=notices])")
@@ -643,7 +644,7 @@ with sync_playwright() as pw:
 
     # ============================================================ smaller windows, and English
     panel.show_news = True
-    panel.state.data["update"]["latest"] = {"tag": "v1.4.0", "url": P.REPO + "/releases/tag/v1.4.0"}
+    panel.state.data["update"]["latest"] = {"tag": "v2.4.0", "url": P.REPO + "/releases/tag/v2.4.0"}
     panel.log("a long line " + "without any space in it " * 3 + "x" * 160)
     for width, lang in ((1180, "en-GB"), (1120, "fr-FR"), (1119, "fr-FR"), (840, "en-GB"), (839, "fr-FR"), (500, "fr-FR")):
         file("home", "mon_accueil.png")

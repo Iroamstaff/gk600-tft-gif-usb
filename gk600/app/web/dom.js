@@ -42,6 +42,9 @@ export function logo() {
 /* A round dot: something is waiting here. It is said too, not only shown. */
 export const dot = () => make("i", { class: "dot", hidden: true }, make("span", { class: "unseen", t: "nav.waiting" }));
 
+/* A ring, hollow and grey: nothing waits here, there is a newer version of the panel. */
+export const ring = () => make("i", { class: "ring", hidden: true }, make("span", { class: "unseen", t: "nav.newer" }));
+
 export function button(word, click, { cls = "", pic, attrs = {} } = {}) {
   return make("button", Object.assign({ type: "button", class: "btn " + cls, on: { click } }, attrs), pic && icon(pic), make("span", { t: word }));
 }
@@ -59,9 +62,9 @@ export const lock = (b, on) => b.setAttribute("aria-disabled", !!on);
 /* A sentence with its pictogram: help, a warning, or the reason why a button cannot be used. */
 export const note = (pic, props = {}, cls = "") => make("p", { class: "hint " + cls }, icon(pic), make("span", props));
 
-/* What is still done in the older interface, and the way to it. */
+/* The way to the older interface, the one of versions 1.x, as long as it is there. */
 export const later = (word) => make("div", { class: "later" }, note("info", { t: word }),
-  make("a", { class: "btn wide", href: "/", "data-older": true }, icon("open"), make("span", { t: "later.open" })));
+  make("a", { class: "btn wide", href: "/?ui=1", "data-older": true }, icon("open"), make("span", { t: "later.open" })));
 
 /* A way out of the panel: the address opens in another window, and only because the user clicked. */
 export const away = (word, href, { cls = "btn", pic = "open", attrs = {} } = {}) => make("a", Object.assign({ class: cls, href, target: "_blank", rel: "noopener noreferrer" }, attrs), icon(pic), make("span", { t: word }));

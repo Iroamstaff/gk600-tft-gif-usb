@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     page.on("dialog", lambda d: (questions.append(d.message), d.accept()))
     msg = lambda text, to=20000: page.wait_for_function(  # noqa: E731
         "t => document.querySelector('#theme-msg').textContent.includes(t)", arg=text, timeout=to)
-    page.goto("http://127.0.0.1:%d/" % server.port)
+    page.goto("http://127.0.0.1:%d/?ui=1" % server.port)
     page.wait_for_function("document.querySelector('#pill-text').textContent.includes('V1.17')", timeout=15000)
     page.click("nav button[data-tab=themes]")
     page.wait_for_selector("#theme-list .tcard")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_ui4.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), first part: the
+ui_test_ui4.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright), first part: the
 frame and its four destinations, the strip of what is waiting, the picture of the keyboard with the light of each key,
 the keyboard's settings and the standby clock. The names A01, A02... are those of the design specification. What is
 looked at each time: what the user sees, and what the keyboard received. On a fake keyboard: no hardware, no MSI file.
@@ -68,7 +68,7 @@ def opened(server, where="", width=1180, height=860, locale="fr-FR"):
     page = browser.new_page(viewport={"width": width, "height": height}, locale=locale)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 
@@ -146,7 +146,7 @@ with sync_playwright() as pw:
     check("no key of the session in an address", not any(server.token in u for _, u in seen))
     page.click("[data-help]")
     check("the question mark opens About", page.get_attribute("[data-place=settings]", "aria-current") == "page" and P.__version__ in page.inner_text(".scene:visible"))
-    check("the way to the older interface is there, and it says that it opens by default", page.locator("a[href='/']:visible").count() == 1 and "par défaut" in page.inner_text(".later:visible"))
+    check("the way to the older interface is there, and it says what it is", page.locator("a[href='/?ui=1']:visible").count() == 1 and "L’ancienne interface, celle des versions 1" in page.inner_text(".later:visible"))
     page.click("[data-place=profiles]")
     check("the four destinations are in this interface: none sends the user to the older one", page.inner_text("h1:visible") == "Profils" and page.locator("a[href='/']:visible").count() == 0)
 
@@ -543,7 +543,7 @@ with sync_playwright() as pw:
     check("the clock's tab goes with its keyboard: the themes open, the focus follows, and it is said", page.get_attribute("[data-tab=theme]", "aria-selected") == "true"
           and page.evaluate("document.activeElement.dataset.tab") == "theme" and "thèmes" in page.inner_text("[aria-live=polite].unseen") and page.is_hidden(".clock"))
     check("and the theme that waits is prepared again without the clock: this keyboard has none", until(page, lambda: ready() == {}), str(ready()))
-    page.goto("http://127.0.0.1:%d/?ui=4#editor/screen/clock" % server.port)
+    page.goto("http://127.0.0.1:%d/#editor/screen/clock" % server.port)
     page.reload()
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     page.wait_for_timeout(300)
@@ -654,11 +654,11 @@ with sync_playwright() as pw:
         page.close()
     check("an address that means nothing does no harm", not errors, str(errors))
 
-    # ================================================================ both interfaces open, as when the .bat opened the usual one
+    # ================================================================ both interfaces open
     panel.draft("theme", None)
     new = opened(server, "#editor/screen/clock")
     old = browser.new_page(viewport={"width": 1180, "height": 860}, locale="fr-FR")
-    old.goto("http://127.0.0.1:%d/" % server.port)
+    old.goto("http://127.0.0.1:%d/?ui=1" % server.port)
     old.click("nav button[data-tab=themes]")
     old.click("#theme-list .tcard:has-text('Studio')")
     old.wait_for_selector("#theme-screen img", timeout=20000)
@@ -674,7 +674,7 @@ with sync_playwright() as pw:
     until(new, lambda: next(iter(panel.items.values()))["wanted"]["clock"]["idle_s"] == 30)
     new.wait_for_timeout(1800)
     panel.prepare_theme = prepare
-    check("a theme prepared in the usual interface is left to it: it can still send what it shows", not asked and old.evaluate("files.theme.id") in panel.items, str(asked))
+    check("a theme prepared in the older interface is left to it: it can still send what it shows", not asked and old.evaluate("files.theme.id") in panel.items, str(asked))
     check("and the new one shows the same settings", new.input_value("[aria-labelledby=clock-idle_s]") == "30" and "Inclure l’horloge Studio" in new.inner_text("#sub"))
     old.close()
     new.close()
@@ -730,8 +730,10 @@ with sync_playwright() as pw:
     item = [i for i in panel.items.values() if i["kind"] == "theme"][0]
     check("the theme chosen again there, as the new one says: prepared with the clock settings that were made here", item["id"] not in old
           and resource.Clock(item["layers"]["clock"]).idle_s == 30 and item["wanted"]["clock"]["off_s"] == 3600, str(item["wanted"]))
-    page.goto("http://127.0.0.1:%d/?ui=4" % server.port)
+    page.click("nav button[data-tab=about]")
+    page.click("#new-ui")
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
+    check("and back to this one, from its About tab: what is waiting is still there", page.url.split("#")[0] == "http://127.0.0.1:%d/" % server.port and set(waiting) <= set(panel.status()["pending"]), "%s %s" % (page.url, panel.status()["pending"]))
     page.click("[data-place=settings]")
     byes, post = [], P.Handler.do_POST
     asked.clear()

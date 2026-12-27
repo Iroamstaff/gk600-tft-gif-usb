@@ -31,7 +31,7 @@ def check(name, ok, detail=""):
 def opened(browser, server, locale="fr-FR"):
     page = browser.new_page(viewport={"width": 1180, "height": 860}, locale=locale)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto("http://127.0.0.1:%d/" % server.port)
+    page.goto("http://127.0.0.1:%d/?ui=1" % server.port)
     page.wait_for_function("document.querySelector('#pill-text').textContent.includes('V1.')", timeout=15000)
     page.click("nav button[data-tab=themes]")
     page.wait_for_selector("#theme-list .tcard")

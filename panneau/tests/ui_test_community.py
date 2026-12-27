@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_community.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright): one gallery, with
+ui_test_community.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright): one gallery, with
 its GIFs, its boot animations and its themes. The filters, "Install" that goes as far as the draft and no further, what waits
 there and is not replaced without a word, what is kept on this PC. What is looked at each time: what the user sees, what the
 panel asked the Internet, and what the keyboard received. The themes: ui_test_gallery.py. On a fake keyboard and a gallery
@@ -45,7 +45,7 @@ def opened(where="", width=1180, height=860, locale="fr-FR"):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
     page.on("request", lambda r: posts.append(r.url.split("/api/", 1)[1]) if r.method == "POST" and "/api/bye" not in r.url else None)
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 
@@ -255,7 +255,7 @@ with sync_playwright() as pw:
     check("E14 still nothing on the keyboard", kb.sent == quiet and not kb.faults, str(kb.sent[len(quiet):]))
 
     # ============================================================ on this PC
-    page.goto("http://127.0.0.1:%d/?ui=4#editor/screen/theme/local" % server.port)
+    page.goto("http://127.0.0.1:%d/#editor/screen/theme/local" % server.port)
     page.reload()
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     until(lambda: len(shown("clip")) == 3)

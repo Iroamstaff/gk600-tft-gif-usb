@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_media.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), fourth part: the user's
+ui_test_media.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright), fourth part: the user's
 own home picture and boot animation. Chosen in their tab, they go straight in the draft of the screen, next to the theme and
 the standby clock: each line of the draft says whose it is, and can go back to the theme's. One write takes it all. What is
 looked at each time: what the user sees, what the page asked the panel, the bytes that are ready and what the keyboard got.
@@ -74,7 +74,7 @@ def opened(where="", width=1180, height=860, locale="fr-FR"):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
     page.on("request", lambda r: posts.append((r.url.split("/", 3)[3], r.post_data if "/api/file" not in r.url else None)) if r.method == "POST" and "/api/bye" not in r.url else None)
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 
@@ -383,7 +383,7 @@ with sync_playwright() as pw:
 
     # ============================================================ both interfaces open, and a keyboard that changes
     old = browser.new_page(viewport={"width": 1180, "height": 860}, locale="fr-FR")
-    old.goto("http://127.0.0.1:%d/" % server.port)
+    old.goto("http://127.0.0.1:%d/?ui=1" % server.port)
     old.wait_for_selector("nav button[data-tab=home]", timeout=20000)
     old.click("nav button[data-tab=home]")
     old.set_input_files("#tab-home input[type=file]", blue)

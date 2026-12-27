@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_macros.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), seventh part: the macros (boards 16 to
+ui_test_macros.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright), seventh part: the macros (boards 16 to
 18), and the way from a key to them and back (board 19). 100 slots whose numbers never move, how much room they take, a macro event after event,
 recorded, made by hand or simulated, what is said before one that a key plays goes away, and what is never sent. What is looked at each
 time: what the user sees, what the page asked the panel, and what the keyboard received. On a fake keyboard: no hardware, no MSI file.
@@ -50,7 +50,7 @@ def opened(where="#macros", width=1180, height=860, locale="fr-FR", **more):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
     page.on("request", lambda r: posts.append((r.url.split("/api/", 1)[1], json.loads(r.post_data or "{}"))) if r.method == "POST" and "/api/bye" not in r.url else None)
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 

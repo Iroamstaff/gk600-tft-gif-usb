@@ -159,8 +159,8 @@ unknown = {c: n for c, n in found.items() if c not in known and not any("e_" + c
 check("C2 every code is described where it belongs", not unknown, str(unknown))
 page = open(P.WEB, encoding="utf-8").read()
 words = [page[page.index("fr: {"):page.index("\n  en: {")], page[page.index("\n  en: {"):page.index("\n};")]]
-missing = [(lang, c) for lang, part in zip(("fr", "en"), words) for c in sorted(known) if not re.search(r"\be_%s: " % c, part)]
-check("C2 the page has a sentence for each, in French and in English", not missing, str(missing))
+missing = [(lang, c) for lang, part in zip(("fr", "en"), words) for c in sorted(set(known) - set(P.windows.CODES)) if not re.search(r"\be_%s: " % c, part)]
+check("C2 the older page has a sentence for each that it can get, in French and in English (the new one: test_ui4.py)", not missing, str(missing))
 check("C2 no decision is taken from the words of an error", core.code_of(core.CoreError("busy: too long", "lost")) == "lost"
       and core.code_of(ValueError("macros too long")) == "bad_request" and core.code_of(core.TooLong("x")) == "too_long"
       and core.code_of(hw.HwError("clock: x")) == "failed" and raises(cfg.build_macros, [{}] * 101) == "too_long")

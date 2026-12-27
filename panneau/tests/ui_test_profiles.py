@@ -60,7 +60,7 @@ class Session:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("dialog", lambda d: d.accept())
-        page.goto("http://127.0.0.1:%d/" % self.server.port)
+        page.goto("http://127.0.0.1:%d/?ui=1" % self.server.port)
         page.wait_for_function("document.querySelector('#pill-text').textContent.includes('V1.20')", timeout=15000)
 
     def tab(self, name):

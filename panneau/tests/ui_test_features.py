@@ -4,7 +4,7 @@ ui_test_features.py - the features in a real browser (headless Chrome, Playwrigh
 copy of the panel, and nothing else is changed: one without a view (its form is drawn from its settings), one with a
 view of its own, one whose view is broken. Then: a change waits, survives a reload and an unplugged keyboard, the tabs
 show what is waiting as the panel sees it, and a long write counts its pages step by step and only says it is done at
-the end. The same folders are then looked at in the interface of step 4 (/?ui=4), which was not told about them either.
+the end. The same folders are then looked at in the interface of step 4 (/), which was not told about them either.
 On a fake keyboard: no hardware, no MSI file.
 
 Usage:  python ui_test_features.py <out dir> [chrome]
@@ -91,7 +91,7 @@ def standing(name):
 def opened(browser, locale="fr-FR"):
     page = browser.new_page(viewport={"width": 1180, "height": 860}, locale=locale)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(url)
+    page.goto(url + "?ui=1")
     page.wait_for_selector("nav button[data-tab=broken]", timeout=20000)         # the last one to be added
     return page
 
@@ -219,7 +219,7 @@ with sync_playwright() as pw:
     # ---------------------------------------------------------------- the same folders in the interface of step 4
     page = browser.new_page(viewport={"width": 1180, "height": 860}, locale="fr-FR")
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(url + "?ui=4#settings")
+    page.goto(url + "#settings")
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     check("F13 a feature of the keyboard: one more section in the settings, with its own buttons", until(page, lambda: "Relu" in page.inner_text("#says-gamemode"))
           and [h.inner_text() for h in page.locator("#prefs h2:visible").all()] == ["Mode jeu", "Veille et anti-rebond", "Verrous et touche Fn"]

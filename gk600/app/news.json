@@ -1,27 +1,23 @@
 {
- "release": "v1.1.3",
+ "release": "v2.0.0",
  "fr": [
-  "Corrigé : un profil pouvait enregistrer un autre éclairage que celui du clavier. Si un de tes profils montre le mauvais effet, règle l’éclairage puis enregistre-le de nouveau.",
-  "Corrigé : un deuxième clavier branché sans fermer le panneau a maintenant sa propre sauvegarde, et les onglets montrent ses réglages.",
-  "Corrigé : appliquer une sauvegarde automatique ne peut plus éteindre l’éclairage d’un clavier qui n’avait pas de couleurs par touche.",
-  "Nouveau thème d’écran : Studio (design industriel mat, carbone, orange signal et onde audio).",
-  "Nouveau thème d’écran : Atome (tube cathodique années 50, atome, cadrans et radar). Sakura retouché.",
-  "Deux nouveaux thèmes d’écran : Terminal (écran à phosphore vert) et Sakura (encre et cerisier).",
-  "Firmware pas encore validé ou autre clavier : tu peux passer outre les verrous, à tes risques, depuis le bandeau.",
-  "Womier SK80 / SK80 PRO reconnu : GIF, éclairage et onglets du clavier.",
-  "Bouton « Signaler sur GitHub » : une issue déjà remplie pour dire si ta version marche.",
-  "Le panneau te prévient quand une nouvelle version sort (réglable dans À propos)."
+  "Nouvelle interface, en quatre parties : Éditeur, Macros, Profils et Réglages. L’ancienne reste accessible depuis À propos.",
+  "Ce qui attend d’être envoyé reste en vue, en bas de la fenêtre. Rien ne part vers le clavier sans ton clic.",
+  "Thème, image d’accueil et animation de démarrage partent en un seul envoi, avec un seul redémarrage du clavier. Tu vois le résultat avant.",
+  "Galerie de la communauté : des GIF, des démarrages et des thèmes à installer. Un thème s’importe et s’exporte aussi en fichier.",
+  "Touches, couleurs et macros : chaque geste s’annule avec Ctrl + Z. Le panneau prévient avant d’effacer une macro qu’une touche lance encore.",
+  "Profils : enregistre avec Ctrl + S, regarde ce qu’il y a dedans, ouvre-les en brouillon ou applique-les, exporte-les et importe-les.",
+  "Réparation de l’écran : l’aperçu montre ce qui revient avant de l’écrire.",
+  "Raccourci sur le Bureau et mise à jour guidée en trois étapes, dans À propos."
  ],
  "en": [
-  "Fixed: a profile could store another lighting than the keyboard’s. If one of your profiles shows the wrong effect, set the lighting and save it again.",
-  "Fixed: a second keyboard plugged in while the panel stays open now gets its own backup, and the tabs show its settings.",
-  "Fixed: applying an automatic backup can no longer turn off the lights of a keyboard that had no per-key colours.",
-  "New screen theme: Studio (matte industrial design, carbon, signal orange and sound wave).",
-  "New screen theme: Atomic (1950s CRT, atom, dials and radar). Sakura touched up.",
-  "Two new screen themes: Terminal (green phosphor) and Sakura (ink and cherry blossoms).",
-  "Firmware not validated yet or another keyboard: you can go past the locks, at your own risk, from the banner.",
-  "Womier SK80 / SK80 PRO recognised: GIF, lighting and keyboard tabs.",
-  "“Report on GitHub” button: a pre-filled issue to say whether your version works.",
-  "The panel tells you when a new version is out (setting in About)."
+  "A new interface, in four parts: Editor, Macros, Profiles and Settings. The older one can still be opened from About.",
+  "What is waiting to be sent stays in sight, at the bottom of the window. Nothing goes to the keyboard before you click.",
+  "Theme, home picture and boot animation go in one transfer, with one restart of the keyboard. You see the result first.",
+  "Community gallery: GIFs, startup animations and themes to install. A theme can also be imported and exported as a file.",
+  "Keys, colours and macros: each gesture is undone with Ctrl + Z. The panel warns you before it deletes a macro that a key still plays.",
+  "Profiles: save with Ctrl + S, look at what is in them, open them as a draft or apply them, export and import them.",
+  "Screen repair: the preview shows what comes back before it is written.",
+  "A desktop shortcut and a guided update in three steps, in About."
  ]
 }

@@ -44,7 +44,7 @@ newer = "v%d.%d.0" % (cur[0], cur[1] + 1)
 panel.check_update(fetch=lambda: {"tag": newer, "url": P.REPO + "/releases/tag/" + newer, "name": newer})
 server = P.Server(panel, 0)
 threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
-url = "http://127.0.0.1:%d/" % server.port
+url = "http://127.0.0.1:%d/?ui=1" % server.port
 errors, results = [], []
 
 

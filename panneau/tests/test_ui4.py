@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-test_ui4.py - what the server gives the interface of step 4 (/?ui=4): its page, its style sheet, its modules and its
-words. The older interface stays the one that opens. The design tokens have one source, GK600_Tokens.json: no colour
-and no size is written anywhere else. Every word exists in both languages and is used, every error has its sentence.
-Nothing of it is given to another website, and asking for it says nothing to the keyboard. On a fake keyboard: no
-hardware, no browser, no MSI file.
+test_ui4.py - what the server gives the interface of step 4: its page, its icon, its style sheet, its modules and its
+words. It is the one that opens; the one of versions 1.x stays at /?ui=1. The design tokens have one source,
+GK600_Tokens.json: no colour and no size is written anywhere else. Every word exists in both languages and is used,
+every error has its sentence. Every file is given byte for byte, whatever its ends of lines are (git may turn them into
+those of Windows). Nothing of it is given to another website, and asking for it says nothing to the keyboard. On a fake
+keyboard: no hardware, no browser, no MSI file.
 
 Usage:  python test_ui4.py
 """
@@ -15,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import sys
 import tempfile
 
@@ -23,7 +25,7 @@ sys.path.insert(0, HERE)
 import fake_keyboard as fake  # noqa: E402
 import gk600_panel as P  # noqa: E402
 from gk600 import core  # noqa: E402
-from gk600.app import page as step4  # noqa: E402
+from gk600.app import page as step4, profiles  # noqa: E402
 
 APP = step4.HERE
 OLDER = {"features.js", "form.js"}                   # what the older page uses; the new one shares features.js
@@ -37,6 +39,11 @@ def check(name, ok, detail=""):
 
 def read(*path):
     with open(os.path.join(*path), encoding="utf-8") as f:
+        return f.read()
+
+
+def raw(*path):
+    with open(os.path.join(*path), "rb") as f:
         return f.read()
 
 
@@ -63,15 +70,22 @@ news = json.loads(read(APP, "news.json"))
 
 # ---------------------------------------------------------------- two interfaces, one at a time
 older = read(P.WEB).replace("__GK600_TOKEN__", server.token).replace("__GK600_VERSION__", P.__version__).encode("utf-8")
-check("I1 the older interface is the one that opens, as it is in its file", all(ask(p)[2] == older for p in ("/", "/index.html", "/?ui=3", "/?ui=")))
-status, ctype, html, cache = ask("/?ui=4")
-html = html.decode("utf-8")
-check("I1 /?ui=4 gives the other one", status == 200 and ctype == "text/html; charset=utf-8" and html != older.decode("utf-8")
-      and 'src="/app/main.js"' in html and cache == "no-store" and "__GK600" not in html, html[:200])
+status, ctype, data, cache = ask("/")
+html = data.decode("utf-8")
+check("I1 the new interface is the one that opens, whatever else the address says", status == 200 and ctype == "text/html; charset=utf-8" and 'src="/app/main.js"' in html
+      and cache == "no-store" and "__GK600" not in html and all(ask(p)[2] == data for p in ("/index.html", "/?ui=4", "/?ui=", "/?ui=11", "/?other=1")), html[:200])
+check("I1 /?ui=1 gives the one of versions 1.x, as it is in its file", ask("/?ui=1")[2] == ask("/index.html?ui=1")[2] == older != data)
+check("I1 the way back from there, and the way there when a browser cannot start the new one", '<a class="btn ghost" id="new-ui" href="/"' in older.decode("utf-8") and '<a href="/?ui=1">' in html)
+check("I1 one number for the panel and for its release, written in one place", P.__version__ == "2.0.0" and P.RELEASE == "v2.0.0" == news["release"] and "GK600Panel/2.0.0" in P.Handler.server_version
+      and older.decode("utf-8").count('version: "2.0.0"') == 1 and not re.search(r"""__version__ = ["']|RELEASE = ["']""", read(P.HERE, "gk600_panel.py")), P.__version__)
 start = json.loads(re.search(r'<script type="application/json" id="start">(.*?)</script>', html, re.S).group(1))
 check("I1 with the key of the session and the address of the project, as data", start["token"] == server.token and start["repo"] == P.REPO and set(start) == {"token", "repo", "tokens", "words", "news"}, str(set(start)))
 check("I1 no code and no style in the page itself: its policy refuses any", "default-src 'none'; script-src 'self'; style-src 'self'" in html
       and not re.search(r"<style|\sstyle=|\son\w+=", html) and len(re.findall(r"<script", html)) == 2)
+
+shared = [json.loads(read(p))["format"] for p in glob.glob(os.path.join(P.THEMES, "*", "theme.json")) + [os.path.join(APP, "..", "..", "community-themes", "index.json")]]
+check("I1 what is shared or kept on the PC has a number of its own, that did not move: format 1 for the themes and the gallery, version 1 for the profiles", len(shared) == 7 and set(shared) == {1}
+      and profiles.VERSION == 1 and 'FORMAT = "gk600-profile", VERSION = 1;' in modules["packing.js"], str((shared, profiles.VERSION)))
 
 # ---------------------------------------------------------------- one source for the design tokens
 tokens = json.loads(read(APP, "GK600_Tokens.json"))
@@ -95,18 +109,18 @@ changed = json.loads(json.dumps(tokens))
 changed["couleur"]["accent"], changed["surfacePx"]["barre"] = "#00FF00", 80
 with open(os.path.join(step4.HERE, "GK600_Tokens.json"), "w", encoding="utf-8") as f:
     json.dump(changed, f)
-now, then = ask("/app/tokens.css")[2].decode("utf-8"), ask("/?ui=4")[2].decode("utf-8")
+now, then = ask("/app/tokens.css")[2].decode("utf-8"), ask("/")[2].decode("utf-8")
 check("I2 a change in that file, and nowhere else, changes both, without a restart", "--accent: #00FF00;" in now and "--bar: 80px;" in now
       and '"accent": "#00FF00"' in then and '"barre": 80' in then)
 with open(os.path.join(step4.HERE, "GK600_Tokens.json"), "w", encoding="utf-8") as f:
     f.write("{ not json")
 block = re.search(r'<script type="application/json" id="start">(.*?)</script>', then, re.S).group(1)
 check("I2 whatever a word holds, it stays a word", json.loads(block)["words"]["fr"] == sly and len(re.findall("<script", then)) == 2)
-wrong = [ask(p)[0::2] for p in ("/?ui=4", "/app/tokens.css")]
+wrong = [ask(p)[0::2] for p in ("/", "/app/tokens.css")]
 del changed["couleur"]
 with open(os.path.join(step4.HERE, "GK600_Tokens.json"), "w", encoding="utf-8") as f:
     json.dump(changed, f)
-wrong += [ask(p)[0::2] for p in ("/?ui=4", "/app/tokens.css")]
+wrong += [ask(p)[0::2] for p in ("/", "/app/tokens.css")]
 check("I2 damaged, or without its colours: said, instead of a page without a style", all(s == 500 and json.loads(d)["error"] == "missing_page" for s, d in wrong), str(wrong))
 shutil.rmtree(step4.HERE)
 step4.HERE = real
@@ -164,21 +178,24 @@ check("I4 what the last release brought: the page has it, for that release, and 
       and news["release"] == P.RELEASE and all(news[lang] == told[lang] and len(news[lang]) == len(news["en"]) > 3 for lang in step4.LANGS), str(told)[:300])
 
 # ---------------------------------------------------------------- the server
-for name in sorted(os.listdir(os.path.join(APP, "web"))):
-    status, ctype, data, cache = ask("/app/" + name)
-    if name == "index.html":
-        check("I5 the page itself is only given with its data", status == 403 or status == 404, str(status))
-    elif status != 200 or cache != "no-store" or ctype != {".js": "text/javascript", ".css": "text/css"}[os.path.splitext(name)[1]] + "; charset=utf-8" or data != read(APP, "web", name).encode("utf-8"):
-        check("I5 /app/%s is given as it is" % name, False, "%s %s" % (status, ctype))
-check("I5 every module and the style sheet are given as they are in their files", all(ask("/app/" + n)[0] == 200 for n in list(modules) + ["panel.css"]))
-check("I5 a feature gives the view of each interface", ask("/features/clock/view4.js")[2] == read(APP, "..", "features", "clock", "view4.js").encode("utf-8")
+given = {name: ask("/app/" + name) for name in sorted(os.listdir(os.path.join(APP, "web")))}
+check("I5 the page itself is only given with its data, and the icon at its own address", {n for n, (status, *_) in given.items() if status != 200} == {"index.html", "gk600.ico", "icon.png"}
+      and {given[n][0] for n in ("index.html", "gk600.ico", "icon.png")} <= {403, 404}, str({n: g[0] for n, g in given.items() if g[0] != 200}))
+kinds = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+wrong = [n for n, g in given.items() if g[0] == 200 and (g[1] != kinds[os.path.splitext(n)[1]] or g[2] != raw(APP, "web", n) or g[3] != "no-store")]
+check("I5 every module and the style sheet are given as they are in their files, byte for byte", not wrong and set(modules) | {"panel.css"} == {n for n in given if n.endswith((".js", ".css"))}, str(wrong))
+check("I5 a feature gives the view of each interface", ask("/features/clock/view4.js")[2] == raw(APP, "..", "features", "clock", "view4.js")
       and ask("/features/clock/view.js")[0] == 200 and ask("/features/settings/view4.js")[0] == 404)
+ico, png = ask("/favicon.ico"), ask("/icon.png")
+sizes = [struct.unpack_from("<BB", ico[2], 6 + 16 * i) for i in range(struct.unpack_from("<HHH", ico[2])[2])]
+check("I5 the icon of the window, as it was drawn: 16, 32, 48, 64 and 256 pixels; the page names both files", ico[:3] == (200, "image/x-icon", raw(APP, "web", "gk600.ico")) and png[:3] == (200, "image/png", raw(APP, "web", "icon.png"))
+      and [w or 256 for w, h in sizes if w == h] == [16, 32, 48, 64, 256] and ico[2].endswith(png[2]) and '<link rel="icon" href="/favicon.ico"' in html and '<link rel="icon" href="/icon.png"' in html, "%s %s" % (ico[:2], sizes))
 refused = [ask(p)[0] for p in ("/app/../page.py", "/app/%2e%2e/page.py", "/app/GK600_Tokens.json", "/app/fr.json", "/app/none.js", "/app/web/main.js",
                                "/features/clock/feature.py", "/features/clock/view5.js", "/features/../app/view4.js")]
 check("I5 nothing else can be asked for that way", not set(refused) - {403, 404}, str(refused))
-strange = [ask(p, **h)[0] for p in ("/?ui=4", "/app/tokens.css", "/app/main.js", "/features/clock/view4.js")
+strange = [ask(p, **h)[0] for p in ("/", "/?ui=1", "/favicon.ico", "/icon.png", "/app/tokens.css", "/app/main.js", "/features/clock/view4.js")
            for h in ({"Origin": "https://example.org"}, {"Host": "example.org"})]
-check("I5 another website gets none of it", strange == [403] * 8, str(strange))
+check("I5 another website gets none of it", strange == [403] * 14, str(strange))
 check("I5 all of this without a word to the keyboard", not kb.sent, str(kb.sent))
 
 # ---------------------------------------------------------------- what the new interface needs to know

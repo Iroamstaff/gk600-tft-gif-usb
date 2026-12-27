@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
-"""page.py - what the panel's server gives the browser for the interface of step 4 (/?ui=4).
+"""page.py - what the panel's server gives the browser for its page.
 
     GK600_Tokens.json    colours, sizes and durations of the design system. The only copy: this file gives them to
                          the style sheet as CSS variables, and to the modules as data. Nothing repeats a value
     fr.json, en.json     the words of the interface. Each feature has its own, in its folder
-    news.json            what the last release brought, in the same languages
-    web/                 the page, its style sheet and its modules, sent as they are: no build step
+    news.json            the number of this version, and what it brought, in the same languages
+    web/                 the page, its style sheet, its modules and its icon, sent as they are: no build step
 
 Everything is read again at each request: a change in one of these files shows when the page is loaded again."""
 
@@ -17,6 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 LANGS = ("fr", "en")
 TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+ICON = os.path.join(WEB, "gk600.ico")                # five sizes, each one drawn for itself. The shortcut has it too: see windows.py
+ICONS = {"/favicon.ico": (ICON, "image/x-icon"), "/icon.png": (os.path.join(WEB, "icon.png"), "image/png")}
 
 # group of the design tokens -> {its name there: the variable of the style sheet}, in pixels or in milliseconds.
 # The colours keep their own names. A number the modules use themselves (a width where the page changes) has None.
@@ -38,6 +40,11 @@ def _json(name):
 
 def tokens():
     return _json("GK600_Tokens.json")
+
+
+def release():
+    """The version of the panel, as the tag of its release on GitHub: "v2.0.0". Written once, in news.json."""
+    return _json("news.json")["release"]
 
 
 def _dashed(name):
@@ -82,6 +89,16 @@ def static(name):
     try:
         with open(os.path.join(WEB, name), "rb") as f:
             return (f.read(), ctype) if ctype else None
+    except OSError:
+        return None
+
+
+def icon(path):
+    """(bytes, content type) of the icon of the window, which is also the one of the taskbar, or None."""
+    name, ctype = ICONS[path]
+    try:
+        with open(name, "rb") as f:
+            return f.read(), ctype
     except OSError:
         return None
 

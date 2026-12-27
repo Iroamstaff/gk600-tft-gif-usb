@@ -6,7 +6,7 @@
    what the user asks. gk600/app/README.md says how a view is made. */
 
 import { Words } from "/app/actions.js";
-import { ask, dot, icon, logo, make } from "/app/dom.js";
+import { ask, dot, icon, logo, make, ring } from "/app/dom.js";
 import { Editor } from "/app/editor.js";
 import { Features } from "/app/features.js";
 import { fields } from "/app/fields.js";
@@ -101,6 +101,7 @@ export class App {
 
   build() {
     this.links = new Map(PLACES.map(([id, pic]) => [id, make("button", { type: "button", "data-place": id, on: { click: () => this.go([id]) } }, icon(pic), make("span", { t: "nav." + id }), dot())]));
+    this.links.get("settings").append(this.newer = ring());
     this.link = make("span", { class: "link-state" }, icon("usb"), make("span"), make("span", { class: "measure" }));
     this.bar = make("header", { class: "bar" }, make("span", { class: "brand" }, logo(), make("span", {}, make("b", {}, "GK600"), make("i", {}, " Panel"))),
       make("nav", { "t-label": "nav.main" }, [...this.links.values()]), this.link,
@@ -199,6 +200,9 @@ export class App {
     this.paint();
     return yes;
   }
+
+  /* The user stopped the panel (update.js): nothing is asked to it any more, and the page can go without a question. */
+  ended() { this.leaving = true; this.now.stop(); }
 
   /* The locks again, for a keyboard nobody tried, or its screen. */
   async relock() {
@@ -312,6 +316,8 @@ export class App {
     const { notice } = this;
     this.help.lastChild.textContent = notice; this.help.lastChild.hidden = !notice;
     this.help.setAttribute("aria-label", [this.t("nav.help"), notice].filter(Boolean).join(" · "));
+    const newer = !!s && s.update.available;                  // it takes some room: in a narrow window, the destination stays in sight
+    if (this.newer.hidden === newer) { this.newer.hidden = !newer; this.links.get(this.path[0] || FIRST[0]).scrollIntoView({ block: "nearest", inline: "nearest" }); }
 
     const what = strip(this, (key, p) => this.t(key, p), (id) => this.nameOf(id), (id) => this.errorOf(id));
     this.strip.show(what, this.shown, this);

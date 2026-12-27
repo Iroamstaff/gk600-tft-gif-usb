@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_light.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), fifth part: the lights. A
+ui_test_light.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright), fifth part: the lights. A
 brush on the keys, whole groups, the way back from each gesture, one effect for the whole keyboard, and the two blocks that go
 together (boards 03 and 25). S1 and A20 are names of the design specification. What is looked at each time: what the user sees,
 what the page asked the panel, and what the keyboard received. On a fake keyboard: no hardware, no MSI file.
@@ -60,7 +60,7 @@ def opened(where="#editor/light", width=1180, height=860, locale="fr-FR", **more
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
     page.on("request", lambda r: posts.append((r.url.split("/api/", 1)[1], json.loads(r.post_data or "{}"))) if r.method == "POST" and "/api/bye" not in r.url else None)
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 

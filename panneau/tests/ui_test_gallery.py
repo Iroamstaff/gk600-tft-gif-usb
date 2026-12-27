@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_gallery.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), second part: the
+ui_test_gallery.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright), second part: the
 themes of this PC, the shared ones, a theme from a file, and the GIF that goes alone. The names A08, A09... are those of
 the design specification. What is looked at each time: what the user sees, what the panel asked the Internet, and what the
 keyboard received. On a fake keyboard and a gallery kept in a folder: no hardware, no MSI file, no network.
@@ -46,7 +46,7 @@ def opened(where="", width=1180, height=860, locale="fr-FR", before=""):
     page.on("request", lambda r: posts.append(r.url.split("/", 3)[3]) if r.method == "POST" and "/api/bye" not in r.url else None)
     if before:
         page.add_init_script(before)
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 
@@ -435,7 +435,7 @@ with sync_playwright() as pw:
     page.close()
     page = browser.new_page(viewport={"width": 1180, "height": 860}, locale="en-GB", reduced_motion="reduce")
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto("http://127.0.0.1:%d/?ui=4#editor/screen/gif" % server.port)
+    page.goto("http://127.0.0.1:%d/#editor/screen/gif" % server.port)
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     page.evaluate("""async (bytes) => { const t = new DataTransfer(); t.items.add(new File([new Uint8Array(bytes)], "dropped.gif", { type: "image/gif" }));
         const zone = [...document.querySelectorAll(".zone")].find((z) => z.offsetParent); zone.dispatchEvent(new DragEvent("dragover", { dataTransfer: t, bubbles: true, cancelable: true })); zone.dispatchEvent(new DragEvent("drop", { dataTransfer: t, bubbles: true, cancelable: true })); }""", list(open(short_gif, "rb").read()))

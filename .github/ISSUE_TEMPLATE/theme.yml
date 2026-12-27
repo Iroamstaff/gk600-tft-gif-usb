@@ -6,10 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        **GIF, startup animation:** attach a `.gif` file of 160 × 96, 255 frames and 4 MB at most. The keyboard has 72 places for a startup animation, about 36 seconds: a longer one is made lighter.
+        **GIF, startup animation:** attach a `.gif` file of 160 × 96, 4 MB at most. The keyboard has 255 places for a GIF, and 72 for a startup animation, about 36 seconds: one that needs more is refused.
         **Theme:** in the panel, pick your theme and export it, then attach the `.gk600theme.zip` file, 8 MB at most.
 
-        **GIF, démarrage :** joins un fichier `.gif` de 160 × 96, 255 images et 4 Mo au plus. Le clavier a 72 emplacements pour un démarrage, environ 36 secondes : une animation plus longue est allégée.
+        **GIF, démarrage :** joins un fichier `.gif` de 160 × 96, 4 Mo au plus. Le clavier a 255 emplacements pour un GIF et 72 pour un démarrage, environ 36 secondes : une animation qui en demande plus est refusée.
         **Thème :** dans le panneau, choisis ton thème et exporte-le, puis joins le fichier `.gk600theme.zip`, 8 Mo au plus.
   - type: dropdown
     id: type

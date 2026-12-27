@@ -190,9 +190,16 @@ later = entry("later", "home", preview={"en": "later/p.png"})
 save(dict(listed(), items=listed()["items"] + [later]))
 code, said = tool("--remove", "neon-rain")
 check("E2 removed with its files; an entry of a type to come is left alone", code == 0 and [x["id"] for x in listed()["items"]] == ["glow", "later"] and later in listed()["items"] and not os.path.exists(os.path.join(shelf, "neon-rain")), said)
-code, said = tool(on_disk("long.gif", film(120, 40)), "--type", "boot", "--id", "long", "--name", "Long", "--author", "Camille")
-check("E2 a longer boot animation goes in, and it says what the keyboard keeps of it", code == 0 and "72 places of 72" in said and "of its 120 frames" in said, said)
-tool("--remove", "long")
+before = folder(shelf)
+long = {}                                                  # 71 frames take 72 places: the first one waits for the backlight
+for kind, frames, ms, places, most in (("boot", 71, 40, 72, 72), ("boot", 72, 40, 73, 72), ("boot", 40, 1000, 81, 72), ("gif", 255, 40, 255, 255), ("gif", 127, 1020, 254, 255), ("gif", 128, 1020, 256, 255)):
+    long[places] = film(frames, ms)
+    code, said = tool(on_disk("long.gif", long[places]), "--type", kind, "--id", "long", "--name", "Long", "--author", "Camille")
+    if places <= most:
+        check("E2 a %s of %d frames of %d ms: %d places of %d, it goes in" % (kind, frames, ms, places, most), code == 0 and "%d places of %d" % (places, most) in said, said)
+        tool("--remove", "long")
+    else:
+        check("E2 a %s of %d frames of %d ms: %d places, refused, and nothing is written" % (kind, frames, ms, places), code != 0 and "takes %d places on the keyboard, %d at most" % (places, most) in said and folder(shelf) == before, said)
 kb = fake.FakeKeyboard(clock=True)
 usb, panel, server = fake.new_panel(kb)
 pack = panel.export_theme("neon")
@@ -344,15 +351,32 @@ check("E5 the log says why", any("gif neon-rain of the community gallery refused
 c.get("/api/community?force=1")
 check("E5 what is not in the list cannot be asked for", [install(x)["error"] for x in ("later", "nobody", "../glow", None, ["glow"], 3)] == ["community_offline"] * 6)
 
-# ---------------------------------------------------------------- E6 what the encoders hold
-for eid, kind, frames, ms, most in (("full", "gif", 255, 40, 255), ("slow", "gif", 200, 600, 255), ("parade", "boot", 255, 100, 72)):
-    tool(on_disk(eid + ".gif", film(frames, ms)), "--type", kind, "--id", eid, "--name", eid, "--author", "Sam")
+# ---------------------------------------------------------------- E6 what the keyboard holds: 255 places for a GIF, 72 for a boot animation
+def ready(kind):
+    """How many places the bytes that wait take."""
+    item = panel.items[c.state(kind)["prepared"]["item"]]
+    return len(stream.playback(item["stream"]) if kind == "gif" else boots.playback(item["layer"]))
+
+
+for eid, kind, places in (("full", "gif", 255), ("parade", "boot", 72)):
+    tool(on_disk(eid + ".gif", long[places]), "--type", kind, "--id", eid, "--name", eid, "--author", "Sam")
     c.get("/api/community?force=1")
     r = install(eid, replace=True)
-    ready = panel.items[c.state(kind)["prepared"]["item"]]
-    slots = len(stream.playback(ready["stream"]) if kind == "gif" else boots.playback(ready["layer"]))
-    check("E6 a %s of %d frames of %d ms: %d places at most, on this PC as in the draft" % (kind, frames, ms, most), r["ok"] and most - 2 < slots <= most and slots == next(x for x in c.state("theme")["clips"] if x["id"] == eid)["info"]["slots"], str((slots, r)))
+    check("E6 a %s of %d places: all of them, on this PC as in the draft" % (kind, places), r["ok"] and ready(kind) == places == next(x for x in c.state("theme")["clips"] if x["id"] == eid)["info"]["slots"], str((ready(kind), r)))
     c.post("/api/community/remove", type=kind, id=eid)
+for eid, kind, places, most in (("full", "gif", 256, 255), ("parade", "boot", 73, 72)):
+    index = listed()                                       # a list that was not made with the tool: the panel checks for itself
+    next(x for x in index["items"] if x["id"] == eid).update(sha256=sharing.sha256(long[places]), size=len(long[places]))
+    save(index)
+    spoil["%s/%s.gif" % (eid, eid)] = long[places]
+    c.get("/api/community?force=1")
+    there = kept()
+    r = install(eid, replace=True)
+    spoil.clear()
+    check("E6 a %s of %d places, announced as it is: refused, nothing is kept, and the log says why" % (kind, places), r["error"] == "shared_file" and kept() == there and any("refused: shared %s: takes %d places on the keyboard, %d at most" % (kind, places, most) in x for x in panel.lines), str(r))
+    tool("--remove", eid)
+    c.req("POST", "/api/file?kind=" + kind, raw=long[places])
+    check("E6 the same file, chosen by the user himself: made lighter, never more than %d places" % most, 0 < ready(kind) <= most, str(ready(kind)))
 c.post("/api/screen/drop")
 c.post("/api/features/gif/draft", data=None)
 

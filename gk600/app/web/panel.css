@@ -41,6 +41,8 @@ h1:focus-visible { outline: none; }                        /* it only holds the 
 .rows { display: grid; gap: var(--space-4); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--target-command); }
 .dot { flex: none; width: var(--space-8); height: var(--space-8); border-radius: 50%; background: var(--accent); }
+/* not a dot: nothing waits, there is a newer version of the panel */
+.ring { flex: none; width: var(--space-8); height: var(--space-8); border: var(--stroke-selection) solid var(--secondaire); border-radius: 50%; }
 
 /* ---------------------------------------------------------------- the bar */
 .bar { display: flex; align-items: center; gap: var(--space-24); padding: 0 var(--space-32); background: var(--panneau); border-bottom: var(--line) solid var(--separateur); }
@@ -600,6 +602,17 @@ summary:hover { color: var(--texte); }
 :is(.risk, .asks) .about p { margin: var(--space-8) 0 0; }
 :is(.risk, .asks) .actions .btn { min-height: var(--target-action); }
 
+/* ---------------------------------------------------------------- a newer version, one step after the other */
+.guide { display: grid; gap: var(--space-16); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.guide li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8) var(--space-12); align-items: start; counter-increment: step; }
+.guide li::before { content: counter(step); display: grid; place-items: center; width: var(--space-24); height: var(--space-24); border: var(--line) solid var(--contour); border-radius: 50%; font: var(--text-mesure) var(--font-mesures); color: var(--secondaire); }
+.guide li > * { grid-column: 2; margin: 0; }
+.guide .btn { justify-self: start; min-height: var(--target-action); }
+.guide .measure { padding: var(--space-8) var(--space-12); border-radius: var(--radius-key); background: var(--fond); white-space: normal; overflow-wrap: anywhere; }
+[data-role=updating] .alert p { margin: var(--space-4) 0 0; }
+[data-role=updating] .stack > p { margin: 0; }
+[data-role=updating] h2:focus-visible { outline: none; }
+
 /* what the user types before a keyboard, or a write, nobody tried */
 .risk .about { margin-top: var(--space-24); }
 .risk label { display: block; margin-top: var(--space-24); cursor: auto; }
@@ -611,6 +624,7 @@ summary:hover { color: var(--texte); }
 [data-width=over] .strip { padding-inline: var(--space-16); }
 [data-width=over] .bar, [data-width=tall] .bar { gap: var(--space-16); padding: 0 var(--space-16); }
 [data-width=over] .bar nav { gap: clamp(var(--space-12), 1.5vw, var(--space-16)); }
+[data-width=over] .bar nav:has(.ring:not([hidden])) { gap: var(--space-8); }
 [data-width=tall] .bar nav { gap: var(--space-16); }
 [data-width=over] .scene { padding: var(--space-24) var(--space-8) var(--space-24) var(--space-16); }
 
@@ -642,6 +656,8 @@ summary:hover { color: var(--texte); }
 [data-width=tall] .bar nav { flex: 1; }
 [data-width=tall] .bar nav, [data-width=tall] .tabs { min-width: 0; overflow: auto hidden; scrollbar-width: none; }
 [data-width=tall] .bar nav [aria-current]::after, [data-width=tall] .tabs [aria-selected=true]::after { bottom: 0; }
+[data-width=tall] [data-role=shortcut] > header { flex-wrap: wrap; }
+[data-width=tall] [data-role=shortcut] .what { flex-basis: 70%; }
 [data-width=tall] .facts, [data-width=tall] .seg, [data-width=tall] .modes, [data-width=tall] .slide { max-width: calc(12 * var(--space-48)); }
 [data-width=tall] .events { max-height: calc(8 * var(--target-action)); }
 /* the gauges stay in sight there too: over the list, then over the macro that is below it. What is said under the list comes before it */

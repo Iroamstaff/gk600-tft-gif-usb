@@ -29,6 +29,8 @@ What it uses:
                                     from the dump
   the profiles   ../gk600/app/profiles.py  saved on this PC (state/profiles), like MSI's: the keyboard holds one setup. The
                                     automatic backup of what it held is one of them
+  the page       ../gk600/app      the interface. The one of versions 1.x (web/index.html) stays for now, at /?ui=1
+  Windows        ../gk600/app/windows.py  a shortcut on the desktop, the panel's folder in the Explorer: when the user clicks
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
 on the Womier SK80 (05AC:024F, same board): the only public backup is a standard GK600's, so they
@@ -45,8 +47,10 @@ to a keyboard that arrives (the time, for its clock) is said by the session's ow
 
 New versions: at most once a day, in the background, the panel asks GitHub for the number of the
 latest release (one anonymous request to api.github.com, nothing about the user or the keyboard is
-sent). A newer one shows a banner with a link to its page; nothing is downloaded or installed. It can
-be turned off in the About tab. After an update, a "What's new" window shows once.
+sent). It can be turned off in the About tab. When there is a newer one, a window leads the user
+through three steps that he does himself: his browser downloads the ZIP, the Explorer opens the folder
+it goes in, and the panel stops. The panel never downloads, writes or starts a file of its own.
+What he has (state/) is not in the ZIP: it stays. After an update, what it brought shows once.
 
 Start it with GK600-Panel.bat (it fetches a portable Python, hidapi, Pillow and the reference dump),
 or by hand:  python gk600_panel.py   (Python 3.8+, pip install hidapi pillow, the dump in
@@ -81,7 +85,7 @@ import gk600_lighting as light  # noqa: E402
 import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 from gk600 import core, features, hw  # noqa: E402
-from gk600.app import draft as drafts, page as step4  # noqa: E402
+from gk600.app import draft as drafts, page as pages, windows  # noqa: E402
 from gk600.app.clips import Clips  # noqa: E402
 from gk600.app.profiles import Profiles  # noqa: E402
 from gk600.core import BadData, CoreError, code_of as error_key, schema  # noqa: E402
@@ -91,28 +95,29 @@ from gk600.features.theme import sharing, themes  # noqa: E402
 from gk600.features.theme.gallery import Gallery, entries as community_entries, sign  # noqa: E402,F401
 from gk600.hw.devices import device_key, firmware_name as fw_name, kb_family, needs, validated  # noqa: E402
 
-__version__ = "0.7.0-phase2.4.8.1"                 # the eighth part of step 4 of phase 2: one gallery, three types; .1: what its trial found
+RELEASE = pages.release()                          # "v2.0.0", in gk600/app/news.json: the tag of the GitHub release this panel ships in
+__version__ = RELEASE.lstrip("v")                  # the same number: there is only one since 2.0.0
 
 PORT = 47600
 REPO = "https://github.com/Iroamstaff/gk600-tft-gif-usb"
-RELEASE = "v1.1.3"                                 # the GitHub release this panel ships in
 RELEASES_API = "https://api.github.com/repos/Iroamstaff/gk600-tft-gif-usb/releases/latest"
 UPDATE_EVERY_S = 24 * 3600
 LOG_LINES = 120                                    # how much of the log the page gets
 # the community's gallery: a list kept in the repository, read only when the user opens it
 COMMUNITY_BASE = "https://raw.githubusercontent.com/Iroamstaff/gk600-tft-gif-usb/main/community-themes/"
 COMMUNITY_SUBMIT = REPO + "/issues/new?template=theme.yml"
-CODES = {                                          # what can go wrong here, besides gk600/core/errors.py
+CODES = dict(windows.CODES, **{                    # what can go wrong here, besides gk600/core/errors.py
     "file_again": "the file chosen is not there any more",
     "theme_file": "not a theme, or a damaged one",
     "theme_user": "a theme that cannot be exported or removed",
     "community_offline": "the gallery cannot be reached, or does not have that entry",
     "community_download": "the download of a file of the gallery failed",
     "community_mismatch": "the file downloaded is not the one the gallery announced",
-}
+})
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops
-WEB = os.path.join(HERE, "web", "index.html")
+LAUNCHER = os.path.join(HERE, "GK600-Panel.bat")   # what the shortcut starts
+WEB = os.path.join(HERE, "web", "index.html")      # the page of versions 1.x
 STATE_DIR = os.path.join(HERE, "state")
 THEMES = os.path.join(HERE, "themes")              # the built-in ones
 
@@ -298,7 +303,7 @@ class Panel:
         if job and self.job.keyboard and self.job.phase in ("done", "error"):
             job["report_url"] = self.report_url(self.job.keyboard, self.job)
         states = self.board.states()
-        return {"app": "gk600-panel", "version": __version__, "keyboard": kb, "keyboard_error": err,
+        return {"app": "gk600-panel", "version": __version__, "windows": windows.HERE, "keyboard": kb, "keyboard_error": err,
                 "conflicts": conflicts, "reference": ref,
                 "job": job,
                 "features": states, "pending": [k for k, s in states.items() if s["pending"]],
@@ -376,13 +381,15 @@ class Panel:
 
     # ------------------------------------------------------------ new versions
     def update_info(self):
+        """folder: where the files of a newer version go. The ZIP of a release holds panneau/, gk600/ and the rest directly, not in a
+        folder of its own: it is put over this one, whatever its name is here, and nothing ends up in a second folder."""
         u = self.state.data.get("update") or {}
         enabled = u.get("enabled", True)
         latest = u.get("latest") or {}
         newer = version_tuple(latest.get("tag")) and version_tuple(latest.get("tag")) > version_tuple(RELEASE)
         return {"enabled": enabled, "current": RELEASE,
                 "available": bool(enabled and newer and u.get("dismissed") != latest.get("tag")),
-                "tag": latest.get("tag") if newer else None, "url": latest.get("url") if newer else None}
+                "tag": latest.get("tag") if newer else None, "url": latest.get("url") if newer else None, "folder": ROOT}
 
     def check_update(self, now=None, force=False, fetch=None):
         """At most once a day (or when forced): asks GitHub for the latest release. Never raises."""
@@ -419,6 +426,18 @@ class Panel:
         self.show_news = False
         self.state.data["seen_release"] = RELEASE
         self.state.save()
+
+    # ------------------------------------------------------------ Windows, when the user clicks
+    def make_shortcut(self):
+        """True: there was one already."""
+        again = windows.shortcut(LAUNCHER, pages.ICON)
+        self.log("shortcut on the desktop: %s" % ("written again" if again else "made"))
+        return again
+
+    def open_folder(self):
+        """Where the files of a newer version go: see update_info()."""
+        windows.show(ROOT)
+        self.log("the panel's folder was opened, for an update")
 
     # ------------------------------------------------------------ risk mode
     def accept_risk(self, word, key):
@@ -904,7 +923,7 @@ class Panel:
 
 # ---------------------------------------------------------------- web server
 STATIC = re.compile(r"^/app/([a-z][a-z0-9_-]{0,40}\.(?:js|css))$|^/features/([a-z][a-z0-9_]{1,23})/(view4?)\.js$")
-STEP4_ERRORS = OSError, ValueError, LookupError, TypeError           # a file is missing, or is not what it should be
+PAGE_ERRORS = OSError, ValueError, LookupError, TypeError           # a file is missing, or is not what it should be
 FEATURE = re.compile(r"^/api/features/([a-z][a-z0-9_]{1,23})(?:/([a-z]+))?$")
 
 
@@ -921,6 +940,16 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         self.origins = {"http://" + h for h in self.hosts}
         self.last_seen = time.monotonic()
         self.bye_at = None
+        self.leaving = False
+
+    def leave(self):
+        """The user closes the panel, to put another version over it. Refused during a long write. Nothing new begins after that, and
+        watchdog() stops the server once the page has its answer."""
+        self.leaving = True                          # first: no write can be asked for while we look
+        if self.panel.session.busy:
+            self.leaving = False
+            raise CoreError("a long write is going on: the panel stays", "busy")
+        self.panel.log("closed by the user, for an update")
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -960,6 +989,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if need_token and not secrets.compare_digest(self.headers.get("X-Token", ""), s.token):
             self._error(403, "forbidden")
             return False
+        if s.leaving:
+            self._error(503, "offline")
+            return False
         s.last_seen = time.monotonic()
         s.bye_at = None
         return True
@@ -990,22 +1022,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
             f = next((x for x in self.server.panel.features.folders() if x.id == feature and view in x.views), None)
             try:
                 with open(os.path.join(f.folder, view + ".js") if f else "", "rb") as file:
-                    found = file.read(), step4.TYPES[".js"]
+                    found = file.read(), pages.TYPES[".js"]
             except OSError:
                 pass
         else:
             try:
-                found = step4.static(name)
-            except STEP4_ERRORS:
+                found = pages.static(name)
+            except PAGE_ERRORS:
                 return self._error(500, "missing_page")
         if not found:
             return self._error(404, "not_found")
         self._send(200, *found)
 
     def _page(self):
-        """The panel's page. /?ui=4: the interface of step 4, until it does all that the older one does."""
-        if self._query("ui") == "4":
-            return step4.page(self.server.token, REPO)
+        """The panel's page. /?ui=1: the one of versions 1.x, as long as it is there."""
+        if self._query("ui") != "1":
+            return pages.page(self.server.token, REPO)
         with open(WEB, encoding="utf-8") as f:
             html = f.read()
         return html.replace("__GK600_TOKEN__", self.server.token).replace("__GK600_VERSION__", __version__).encode("utf-8")
@@ -1018,12 +1050,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return
             try:
                 html = self._page()
-            except STEP4_ERRORS:
+            except PAGE_ERRORS:
                 return self._error(500, "missing_page")
             return self._send(200, html, "text/html; charset=utf-8")
-        if path == "/favicon.ico":
+        if path in pages.ICONS:
             if self._allowed(need_token=False):
-                self._send(204, b"", "image/x-icon")
+                icon = pages.icon(path)
+                self._send(200, *icon) if icon else self._error(404, "not_found")
             return
         if path == "/api/ping":                     # lets a second launch find this one
             if self._allowed(need_token=False):
@@ -1186,6 +1219,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if u.path == "/api/update":
                 return self._json(200, {"ok": True, "update": panel.update_setting(
                     body.get("enabled") if "enabled" in body else None, body.get("dismiss"))})
+            if u.path == "/api/update/folder":
+                panel.open_folder()
+                return self._json(200, {"ok": True})
+            if u.path == "/api/shortcut":
+                return self._json(200, {"ok": True, "again": panel.make_shortcut()})
+            if u.path == "/api/close":
+                self.server.leave()
+                return self._json(200, {"ok": True})
             if u.path == "/api/news/seen":
                 panel.news_seen()
                 return self._json(200, {"ok": True})
@@ -1218,14 +1259,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 def watchdog(server):
-    """Stops the server when the page is gone (closed tab, or no request for a while)."""
+    """Stops the server when the page is gone (closed tab, or no request for a while), or when the user closed the panel."""
     while True:
         time.sleep(1)
         job = server.panel.job
         if job and job.active:
             continue
         now = time.monotonic()
-        if (server.bye_at and now - server.bye_at > 6) or now - server.last_seen > IDLE_EXIT_S:
+        if server.leaving or (server.bye_at and now - server.bye_at > 6) or now - server.last_seen > IDLE_EXIT_S:
             server.shutdown()
             return
 
@@ -1295,6 +1336,9 @@ def main(argv=None):
         server.server_close()
         panel.close()
     print("Panel stopped.", flush=True)
+    if server.leaving:
+        print("Mets maintenant le contenu de GK600-Panel.zip dans ce dossier, en remplaçant les fichiers, puis relance le panneau. / "
+              "Now put what is in GK600-Panel.zip into this folder, replacing the files, then start the panel again:\n%s" % ROOT, flush=True)
     return 0
 
 

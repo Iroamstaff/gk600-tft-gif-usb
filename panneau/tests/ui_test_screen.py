@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_screen.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), third part: the
+ui_test_screen.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright), third part: the
 draft of the screen checked before it is sent, the words typed before a keyboard or a write nobody tried (RISQUE,
 REMPLACER), and the long writes followed step by step to their real end. The names A05, A06... are those of the design
 specification. What is looked at each time: what the user sees, what the page asked the panel, and what the keyboard
@@ -91,7 +91,7 @@ def opened(where="", width=1180, height=860, locale="fr-FR"):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
     page.on("request", lambda r: posts.append((r.url.split("/", 3)[3], r.post_data)) if r.method == "POST" and "/api/bye" not in r.url else None)
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 

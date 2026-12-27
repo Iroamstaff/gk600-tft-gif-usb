@@ -10,16 +10,15 @@ panel.*
 
 | Type | Fichier | Limites | Sur le clavier |
 |---|---|---|---|
-| GIF | `.gif`, 160 × 96 | 255 images, 4 Mo | remplace le GIF de l'écran, sans redémarrage |
-| Démarrage | `.gif`, 160 × 96 | 255 images, 4 Mo. Le clavier a 72 emplacements, environ 36 s : une animation plus longue est allégée | remplace l'animation de démarrage, avec un redémarrage |
+| GIF | `.gif`, 160 × 96 | 255 emplacements du clavier, 4 Mo | remplace le GIF de l'écran, sans redémarrage |
+| Démarrage | `.gif`, 160 × 96 | 72 emplacements du clavier, environ 36 s, 4 Mo | remplace l'animation de démarrage, avec un redémarrage |
 | Thème | `.gk600theme.zip` | 8 Mo | change les icônes, les menus, l'accueil et le démarrage, avec un redémarrage |
 
 ## 🇫🇷 Installer
 
-- **Depuis la galerie** : dans la nouvelle interface (`/?ui=4`), onglet **Thèmes** de l'écran →
-  **Communauté**, avec un filtre : Tout, GIF, Démarrage, Thèmes. L'interface actuelle montre seulement
-  les thèmes : onglet Thèmes → **Thèmes de la communauté**. La liste n'est téléchargée que quand vous
-  ouvrez la galerie.
+- **Depuis la galerie** : dans l'éditeur, écran TFT, onglet **Galerie** → **Communauté**, avec un
+  filtre : Tout, GIF, Démarrage, Thèmes. La liste n'est téléchargée que quand vous ouvrez la galerie.
+  L'ancienne interface montre seulement les thèmes : onglet Thèmes → **Thèmes de la communauté**.
 - **Depuis un fichier** reçu ou téléchargé : un `.gk600theme.zip` s'importe avec les thèmes, un GIF ou
   un démarrage se choisit dans son onglet.
 
@@ -38,7 +37,11 @@ le panneau dit pourquoi.
 Enregistrez votre animation en `.gif`, 160 × 96, puis choisissez-la dans l'onglet **GIF** ou
 **Démarrage** du panneau : vous la voyez jouer comme sur l'écran avant d'écrire quoi que ce soit. Une
 image dure entre 32 et 510 ms à l'écran ; une image plus longue prend plusieurs emplacements. L'écran
-s'allume une demi-seconde après le clavier : le panneau tient la première image pendant ce temps.
+s'allume une demi-seconde après le clavier : le panneau tient la première image pendant ce temps, ce qui
+prend un emplacement de plus.
+
+La galerie refuse une animation qui demande plus de 255 emplacements (GIF) ou de 72 (démarrage) : ce qui
+est partagé se joue comme son auteur l'a fait. Pour vos propres fichiers, le panneau l'allège tout seul.
 
 ## 🇫🇷 Faire un thème
 
@@ -72,15 +75,15 @@ vous** : pas de personnage, logo ou dessin de jeu, film ou marque. Elles sont pu
 
 | Type | File | Limits | On the keyboard |
 |---|---|---|---|
-| GIF | `.gif`, 160 × 96 | 255 frames, 4 MB | replaces the GIF of the screen, without a restart |
-| Startup | `.gif`, 160 × 96 | 255 frames, 4 MB. The keyboard has 72 places, about 36 s: a longer animation is made lighter | replaces the startup animation, with a restart |
+| GIF | `.gif`, 160 × 96 | 255 places of the keyboard, 4 MB | replaces the GIF of the screen, without a restart |
+| Startup | `.gif`, 160 × 96 | 72 places of the keyboard, about 36 s, 4 MB | replaces the startup animation, with a restart |
 | Theme | `.gk600theme.zip` | 8 MB | changes the icons, the menus, the home picture and the startup, with a restart |
 
 ## 🇬🇧 Install
 
-- **From the gallery**: in the new interface (`/?ui=4`), **Themes** tab of the screen → **Community**,
-  with a filter: All, GIF, Startup, Themes. The current interface only shows the themes: Themes tab →
-  **Community themes**. The list is only downloaded when you open the gallery.
+- **From the gallery**: in the editor, TFT screen, **Gallery** tab → **Community**, with a filter: All,
+  GIF, Startup, Themes. The list is only downloaded when you open the gallery. The older interface only
+  shows the themes: Themes tab → **Community themes**.
 - **From a file** you received or downloaded: a `.gk600theme.zip` is imported with the themes, a GIF or a
   startup animation is chosen in its own tab.
 
@@ -98,7 +101,10 @@ which must be the built-in themes' own); a file that fails is refused, and the p
 Save your animation as a `.gif`, 160 × 96, then choose it in the **GIF** or **Startup** tab of the panel:
 you see it play as it will on the screen before anything is written. A frame lasts from 32 to 510 ms on
 the screen; a longer one takes several places. The screen lights up half a second after the keyboard: the
-panel holds the first frame during that time.
+panel holds the first frame during that time, which takes one place more.
+
+The gallery refuses an animation that needs more than 255 places (GIF) or 72 (startup): what is shared
+plays as its author made it. For your own files, the panel makes it lighter by itself.
 
 ## 🇬🇧 Make a theme
 

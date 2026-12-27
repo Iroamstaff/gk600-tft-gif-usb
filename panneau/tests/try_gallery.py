@@ -30,7 +30,7 @@ sys.path.insert(0, PANEL)
 import gk600_panel as P  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
-PAGE = "?ui=4#editor/screen/theme/shared"
+PAGE = "#editor/screen/theme/shared"
 NIGHT = (9, 11, 26)
 
 

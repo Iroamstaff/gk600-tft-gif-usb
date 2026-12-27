@@ -6,10 +6,10 @@ theme (.gk600theme.zip).
 
 The file goes through exactly the checks the panel makes before installing it. A theme: same map as
 the built-in themes, picture sizes, frame counts, file names, sizes. A GIF or a boot animation: a GIF
-of 160 x 96, 255 frames and 4 MB at most, then the encoder that makes what the keyboard gets. If it
-passes, it is copied unchanged into community-themes/<id>/, with its picture for the list next to it,
-and index.json gets its type, name, description, author, version, size and SHA-256: the panel
-compares the last two before installing.
+of 160 x 96, 4 MB at most, that takes 255 places of the keyboard at most, or 72 for a boot animation,
+then the encoder that makes what the keyboard gets. If it passes, it is copied unchanged into
+community-themes/<id>/, with its picture for the list next to it, and index.json gets its type, name,
+description, author, version, size and SHA-256: the panel compares the last two before installing.
 
 An id is used once in the whole gallery, whatever the type: it is the name of a folder.
 
@@ -115,8 +115,6 @@ def add_clip(kind, data, cid, name, name_fr, description, description_fr, author
              "file": "%s/%s.gif" % (cid, cid), "sha256": th.sha256(data), "size": len(data),
              "preview": {"en": "%s/preview.png" % cid}, "license": "CC-BY-4.0"}, {cid + ".gif": data, "preview.png": preview})
     print("on the keyboard: %(slots)d places of %(max)d, %(seconds)s s" % info)
-    if info["frames"] < info["frames_in"]:
-        print("note: the keyboard has room for %(frames)d of its %(frames_in)d frames, picked evenly" % info)
 
 
 def remove(eid):

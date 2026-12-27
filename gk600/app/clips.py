@@ -9,8 +9,9 @@ a folder of their own (gk600/features/theme).
 
 check() is what a file goes through before it is kept here, and before the maintainer publishes it
 (community-themes/add_theme.py): first what format 1 asks of the animations of a theme (a GIF of 160 x 96, 255 frames at most,
-4 MB at most), then the encoder of the feature it is for, whose output is read back the way the firmware does: 255 places for a
-GIF, 72 for a boot animation.
+4 MB at most), then how many places of the keyboard it takes: 255 at most for a GIF, 72 for a boot animation. One that needs more is
+refused: what is shared plays as its author made it. (A file of the user himself is made lighter instead: nobody else gets it.) Last,
+the encoder of the feature it is for, whose output is read back the way the firmware does.
 
 Nothing here is sent to the keyboard, and nothing goes in the draft: Panel.load_clip() does that."""
 
@@ -26,8 +27,15 @@ from ..features.gif import feature as gifs, stream
 from ..features.theme.sharing import ID_RE, MAX_ENTRY, ThemeError, check_picture, sha256
 
 KINDS = ("gif", "boot")
+MOST = {"gif": stream.MAX_FRAMES, "boot": boots.MAX_SLOTS}      # places on the keyboard: 255, 72
 MOMENTS, GAP = 3, 4                                  # like the picture of a theme: three views of the screen, 4 dots apart
 TOLD = ("type", "id", "name", "description", "author", "version")
+
+
+def _places(kind, data):
+    """How many places of the keyboard the file takes, every frame for its own time: before any encoder makes it lighter."""
+    frames = pictures.load_animation(io.BytesIO(data))
+    return len(stream.split(frames) if kind == "gif" else boots.slots_for(frames, boots.LEAD_IN_MS))
 
 
 def _played(kind, data):
@@ -65,6 +73,9 @@ def check(kind, data):
         check_picture(data, "shared %s" % kind, kind)
     except ThemeError as e:
         raise CoreError(str(e), "shared_file")
+    places, most = _places(kind, data), MOST[kind]
+    if places > most:
+        raise CoreError("shared %s: takes %d places on the keyboard, %d at most" % (kind, places, most), "shared_file")
     played, info = _played(kind, data)
     about = {k: info[k] for k in ("frames", "frames_in", "slots", "max")}
     return _moments(played), dict(about, seconds=info["loop_s" if kind == "gif" else "seconds"])

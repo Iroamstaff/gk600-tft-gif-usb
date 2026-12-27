@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ui_test_keys.py - the interface of step 4 (/?ui=4) in a real browser (headless Chrome, Playwright), sixth part: what the keys do. Two
+ui_test_keys.py - the interface of step 4 (/) in a real browser (headless Chrome, Playwright), sixth part: what the keys do. Two
 layers, a key chosen on the picture of the keyboard, everything that can be given to it, the way back from each choice, one layer
 sent and the other one left alone, and a macro that exists given to a key (board 02, and board 19 for the macro). The macros themselves,
 and the way from a key to them and back, are in ui_test_macros.py. What is looked at each time: what the user sees, what the page asked
@@ -55,7 +55,7 @@ def opened(where="#editor/keys", width=1180, height=860, locale="fr-FR", **more)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
     page.on("request", lambda r: posts.append((r.url.split("/api/", 1)[1], json.loads(r.post_data or "{}"))) if r.method == "POST" and "/api/bye" not in r.url else None)
-    page.goto("http://127.0.0.1:%d/?ui=4%s" % (server.port, where))
+    page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
     page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
     return page
 
@@ -307,7 +307,7 @@ with sync_playwright() as pw:
     page.click(key("f7"))
     check("another key is chosen: nobody listens any more, and neither key got anything", last(page, n) == 0 and given() == state and page.get_attribute(HEAR, "aria-pressed") == "false")
     older = browser.new_page()
-    older.goto("http://127.0.0.1:%d/" % server.port)
+    older.goto("http://127.0.0.1:%d/?ui=1" % server.port)
     codes = [older.evaluate("Object.entries(CODE2HID)"), page.evaluate("import('/app/capture.js').then((m) => [...m.USAGES])")]
     older.close()
     check("the same keys as in the usual interface, and all of them in the lists", len(codes[1]) > 100 and dict(map(tuple, codes[0])).items() <= dict(map(tuple, codes[1])).items() and {u for _, u in codes[1]} <= set(lay.USAGE_CODES),

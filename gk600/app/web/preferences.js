@@ -4,7 +4,7 @@
    is applied at once, and never waits. The two others are about the panel itself: maintenance.js and about.js. */
 
 import { About } from "/app/about.js";
-import { choice, icon, make, note, tabs } from "/app/dom.js";
+import { choice, icon, make, note, ring, tabs } from "/app/dom.js";
 import { LAYOUTS } from "/app/editor.js";
 import { Maintenance } from "/app/maintenance.js";
 
@@ -15,6 +15,7 @@ export class Preferences {
     this.app = app; this.tab = "keyboard";
     this.features = app.features.list.filter((def) => def.group === "keyboard");
     this.tabs = tabs(TABS, (id) => app.go(["settings", id]), { label: "nav.settings", panel: "prefs" });
+    this.tabs.get("about").append(this.newer = ring());
     this.clock = make("button", { type: "button", class: "link", on: { click: () => app.go(["editor", "screen", "clock"]) } }, icon("clock"), make("span", { t: "prefs.clock" }), icon("next"));
     this.places = this.features.map((def) => make("div", { class: "stack", "data-feature": def.id }));
     this.others = { maintenance: new Maintenance(app), about: new About(app) };          // each one: what is on the left (scene), on the right (side), and under it (foot)
@@ -54,6 +55,7 @@ export class Preferences {
     const { app } = this, other = this.others[this.tab];
     this.tabs.show(this.tab);
     this.tabs.wait("keyboard", app.waitsIn("settings", "keyboard"));
+    this.newer.hidden = !(app.status && app.status.update.available);
     for (const [id] of TABS) this.panels[id].hidden = this.sides[id].hidden = this.feet[id].hidden = id !== this.tab;
     if (!this.foot.firstChild) this.foot.hidden = true;
     this.panel.setAttribute("aria-labelledby", "prefs-" + this.tab);

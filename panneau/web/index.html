@@ -460,7 +460,7 @@
       <p data-t="about_3"></p>
       <label class="check-row"><input type="checkbox" id="upd-enabled"><span><span data-t="upd_setting"></span><br><span class="note" data-t="upd_setting_note"></span></span></label>
       <p class="note" id="upd-version"></p>
-      <div class="actions"><button class="btn ghost" id="show-log" data-t="show_log"></button></div>
+      <div class="actions"><a class="btn ghost" id="new-ui" href="/" data-t="new_ui"></a><button class="btn ghost" id="show-log" data-t="show_log"></button></div>
       <pre class="log hidden" id="log"></pre>
     </section>
   </main>
@@ -542,7 +542,7 @@ const T = {
     about_1: "Panneau communautaire expérimental pour le MSI Forge GK600 TKL Wireless, non affilié à MSI. Tout passe par le câble USB, sur ce PC uniquement : rien à ouvrir, aucun flashage de firmware.",
     about_2: "Les écritures de l'écran partent de la sauvegarde publique d'un GK600 en bon état (Flonfli). L'éclairage et l'envoi du GIF reprennent le protocole documenté par le panneau open source d'ahmettahaklc (licence MIT).",
     about_3: "Guides, sources et questions : github.com/Iroamstaff/gk600-tft-gif-usb",
-    show_log: "Afficher le journal",
+    show_log: "Afficher le journal", new_ui: "Ouvrir la nouvelle interface",
     pages: "Pages", frames: "Images", loop: "Durée d'une boucle", length: "Durée à l'écran", time: "Temps d'écriture",
     kept: "{n} gardées sur {m}", sec: "{n} s", min: "environ {n} min", lt1: "moins d'une minute",
     preparing: "Préparation de l'aperçu…",
@@ -756,7 +756,7 @@ const T = {
     about_1: "Experimental community panel for the MSI Forge GK600 TKL Wireless, not affiliated with MSI. Everything goes through the USB cable, on this PC only: nothing to open, no firmware flashing.",
     about_2: "Screen writes start from the public backup of a healthy GK600 (Flonfli). Lighting and GIF upload follow the protocol documented by ahmettahaklc's open-source panel (MIT licence).",
     about_3: "Guides, sources and questions: github.com/Iroamstaff/gk600-tft-gif-usb",
-    show_log: "Show the log",
+    show_log: "Show the log", new_ui: "Open the new interface",
     pages: "Pages", frames: "Frames", loop: "One loop", length: "On screen", time: "Write time",
     kept: "{n} kept out of {m}", sec: "{n} s", min: "about {n} min", lt1: "under a minute",
     preparing: "Preparing the preview…",
@@ -1084,26 +1084,22 @@ let homeWasActive = null;
 /* ------------------------------------------------------------------ new versions, what's new */
 // shown once after an update to this version (the server says when)
 const NEWS = {
-  fr: ["Corrigé : un profil pouvait enregistrer un autre éclairage que celui du clavier. Si un de tes profils montre le mauvais effet, règle l'éclairage puis enregistre-le de nouveau.",
-       "Corrigé : un deuxième clavier branché sans fermer le panneau a maintenant sa propre sauvegarde, et les onglets montrent ses réglages.",
-       "Corrigé : appliquer une sauvegarde automatique ne peut plus éteindre l'éclairage d'un clavier qui n'avait pas de couleurs par touche.",
-       "Nouveau thème d'écran : Studio (design industriel mat, carbone, orange signal et onde audio).",
-       "Nouveau thème d'écran : Atome (tube cathodique années 50, atome, cadrans et radar). Sakura retouché.",
-       "Deux nouveaux thèmes d'écran : Terminal (écran à phosphore vert) et Sakura (encre et cerisier).",
-       "Firmware pas encore validé ou autre clavier : tu peux passer outre les verrous, à tes risques, depuis le bandeau.",
-       "Womier SK80 / SK80 PRO reconnu : GIF, éclairage et onglets du clavier.",
-       "Bouton « Signaler sur GitHub » : une issue déjà remplie pour dire si ta version marche.",
-       "Le panneau te prévient quand une nouvelle version sort (réglable dans À propos)."],
-  en: ["Fixed: a profile could store another lighting than the keyboard's. If one of your profiles shows the wrong effect, set the lighting and save it again.",
-       "Fixed: a second keyboard plugged in while the panel stays open now gets its own backup, and the tabs show its settings.",
-       "Fixed: applying an automatic backup can no longer turn off the lights of a keyboard that had no per-key colours.",
-       "New screen theme: Studio (matte industrial design, carbon, signal orange and sound wave).",
-       "New screen theme: Atomic (1950s CRT, atom, dials and radar). Sakura touched up.",
-       "Two new screen themes: Terminal (green phosphor) and Sakura (ink and cherry blossoms).",
-       "Firmware not validated yet or another keyboard: you can go past the locks, at your own risk, from the banner.",
-       "Womier SK80 / SK80 PRO recognised: GIF, lighting and keyboard tabs.",
-       "\u201cReport on GitHub\u201d button: a pre-filled issue to say whether your version works.",
-       "The panel tells you when a new version is out (setting in About)."],
+  fr: ["Nouvelle interface, en quatre parties : Éditeur, Macros, Profils et Réglages. L'ancienne reste accessible depuis À propos.",
+       "Ce qui attend d'être envoyé reste en vue, en bas de la fenêtre. Rien ne part vers le clavier sans ton clic.",
+       "Thème, image d'accueil et animation de démarrage partent en un seul envoi, avec un seul redémarrage du clavier. Tu vois le résultat avant.",
+       "Galerie de la communauté : des GIF, des démarrages et des thèmes à installer. Un thème s'importe et s'exporte aussi en fichier.",
+       "Touches, couleurs et macros : chaque geste s'annule avec Ctrl + Z. Le panneau prévient avant d'effacer une macro qu'une touche lance encore.",
+       "Profils : enregistre avec Ctrl + S, regarde ce qu'il y a dedans, ouvre-les en brouillon ou applique-les, exporte-les et importe-les.",
+       "Réparation de l'écran : l'aperçu montre ce qui revient avant de l'écrire.",
+       "Raccourci sur le Bureau et mise à jour guidée en trois étapes, dans À propos."],
+  en: ["A new interface, in four parts: Editor, Macros, Profiles and Settings. The older one can still be opened from About.",
+       "What is waiting to be sent stays in sight, at the bottom of the window. Nothing goes to the keyboard before you click.",
+       "Theme, home picture and boot animation go in one transfer, with one restart of the keyboard. You see the result first.",
+       "Community gallery: GIFs, startup animations and themes to install. A theme can also be imported and exported as a file.",
+       "Keys, colours and macros: each gesture is undone with Ctrl + Z. The panel warns you before it deletes a macro that a key still plays.",
+       "Profiles: save with Ctrl + S, look at what is in them, open them as a draft or apply them, export and import them.",
+       "Screen repair: the preview shows what comes back before it is written.",
+       "A desktop shortcut and a guided update in three steps, in About."],
 };
 const RELEASES = "https://github.com/Iroamstaff/gk600-tft-gif-usb/releases";
 let newsShown = false;

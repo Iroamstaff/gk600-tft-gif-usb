@@ -6,9 +6,10 @@ pour tous les programmes et scripts, sources des thèmes comprises.*
 
 **Documentation and pictures — CC BY 4.0**: the guides and README files, `TECHNICAL.md`,
 `CHANGELOG.md`, the photos and pictures in `images/`, the demo files in `exemples/`, the screen
-themes' pictures (`panneau/themes/<theme>/`), the texts in `posts/` and the French translation in
-`traduction-fr/`. *Documentation et images : CC BY 4.0, pour les guides, les README, les photos,
-les exemples, les images des thèmes, les textes et la traduction française.*
+themes' pictures (`panneau/themes/<theme>/`), the panel's icon (`gk600/app/web/gk600.ico` and
+`icon.png`), the texts in `posts/` and the French translation in `traduction-fr/`. *Documentation
+et images : CC BY 4.0, pour les guides, les README, les photos, les exemples, les images des
+thèmes, l'icône du panneau, les textes et la traduction française.*
 
 SPDX-License-Identifier: CC-BY-4.0 — Creative Commons Attribution 4.0 International.
 You may share and adapt this material for any purpose, even commercially, as long as you give

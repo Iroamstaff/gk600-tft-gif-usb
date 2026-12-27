@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 test_windows.py - what the panel asks of Windows when the user clicks, how it stops, and how a newer version takes its place:
-the shortcut on the desktop, the folder that is opened, the closing, the ZIP put over an older folder, and the tool that rehearses
-all of it (try_update.py). Without a keyboard, without the network and without a browser.
+the shortcut on the desktop, the folder that is opened, the closing, the ZIP put over an older folder, the tool that rehearses all
+of it (try_update.py), and the window the panel gets. Without a keyboard, without the network and without a browser.
 
-The shortcut itself is written by Windows: these checks (W4) only run there, or in Wine. They write in a temporary folder, never
-on the real desktop.
+The shortcut itself is written by Windows, and so are the windows: these checks (W4, part of W8) only run there, or in Wine. They
+write in a temporary folder, never on the real desktop; W8 opens a few small windows, and closes them.
 
 Usage:  python -I test_windows.py
 """
@@ -113,7 +113,7 @@ code = re.sub(r'""".*?"""|#[^\n]*', "", source, flags=re.S)
 with open(P.__file__, encoding="utf-8") as f:
     started = set(re.findall(r"subprocess\.\w+\([^\n]*", f.read()))
 check("W3 no PowerShell, no script host, no other program: Windows' own functions only", not re.search(r"powershell|wscript|cscript|subprocess|os\.system|popen|\bcmd\b|\.vbs|\.exe", code, re.I)
-      and started == {'subprocess.Popen([edge, "--app=" + url, "--window-size=1180,860"])'} and set(re.findall(r"^(?:from|import) (\S+)", code, re.M)) == {"contextlib", "ctypes", "os", "uuid", "..core"}, str(started))
+      and started == {'subprocess.Popen([browser, "--app=" + url, "--window-size=1180,860"])'} and set(re.findall(r"^(?:from|import) (\S+)", code, re.M)) == {"contextlib", "ctypes", "os", "threading", "time", "uuid", "..core"}, str(started))
 check("W3 no shortcut in the repository", not [n for n in written(REPO) if n.lower().endswith(".lnk") and not n.startswith(".git/")])
 
 # ---------------------------------------------------------------- W4 the shortcut itself, read again by Windows
@@ -274,6 +274,123 @@ with zipfile.ZipFile(os.path.join(trial, "GK600-Panel.zip")) as z:
 check("W7 updated: the next number, its news, the address of GitHub again, and what the user has", json.loads(held(copy, T.NEWS))["release"] == newer and held(copy, "gk600/app/web/update.js") == held(REPO, "gk600/app/web/update.js") and held(copy, "panneau/state/state.json") == before)
 run = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import gk600_panel as P; print(P.__version__, P.RELEASE)", os.path.join(copy, "panneau")], capture_output=True, text=True)
 check("W7 and it starts with it", run.stdout.split() == [newer[1:], newer], run.stdout + run.stderr[-300:])
+
+# ---------------------------------------------------------------- W8 the window of the panel, and the black one
+places = ("ProgramFiles(x86)", "ProgramFiles", "LocalAppData")
+kept = {n: os.environ.get(n) for n in places}
+real = P.subprocess.Popen, P.webbrowser.open, W.browser
+url, size = "http://127.0.0.1:47600/", "--window-size=1180,860"
+opened = []
+
+
+def opens(edge, mine, works=True):
+    """What the panel starts, with Edge on this PC or not, and with that browser as the user's."""
+    def start(command, **k):
+        opened.append(command)
+        if not works:
+            raise OSError("no")
+    base = os.path.join(work, "programs" if edge else "none")
+    for n in places:
+        os.environ[n] = base
+    opened.clear()
+    P.subprocess.Popen, P.webbrowser.open, W.browser = start, lambda u: opened.append(("tab", u)), lambda: mine
+    P.open_page(url)
+    return list(opened)
+
+
+edge = os.path.join(work, "programs", "Microsoft", "Edge", "Application", "msedge.exe")
+os.makedirs(os.path.dirname(edge))
+open(edge, "wb").close()
+chrome, other = os.path.join(work, "Google", "Chrome.EXE"), os.path.join(work, "Mozilla Firefox", "firefox.exe")
+got = opens(True, chrome)
+check("W8 Edge is there: a window of its own, as before", got == [[edge, "--app=" + url, size]], str(got))
+got = opens(False, chrome)
+check("W8 no Edge, and Chrome is the user's browser: a window of its own too", got == [[chrome, "--app=" + url, size]], str(got))
+got = [opens(False, other), opens(False, "")]
+check("W8 another browser, or Windows does not say: a tab, nothing is started", got == [[("tab", url)]] * 2, str(got))
+got = opens(False, chrome, works=False)
+check("W8 it does not start: a tab", got == [[chrome, "--app=" + url, size], ("tab", url)], str(got))
+P.subprocess.Popen, P.webbrowser.open, W.browser = real
+for n, v in kept.items():
+    os.environ.pop(n, None)
+    if v is not None:
+        os.environ[n] = v
+with open(P.__file__, encoding="utf-8") as f:
+    source = f.read()
+check("W8 the black window: the one of the launcher, by its title, and only when the panel stopped without an error", b"title " + P.CONSOLE.encode() in held(REPO, "panneau/GK600-Panel.bat")
+      and re.findall(r"^.*close_console.*$", source, re.M) == ["        windows.close_console(CONSOLE)                  # after an error, it stays: it says what happened"] and "    if code == 0:\n        windows.close_console(CONSOLE)" in source)
+
+if os.name == "nt":
+    mine = W.browser()
+    check("W8 Windows says which program opens the web, or nothing", mine == "" or os.path.isfile(mine), mine)
+    u = W._user32()
+    u.CreateWindowExW.restype = u.GetForegroundWindow.restype = ctypes.c_void_p
+    u.CreateWindowExW.argtypes = (ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint) + (ctypes.c_int,) * 4 + (ctypes.c_void_p,) * 4
+    u.DestroyWindow.argtypes = (ctypes.c_void_p,)
+    two = [u.CreateWindowExW(0, "Static", title, 0x10CF0000, 40, 40, 300, 200, None, None, None, None) for title in ("GK600 test, folder A", "GK600 test, folder B")]
+
+    def order():
+        return [two.index(w) for w, _ in W._windows("Static") if w in two]
+
+    front, first = u.GetForegroundWindow(), order()
+    W._over(two[0])
+    then = order()
+    W._over(two[1])
+    check("W8 a window goes over the others, and the keyboard stays where it was", sorted(first) == [0, 1] and (then, order()) == ([0, 1], [1, 0]) and u.GetForegroundWindow() == front, str((first, then, order(), front, u.GetForegroundWindow())))
+    explorer, W.EXPLORER, wait, W.OPEN_ALREADY = W.EXPLORER, "Static", W.OPEN_ALREADY, 2
+    others = {w for w, _ in W._windows("Static")} - set(two)
+    W._bring(others | {two[1]}, "nothing")
+    new = order()
+    W._bring(others | set(two), "folder B")
+    check("W8 the folder that was just opened is the one; if it was open already, the one of that name", (new, order()) == ([0, 1], [1, 0]), str((new, order())))
+    W.EXPLORER, W.OPEN_ALREADY = explorer, wait
+    [u.DestroyWindow(w) for w in two]
+
+    # like the launcher: a black window with a title, the panel in it, then a key to wait for
+    said = os.path.join(work, "said.txt")
+    with open(os.path.join(work, "in_console.py"), "w", encoding="utf-8") as f:
+        f.write("""import ctypes, sys
+sys.path.insert(0, %r)
+from gk600.app import windows as W
+k = ctypes.WinDLL("kernel32")
+k.GetConsoleWindow.restype = ctypes.c_void_p
+name = W._named(W._user32(), k.GetConsoleWindow())
+done = W.close_console(sys.argv[1])
+with open(%r, "w", encoding="utf-8") as f:
+    f.write(repr((name, done)))
+""" % (REPO, said))
+
+    def black(title, show):
+        """(what the program in the black window saw and did, whether that window is still there)"""
+        bat = os.path.join(work, "black.bat")
+        with open(bat, "w", encoding="ascii") as f:
+            f.write('@echo off\r\ntitle %s\r\n"%s" -I "%s" "%s"\r\npause\r\n' % (P.CONSOLE, sys.executable, os.path.join(work, "in_console.py"), title))
+        if os.path.exists(said):
+            os.remove(said)
+        look = subprocess.STARTUPINFO()
+        look.dwFlags, look.wShowWindow = subprocess.STARTF_USESHOWWINDOW, show
+        p = subprocess.Popen([bat], creationflags=subprocess.CREATE_NEW_CONSOLE, startupinfo=look)
+        for _ in range(100):
+            if os.path.exists(said) or p.poll() is not None:
+                break
+            time.sleep(0.1)
+        time.sleep(1.5)
+        stays = p.poll() is None
+        if stays:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+        with open(said, encoding="utf-8") as f:
+            return f.read(), stays
+
+    got = black(P.CONSOLE, 7)
+    if "ConsoleWindowClass" in got[0]:
+        check("W8 the black window that the shortcut left in the taskbar closes with the panel: nothing waits for a key", got[0].endswith(", True)") and not got[1], str(got))
+        got = black("another program", 7), black(P.CONSOLE, 4)
+        check("W8 another program's window, or one that can be seen: it stays", all(x.endswith(", False)") and stays for x, stays in got), str(got))
+    else:
+        print("----  W8 the black window: Wine's is another one  %s" % got[0])
+else:
+    check("W8 elsewhere there is nothing to close, and nothing to say about a browser", W.close_console(P.CONSOLE) is False and W.browser() == "")
+    print("----  W8 the windows themselves: only on Windows, or in Wine")
 
 shutil.rmtree(work, ignore_errors=True)
 print("\n%d/%d checks passed" % (sum(results), len(results)))

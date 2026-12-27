@@ -13,7 +13,7 @@ export class Update {
   /* closed(): the window is gone, and the panel still there. */
   constructor(app, closed) {
     const { update, windows } = app.status, head = newId("update"), why = newId("update");
-    Object.assign(this, { app, folder: update.folder, at: 0, busy: false, over: false, wrong: "" });
+    Object.assign(this, { app, tag: update.tag, folder: update.folder, at: 0, busy: false, over: false, wrong: "" });
     this.steps = [
       away("update.download", app.repo + ZIP, { pic: "receive", attrs: { "data-do": "download", on: { click: () => this.done(1) } } }),
       windows ? button("update.folder", () => this.open(), { pic: "folder", attrs: { "data-do": "folder" } }) : null,
@@ -94,7 +94,8 @@ export class Update {
       !gone && make("div", { class: "alert", role: "alert" }, icon("warning"), make("div", {}, make("p", { t: "update.still" }))),
       make("p", { t: "update.left" }),
       make("ol", { class: "guide" }, make("li", {}, make("p", { t: "update.do1" })), make("li", {}, make("p", { t: "update.do2" }), this.place()), make("li", {}, make("p", { t: "update.do3" })), make("li", {}, make("p", { t: "update.do4" }))),
-      note("info", { t: "update.protected" }), make("p", { t: "update.bye" })].filter(Boolean));
+      note("info", { t: "update.protected" }), note("lock", { t: "update.unblock" }),
+      make("p", { "data-role": "check" }, this.app.t("update.bye", { version: this.tag.replace(/^v/, "") }))].filter(Boolean));
     this.app.fill(this.el);
     this.title.focus();
   }

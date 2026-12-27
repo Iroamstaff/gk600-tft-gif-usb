@@ -149,7 +149,7 @@ with sync_playwright() as pw:
     W.HERE = True
     page = opened()
     card = says(page, "[data-role=shortcut]")
-    check("N3 on Windows: what it does, and the black window that comes with it", "Un double clic ouvre le panneau, avec son icône" in card and "reste réduite dans la barre des tâches" in card and not windows, card)
+    check("N3 on Windows: what it does, and the black window that comes with it", "Un double clic ouvre le panneau, avec son icône" in card and "reste réduite dans la barre des tâches, et se ferme avec le panneau" in card and not windows, card)
     picture(page, "n01_about")
     page.click("[data-do=shortcut]")
     check("N3 one click: Windows makes it, and it is said", until(page, lambda: "C’est fait : « GK600 Panel » est sur ton Bureau." in says(page, "[data-role=shortcut]")) and windows == [("shortcut", P.LAUNCHER, step4.ICON)] and posts == [("api/shortcut", "{}")], str((windows, posts)))
@@ -274,9 +274,18 @@ with sync_playwright() as pw:
     box = says(page, "dialog")
     check("N9 asked once, and the panel really stopped", posts == [("api/close", "{}")] and not dog.is_alive() and len(kb.sent) == quiet, str(posts))
     check("N9 the window stays, and says how to finish: the ZIP, the folder, replace the files, start again", page.locator("dialog").count() == 1 and "Le panneau est fermé" in box and "GK600-Panel.zip" in box and "Ctrl + V" in box and REPO in box and "« Remplacer les fichiers dans la destination »" in box
-          and "Relance le panneau" in box and "Windows a protégé votre PC" in box and "Tu peux fermer" not in box and FR["update.still"] not in box, box)
+          and "Relance le panneau" in box and FR["update.still"] not in box, box)
+    check("N9 which ZIP is the new one when there was one already, what Windows asks and how it stops asking, and the number to read at the end", "GK600-Panel (1).zip" in box and "il vient d’Internet : clique sur Exécuter." in box and "« Windows a protégé votre PC »" in box and "coche Débloquer" in box
+          and says(page, "dialog [data-role=check]").startswith("Le panneau relancé doit dire 2.0.1 dans À propos."), box)
     check("N9 its title has the focus: it is what is read first", focus(page) == "Le panneau est fermé" and page.locator("dialog button, dialog a").count() == 0, focus(page))
     picture(page, "n05_closed")
+    small = []
+    for width, height in ((840, 700), (500, 860), (1180, 860)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(200)
+        small.append((overflow(page), page.evaluate(REACH, "dialog [data-role=check]")))
+        picture(page, "n05_closed_%d" % width)
+    check("N9 in a small window too: nothing cut, and its last line can be read", all(not cut and seen for cut, seen in small), str(small))
     page.keyboard.press("Escape")
     page.keyboard.press("Escape")
     page.wait_for_timeout(300)

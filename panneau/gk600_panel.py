@@ -4,9 +4,10 @@ gk600_panel.py - EXPERIMENTAL - one window for the screen and the lighting of th
 TKL Wireless: your GIF, screen themes, the RGB effects, the keys, the home picture, the boot animation
 and the repair, over USB, without MSI's software.
 
-It runs a small web server on this PC only (127.0.0.1) and opens its page in Edge (or the default
-browser). Every request must come from that page: the server checks the Host and Origin headers
-and a random token given to the page at start-up, so no website can drive the keyboard.
+It runs a small web server on this PC only (127.0.0.1) and opens its page in a window of its own, with
+Edge or Chrome (otherwise in a tab of the default browser). Every request must come from that page: the
+server checks the Host and Origin headers and a random token given to the page at start-up, so no
+website can drive the keyboard.
 
 What it uses:
   the keyboard   ../gk600/hw        USB, commands, memory map, models, and which keyboard is on the cable
@@ -30,7 +31,8 @@ What it uses:
   the profiles   ../gk600/app/profiles.py  saved on this PC (state/profiles), like MSI's: the keyboard holds one setup. The
                                     automatic backup of what it held is one of them
   the page       ../gk600/app      the interface. The one of versions 1.x (web/index.html) stays for now, at /?ui=1
-  Windows        ../gk600/app/windows.py  a shortcut on the desktop, the panel's folder in the Explorer: when the user clicks
+  Windows        ../gk600/app/windows.py  a shortcut on the desktop, the panel's folder in the Explorer: when the user clicks. The
+                                    black window closes with the panel when the shortcut left it in the taskbar
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
 on the Womier SK80 (05AC:024F, same board): the only public backup is a standard GK600's, so they
@@ -117,6 +119,7 @@ CODES = dict(windows.CODES, **{                    # what can go wrong here, bes
 MAX_UPLOAD = 64 << 20
 IDLE_EXIT_S = 300                                  # no page left open: the server stops
 LAUNCHER = os.path.join(HERE, "GK600-Panel.bat")   # what the shortcut starts
+CONSOLE = "GK600 - panel"                          # the title it gives to its black window
 WEB = os.path.join(HERE, "web", "index.html")      # the page of versions 1.x
 STATE_DIR = os.path.join(HERE, "state")
 THEMES = os.path.join(HERE, "themes")              # the built-in ones
@@ -1271,21 +1274,24 @@ def watchdog(server):
             return
 
 
-def find_edge():
+def find_browser():
+    """The browser that gives the page a window of its own, with its icon in the taskbar: Edge, or Chrome when it is the one the user has
+    chosen for the web. None: the page opens in a tab of his browser."""
     for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"),
                  os.environ.get("LocalAppData")):
         if base:
             p = os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe")
             if os.path.isfile(p):
                 return p
-    return None
+    mine = windows.browser()
+    return mine if os.path.basename(mine).lower() == "chrome.exe" else None
 
 
 def open_page(url):
-    edge = find_edge()
-    if edge:
+    browser = find_browser()
+    if browser:
         try:
-            subprocess.Popen([edge, "--app=" + url, "--window-size=1180,860"])
+            subprocess.Popen([browser, "--app=" + url, "--window-size=1180,860"])
             return
         except OSError:
             pass
@@ -1343,4 +1349,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    if code == 0:
+        windows.close_console(CONSOLE)                  # after an error, it stays: it says what happened
+    sys.exit(code)

@@ -1,5 +1,5 @@
 # python -I ui_test_profiles4.py shots/
-# 2026-12-26T21:57Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-27T10:45Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  nothing yet: it is said, with the two ways to have one
 PASS  the rule about the screen is at the top, always
 PASS  two groups. The ones of this PC, the newest first: its name, its day, how many blocks
@@ -53,6 +53,10 @@ PASS  a blank table of colours, that an older panel had kept, is not a block
 PASS  and it is not opened
 PASS  the keyboard already has it: nothing waits, and it is said
 PASS  a block the page cannot show, in a file written by hand: named, and nothing waits
+PASS  the keyboard has these colours but does not show them: the mode alone waits, where it can be seen
+PASS  sent: a single block, and the keyboard shows them again
+PASS  shown, with another effect that waits: it is named, and gives way once the user agrees
+PASS  lights that are off, in a profile of an older panel that says nothing else: the other settings stay as they are
 PASS  before anything is written: the profile, the question, the keyboard, each block, what it does to them
 PASS  what USB says of the lights once more, and that the screen stays as it is
 PASS  what waits in these blocks would be lost: it is named, and the user has to say so
@@ -94,4 +98,4 @@ PASS  a very narrow one: everything one below the other, and what is open comes 
 PASS  no error in the pages
 PASS  the fake keyboards never got anything they did not expect
 
-93/93 checks passed
+97/97 checks passed

@@ -288,14 +288,13 @@ held_open = [w.closed for w in usb.watches]
 panel.close()
 check("W5 closed, it lets go of the keyboard it had read", r[0] == 200 and held_open == [False] and usb.watches[0].closed, str((r, held_open, [w.closed for w in usb.watches])))
 
-runner = os.path.join(work, "run.py")                      # the whole program, on a fake keyboard; its folder in TEMP is in the one given, if any
+runner = os.path.join(work, "run.py")                      # the whole program, on a fake keyboard. TEMP, for it, is the folder given: it cleans up there
 with open(runner, "w", encoding="utf-8") as f:
     f.write("""import os, sys, tempfile, time
 sys.path.insert(0, %r)
 import fake_keyboard as fake, gk600_panel as P
 kb, real = fake.FakeKeyboard(version=0x0117, clock=True), P.Panel
-if sys.argv[1:]:
-    tempfile.tempdir, P.windows.HERE = sys.argv[1], True
+tempfile.tempdir, P.windows.HERE = sys.argv[1], True
 def made():
     p = real(fake.FakeUsb(kb), %r, reference=fake.REFERENCE)
     p.log_file = os.devnull
@@ -309,9 +308,9 @@ sys.exit(code)
 """ % (HERE, os.path.join(work, "state")))
 
 
-def program(*given):
+def program(place):
     """(the program, once its page is there; what its page would ask it with, and what its black window said until then)"""
-    run, said = subprocess.Popen([sys.executable, "-I", runner, *given], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8"), []
+    run, said = subprocess.Popen([sys.executable, "-I", runner, place], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8"), []
     for line in run.stdout:
         said.append(line)
         if line.startswith("PAGE"):
@@ -341,7 +340,9 @@ def soon(test):
     return False
 
 
-run, there = program()
+alone = os.path.join(work, "alone")
+os.makedirs(alone)
+run, there = program(alone)
 address = "http://127.0.0.1:%d/" % there.port
 found = soon(lambda: ask(there, "GET", "/api/status")[1]["keyboard"])
 log = lambda: [x[9:] for x in ask(there, "GET", "/api/log")[1]["lines"]]  # noqa: E731

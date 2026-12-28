@@ -61,11 +61,12 @@ macros, settings, profiles).
   animations de démarrage et des thèmes. Essayés sur le même GK600 les 26 et 27 décembre 2026, avec une galerie d'essai : la vraie est
   encore vide. **Gallery and sharing**: a theme is imported and exported as one file; the community gallery holds GIFs, boot
   animations and themes. Tried on the same GK600 on 26 and 27 December 2026, with a trial gallery: the real one is still empty.
-- **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur ; elle
-  reprend le code de l'outil en ligne de commande, qui a servi sur de vrais claviers, mais l'envoi
-  par le panneau reste à essayer. **Repair**: tested against the real firmware code in emulation
-  and in a browser; it reuses the code of the command-line tool, used on real keyboards, but
-  running it from the panel still has to be tried.
+- **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur, puis lancée
+  depuis le panneau sur le même GK600 (V1.17 modifiée) le 26 décembre 2026, sans problème. Elle reprend
+  le code de l'outil en ligne de commande, qui a déjà servi sur d'autres vrais claviers. **Repair**: tested
+  against the real firmware code in emulation and in a browser, then run from the panel on the same GK600
+  (modified V1.17) on 26 December 2026, without a problem. It reuses the code of the command-line tool,
+  already used on other real keyboards.
 - **Édition Frieren** (USB `0DB0:54EB`) : un utilisateur en firmware V1.16 a réglé ses touches et
   sa couche Fn avec le panneau, ça marche. L'image d'accueil, l'animation de démarrage et la
   réparation y sont bloquées : elles remplaceraient les images Frieren de l'écran par celles du

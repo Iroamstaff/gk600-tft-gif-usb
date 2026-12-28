@@ -70,7 +70,8 @@ cur = P.version_tuple(P.RELEASE)
 # ---------------------------------------------------------------- V1 version numbers
 check("V1 version numbers: v1.2.3, 1.10 > 1.9, junk refused",
       P.version_tuple("v1.2.3") == (1, 2, 3, 0) and P.version_tuple("1.10") > P.version_tuple("1.9")
-      and P.version_tuple("v1.2.3-beta") is None and P.version_tuple("") is None and P.version_tuple(None) is None)
+      and P.version_tuple("v1.2.3-beta") is None and P.version_tuple("") is None and P.version_tuple(None) is None
+      and [P.version_tuple(t) for t in ("2", "V1.2.3.4", "1.2.3.4.5", "v1.9999", "v1.10000", "v1..2")] == [(2, 0, 0, 0), (1, 2, 3, 4), None, (1, 9999, 0, 0), None, None])
 
 # ---------------------------------------------------------------- V2 a first start: nothing shown
 panel, server, sd = new_panel()

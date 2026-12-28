@@ -17,6 +17,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import zipfile
 
@@ -330,9 +331,19 @@ for said in (whole, whole[:20], b"") * 5:                      # the window is c
     k.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
     k.sendall(said)
     k.close()
+asked, closed, seen = threading.Event(), threading.Event(), panel.news_seen
+panel.news_seen = lambda: (asked.set(), closed.wait(5), seen())
+k = socket.create_connection(("127.0.0.1", server.port))       # or while the panel does what was asked
+k.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+k.sendall(whole.replace(b"GET /api/theme/export/neon", b"POST /api/news/seen"))
+asked.wait(5)
+k.close()
+closed.set()
 time.sleep(1)
-check("X9 page closed in the middle of a request or of its answer: no error in the panel's window", not caught
-      and c.req("GET", "/api/status")[0] == 200, str(caught[:2]))
+panel.news_seen = seen
+wrong = [x for x in panel.lines if "request error" in x]
+check("X9 page closed in the middle of a request or of its answer: no error in the panel's window, nor in its log", not caught and not wrong
+      and c.req("GET", "/api/status")[0] == 200, str((caught[:2], [x[:200] for x in wrong[:1]])))
 check("X9 the fake keyboard never got anything it did not expect", not kb.faults, str(kb.faults[:3]))
 
 server.shutdown()

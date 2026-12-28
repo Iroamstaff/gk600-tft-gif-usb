@@ -654,6 +654,21 @@ with sync_playwright() as pw:
         page.close()
     check("an address that means nothing does no harm", not errors, str(errors))
 
+    # ================================================================ another place, and back by the bar
+    page, back = opened(server), {}
+    for where in ("#editor/keys/fnkeys/6", "#settings/about", "#editor/light/colours", "#editor/screen/theme"):
+        page.goto("http://127.0.0.1:%d/%s" % (server.port, where))
+        page.click("[data-place=macros]")
+        page.click("[data-place=%s]" % where[1:].split("/")[0])
+        back[where] = page.evaluate("location.hash")
+    page.click("[data-tab=light]")
+    back["#editor/light/colours "] = page.evaluate("location.hash") + " "
+    check("what was open in a place still is, and the address says it", all(a == b for a, b in back.items()), str(back))
+    page.reload()
+    page.wait_for_selector("html[data-ready]", timeout=20000, state="attached")
+    check("so the page can be loaded again there", page.locator("[data-tab=light][aria-selected=true]:visible").count() == 1 and page.locator("[data-tab=colours][aria-selected=true]:visible").count() == 1)
+    page.close()
+
     # ================================================================ both interfaces open
     panel.draft("theme", None)
     new = opened(server, "#editor/screen/clock")

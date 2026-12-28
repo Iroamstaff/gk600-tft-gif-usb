@@ -59,7 +59,7 @@ export class Profiles {
   get open() { return this.shelf.get(this.id); }
 
   enter([id], was) {
-    if (id) this.id = plain(id);
+    if (id) this.id = plain(id); else if (this.open) this.app.address(this.shelf.place(this.open));                  // it was left there
     if (was !== "profiles") { this.shelf.told = null; this.shelf.load(); }         // another window may have kept one
     this.update();
   }

@@ -117,6 +117,8 @@ CODES = dict(windows.CODES, **{                    # what can go wrong here, bes
     "community_mismatch": "the file downloaded is not the one the gallery announced",
 })
 MAX_UPLOAD = 64 << 20
+WORK, IN_USE = "gk600_panel_", "in_use"            # the folder in TEMP where files are made ready, and what stays open in it: Panel.sweep()
+OLD_S = 24 * 3600
 IDLE_EXIT_S = 300                                  # no page left open: the server stops
 LAUNCHER = os.path.join(HERE, "GK600-Panel.bat")   # what the shortcut starts
 CONSOLE = "GK600 - panel"                          # the title it gives to its black window
@@ -214,7 +216,8 @@ class Panel:
         self.shelf, copies = Profiles(os.path.join(state_dir, "profiles"), self.board, self.log), self.session.copies
         copies.new_keyboard, copies.first_read, copies.sent = self.shelf.new_keyboard, self.shelf.first_read, self.shelf.sent
         # files, themes
-        self.work = tempfile.mkdtemp(prefix="gk600_panel_")
+        self.work = tempfile.mkdtemp(prefix=WORK)
+        self._in_use = open(os.path.join(self.work, IN_USE), "wb")
         self.items = {}                       # what is ready to be written: a GIF, the user's files, the draft of the screen
         self._making = threading.RLock()      # one draft of the screen at a time, even with two pages open
         self._reference = reference           # full 16 MiB dump (or None: loaded on demand)
@@ -921,7 +924,32 @@ class Panel:
 
     def close(self):
         self.session.close()
+        self._in_use.close()
         shutil.rmtree(self.work, ignore_errors=True)
+
+    def sweep(self):
+        """The folders left in TEMP by panels that could not delete theirs: their black window was closed, the PC was switched off. One
+        that still runs has a file open in its own (IN_USE), and Windows lets nobody delete it; versions 1.x had none, theirs has to be
+        a day old. Only on Windows: the other systems empty that place by themselves."""
+        if not windows.HERE:
+            return
+        place, gone = tempfile.gettempdir(), 0
+        for path in [os.path.join(place, n) for n in os.listdir(place) if n.startswith(WORK)]:
+            try:
+                if path == self.work or not os.path.isdir(path):
+                    continue
+                old = time.time() - os.stat(path).st_mtime > OLD_S
+                try:
+                    os.remove(os.path.join(path, IN_USE))
+                except FileNotFoundError:
+                    if not old:
+                        continue
+                shutil.rmtree(path)
+                gone += 1
+            except OSError:                                    # in use, or gone meanwhile
+                pass
+        if gone:
+            self.log("%d working %s of a panel that was cut short: deleted" % (gone, "folder" if gone == 1 else "folders"))
 
 
 # ---------------------------------------------------------------- web server
@@ -1309,7 +1337,7 @@ def already_running(port):
     try:
         with socket.create_connection(("127.0.0.1", port), timeout=1) as s:
             s.sendall(b"GET /api/ping HTTP/1.0\r\nHost: 127.0.0.1:%d\r\n\r\n" % port)
-            return b"gk600-panel" in s.recv(4096)
+            return b"gk600-panel" in s.makefile("rb").read(4096)     # up to the end: the headers may come first, alone
     except OSError:
         return False
 
@@ -1340,6 +1368,7 @@ def main(argv=None):
     panel.start()
     threading.Thread(target=watchdog, args=(server,), daemon=True).start()
     threading.Thread(target=panel.check_update, daemon=True).start()     # never blocks the panel
+    threading.Thread(target=panel.sweep, daemon=True).start()
     open_page(url)
     try:
         server.serve_forever(poll_interval=0.5)

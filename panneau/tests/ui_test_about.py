@@ -208,6 +208,21 @@ with sync_playwright() as pw:
     page.wait_for_selector("dialog", state="detached")
     check("N6 it can be closed, the panel goes on: the focus is back on the button", focus(page) == "update" and not server.leaving, focus(page))
 
+    page.close()
+    W.HERE = False
+    page = opened()
+    page.click("[data-do=update]")
+    apart = page.locator("dialog [data-do=folder]").count(), says(page, "dialog [data-role=folder]")
+    with page.context.expect_page() as other:
+        page.click("dialog [data-do=download]")
+    other.value.close()
+    check("N6 not on Windows: the folder is only written, and what comes after the download is the closing", apart == (0, REPO) and until(page, lambda: main_one(page) == ["stop"]), "%s %s" % (apart, main_one(page)))
+    page.click("dialog .icon-button")
+    page.wait_for_selector("dialog", state="detached")
+    page.close()
+    W.HERE = True
+    page = opened()
+
     # ============================================================ what stands in the way
     panel.board.draft("settings", dict(panel.board.wanted("settings"), sleep=1))
     until(page, lambda: page.is_visible(".strip"))
@@ -288,6 +303,7 @@ with sync_playwright() as pw:
     check("N9 in a small window too: nothing cut, and its last line can be read", all(not cut and seen for cut, seen in small), str(small))
     page.keyboard.press("Escape")
     page.keyboard.press("Escape")
+    page.evaluate("document.querySelector('dialog').close()")      # what Chrome may do by itself, once Escape was refused
     page.wait_for_timeout(300)
     asked.clear(), posts.clear()
     kept.close()

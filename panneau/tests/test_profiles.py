@@ -128,6 +128,7 @@ usb, panel, server = fake.new_panel(kb)
 c = Client(server)
 panel.status()
 now = time.strftime("%Y-%m-%d")
+check("P2 nothing was ever kept, there is not even a folder: an empty list, and nobody to ask for", not os.path.isdir(panel.shelf.folder) and c.list() == [] and c.ask("get", id="nobody") == "bad_request")
 one, two = c.ask("save", profile=WHOLE)["id"], c.ask("save", profile=WHOLE)["id"]
 got = c.ask("get", id=one)["profile"]
 check("P2 each time another file, even with the same name", one != two and files(panel) == sorted([one + ".json", two + ".json"]) and re.fullmatch(r"jeu-du-soir-[0-9a-f]{6}", one), "%s %s" % (one, files(panel)))
@@ -186,14 +187,15 @@ check("P3 the key of the session is asked for", {c.req("GET", "/api/profiles", t
 for f in files(panel):
     c.ask("delete", id=f[:-5])
 check("P4 deleted: the files are gone, and there is nothing to delete twice", not files(panel) and not c.list() and c.ask("delete", id=one) == "bad_request")
+check("P4 the log says what was kept, and what was deleted", any("profile saved: Jeu du soir" in x for x in panel.lines) and any("profile deleted: " + one in x for x in panel.lines), str(panel.lines[-4:]))
 for name, saved in (("a", "2026-12-20 14:05"), ("b", "2026-12-24 18:36"), ("c", "2026-12-23 09:12"), ("d", "2026-12-24 18:36")):
     put(panel, name + ".json", dict(HEAD, name=name.upper(), saved=saved, keys={}))
     os.utime(os.path.join(panel.shelf.folder, name + ".json"), (10 ** 9 + ord(name), 10 ** 9 + ord(name)))
-for name, content in (("none.json", dict(HEAD, name="", keys={})), ("number.json", dict(HEAD, name=7, saved=2026, settings=SETTINGS)), ("cut.json", '{"format": "gk600-pro'), ("list.json", "[]"), ("theme.json", {"name": "x"}), ("next.json", dict(WHOLE, version=2)), ("notes.txt", "x")):
+for name, content in (("none.json", dict(HEAD, name="", keys={})), ("number.json", dict(HEAD, name=7, saved=2026, settings=SETTINGS)), ("cut.json", '{"format": "gk600-pro'), ("list.json", "[]"), ("theme.json", {"name": "x"}), ("next.json", dict(WHOLE, version=2)), ("notes.txt", "x"), ("e.json.tmp", dict(HEAD, name="E", keys={}))):
     put(panel, name, content)
 said = c.list()
 check("P4 the newest first; within the same minute, the last one that was written", [p["id"] for p in said if p["id"] in "abcd"] == ["d", "b", "c", "a"], str([p["id"] for p in said]))
-check("P4 a file that is damaged, or that is not a profile of this panel, does not hide the others", {p["id"] for p in said} == {"a", "b", "c", "d", "none", "number"} and c.ask("get", id="list") == c.ask("get", id="next") == c.ask("apply", id="cut") == "bad_request")
+check("P4 a file that is damaged, that is not a profile of this panel or that was never finished does not hide the others", {p["id"] for p in said} == {"a", "b", "c", "d", "none", "number"} and c.ask("get", id="list") == c.ask("get", id="next") == c.ask("apply", id="cut") == "bad_request")
 check("P4 without a name, its file gives it one", [(p["name"], p["saved"]) for p in said if p["id"] in ("none", "number")] == [("7", "2026"), ("none", "")], str(said))
 seen, real = [], panel.shelf._read
 panel.shelf._read = lambda path: (seen.append(os.path.basename(path)), real(path))[1]
@@ -227,6 +229,10 @@ c.read(*blocks.ORDER)
 n = len(kb.sent)
 check("P5 every block, one by one. The names of the macros do not count, nor what the panel does not know in the settings", holds("whole") == {"macros": True, "keys": True, "fnkeys": False, "colours": False, "lighting": False, "settings": True}, str(holds("whole")))
 check("P5 the list says it without a word to the keyboard", len(kb.sent) == n)
+put(panel, "partly.json", dict(HEAD, macros=MACROS, keys={"57": {"type": "key", "code": 0x99}}, settings=SETTINGS))
+said = c.get("partly")
+check("P5 one block of a file makes no sense: nobody knows for that one, and the others are still compared", said["parts"] == ["macros", "keys", "settings"] and said["holds"] == {"macros": True, "keys": None, "settings": True}, str(said))
+os.remove(os.path.join(panel.shelf.folder, "partly.json"))
 c.ask("apply", profile=dict(HEAD, colours=COLOURS))
 check("P5 colours alone are there when they are shown, with their brightness", holds("shown") == {"colours": True} and holds("effect") == {"colours": True, "lighting": False}, "%s %s" % (holds("shown"), holds("effect")))
 c.ask("apply", profile=dict(HEAD, lighting=EFFECT))
@@ -258,6 +264,7 @@ got = c.ask("apply", id=pid, plug=plug)
 check("P6 in the order of MSI's software, each block once, and its mode after the colours", got == {"ok": True, "parts": list(blocks.ORDER)} and [s[:5] for s in written(kb, n)] == ["04 15", "04 11", "04 27", "04 23", "04 13", "04 13", "04 17"], "%s %s" % (got, written(kb, n)))
 check("P6 the keyboard has all of it, and its own byte that nobody knows", [F.words(b, kb.blocks[b]) for b in ("keys", "fnkeys", "colours", "lighting", "settings")] == [KEYS, FNS, COLOURS["colours"], EFFECT, SETTINGS] and kb.blocks["settings"][20] == 0xB2
       and [m and m["steps"] for m in F.words("macros", kb.blocks["macros"])] == [m and m["steps"] for m in MACROS], str({b: F.words(b, kb.blocks[b]) for b in blocks.ORDER})[:400])
+check("P6 the log says which profile it was, and its blocks", any("profile applied: Jeu du soir (%s)" % ", ".join(blocks.ORDER) in x for x in panel.lines), str(panel.lines[-2:]))
 check("P6 what waited in these blocks does not any more, and the list says that the keyboard has it", not panel.status()["pending"] and set(c.get(pid)["holds"].values()) == {True}, "%s %s" % (panel.status()["pending"], c.get(pid)["holds"]))
 check("P6 the names of its macros are known on this PC", [m and m["name"] for m in c.state("macros")["data"]["macros"]] == ["Coller", None, "Copier"])
 
@@ -332,7 +339,18 @@ check("P9 another keyboard has its own", len(said) == 2 and {json.dumps(c.ask("g
 check("P9 it can be put back like any other", c.ask("apply", id=first[0]["id"])["parts"] == ["macros", "keys", "colours", "lighting", "settings"] and second.blocks["keys"] == keymap.pack(KEYS))
 c.ask("delete", id=first[0]["id"])
 check("P9 and deleted", [p["id"] for p in c.list()] == [p["id"] for p in said if p["id"] != first[0]["id"]])
-check("the fake keyboards never got anything they did not expect", not kb.faults and not second.faults, str((kb.faults[:3], second.faults[:3])))
+there = {p["id"] for p in c.list()}
+third = Keyboard(colours=colours.pack({"41": "#102030"}), lighting=lighting.build(dict(EFFECT, effect=3)))
+usb.plug(third)
+panel.status()
+c.read("colours")
+own = c.ask("get", id=next(p["id"] for p in c.list() if p["id"] not in there))["profile"]
+check("P9 colours that are not shown: they are in it, as bright as they can be, and the effect as it is", own["colours"] == {"colours": {"41": "#102030"}, "brightness": 5} and own["lighting"] == dict(EFFECT, effect=3), str(own)[:300])
+n, os.replace = len(c.list()), lambda a, b: (_ for _ in ()).throw(OSError(28, "no space left"))
+c.read("settings", "keys")
+os.replace = replace
+check("P9 it cannot be written: the keyboard is read all the same, and the log says so", c.state("settings")["held"]["sleep"] == 2 and not c.state("keys")["unread"] and any("could not save the backup" in x for x in panel.lines) and len(c.list()) == n, str(panel.lines[-2:]))
+check("the fake keyboards never got anything they did not expect", not kb.faults and not second.faults and not third.faults, str((kb.faults[:3], second.faults[:3], third.faults[:3])))
 server.shutdown()
 panel.close()
 

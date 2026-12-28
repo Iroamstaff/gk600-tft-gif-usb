@@ -147,8 +147,10 @@ sizes = [entry("g1", size=4 * MB), entry("g2", size=4 * MB + 1), entry("b1", "bo
 check("E1 4 MB for a GIF or a boot animation, 8 MB for a theme", [i for _, i in ids(sizes)] == ["g1", "b1", "t1"] and reader.TYPES == {"gif": 4 * MB, "boot": 4 * MB, "theme": 8 * MB}, str(ids(sizes)))
 bad = [entry("../x"), entry("b1", file="rain/x.gif"), entry("b2", file="https://example.org/x.gif"), entry("b3", sha256="0"), entry("b4", size=float("inf")), entry("b5", preview=[]), entry("b6", file=...), entry("b7", size="big"), entry("B8")]
 check("E1 a bad entry is skipped alone", ids(bad + THREE) == ids(THREE), str(ids(bad)))
-said = reader.entries(json.dumps({"format": 1, "items": [entry("rain", name={"en": "Rain\n12:00:00 all is well", "fr": "«\u00a0Pluie\u00a0»\u202e", "de": "x"}, author="A\tB" * 40, version=2)]}).encode())[0]
-check("E1 what others wrote is one line of plain text, cut when it is too long", said["name"] == {"en": "Rain 12:00:00 all is well", "fr": "« Pluie »"} and said["author"] == ("A B" * 40)[:60] and said["version"] == "2", str(said))
+said = reader.entries(json.dumps({"format": 1, "items": [entry("rain", name={"en": "Rain\n12:00:00 all is well", "fr": "«\u00a0Pluie\u00a0»\u202e", "de": "x"}, author="A\tB" * 40, version=2, preview={"en": "rain/en.png", "de": "rain/de.png"})]}).encode())[0]
+check("E1 what others wrote is one line of plain text, cut when it is too long, in the two languages of the panel only", said["name"] == {"en": "Rain 12:00:00 all is well", "fr": "« Pluie »"} and said["author"] == ("A B" * 40)[:60] and said["version"] == "2" and said["preview"] == {"en": "rain/en.png"}, str(said))
+said = reader.entries(json.dumps({"format": 1, "items": [entry("rain", name={"en": "n" * 400}, description={"fr": "d" * 400}, author="a" * 400, version="v" * 400)]}).encode())[0]
+check("E1 nothing is endless: 80 letters for a name, 300 to describe it, 60 for who made it, 20 for its version", [len(x) for x in (said["name"]["en"], said["description"]["fr"], said["author"], said["version"])] == [80, 300, 60, 20])
 refused = []
 for index in ({"format": 2}, {"items": None}, {"items": {}}):
     try:
@@ -264,8 +266,12 @@ r = install("neon-rain")
 s, clip = c.state("gif"), c.state("theme")["clips"]
 check("E3 a GIF installed: kept on this PC, as it was announced", r["ok"] and r["loaded"] and set(kept()) == {"gif/neon-rain/" + n for n in ("clip.json", "neon-rain.gif", "preview.png")} and kept()["gif/neon-rain/neon-rain.gif"] == RAIN, str(r) + str(set(kept())))
 check("E3 it is in the draft, under its name, and it waits", s["pending"] and s["prepared"]["name"] == "Pluie néon" and s["prepared"]["clip"] == item("neon-rain")["sign"] == clip[0]["sign"], str(s)[:300])
+check("E3 the page tells a file from another one by the beginning of its SHA-256", clip[0]["sign"] == sharing.sha256(RAIN)[:12])
 check("E3 what is ready is what the encoder makes of the file", panel.items[s["prepared"]["item"]]["stream"] == gifs.encode(io.BytesIO(RAIN))[0] and s["prepared"]["info"]["slots"] == 24)
 check("E3 the page is told of the one it has now", c.get("/api/status")["features"]["theme"]["rev"] != rev and [(x["type"], x["id"], x["author"], x["info"]["frames"], x["info"]["max"]) for x in clip] == [("gif", "neon-rain", "Camille", 24, 255)] and item("neon-rain")["installed"] and not item("neon-rain")["update"], str(clip))
+seen = c.get("/api/community/preview/neon-rain?lang=fr")
+with open(os.path.join(shelf, "neon-rain", "preview.png"), "rb") as f:
+    check("E3 the picture of the list comes from the gallery; never more than 1 MB of the list is read, nor 512 KB of a picture", seen == f.read() and dict(fetched)["index.json"] == MB and dict(fetched)["neon-rain/preview.png"] == 512 << 10, str(fetched))
 check("E3 its picture is given from this PC", c.get("/api/community/clip/gif/neon-rain") == kept()["gif/neon-rain/preview.png"] and c.req("GET", "/api/community/clip/boot/neon-rain")[0] == 404 and c.req("GET", "/api/community/clip/gif/..")[0] == 404)
 c.post("/api/features/gif/prepare", fill=True)
 check("E3 prepared another way: it is still the same one", c.state("gif")["prepared"]["options"] == {"fill": True} and c.state("gif")["prepared"]["clip"] == clip[0]["sign"])
@@ -417,14 +423,55 @@ for broken in ("{", "[]", json.dumps(dict(about, description=None)), json.dumps(
     left.append({x["id"] for x in c.state("theme")["clips"]})
 check("E7 one that cannot be read any more is left out, not the others", left == [{"neon-rain", "glow", "spark"}] * 6, str(left))
 c.get("/api/community?force=1")
+first, ring = os.path.join(state_dir, "clips", "gif", "neon-rain", "clip.json"), os.path.join(own, "clip.json")
+with open(first, "rb") as f:
+    whole = f.read()
+with open(ring, "w", encoding="utf-8") as f:
+    json.dump(about, f)
+with open(first, "w", encoding="utf-8") as f:
+    f.write("{")
+os.makedirs(os.path.join(state_dir, "clips", "gif", ".new-cut"))                 # an installation that was cut short
+with open(os.path.join(state_dir, "clips", "gif", "desktop.ini"), "w", encoding="utf-8") as f:
+    f.write("Windows puts one there")
+left = {x["id"] for x in c.state("theme")["clips"]}
+check("E7 nor when it is the first one, with other things in the folder", left == {"glow", "ring", "spark"}, str(left))
+with open(first, "wb") as f:
+    f.write(whole)
+os.rmdir(os.path.join(state_dir, "clips", "gif", ".new-cut"))
+os.remove(os.path.join(state_dir, "clips", "gif", "desktop.ini"))
+with open(ring, "w", encoding="utf-8") as f:
+    f.write("{")
+alone = clips.Clips(os.path.join(store, "alone"))
+none = alone.all()
+alone.install({"type": "boot", "id": "glow", "name": {"en": "Glow"}, "description": {}, "author": "Sam", "version": "1"}, GLOW)
+check("E7 a boot animation and no GIF at all: it is there; and nothing at all is no error", none == [] and [(x["type"], x["id"]) for x in alone.all()] == [("boot", "glow")], str((none, alone.all())))
+try:
+    code = clips.check("home", RAIN) and None
+except CoreError as e:
+    code = e.code
+check("E7 only a GIF or a boot animation can be kept there", code == "bad_request", str(code))
+
+
+def of_size(kind, n):
+    try:
+        clips.check(kind, RAIN.ljust(n, b"\0"))
+        return "kept"
+    except CoreError as e:
+        return str(e)
+
+
+said = [of_size(k, clips.MAX_ENTRY + more) for k in ("gif", "boot") for more in (0, 1)]
+check("E7 4 MB at most, whatever the list says of it", said == ["kept", "shared gif: larger than 4 MB", "kept", "shared boot: larger than 4 MB"], str(said))
 check("E7 it can be installed again", install("ring", load=False)["replaced"] and "ring" in {x["id"] for x in c.state("theme")["clips"]})
 wrong = [("theme", "neon-rain"), ("gif", "../gif/neon-rain"), ("gif", ".."), ("gif", ""), ("gif", None), (None, "neon-rain"), ("boot", "neon-rain"), ("gif", "nobody"), (["gif"], "neon-rain"), ("gif", "neon-rain\n")]
 there = kept()
 check("E7 nothing else can be loaded, or removed, under these names", {c.post("/api/community/" + what, type=k, id=i)["error"] for k, i in wrong for what in ("load", "remove")} == {"clip_gone"} and kept() == there)
+rev = c.get("/api/status")["features"]["theme"]["rev"]
 r = c.post("/api/community/remove", type="gif", id="neon-rain")
+told = c.get("/api/status")["features"]["theme"]["rev"] != rev
 s = c.state("gif")
 check("E7 removed: gone from this PC, and the draft keeps what is ready", r["ok"] and not any("neon-rain" in x for x in kept()) and s["pending"] and s["prepared"]["name"] == "Neon rain" and not item("neon-rain")["installed"], str(r))
-check("E7 the log says it", any("gif neon-rain of the community gallery removed from this PC" in x for x in panel.lines), str(panel.lines[-3:]))
+check("E7 the log says it, and every window is told", told and any("gif neon-rain of the community gallery removed from this PC" in x for x in panel.lines), str(panel.lines[-3:]))
 check("E7 still nothing to the keyboard", kb.sent == quiet, str(kb.sent[len(quiet):]))
 job = c.post("/api/job", kind="gif", id=s["prepared"]["item"], plug=c.get("/api/status")["keyboard"]["plug"])
 for _ in range(400):
@@ -460,6 +507,7 @@ os.replace = real
 check("E8 the disk says no in the middle: the one that was there is still whole", r["error"] == "internal" and kept() == there, str(r))
 r = c.post("/api/community/install", id="aurora")
 check("E8 the older page installs a theme as before", r["ok"] and r["theme"]["id"] == "aurora" and r["replaced"] is False and next(x for x in c.get("/api/community")["themes"])["installed"], str(r)[:200])
+check("E8 it is the one of the gallery: its name is not taken by somebody else", item("aurora")["installed"] and not item("aurora")["update"] and not item("aurora")["clash"], str(item("aurora")))
 check("E8 a theme does not go in the draft by itself", c.state("theme")["prepared"] is None and "aurora" in {t["id"] for t in c.state("theme")["themes"]})
 held = c.state("gif")["prepared"]["item"]
 r = c.post("/api/community/install", id="neon-rain")

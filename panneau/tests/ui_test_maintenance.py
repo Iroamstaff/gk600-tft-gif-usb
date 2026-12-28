@@ -630,6 +630,13 @@ with sync_playwright() as pw:
     shown = [li.inner_text() for li in page.locator("[data-role=news] li").all()]
     check("V4 the first time after an update: what it brought, first in the page, and at the top", shown == news["fr"] and "Nouveau dans la version %s" % P.RELEASE in says(page, "[data-role=news]") and says(page, "[data-help]") == "Nouveautés"
           and page.locator("#prefs .card:visible").first.get_attribute("data-role") == "news", str(shown[:2]))
+    same = []
+    for lang in ("en", "fr"):
+        page.click("[data-tab=keyboard]")
+        page.click(".inspector:visible label:has(input[value=%s])" % lang)
+        page.click("[data-tab=about]")
+        same.append([li.inner_text() for li in page.locator("[data-role=news] li").all()] == news[lang])
+    check("V4 in the language that is chosen, as soon as it is", same == [True, True], str(same))
     page.click("[data-place=editor]")
     page.click("[data-help]")
     check("V4 the question mark leads there", page.is_visible("[data-role=news]"))

@@ -45,7 +45,7 @@ export class Preferences {
   }
 
   enter([tab]) {
-    if (TABS.some(([id]) => id === tab)) this.tab = tab;
+    if (TABS.some(([id]) => id === tab)) this.tab = tab; else this.app.address(["settings", this.tab]);
     this.update();
     const other = this.others[this.tab];
     if (other && other.enter) other.enter();

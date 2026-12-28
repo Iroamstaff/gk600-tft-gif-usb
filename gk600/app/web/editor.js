@@ -97,9 +97,13 @@ export class Editor {
     if (this.groups[tab]) this.groups[tab].enter(sub, over);
     if (this.subs.some(([id]) => id === sub)) this.wanted = sub;
     this.over = this.tab === "screen" && this.overs[sub] && over ? over : null;
+    if (!sub) this.app.address(this.place);                // what was left open there
     this.update();
     this.tellViews();
   }
+
+  /* The address of what is open. The tab of the screen, only once the user has chosen one: until then it follows the keyboard. */
+  get place() { const group = this.groups[this.tab]; return group ? group.place() : ["editor", "screen"].concat(this.wanted || []); }
 
   /* What is open in place of the keyboard, for the view it belongs to. */
   tellViews() {

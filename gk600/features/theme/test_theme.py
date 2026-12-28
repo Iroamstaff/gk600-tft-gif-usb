@@ -202,7 +202,8 @@ def fetch(url, limit):
     return json.dumps(index).encode() if url.endswith("index.json") else b"0123456789"
 
 
-shown = gallery.Gallery("https://example.invalid/", fetch, panel.themes)
+said = []
+shown = gallery.Gallery("https://example.invalid/", fetch, panel.themes, log=said.append)
 check("H7 made with the panel: nothing is asked for", not asked)
 first = {t["id"]: t for t in shown.shown(now=1000)}
 check("H7 opened: what each one is, for this PC", first["koi"]["installed"] is False and first["koi"]["clash"] is False and first["studio"]["clash"] is True and first["studio"]["installed"] is False and "file" not in first["koi"], str(first))
@@ -210,7 +211,7 @@ shown.shown(now=1500)
 check("H7 again within ten minutes: the same list, not a word to the Internet", len(asked) == 1)
 shown.shown(now=1000 + gallery.Gallery.KEPT_S + 1)
 shown.shown(force=True, now=1700)
-check("H7 later, or when the user asks: read again", len(asked) == 3)
+check("H7 later, or when the user asks: read again", len(asked) == 3 and gallery.Gallery.KEPT_S == 600)
 net["on"] = False
 
 
@@ -225,6 +226,17 @@ def code_of(fn):
 check("H7 no network: its own code, so that the page can say what still works", code_of(lambda: shown.shown(force=True)) == "community_offline")
 check("H7 the one of another file: refused, nothing kept", code_of(lambda: shown.entry("nobody")) == "community_offline" and (net.update(on=True) or code_of(lambda: shown.download(shown.entry("koi")))) == "community_mismatch")
 check("H7 a picture that is not one is not passed on", code_of(lambda: shown.preview("koi", "en")) == "community_offline")
+wants = []
+for has, lang in (("fr en", "fr"), ("fr en", "en"), ("fr en", "de"), ("fr", "en"), ("en", "fr"), ("", "en")):
+    index["items"][0]["preview"] = {k: "koi/%s.png" % k for k in has.split()}
+    shown.shown(force=True)
+    del asked[:]
+    code = code_of(lambda: shown.preview("koi", lang))
+    wants.append([u.rsplit("/", 1)[1] for u in asked] or code)
+check("H7 a picture in the language of the page, else in English, else the one there is; none: said, and nothing is asked for", wants == [["fr.png"], ["en.png"], ["en.png"], ["fr.png"], ["en.png"], "community_offline"], str(wants))
+net["on"] = False
+code_of(lambda: shown.shown(force=True)), code_of(lambda: shown.download(shown.entry("koi")))
+check("H7 the log says how many there are of each type, that the list cannot be had, and which file did not come", "community gallery: 0 gif, 0 boot, 2 theme" in said and "community gallery: not reachable (no network)" in said and "community: download of koi failed (no network)" in said, str(said))
 check("H7 a theme never gives an address: only names of files", all(sharing.names_of(json.loads(z.read("theme.json"))) and "/" not in n for n in sharing.names_of(json.loads(z.read("theme.json")))))
 
 check("H8 nothing the keyboard did not expect", not kb.faults, str(kb.faults[:3]))

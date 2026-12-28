@@ -64,6 +64,9 @@ said = {"a shortcut": (key(10, 0x16), "020a1600"), "Ctrl alone": (key(0, 0xE0), 
         "a macro, once": ({"type": "macro", "index": 1, "mode": 0, "count": 1}, "06010001"), "a macro, 5 times": ({"type": "macro", "index": 99, "mode": 1, "count": 5}, "06630105")}
 bad = {name: actions.pack(a).hex() for name, (a, raw) in said.items() if actions.pack(a).hex() != raw or actions.unpack(bytes.fromhex(raw)) != a}
 check("T1 what TECHNICAL.md says of each kind", not bad, str(bad))
+short = {"02030000": {"type": "key", "mods": 3}, "02001600": {"type": "key", "code": 0x16}, "06010001": {"type": "macro", "index": 1}, "06010101": {"type": "macro", "index": 1, "mode": 1}}
+got = {raw: actions.pack(a).hex() for raw, a in short.items()}
+check("T1 what is not said: nothing is held, there is no other key, and a macro is played once", got == {raw: raw for raw in short}, str(got))
 odd = [bytes(b) for b in itertools.product((0, 1, 2, 3, 5, 6, 7, 255), (0, 1, 2, 3, 8, 99, 100, 205, 255), (0, 1, 2, 3, 4, 70, 226, 255), (0, 1, 2, 255))]
 other = [b for b in odd if actions.pack(actions.unpack(b)) != b]
 same = all((b[0] == 2 and b[1] == 0 and b[2] >= actions.CTRL) or (b[0] == 6 and b[2] != actions.TIMES) for b in other)       # the same thing, written another way: Shift by its number; a count that nothing uses

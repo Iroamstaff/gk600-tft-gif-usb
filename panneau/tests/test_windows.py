@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-test_windows.py - what the panel asks of Windows when the user clicks, how it stops, and how a newer version takes its place:
-the shortcut on the desktop, the folder that is opened, the closing, the ZIP put over an older folder, the tool that rehearses all
-of it (try_update.py), and the window the panel gets. Without a keyboard, without the network and without a browser.
+test_windows.py - what the panel asks of Windows when the user clicks, how it starts and stops, and how a newer version takes its place:
+the shortcut on the desktop, the folder that is opened, the closing, a second start, the ZIP put over an older folder, the tool that
+rehearses all of it (try_update.py), the window the panel gets, and what a panel that was cut short leaves in TEMP. Without a keyboard,
+without the network and without a browser.
 
 The shortcut itself is written by Windows, and so are the windows: these checks (W4, part of W8) only run there, or in Wine. They
 write in a temporary folder, never on the real desktop; W8 opens a few small windows, and closes them.
@@ -10,17 +11,21 @@ write in a temporary folder, never on the real desktop; W8 opens a few small win
 Usage:  python -I test_windows.py
 """
 
+import contextlib
 import ctypes
 import http.client
+import io
 import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import types
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,14 +46,14 @@ def check(name, ok, detail=""):
     print("%s  %s%s" % ("PASS" if ok else "FAIL", name, ("  [%s]" % detail) if detail and not ok else ""), flush=True)
 
 
-def ask(server, method, path, token=True, **headers):
+def ask(server, method, path, token=True, body=None, **headers):
     """(status, answer), or None when nobody answers."""
     k = http.client.HTTPConnection("127.0.0.1", server.port, timeout=10)
     h = dict({"Host": "127.0.0.1:%d" % server.port}, **headers)
     if token:
         h["X-Token"] = server.token if token is True else token
     try:
-        k.request(method, path, headers=h)
+        k.request(method, path, body, headers=h)
         r = k.getresponse()
         got = r.read()
         return r.status, json.loads(got) if r.getheader("Content-Type", "").startswith("application/json") else got
@@ -90,7 +95,7 @@ r = ask(server, "POST", "/api/update/folder")
 status = ask(server, "GET", "/api/status")[1]
 check("W2 the folder that opens is the one that holds panneau/: what is in the ZIP goes there, not in a folder of its own", r == (200, {"ok": True}) and asked == [(REPO,)] and os.path.isfile(os.path.join(asked[0][0], "panneau", "GK600-Panel.bat"))
       and status["update"]["folder"] == REPO, str((r, asked, status["update"])))
-check("W2 the log says it, without the name of the user that a path holds", any("shortcut on the desktop: made" in x for x in panel.lines) and any("folder was opened" in x for x in panel.lines) and not any(REPO in x for x in panel.lines), str(panel.lines[-4:]))
+check("W2 the log says it, without the name of the user that a path holds", [x[9:] for x in panel.lines if "keyboard" not in x] == ["shortcut on the desktop: made", "shortcut on the desktop: written again", "the panel's folder was opened, for an update"] and not any(REPO in x for x in panel.lines), str(panel.lines[-4:]))
 
 
 def no(*a):
@@ -182,6 +187,12 @@ r = ask(server, "POST", "/api/close")
 check("W5 not in the middle of a long write: refused, and everything goes on", r[0] == 400 and r[1]["error"] == "busy" and not server.leaving and ask(server, "GET", "/api/status")[0] == 200, str(r))
 panel.job.state = "done"
 quiet = len(kb.sent)
+gone = []
+for token, h in ((server.token, {"Origin": "https://example.org"}), (server.token, {"Host": "example.org"}), ("x" * 32, {}), ("", {}), ("é" * 32, {}), (server.token, {})):
+    said = ask(server, "POST", "/api/bye", False, token.encode("utf-8"), **h)
+    gone.append((said[0], server.bye_at is not None))
+back = ask(server, "GET", "/api/status", False)[0], server.bye_at is not None, ask(server, "GET", "/api/status")[0], server.bye_at is None
+check("W5 the page says that it is closed, with its key and from here; one that comes back (F5) is there again", gone == [(204, False)] * 5 + [(204, True)] and back == (403, True, 200, True), str((gone, back)))
 dog = threading.Thread(target=P.watchdog, args=(server,))
 dog.start()
 time.sleep(0.2)
@@ -195,12 +206,96 @@ check("W5 then nobody answers any more, a second or two later", not dog.is_alive
 check("W5 not a word to the keyboard, and the log says who closed it", len(kb.sent) == quiet and any("closed by the user" in x for x in panel.lines), str(panel.lines[-2:]))
 panel.close()
 
-runner = os.path.join(work, "run.py")
+
+
+def stops(bye=None, seen=0, leaving=False, busy=0, lasts=400):
+    """The second at which the panel stops by itself, on a clock that nobody waits for; None: not in that time. bye: when its page said
+    that it was closed; seen: when it was last heard; busy: a long write goes on until then."""
+    class Enough(Exception):
+        pass
+
+    now, stopped = [0], []
+
+    def sleep(s):
+        now[0] += s
+        if now[0] > lasts:
+            raise Enough
+
+    job = type("Job", (), {"active": property(lambda _: now[0] < busy)})()
+    P.time = types.SimpleNamespace(**dict(vars(time), sleep=sleep, monotonic=lambda: now[0]))
+    try:
+        P.watchdog(types.SimpleNamespace(panel=types.SimpleNamespace(job=job if busy else None), leaving=leaving, bye_at=bye, last_seen=seen, shutdown=lambda: stopped.append(now[0])))
+    except Enough:
+        pass
+    finally:
+        P.time = time
+    return stopped[0] if stopped else None
+
+
+got = stops(bye=10, seen=10), stops(seen=20), stops(seen=20, lasts=320), stops(leaving=True)
+check("W5 its page is closed: a few seconds, in case it comes back; no page at all: five minutes; asked: at once", got == (17, 321, None, 1), str(got))
+got = stops(bye=10, seen=10, busy=50), stops(leaving=True, busy=50), stops(busy=390), stops(busy=500)
+check("W5 never in the middle of a long write, whatever happens to its page; afterwards, yes", got == (50, 50, 390, None), str(got))
+
+usb, panel, server = fake.new_panel(fake.FakeKeyboard())
+
+
+def answered(*parts):
+    """What the panel makes of a program that answers this to its question, piece by piece."""
+    with socket.create_server(("127.0.0.1", 0)) as there:
+        def speak():
+            k = there.accept()[0]
+            try:
+                k.recv(1000)
+                for part in parts:
+                    k.sendall(part)
+                    time.sleep(0.2)
+            except OSError:                                # nobody listens any more
+                pass
+            k.close()
+
+        t = threading.Thread(target=speak)
+        t.start()
+        said = P.already_running(there.getsockname()[1])
+        t.join(10)
+        return said
+
+
+head = b"HTTP/1.0 200 OK\r\nContent-Type: application/json\r\n\r\n"
+got = P.already_running(server.port), answered(head, b'{"app": "gk600-panel"}'), answered(head + b"something else")
+check("W5 a panel that runs is known, even when its answer comes in two pieces; another program is not one", got == (True, True, False), str(got))
+other = socket.create_server(("127.0.0.1", 0))             # a program that listens, and says nothing
+port, t0 = other.getsockname()[1], time.time()
+got = P.already_running(port), P.make_server(panel, port)
+check("W5 the port is taken by something else, even silent: another one", got[0] is False and time.time() - t0 < 5 and got[1].port != port and got[1].port > 1023 and got[1].panel is panel, str((got[0], got[1].port, port)))
+got[1].server_close()
+other.close()
+with socket.create_server(("127.0.0.1", 0)) as other:      # one that nobody used: what was just closed stays taken for a while
+    port = other.getsockname()[1]
+got = P.already_running(port), P.make_server(panel, port)
+check("W5 nobody there: its own port", got[0] is False and got[1].port == port, str((got[0], got[1].port, port)))
+got[1].server_close()
+real, pages_open, out = (P.Panel, P.already_running, P.open_page), [], io.StringIO()
+P.Panel, P.already_running, P.open_page = None, lambda port: port == P.PORT, pages_open.append
+with contextlib.redirect_stdout(out):
+    code = P.main()
+P.Panel, P.already_running, P.open_page = real
+check("W5 started a second time: the page of the one that runs, and no second panel", code == 0 and pages_open == ["http://127.0.0.1:47600/"] and "already running" in out.getvalue(), str((code, pages_open, out.getvalue())))
+r = ask(server, "POST", "/api/features/settings/read", body="{}")
+server.shutdown()
+server.server_close()
+held_open = [w.closed for w in usb.watches]
+panel.close()
+check("W5 closed, it lets go of the keyboard it had read", r[0] == 200 and held_open == [False] and usb.watches[0].closed, str((r, held_open, [w.closed for w in usb.watches])))
+
+runner = os.path.join(work, "run.py")                      # the whole program, on a fake keyboard; its folder in TEMP is in the one given, if any
 with open(runner, "w", encoding="utf-8") as f:
-    f.write("""import os, sys, time
+    f.write("""import os, sys, tempfile, time
 sys.path.insert(0, %r)
 import fake_keyboard as fake, gk600_panel as P
-kb, real = fake.FakeKeyboard(), P.Panel
+kb, real = fake.FakeKeyboard(version=0x0117, clock=True), P.Panel
+if sys.argv[1:]:
+    tempfile.tempdir, P.windows.HERE = sys.argv[1], True
 def made():
     p = real(fake.FakeUsb(kb), %r, reference=fake.REFERENCE)
     p.log_file = os.devnull
@@ -208,26 +303,54 @@ def made():
 P.Panel, P.already_running, P.make_server = made, lambda port: False, lambda panel: P.Server(panel, 0)
 P.open_page = lambda url: print("PAGE", url, flush=True)
 P.fetch_latest = lambda: 1 / 0
-sys.exit(P.main())
+code = P.main()
+print("CODE", code, flush=True)
+sys.exit(code)
 """ % (HERE, os.path.join(work, "state")))
-run = subprocess.Popen([sys.executable, "-I", runner], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")
-lines = []
-for line in run.stdout:
-    lines.append(line.rstrip())
-    if line.startswith("PAGE"):
-        break
-port = int(re.search(r":(\d+)/", lines[-1]).group(1))
-k = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
-k.request("GET", "/")
-token = re.search(r'"token": "([\w-]+)"', k.getresponse().read().decode("utf-8")).group(1)
-k.close()
-r = ask(type("S", (), {"port": port, "token": token}), "POST", "/api/close")
-try:
-    rest = run.communicate(timeout=20)[0]
-except subprocess.TimeoutExpired:
-    run.kill()
-    rest = "never stopped"
-check("W5 the whole program: it ends by itself, without an error, and its black window says what comes next", r == (200, {"ok": True}) and run.returncode == 0 and "Panel stopped." in rest and "GK600-Panel.zip" in rest and REPO in rest and "Traceback" not in rest, str((r, run.returncode, rest)))
+
+
+def program(*given):
+    """(the program, once its page is there; what its page would ask it with, and what its black window said until then)"""
+    run, said = subprocess.Popen([sys.executable, "-I", runner, *given], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8"), []
+    for line in run.stdout:
+        said.append(line)
+        if line.startswith("PAGE"):
+            break
+    port = int(re.search(r":(\d+)/", said[-1]).group(1))
+    k = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    k.request("GET", "/")
+    token = re.search(r'"token": "([\w-]+)"', k.getresponse().read().decode("utf-8")).group(1)
+    k.close()
+    return run, type("S", (), {"port": port, "token": token, "said": "".join(said[:-1])})
+
+
+def finished(run):
+    """What it still said."""
+    try:
+        return run.communicate(timeout=20)[0]
+    except subprocess.TimeoutExpired:
+        run.kill()
+        return "never stopped"
+
+
+def soon(test):
+    for _ in range(100):
+        if test():
+            return True
+        time.sleep(0.1)
+    return False
+
+
+run, there = program()
+address = "http://127.0.0.1:%d/" % there.port
+found = soon(lambda: ask(there, "GET", "/api/status")[1]["keyboard"])
+log = lambda: [x[9:] for x in ask(there, "GET", "/api/log")[1]["lines"]]  # noqa: E731
+by_itself = soon(lambda: "new version check failed (ignored): division by zero" in log() and any(x.startswith("clock: ") for x in log()))
+check("W5 the whole program: its black window says where the page is and has to stay open; by itself, it greets its keyboard and asks once about a newer version", found and by_itself and "GK600 panel %s: %s" % (P.__version__, address) in there.said
+      and "Garde cette fenêtre ouverte" in there.said and "Keep this window open" in there.said and "panel %s started on %s" % (P.__version__, address) in log() and sum("new version" in x for x in log()) == 1, str((found, there.said, log())))
+r = ask(there, "POST", "/api/close")
+rest = finished(run)
+check("W5 the whole program: it ends by itself, without an error, and its black window says what comes next", r == (200, {"ok": True}) and run.returncode == 0 and "CODE 0" in rest and "Panel stopped." in rest and "GK600-Panel.zip" in rest and REPO in rest and "Traceback" not in rest, str((r, run.returncode, rest)))
 
 # ---------------------------------------------------------------- W6 a newer version over an older one
 names = T.release_files(REPO)
@@ -320,23 +443,68 @@ with open(P.__file__, encoding="utf-8") as f:
 check("W8 the black window: the one of the launcher, by its title, and only when the panel stopped without an error", b"title " + P.CONSOLE.encode() in held(REPO, "panneau/GK600-Panel.bat")
       and re.findall(r"^.*close_console.*$", source, re.M) == ["        windows.close_console(CONSOLE)                  # after an error, it stays: it says what happened"] and "    if code == 0:\n        windows.close_console(CONSOLE)" in source)
 
+real = W._windows, W._over, W.time, W._com, W.HERE, getattr(os, "startfile", None)
+
+
+def brought(before, name, *shown):
+    """(the window that is put over the others, after how long). before: the ones that were there; shown: what there is to see each time
+    it looks, and so on: [(window, title)], the one in front first."""
+    waited, put = [0], []
+    W._windows, W._over = lambda kind: shown[min(waited[0], len(shown)) - 1] if kind == "CabinetWClass" else None, put.append
+    W.time = types.SimpleNamespace(sleep=lambda s: waited.__setitem__(0, waited[0] + round(s * 10)))
+    W._bring(set(before), name)
+    return put, waited[0] / 10
+
+
+old = [(1, "Images"), (2, "GK600-Panel-v2.0.0"), (3, "GK600-Panel-v2.0.0 (1)")]
+got = brought([1, 2, 3], "GK600-Panel-v2.0.0", old, old, [(9, "Explorateur de fichiers")] + old, old)
+check("W8 the folder's window goes over the others as soon as it is there, whatever its title is by then", got == ([9], 0.3), str(got))
+got = brought([1, 2, 3], "GK600-Panel-v2.0.0", old), brought([1, 2, 3], "GK600-Panel-v2.0.0", [old[0], old[2], old[1]])
+check("W8 it was open already: no other window comes, and after a second and a half it is the one of that name, the one in front if there are two", got == (([2], 1.6), ([3], 1.6)), str(got))
+got = brought([1], "GK600-Panel-v2.0.0", old[:1]), brought([], "GK600-Panel-v2.0.0", [])
+check("W8 nothing comes in five seconds: nothing is moved", got == (([], 5.0), ([], 5.0)), str(got))
+done, W._com, W.HERE = [], contextlib.nullcontext, True
+os.startfile = lambda path: done.append(path)              # only Windows has it
+W._windows, W._over, W.time = lambda kind: old[:2] if not done else [(9, "")] + old[:2], lambda window: done.append((window, threading.current_thread().daemon)), types.SimpleNamespace(sleep=lambda s: None)
+W.show(os.path.join(work, "GK600 Panel"))
+for _ in range(50):
+    if len(done) > 1:
+        break
+    time.sleep(0.1)
+check("W8 the folder is opened as a folder: a program of that name beside it cannot start instead; the panel does not wait for its window", done == [os.path.join(work, "GK600 Panel") + os.sep, (9, True)], str(done))
+W._windows, W._over, W.time, W._com, W.HERE = real[:5]
+if real[5]:
+    os.startfile = real[5]
+else:
+    del os.startfile
+
 if os.name == "nt":
-    mine = W.browser()
-    check("W8 Windows says which program opens the web, or nothing", mine == "" or os.path.isfile(mine), mine)
+    mine, wine = W.browser(), hasattr(ctypes.WinDLL("ntdll"), "wine_get_version")
+    check("W8 Windows says which program opens the web, or nothing", mine.lower().endswith("winebrowser.exe") if wine else mine == "" or os.path.isfile(mine), mine)
     u = W._user32()
     u.CreateWindowExW.restype = u.GetForegroundWindow.restype = ctypes.c_void_p
     u.CreateWindowExW.argtypes = (ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint) + (ctypes.c_int,) * 4 + (ctypes.c_void_p,) * 4
     u.DestroyWindow.argtypes = (ctypes.c_void_p,)
-    two = [u.CreateWindowExW(0, "Static", title, 0x10CF0000, 40, 40, 300, 200, None, None, None, None) for title in ("GK600 test, folder A", "GK600 test, folder B")]
+    u.GetWindowRect.argtypes = (ctypes.c_void_p,) * 2
+    made = [u.CreateWindowExW(0, kind, "GK600 test, " + title, look, 40, 40, 300, 200, None, None, None, None) for kind, title, look in (
+        ("Static", "folder A", 0x10CF0000), ("Static", "folder B", 0x10CF0000), ("Static", "hidden", 0x00CF0000), ("Button", "of another class", 0x10CF0000))]
+    two = made[:2]
 
     def order():
         return [two.index(w) for w, _ in W._windows("Static") if w in two]
 
-    front, first = u.GetForegroundWindow(), order()
+    def places():
+        r = (ctypes.c_int * 4)()
+        return [u.GetWindowRect(w, r) and list(r) for w in two]
+
+    titles = sorted(title for _, title in W._windows("Static") if title.startswith("GK600 test"))
+    check("W8 the windows of a class: the ones that can be seen, with their titles", titles == ["GK600 test, folder A", "GK600 test, folder B"], str(titles))
+    front, first, where = u.GetForegroundWindow(), order(), places()
     W._over(two[0])
     then = order()
     W._over(two[1])
-    check("W8 a window goes over the others, and the keyboard stays where it was", sorted(first) == [0, 1] and (then, order()) == ([0, 1], [1, 0]) and u.GetForegroundWindow() == front, str((first, then, order(), front, u.GetForegroundWindow())))
+    check("W8 a window goes over the others, where it is and as it is, and the keyboard stays where it was", sorted(first) == [0, 1] and (then, order()) == ([0, 1], [1, 0]) and places() == where and u.GetForegroundWindow() == front,
+          str((first, then, order(), where, places(), front, u.GetForegroundWindow())))
     explorer, W.EXPLORER, wait, W.OPEN_ALREADY = W.EXPLORER, "Static", W.OPEN_ALREADY, 2
     others = {w for w, _ in W._windows("Static")} - set(two)
     W._bring(others | {two[1]}, "nothing")
@@ -344,7 +512,7 @@ if os.name == "nt":
     W._bring(others | set(two), "folder B")
     check("W8 the folder that was just opened is the one; if it was open already, the one of that name", (new, order()) == ([0, 1], [1, 0]), str((new, order())))
     W.EXPLORER, W.OPEN_ALREADY = explorer, wait
-    [u.DestroyWindow(w) for w in two]
+    [u.DestroyWindow(w) for w in made]
 
     # like the launcher: a black window with a title, the panel in it, then something that lasts (here a few seconds, there a key)
     seen, said = os.path.join(work, "seen.txt"), os.path.join(work, "said.txt")
@@ -354,6 +522,7 @@ sys.path.insert(0, %r)
 from gk600.app import windows as W
 k = ctypes.WinDLL("kernel32")
 k.GetConsoleWindow.restype = ctypes.c_void_p
+W.CONSOLE = sys.argv[2]
 with open(%r, "w", encoding="utf-8") as f:
     f.write(W._named(W._user32(), k.GetConsoleWindow())[0])
 done = W.close_console(sys.argv[1])                        # when it closes, this program goes with it
@@ -361,11 +530,11 @@ with open(%r, "w", encoding="utf-8") as f:
     f.write(str(done))
 """ % (REPO, seen, said))
 
-    def black(title, show):
+    def black(title, show, kind=W.CONSOLE):
         """(the class of the black window, what close_console() answered, whether that window is still there)"""
         bat = os.path.join(work, "black.bat")
         with open(bat, "w", encoding="ascii") as f:
-            f.write('@echo off\ntitle %s\n"%s" -I "%s" "%s"\nping -n 5 127.0.0.1 >nul\nexit 0\n' % (P.CONSOLE, sys.executable, os.path.join(work, "in_console.py"), title))
+            f.write('@echo off\ntitle %s\n"%s" -I "%s" "%s" "%s"\nping -n 5 127.0.0.1 >nul\nexit 0\n' % (P.CONSOLE, sys.executable, os.path.join(work, "in_console.py"), title, kind))
         for path in (seen, said):
             if os.path.exists(path):
                 os.remove(path)
@@ -386,11 +555,73 @@ with open(%r, "w", encoding="utf-8") as f:
         check("W8 the black window that the shortcut left in the taskbar closes with the panel: nothing waits for a key", got[1] != "False" and not got[2], str(got))
         got = black("another program", 7), black(P.CONSOLE, 4)
         check("W8 another program's window, or one that can be seen: it stays", [x[1:] for x in got] == [("False", True)] * 2, str(got))
+    elif wine:                                             # its black window is of another class, and stays as long as a program runs in it
+        got = got, black(P.CONSOLE, 7, got[0]), black("another program", 7, got[0]), black(P.CONSOLE, 4, got[0])
+        check("W8 a black window like the launcher's, in the taskbar, is asked to close; one of another class or title, or one that can be seen, is not", [x[1] for x in got] == ["False", "True", "False", "False"], str(got))
     else:
-        print("----  W8 the black window: Wine's is another one  %s" % (got,))
+        print("----  W8 the black window: not the one of the launcher on this PC  %s" % (got,))
 else:
     check("W8 elsewhere there is nothing to close, and nothing to say about a browser", W.close_console(P.CONSOLE) is False and W.browser() == "")
     print("----  W8 the windows themselves: only on Windows, or in Wine")
+
+# ---------------------------------------------------------------- W9 what a panel leaves in TEMP
+place, usual = os.path.join(work, "temp"), tempfile.tempdir
+os.makedirs(place)
+
+
+def left():
+    return sorted(n for n in os.listdir(place) if n.startswith(P.WORK))
+
+
+cut, _ = program(place)
+one = left()
+cut.kill()                                                 # what Windows does when its black window is closed
+cut.communicate()
+after = left()
+again, there = program(place)
+check("W9 a panel that is cut short cannot delete its folder; the next one does", len(one) == 1 and after == one and soon(lambda: len(left()) == 1 and left() != one), str((one, after, left())))
+ask(there, "POST", "/api/close")
+finished(again)
+check("W9 one that is closed leaves nothing", left() == [], str(left()))
+
+tempfile.tempdir = place
+usb, live, server = fake.new_panel(fake.FakeKeyboard())    # it is running, and Windows knows it: a file of its folder is open
+tempfile.tempdir = usual
+mine, remove = left(), os.remove
+for name, held_open, age in (("dead", True, 0), ("older", False, 2 * P.OLD_S), ("begins", False, 0)):
+    folder = os.path.join(place, P.WORK + name)
+    os.makedirs(os.path.join(folder, "deeper"))
+    for n in ("a.gif",) + (P.IN_USE,) * held_open:
+        open(os.path.join(folder, n), "wb").close()
+    os.utime(folder, (time.time() - age,) * 2)
+os.makedirs(os.path.join(place, "gk600_theirs"))           # somebody else's, and old: never
+os.utime(os.path.join(place, "gk600_theirs"), (time.time() - 9 * P.OLD_S,) * 2)
+open(os.path.join(place, P.WORK + "file"), "wb").close()
+
+
+def as_windows(path, **more):
+    if path == live._in_use.name:
+        raise PermissionError(13, "in use", path)
+    remove(path, **more)
+
+
+here, there = W.HERE, len(os.listdir(place))
+W.HERE, tempfile.tempdir = False, place
+second = P.Panel(fake.FakeUsb(), os.path.join(work, "second"), reference=fake.REFERENCE)
+second.log_file = os.devnull
+second.sweep()
+nothing = len(os.listdir(place)) == there + 1 and not second.lines
+W.HERE, os.remove = True, remove if os.name == "nt" else as_windows
+second.sweep()
+W.HERE, os.remove, tempfile.tempdir = here, remove, usual
+kept = sorted(n for n in os.listdir(place) if not n.startswith("gk600_state_"))
+check("W9 only what is ours, and dead: not its own folder, nor the one of a panel that runs or that is just starting, nor anything else", len(mine) == 1 and kept == sorted(mine + [os.path.basename(second.work), P.WORK + "file", P.WORK + "begins", "gk600_theirs"])
+      and all(os.path.isfile(os.path.join(p.work, P.IN_USE)) for p in (live, second)), str(kept))
+check("W9 the log says how many; elsewhere than on Windows, nothing is looked at", nothing and [x[9:] for x in second.lines] == ["2 working folders of a panel that was cut short: deleted"], str(second.lines))
+second.close()
+server.shutdown()
+server.server_close()
+live.close()
 
 shutil.rmtree(work, ignore_errors=True)
 print("\n%d/%d checks passed" % (sum(results), len(results)))

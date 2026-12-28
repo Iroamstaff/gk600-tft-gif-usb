@@ -289,7 +289,10 @@ export class App {
       features[def.id] = now;
       this.status.pending = pending.filter((id) => id !== def.id).concat(now.pending ? def.id : []).sort((a, b) => this.rank(a) - this.rank(b));
     }
-    if (this.places) { this.screen.changed(def, now, before, mine); this.paint(); }
+    if (!this.places) return;
+    this.screen.changed(def, now, before, mine);
+    if (def.kind === "media" && def.id !== "theme") this.features.repaint("theme");              // the gallery says which files of its own wait
+    this.paint();
   }
 
   done(def, verb, ok) {

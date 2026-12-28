@@ -1,0 +1,83 @@
+﻿index,fr,en,y,last_y,w,h,x_screen,y_screen,on,overlay
+00,Fond,Background,0,95,160,96,,,opaque,guide_composition_160x96.png
+01,Batterie 0/5,Battery 0/5,96,108,25,13,131,10,scene,
+02,Batterie 1/5,Battery 1/5,109,121,25,13,131,10,scene,
+03,Batterie 2/5,Battery 2/5,122,134,25,13,131,10,scene,
+04,Batterie 3/5,Battery 3/5,135,147,25,13,131,10,scene,
+05,Batterie 4/5,Battery 4/5,148,160,25,13,131,10,scene,
+06,Batterie 5/5,Battery 5/5,161,173,25,13,131,10,scene,
+07,Batterie en charge,Battery charging,174,186,25,13,131,10,scene,
+08,BT / canal 1,BT / channel 1,187,206,64,20,26,71,home_bg,
+09,BT / canal 2,BT / channel 2,207,226,64,20,26,71,home_bg,
+10,BT / canal 3,BT / channel 3,227,246,64,20,26,71,home_bg,
+11,Sans liaison,No connection,247,266,64,20,26,71,home_bg,
+12,24G / canal 1,24G / channel 1,267,286,64,20,26,71,home_bg,
+13,24G / canal 2,24G / channel 2,287,306,64,20,26,71,home_bg,
+14,24G / canal 3,24G / channel 3,307,326,64,20,26,71,home_bg,
+15,USB / canal 1,USB / channel 1,327,346,64,20,26,71,home_bg,
+16,USB / canal 2,USB / channel 2,347,366,64,20,26,71,home_bg,
+17,USB / canal 3,USB / channel 3,367,386,64,20,26,71,home_bg,
+18,Témoin A éteint,Indicator A off,387,406,21,20,113,71,home_bg,
+19,Témoin A actif,Indicator A on,407,426,21,20,113,71,home_bg,
+20,Témoin 1 éteint,Indicator 1 off,427,446,21,20,135,71,home_bg,
+21,Témoin 1 actif,Indicator 1 on,447,466,21,20,135,71,home_bg,
+22,Témoin MAC actif,Indicator MAC on,467,486,21,20,4,71,home_bg,
+23,Témoin WIN actif,Indicator WIN on,487,506,21,20,4,71,home_bg,
+24,Témoin lock éteint,Indicator lock off,507,526,21,20,92,71,home_bg,
+25,Témoin lock actif,Indicator lock on,527,546,21,20,92,71,home_bg,
+26,Barre de sélection,Selection bar,547,547,160,1,,,opaque,
+27,Barre de sélection,Selection bar,548,548,80,1,,,opaque,
+28,Luminosité 0 %,Brightness 0%,549,644,160,96,,,opaque,
+29,Luminosité 20 %,Brightness 20%,645,740,160,96,,,opaque,
+30,Luminosité 40 %,Brightness 40%,741,836,160,96,,,opaque,
+31,Luminosité 60 %,Brightness 60%,837,932,160,96,,,opaque,
+32,Luminosité 80 %,Brightness 80%,933,1028,160,96,,,opaque,
+33,Luminosité 100 %,Brightness 100%,1029,1124,160,96,,,opaque,
+34,Vitesse 0 %,Speed 0%,1125,1220,160,96,,,opaque,
+35,Vitesse 20 %,Speed 20%,1221,1316,160,96,,,opaque,
+36,Vitesse 40 %,Speed 40%,1317,1412,160,96,,,opaque,
+37,Vitesse 60 %,Speed 60%,1413,1508,160,96,,,opaque,
+38,Vitesse 80 %,Speed 80%,1509,1604,160,96,,,opaque,
+39,Vitesse 100 %,Speed 100%,1605,1700,160,96,,,opaque,
+40,Effets A · 1,Effects A · 1,1701,1796,160,96,,,opaque,menus/effects.png
+41,Effets A · 2,Effects A · 2,1797,1892,160,96,,,opaque,menus/effects.png
+42,Effets A · 3,Effects A · 3,1893,1988,160,96,,,opaque,menus/effects.png
+43,Effets A · 4,Effects A · 4,1989,2084,160,96,,,opaque,menus/effects.png
+44,Effets A · 5,Effects A · 5,2085,2180,160,96,,,opaque,menus/effects.png
+45,Couleurs A,Colours A,2181,2276,160,96,,,opaque,menus/colours.png
+46,Connexion A,Connection A,2277,2372,160,96,,,opaque,menus/connect.png
+47,Association bt / vague 1,Pairing bt / wave 1,2373,2431,160,59,,,opaque,
+48,Association bt / vague 1,Pairing bt / wave 1,2432,2527,160,96,,,opaque,
+49,Association bt / vague 2,Pairing bt / wave 2,2528,2586,160,59,,,opaque,
+50,Association bt / vague 3,Pairing bt / wave 3,2587,2645,160,59,,,opaque,
+51,Association 24g / vague 1,Pairing 24g / wave 1,2646,2704,160,59,,,opaque,
+52,Association 24g / vague 1,Pairing 24g / wave 1,2705,2800,160,96,,,opaque,
+53,Association 24g / vague 2,Pairing 24g / wave 2,2801,2859,160,59,,,opaque,
+54,Association 24g / vague 3,Pairing 24g / wave 3,2860,2918,160,59,,,opaque,
+55,Succès,Success,2919,3014,160,96,,,opaque,
+56,Échec,Failure,3015,3110,160,96,,,opaque,
+57,Réglages A · 1,Settings A · 1,3111,3206,160,96,,,opaque,menus/config.png
+58,Réglages A · 2,Settings A · 2,3207,3302,160,96,,,opaque,menus/config.png
+59,Réglages A · 3,Settings A · 3,3303,3398,160,96,,,opaque,menus/config.png
+60,Réglages A · 4 (Volume),Settings A · 4 (Volume),3399,3494,160,96,,,opaque,menus/config_one.png
+61,Système A,System A,3495,3590,160,96,,,opaque,menus/system.png
+62,Volume A,Volume A,3591,3686,160,96,,,opaque,menus/volume.png
+63,Langue A,Language A,3687,3782,160,96,,,opaque,menus/language.png
+64,Effets B · 1,Effects B · 1,3783,3878,160,96,,,opaque,menus/effects.png
+65,Effets B · 2,Effects B · 2,3879,3974,160,96,,,opaque,menus/effects.png
+66,Effets B · 3,Effects B · 3,3975,4070,160,96,,,opaque,menus/effects.png
+67,Effets B · 4,Effects B · 4,4071,4166,160,96,,,opaque,menus/effects.png
+68,Effets B · 5,Effects B · 5,4167,4262,160,96,,,opaque,menus/effects.png
+69,Couleurs B,Colours B,4263,4358,160,96,,,opaque,menus/colours.png
+70,Connexion B,Connection B,4359,4454,160,96,,,opaque,menus/connect.png
+71,Réglages B · 1,Settings B · 1,4455,4550,160,96,,,opaque,menus/config.png
+72,Réglages B · 2,Settings B · 2,4551,4646,160,96,,,opaque,menus/config.png
+73,Réglages B · 3,Settings B · 3,4647,4742,160,96,,,opaque,menus/config.png
+74,"Réglages B · 4 (Volume, Langue)","Settings B · 4 (Volume, Language)",4743,4838,160,96,,,opaque,menus/config.png
+75,Système B,System B,4839,4934,160,96,,,opaque,menus/system.png
+76,Volume B,Volume B,4935,5030,160,96,,,opaque,menus/volume.png
+77,Langue B,Language B,5031,5126,160,96,,,opaque,menus/language.png
+78,Volume + / repos,Volume + / off,5127,5148,39,22,113,40,opaque,
+79,Volume + / actif,Volume + / on,5149,5170,39,22,113,40,opaque,
+80,Volume - / repos,Volume - / off,5171,5186,27,16,8,43,opaque,
+81,Volume - / actif,Volume - / on,5187,5202,27,16,8,43,opaque,

@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "mon-atelier",
+  "name": {
+    "en": "My first theme",
+    "fr": "Mon premier thème"
+  },
+  "description": {
+    "en": "Practice file. Replace all drawings before submitting.",
+    "fr": "Fichier d’essai. Remplacez tous les dessins avant la soumission."
+  },
+  "author": {
+    "name": "Pseudo"
+  },
+  "version": "1",
+  "license": "CC-BY-4.0",
+  "atlas": {
+    "en": "atlas_en.png",
+    "fr": "atlas_fr.png"
+  },
+  "map": "map.json",
+  "home_picture": "home.png",
+  "preview": {
+    "en": "preview_en.png",
+    "fr": "preview_fr.png"
+  },
+  "boot": "boot.gif",
+  "gif": "screen.gif",
+  "clock": {
+    "en": "clock_en.dat",
+    "fr": "clock_fr.dat"
+  }
+}

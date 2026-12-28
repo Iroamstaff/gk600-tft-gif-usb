@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>GK600 · Guide créateur / Creator guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242b33;background:#f6f7f8;font:16px/1.58 system-ui,'Segoe UI',sans-serif}
+nav{display:flex;align-items:center;gap:6px;max-width:1160px;margin:auto;padding:16px 30px;flex-wrap:wrap}
+nav strong{margin-right:12px;letter-spacing:-.03em;font-size:19px;color:#ff9458}
+nav a{font-size:14px;display:inline-block;line-height:1.35;padding:9px 12px;color:#f1f3f5;border-radius:6px;text-decoration:none}
+nav a:last-child{margin-left:auto;background:#ff9458;color:#182025;font-weight:650}
+nav a:hover,body:not(:has(article:target)) [href="#fr"].tab,
+body:has(#fr:target) nav [href="#fr"],
+body:has(#en:target) nav [href="#en"],
+body:has(#atlas:target) nav [href="#atlas"],
+body:has(#format:target) nav [href="#format"],
+body:has(#github:target) nav [href="#github"]{background:#37414b;color:white}
+header{background:#13181e;position:sticky;top:0;z-index:2}
+article{display:none;max-width:1040px;margin:26px auto 60px;padding:35px 52px 44px;background:white;border:1px solid #dce1e5;border-radius:14px;scroll-margin-top:100px}
+article:target,main:not(:has(article:target)) #fr{display:block}
+h1,h2,h3{letter-spacing:-.035em;color:#13181e;line-height:1.16}h1{font-size:clamp(28px,4vw,39px);margin:0 0 15px}
+h2{font-size:23px;margin:34px 0 12px;padding-top:21px;border-top:1px solid #dfe4ea}
+a{color:#006158;text-underline-offset:3px}a:hover{color:#9e3b03}p{margin:10px 0 15px}li{margin:7px 0}ol,ul{padding-left:24px}
+ul.task-list{list-style:none;padding-left:0}input{width:17px;height:17px;vertical-align:-3px;margin:0 8px 0 0;accent-color:#0a6658}
+a:focus-visible{outline:2px solid #d57119;outline-offset:1px}
+figure{margin:23px 0 16px;padding:14px 5%;background:#101820;border-radius:9px;display:flex;justify-content:center}
+figure img{width:100%;image-rendering:pixelated;max-width:976px}
+code{font: .92em Consolas,monospace;background:#eff3f5;padding:2px 4px;overflow-wrap:anywhere;border-radius:3px}
+pre{background:#eff3f5;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;line-height:1.42}pre code{padding:0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:16px 0;overflow-wrap:anywhere}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid #dfe5e7;vertical-align:top}
+th{background:#edf1f3;color:#303c47}
+.scroller{overflow-x:auto}#format table,#atlas table{min-width:540px}
+@media(max-width:850px){nav{gap:4px;padding:8px}nav a{font-size:13px;padding:6px 7px}article{padding:24px 18px;margin:0 auto;border-radius:0;border:0}header{position:static}body{font-size:15px}h2{font-size:21px}td,th{font-size:14px;padding:7px}}
+@media print{body{background:white}header{display:none}article{padding:0;margin:0;border:0}h1,h2,h3{break-after:avoid}tr,li,figure{break-inside:avoid}}
+</style></head>
+<body><header><nav aria-label="Guides"><strong>GK600</strong><a class="tab" href="#fr">Français</a><a href="#en" lang="en">English</a><a href="#atlas">Atlas</a><a href="#format">Format 1</a><a href="#github">GitHub</a><a href="reference/ZONES_FR_EN.png" target="_blank" rel="noopener">Repères / Zones</a><a href="ATELIER.html" target="_blank" rel="noopener">Atelier / Workshop ↗</a></nav></header><main>
+<article id="fr" lang="fr"><h1>Créer et partager un thème GK600</h1>
+<p><a href="#en">English</a> · <a href="reference/ZONES_FR_EN.png" target="_blank" rel="noopener">Planche des repères</a> · <a href="#format">Mémo format 1</a></p><figure><img alt="Aperçu de la base bilingue" src="starter/preview_fr.png"></figure>
+<p><strong>Un GIF ou un démarrage sans thème</strong> · Un fichier <code>.gif</code> de 160 × 96 suffit, sans l’atelier. Limites, essai et envoi sont dans <a href="#github">Proposer une création</a>.</p>
+<p><strong>Premier essai</strong> · Dans le dossier du kit, ouvrez <a href="ATELIER.html" target="_blank" rel="noopener">ATELIER.html</a> dans Edge ou Chrome récent et cliquez sur <strong>Essayer l’exemple complet → Télécharger le thème</strong>. Testez le ZIP à l’étape 4. Cherchez « Mon premier thème ». Cliquez sur <strong>Tout effacer</strong> dans l’atelier avant de créer le vôtre.</p>
+<h2>1. Dessiner l’accueil et les menus</h2>
+<p>Dupliquez <a href="starter/" target="_blank" rel="noopener">starter</a>. Posez le guide au-dessus du dessin à (0, 0), verrouillez-le et dessinez dessous. Gardez une copie avec calques. Masquez le guide avant l’export en PNG RVB ou RVBA, 8 bits par canal, à 1×, sans entrelacement.</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Logiciel</th>
+<th>Placer le guide</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GIMP</td>
+<td><strong>Fichier → Ouvrir en tant que calques</strong></td>
+</tr>
+<tr class="even">
+<td>Aseprite</td>
+<td>Ouvrez le PNG, sélectionnez tout, copiez et collez sur un nouveau calque.</td>
+</tr>
+<tr class="odd">
+<td>Krita</td>
+<td>Glissez le PNG dans le document et insérez-le comme nouveau calque.</td>
+</tr>
+<tr class="even">
+<td>Photoshop</td>
+<td>Dupliquez le calque du PNG dans votre document et vérifiez sa taille en pixels.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>home.png</code></strong> · 160 × 65, opaque. Gardez un fond calme sous la batterie rouge et sa marge orange sur le <a href="guides/guide_home_160x65.png" target="_blank" rel="noopener">guide d’accueil</a>. La flèche ↓31 désigne la bande en dessous, dessinée dans la tuile 00.</li>
+<li><strong><code>atlas_en.png</code></strong> · 160 × 5 203. Posez le <a href="guides/guide_atlas_zones.png" target="_blank" rel="noopener">calque de l’atlas</a>. Remplacez les dessins et les numéros d’exercice selon le <a href="reference/tiles.csv" target="_blank" rel="noopener">tableau des 82 tuiles</a>. Dessinez les deux séries A et B. Remplissez 26 et 27 de la même couleur unie contrastée.</li>
+<li><strong><code>atlas_fr.png</code></strong> · facultatif. Dupliquez l’atlas anglais et traduisez les libellés, sans déplacer les tuiles.</li>
+</ul>
+<p>Centrez chaque choix 2 px au-dessus du trait rouge. Le clavier ajoute ce trait. Vérifiez <a href="#atlas">Effets et Volume</a>.</p>
+<h2>2. Choisir les options</h2>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Fichier</th>
+<th>Format</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>boot.gif</code></td>
+<td>Démarrage, 160 × 96, 72 emplacements maximum</td>
+</tr>
+<tr class="even">
+<td><code>screen.gif</code></td>
+<td>Boucle, 160 × 96, 255 emplacements maximum</td>
+</tr>
+<tr class="odd">
+<td><code>clock_day.png</code> et <code>clock_night.png</code></td>
+<td>Deux fonds opaques de 160 × 96. Gardez les <a href="guides/guide_clock_160x96.png" target="_blank" rel="noopener">zones bleues</a> libres. Assombrissez le fond de nuit et limitez-le à 16 couleurs après conversion.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Utilisez le <a href="guides/guide_full_160x96.png" target="_blank" rel="noopener">guide plein écran</a> et commencez à 60 ms par image. Une pause longue peut occuper plusieurs emplacements. L’atelier les compte et ajoute l’heure et la date en Inter. <a href="options/" target="_blank" rel="noopener">Voir les exemples</a>.</p>
+<h2>3. Assembler le ZIP</h2>
+<p>Cliquez sur <strong>Choisir les dessins</strong> et chargez les fichiers nommés ci-dessus. Saisissez un identifiant libre, votre pseudo public, la version, le nom et la description en anglais, puis en français si vous avez ajouté l’atlas FR. Inspectez la batterie, les menus et l’horloge éventuelle. Réglez ses couleurs dans <strong>Horloge de veille</strong>.</p>
+<p>Cliquez sur <strong>Télécharger le thème</strong>. L’atelier ajoute <code>theme.json</code>, <code>map.json</code> intact, les aperçus et les éventuels fichiers d’horloge. Conservez vos sources. Fermer l’onglet efface la session.</p>
+<p><strong>À la main</strong> · Pour essayer la base bilingue sans options, compressez <strong>les sept fichiers</strong> de <code>starter</code> ensemble en ZIP. Nommez-le <code>mon-atelier.gk600theme.zip</code>. Vérifiez que <code>theme.json</code> apparaît directement à l’ouverture. Pour vos dessins, actualisez <a href="theme.example.json" target="_blank" rel="noopener">le manifeste</a> et les deux aperçus selon le <a href="#format">mémo</a>.</p>
+<h2>4. Tester avec « Importer un thème »</h2>
+<ol type="1">
+<li>Dans l’éditeur du panneau, <strong>Écran TFT → Thèmes → Voir les thèmes</strong> ouvre la <strong>Galerie</strong>. Cliquez sur <strong>Importer un thème</strong>, puis sur <strong>Choisir une archive</strong>. Dans l’ancienne interface, utilisez <strong>Thèmes → Importer un thème…</strong></li>
+<li>Sélectionnez votre <code>.gk600theme.zip</code>. Vérifiez le nom et les options. Si le thème risque d’en remplacer un autre, annulez et changez l’identifiant ou sauvegardez la version précédente.</li>
+<li>Cliquez sur <strong>Installer sur ce PC</strong>. Retrouvez le thème dans <strong>Sur ce PC</strong> et vérifiez ses aperçus. L’horloge exige un firmware compatible. Le test local suffit, sans envoi au clavier.</li>
+</ol>
+<h2>5. Proposer le thème</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Mes 82 tuiles par langue sont terminées, sans calques guides ni numéros d’exercice. Les petits textes se lisent à 100 %.</label></li>
+<li><label><input type="checkbox" />Le ZIP définitif passe l’import local. Si j’ai utilisé <strong>Exporter le thème</strong> (<strong>Exporter pour partager</strong> dans l’ancienne interface), j’ai réimporté le fichier obtenu.</label></li>
+<li><label><input type="checkbox" />Création 100 % originale, polices libres créditées, aucun logo, marque, personnage, dessin protégé ni fichier du constructeur.</label></li>
+<li><label><input type="checkbox" />Je partage mes créations sous <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> avec mon pseudo.</label></li>
+</ul>
+<p>En bas de la Galerie, cliquez sur <strong>Proposer à la galerie</strong>. Choisissez le type <strong>Theme / Thème</strong>, joignez le ZIP testé et suivez <a href="#github">le formulaire champ par champ</a>. La publication en galerie intervient après relecture.</p>
+</article>
+<article id="en" lang="en"><h1>Create and share a GK600 theme</h1>
+<p><a href="#fr">Français</a> · <a href="reference/ZONES_FR_EN.png" target="_blank" rel="noopener">Visual guide</a> · <a href="#format">Format 1 quick reference</a></p><figure><img alt="Bilingual starter preview" src="starter/preview_en.png"></figure>
+<p><strong>A GIF or a startup animation without a theme</strong> · A 160 × 96 <code>.gif</code> file is enough, without the workshop. Limits, test and submission are in <a href="#github">Submit your work</a>.</p>
+<p><strong>First run</strong> · In the kit folder, open <a href="ATELIER.html" target="_blank" rel="noopener">ATELIER.html</a> in a recent Edge or Chrome and choose <strong>EN → Try the full example → Download theme</strong>. Test the ZIP in step 4. Look for “My first theme”. Select <strong>Clear all</strong> in the workshop before starting your own design.</p>
+<h2>1. Draw the home picture and menus</h2>
+<p>Duplicate <a href="starter/" target="_blank" rel="noopener">starter</a>. Place the guide above the artwork at (0, 0), lock it and draw underneath. Save a layered master. Hide the guide before exporting at 1× as a non-interlaced RGB or RGBA PNG with 8 bits per channel.</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>App</th>
+<th>Placing a guide</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GIMP</td>
+<td><strong>File → Open as Layers</strong></td>
+</tr>
+<tr class="even">
+<td>Aseprite</td>
+<td>Open the PNG, select all, copy and paste onto a new layer.</td>
+</tr>
+<tr class="odd">
+<td>Krita</td>
+<td>Drag the PNG into the document and insert it as a new layer.</td>
+</tr>
+<tr class="even">
+<td>Photoshop</td>
+<td>Duplicate the PNG layer into your document and check its pixel dimensions.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>home.png</code></strong> · 160 × 65, opaque. Keep detail away from the red battery and its orange margin on the <a href="guides/guide_home_160x65.png" target="_blank" rel="noopener">home guide</a>. The ↓31 arrow points to the strip below, drawn in tile 00.</li>
+<li><strong><code>atlas_en.png</code></strong> · 160 × 5,203. Place the <a href="guides/guide_atlas_zones.png" target="_blank" rel="noopener">atlas overlay</a>. Replace the practice drawings and numbers using the <a href="reference/tiles.csv" target="_blank" rel="noopener">82-tile list</a>. Draw both sets A and B. Fill 26 and 27 with the same solid contrasting colour.</li>
+<li><strong><code>atlas_fr.png</code></strong> · optional. Duplicate the English atlas and translate the labels, keeping all tiles in place.</li>
+</ul>
+<p>Centre each item 2 px above its red bar. The keyboard draws the bar. Check <a href="#atlas">Effects and Volume</a>.</p>
+<h2>2. Choose any optional features</h2>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Format</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>boot.gif</code></td>
+<td>Startup, 160 × 96, up to 72 slots</td>
+</tr>
+<tr class="even">
+<td><code>screen.gif</code></td>
+<td>Loop, 160 × 96, up to 255 slots</td>
+</tr>
+<tr class="odd">
+<td><code>clock_day.png</code> and <code>clock_night.png</code></td>
+<td>Two opaque 160 × 96 backgrounds. Keep the <a href="guides/guide_clock_160x96.png" target="_blank" rel="noopener">blue areas</a> clear. Darken the night background and limit it to 16 colours after conversion.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use the <a href="guides/guide_full_160x96.png" target="_blank" rel="noopener">full-screen guide</a> and start with 60 ms per frame. A long pause may take several slots. The workshop counts slots and adds the time and date in Inter. <a href="options/" target="_blank" rel="noopener">View sample inputs</a>.</p>
+<h2>3. Build the ZIP</h2>
+<p>Select <strong>Choose artwork</strong> and load the files named above. Enter an unused ID, public credit, version, English name and description. Add French text if you supplied a French atlas. Inspect the battery, menus and optional clock. Set clock colours under <strong>Standby clock</strong>.</p>
+<p>Select <strong>Download theme</strong>. The workshop adds <code>theme.json</code>, the unmodified <code>map.json</code>, previews and any clock files. Keep your sources. Closing the tab clears the session.</p>
+<p><strong>By hand</strong> · To try the bilingual base with no options, compress the <strong>seven files</strong> inside <code>starter</code> into one ZIP. Name it <code>mon-atelier.gk600theme.zip</code>. Opening the ZIP should show <code>theme.json</code> at its root. For your own artwork, update <a href="theme.example.json" target="_blank" rel="noopener">the manifest</a> and both previews as described in the <a href="#format">quick reference</a>.</p>
+<h2>4. Test with “Import a theme”</h2>
+<ol type="1">
+<li>In the panel’s editor, <strong>TFT screen → Themes → See the themes</strong> opens the <strong>Gallery</strong>. Select <strong>Import a theme</strong>, then <strong>Choose an archive</strong>. In the older interface, use <strong>Themes → Import a theme…</strong></li>
+<li>Select your <code>.gk600theme.zip</code>. Check its name and options. If it would replace an existing theme, cancel and change the ID or back up the previous version first.</li>
+<li>Choose <strong>Install on this PC</strong>. Find your theme under <strong>On this PC</strong> and inspect the previews. The clock requires compatible firmware. Local import is sufficient. No transfer to the keyboard is needed.</li>
+</ol>
+<h2>5. Submit the theme</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />All 82 tiles in each language are finished, with no guides or practice numbers showing. Small text is readable at 100%.</label></li>
+<li><label><input type="checkbox" />The final ZIP passed local import. If I used <strong>Export the theme</strong> (<strong>Export to share</strong> in the older interface), I imported the resulting file again.</label></li>
+<li><label><input type="checkbox" />My artwork is 100% original. I credited free fonts and included no logos, brands, protected characters, third-party artwork or manufacturer files.</label></li>
+<li><label><input type="checkbox" />I share my work under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> with my public credit.</label></li>
+</ul>
+<p>At the bottom of the Gallery, select <strong>Submit to the gallery</strong>. Choose the type <strong>Theme / Thème</strong>, attach the tested ZIP and follow <a href="#github">the form field by field</a>. Gallery publication follows review.</p>
+</article>
+<article id="atlas" lang="fr"><h1>Atlas · 82 tuiles / 82 tiles</h1>
+<p><a href="reference/ZONES_FR_EN.png" target="_blank" rel="noopener">Planche / Visual guide</a> · <a href="reference/tiles.csv" target="_blank" rel="noopener">Noms et dimensions / Names and sizes</a> · <a href="guides/guide_atlas_zones.png" target="_blank" rel="noopener">Calque / Overlay</a> · <a href="#fr">FR</a> · <a href="#en">EN</a></p>
+<p><strong>FR</strong> Un atlas est une seule image de <strong>160 × 5 203 px</strong> par langue. L’origine (0, 0) est en haut à gauche. Dans le tableau, commencez chaque tuile à <strong>x = 0</strong> et à la ligne <code>y</code>. <code>last_y</code> est inclus. Pour une petite icône, <code>x_screen</code> et <code>y_screen</code> indiquent sa destination à l’écran. Laissez vide le gris à droite. Les guides individuels sont dans <a href="guides/menus/" target="_blank" rel="noopener">guides/menus</a>.</p>
+<p><strong>EN</strong> Use one <strong>160 × 5,203 px</strong> atlas per language. The origin (0, 0) is at the top left. Start each tile at <strong>x = 0</strong> and the specified <code>y</code>. Include <code>last_y</code>. For small icons, <code>x_screen</code> and <code>y_screen</code> show the destination on the display. Leave the grey padding on the right empty. Individual overlays are in <a href="guides/menus/" target="_blank" rel="noopener">guides/menus</a>.</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>N°</th>
+<th>À dessiner</th>
+<th>What to draw</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>00</td>
+<td>Fond complet, dont la bande système sous l’accueil</td>
+<td>Full background including the system strip below home</td>
+</tr>
+<tr class="even">
+<td>01–07</td>
+<td>Six niveaux de batterie et la charge, par-dessus l’accueil</td>
+<td>Six battery levels and charging, over the home picture</td>
+</tr>
+<tr class="odd">
+<td>08–25</td>
+<td>Connexions, système et témoins sur le fond 00</td>
+<td>Connections, system and indicators over background 00</td>
+</tr>
+<tr class="even">
+<td>26–27</td>
+<td>Une même couleur opaque sur 160 × 1 à y = 547 et 80 × 1 à y = 548</td>
+<td>One solid opaque colour over 160 × 1 at y = 547 and 80 × 1 at y = 548</td>
+</tr>
+<tr class="odd">
+<td>28–39</td>
+<td>Luminosité puis vitesse, de 0 à 100 % par pas de 20 %</td>
+<td>Brightness then speed, from 0 to 100% in 20% steps</td>
+</tr>
+<tr class="even">
+<td>40–46, 64–70</td>
+<td>Effets, couleurs et connexion, séries A et B</td>
+<td>Effects, colours and connection, sets A and B</td>
+</tr>
+<tr class="odd">
+<td>47–56</td>
+<td>Appairage, résultat. Les images de 59 px recouvrent le haut de leur page</td>
+<td>Pairing and result. The 59 px frames cover the top of their page</td>
+</tr>
+<tr class="even">
+<td>57–63, 71–77</td>
+<td>Réglages, système, volume et langue, séries A et B</td>
+<td>Settings, system, volume and language, sets A and B</td>
+</tr>
+<tr class="odd">
+<td>78–81</td>
+<td>Touches + puis −, au repos puis actives</td>
+<td>Plus then minus keys, idle then active</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FR</strong> L’alpha est utile pour 01–25. Le panneau les compose sur leur fond et le clavier affiche ensuite un rectangle opaque. Gardez les autres tuiles opaques sur toute leur surface utile. Dessinez les deux séries dans chaque atlas. Dans les deux pages Langue, conservez chinois à gauche et anglais à droite. Les numéros 26 et 27 sont placés juste au-dessus des deux rangées d’un pixel.</p>
+<p><strong>EN</strong> Use alpha on 01–25. The panel combines them with their backgrounds and the keyboard displays opaque rectangles. Make the active area of all other tiles opaque. Draw both sets in each atlas. Both Language pages must keep Chinese on the left and English on the right. Numbers 26 and 27 sit just above the two single-pixel strips.</p>
+<h2>Emplacements exacts / Exact positions</h2>
+<p>Rectangles <code>[x, y, largeur, hauteur]</code> dans la tuile. Ajoutez son <code>y</code> pour retrouver la ligne dans l’atlas. / Rectangles are <code>[x, y, width, height]</code> within a tile. Add its <code>y</code> to find the corresponding atlas row.</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Tuile / Tile</th>
+<th>Guide</th>
+<th>Rectangle(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>40–44, 64–68 · Effets / Effects</td>
+<td><a href="guides/menus/effects.png" target="_blank" rel="noopener">effects.png</a></td>
+<td><code>[36,46,20,3]</code> · <code>[108,46,20,3]</code> · <code>[36,80,20,3]</code> · <code>[108,80,20,3]</code></td>
+</tr>
+<tr class="even">
+<td>60 · Volume seul / Volume only</td>
+<td><a href="guides/menus/config_one.png" target="_blank" rel="noopener">config_one.png</a></td>
+<td><code>[55,79,49,2]</code> · y atlas 3 478–3 479</td>
+</tr>
+<tr class="odd">
+<td>74 · Volume à gauche / Volume left</td>
+<td><a href="guides/menus/config.png" target="_blank" rel="noopener">config.png</a></td>
+<td><code>[23,79,49,2]</code> · y atlas 4 822–4 823</td>
+</tr>
+<tr class="even">
+<td>74 · Langue à droite / Language right</td>
+<td><a href="guides/menus/config.png" target="_blank" rel="noopener">config.png</a></td>
+<td><code>[90,79,49,2]</code> · y atlas 4 822–4 823</td>
+</tr>
+<tr class="odd">
+<td>62, 76 · Touche − / Minus key</td>
+<td><a href="guides/menus/volume.png" target="_blank" rel="noopener">volume.png</a></td>
+<td><code>[8,43,27,16]</code> · 80 / 81</td>
+</tr>
+<tr class="even">
+<td>62, 76 · Touche + / Plus key</td>
+<td><a href="guides/menus/volume.png" target="_blank" rel="noopener">volume.png</a></td>
+<td><code>[113,40,39,22]</code> · 78 / 79</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FR</strong> Rouge = trait de sélection. Placez les items au centre, 1 à 4 px au-dessus, avec 2 px comme repère orange. Les pages Volume 62 et 76 reçoivent uniquement les deux touches en cyan. Vérifiez le raccord de leur fond aux deux états. Exemple pour Effets 64, qui part à y = 3 783, les traits supérieurs occupent les lignes 3 829–3 831. Le premier couvre x = 36 à 55.</p>
+<p><strong>EN</strong> Red marks the selection bar. Centre the item 1–4 px above it. Amber marks a suggested 2 px gap. Volume pages 62 and 76 only receive the two cyan keys. Check both states against the page background. Effects tile 64 starts at y = 3,783, so its upper bars occupy rows 3,829–3,831. The first spans x = 36 through 55.</p>
+<p><a href="reference/zones.json" target="_blank" rel="noopener">Coordonnées de tous les menus / Coordinates for all menus</a> · <a href="#format">Fiche format 1 / Format 1 reference</a></p>
+</article>
+<article id="format" lang="fr"><h1>Format 1 · Référence / Reference</h1>
+<p><a href="theme.example.json" target="_blank" rel="noopener">Modèle / Template</a> · <a href="reference/theme.complete.example.json" target="_blank" rel="noopener">Toutes les options / All options</a> · <a href="#fr">FR</a> · <a href="#en">EN</a></p>
+<h2>1 · Manifeste / Manifest</h2>
+<p><code>theme.json</code> est un objet JSON UTF-8 strict à la racine. Aucune annotation, virgule finale ni clé inventée. Renommez le modèle en <code>theme.json</code> pour l’import. / Use a strict UTF-8 JSON object at the ZIP root. Rename the example to <code>theme.json</code> for import. Avoid trailing commas and extra keys.</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Clé / Key</th>
+<th>FR</th>
+<th>EN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>format</code></td>
+<td>Entier 1</td>
+<td>Integer 1</td>
+</tr>
+<tr class="even">
+<td><code>id</code></td>
+<td>2 à 32 caractères. Libre, stable lors des mises à jour</td>
+<td>2 to 32 characters. Unique, stable for updates</td>
+</tr>
+<tr class="odd">
+<td><code>name</code>, <code>description</code></td>
+<td>Objets de textes non vides. 80 et 300 caractères conservés par langue</td>
+<td>Nonempty text objects. Import keeps 80 and 300 characters per language</td>
+</tr>
+<tr class="even">
+<td><code>atlas</code></td>
+<td>Objet de fichiers PNG, 160 × 5 203</td>
+<td>PNG file object, 160 × 5,203</td>
+</tr>
+<tr class="odd">
+<td><code>map</code></td>
+<td>Chaîne <code>"map.json"</code>. Garder la copie fournie</td>
+<td>String <code>"map.json"</code>. Keep the supplied file</td>
+</tr>
+<tr class="even">
+<td><code>home_picture</code></td>
+<td>Une chaîne, PNG opaque de 160 × 65</td>
+<td>One string, opaque 160 × 65 PNG</td>
+</tr>
+<tr class="odd">
+<td><code>preview</code></td>
+<td>Objet de fichiers PNG de 488 × 96</td>
+<td>488 × 96 PNG file object</td>
+</tr>
+<tr class="even">
+<td><code>gif</code>, <code>boot</code></td>
+<td>Facultatifs et indépendants. Une chaîne par animation, GIF de 160 × 96</td>
+<td>Independently optional. One string per animation, 160 × 96 GIF</td>
+</tr>
+<tr class="odd">
+<td><code>clock</code></td>
+<td>Objet de fichiers <code>.dat</code> facultatif. Un fichier par langue contient le jour et la nuit</td>
+<td>Optional <code>.dat</code> file object. Each language file includes day and night</td>
+</tr>
+<tr class="even">
+<td><code>author</code></td>
+<td>Conseillé. Objet avec <code>name</code> et éventuellement <code>url</code>, 120 caractères par champ. Le panneau affiche les 60 premiers caractères du nom</td>
+<td>Recommended. Object with <code>name</code> and optional <code>url</code>, 120 characters each. The panel shows the first 60 characters of the name</td>
+</tr>
+<tr class="odd">
+<td><code>version</code>, <code>license</code></td>
+<td>Chaînes conseillées, 20 caractères conservés. Exemples <code>"1"</code> et <code>"CC-BY-4.0"</code></td>
+<td>Recommended strings, 20 characters retained. Use <code>"1"</code> and <code>"CC-BY-4.0"</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Champ / Field</th>
+<th>Expression exacte / Exact expression</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identifiant / ID</td>
+<td><code>^[a-z0-9][a-z0-9-]{1,31}$</code></td>
+</tr>
+<tr class="even">
+<td>Fichier / Filename</td>
+<td><code>^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FR</strong> Les champs de <code>format</code> à <code>preview</code> sont obligatoires. Utilisez <code>en</code> et, si vous le souhaitez, <code>fr</code> pour chaque objet localisé, y compris les textes. Les objets de fichiers imposent <code>en</code>. Le profil du kit applique aussi cette convention aux textes pour garantir le repli anglais. Un thème unilingue conserve <code>{"en":"atlas_en.png"}</code> et <code>{"en":"preview_en.png"}</code>. Retirez les clés et fichiers FR inutilisés. Réservez <code>neon</code>, <code>grimoire</code>, <code>terminal</code>, <code>sakura</code>, <code>atome</code> et <code>studio</code> aux thèmes intégrés. Vérifiez aussi qu’il n’est pas déjà pris dans la galerie, tous types confondus.</p>
+<p><strong>EN</strong> All fields from <code>format</code> through <code>preview</code> are required. Use <code>en</code> and optionally <code>fr</code> in every localized object, including text. File objects require <code>en</code>. The kit applies the same rule to text for a reliable fallback. For English only, keep <code>{"en":"atlas_en.png"}</code> and <code>{"en":"preview_en.png"}</code>. Remove unused French entries and files. The built-in IDs <code>neon</code>, <code>grimoire</code>, <code>terminal</code>, <code>sakura</code>, <code>atome</code> and <code>studio</code> are reserved. Also check that it is not already used in the gallery, whatever the type.</p>
+<p><strong>FR</strong> Le modèle complet décrit le résultat de l’atelier avec toutes les options. Les PNG de l’horloge sont des entrées de création. Seuls les <code>.dat</code> produits entrent dans le ZIP. Pour retirer une option, supprimez sa clé et ses fichiers.</p>
+<p><strong>EN</strong> The complete example describes the workshop output with all options. Clock PNGs are working inputs. Only the resulting <code>.dat</code> files go into the ZIP. Remove an unused option’s key and files.</p>
+<h2>2 · Archive</h2>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Limite / Limit</th>
+<th style="text-align: right;">Mio / MiB</th>
+<th style="text-align: right;">Octets / Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ZIP complet / Entire ZIP</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8 388 608</td>
+</tr>
+<tr class="even">
+<td>Fichier décompressé / Uncompressed entry</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4 194 304</td>
+</tr>
+<tr class="odd">
+<td>Total décompressé / Total uncompressed</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">16 777 216</td>
+</tr>
+<tr class="even">
+<td>Nombre d’entrées / Entry count</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong>24</strong> avec / including <code>theme.json</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FR</strong> ZIP standard, sans chiffrement, doublon, répertoire ni chemin. Choisissez des noms simples compatibles Windows. Gardez exactement la casse annoncée. Le ZIP contient 5 fichiers pour une base EN et 7 pour le modèle bilingue. Le plafond de 4 Mio s’applique à chaque fichier extrait du ZIP, avant décodage de l’image.</p>
+<p><strong>EN</strong> Use a standard unencrypted ZIP with unique root files and exact filename case. Choose Windows-safe names. An English base uses 5 files and the bilingual starter uses 7. The 4 MiB limit applies to each file extracted from the ZIP, before image decoding.</p>
+<h2>3 · Pixels et calques / Pixels and layers</h2>
+<p>Coordonnées depuis le coin supérieur gauche, origine zéro. Rectangles <code>[x,y,largeur,hauteur]</code>. / Zero-based coordinates from top left. Rectangles use <code>[x,y,width,height]</code>.</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Repère / Guide</th>
+<th>Rectangle</th>
+<th>Pixels inclus / Included pixels</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Écran / Screen</td>
+<td><code>[0,0,160,96]</code></td>
+<td>x 0–159, y 0–95</td>
+</tr>
+<tr class="even">
+<td>Zone sûre / Safe area</td>
+<td><code>[4,4,152,88]</code></td>
+<td>x 4–155, y 4–91. Limites exclusives / Exclusive ends 156, 92</td>
+</tr>
+<tr class="odd">
+<td>Cadre bas possible / Possible bezel cover</td>
+<td><code>[0,94,160,2]</code></td>
+<td>y 94–95</td>
+</tr>
+<tr class="even">
+<td>Accueil / Home picture</td>
+<td><code>[0,0,160,65]</code></td>
+<td>x 0–159, y 0–64</td>
+</tr>
+<tr class="odd">
+<td>Batterie opaque / Opaque battery</td>
+<td><code>[131,10,25,13]</code></td>
+<td>x 131–155, y 10–22</td>
+</tr>
+<tr class="even">
+<td>Exclusion autour de la batterie / Battery clearance</td>
+<td><code>[128,7,31,19]</code></td>
+<td>x 128–158, y 7–25</td>
+</tr>
+<tr class="odd">
+<td>Bande système / System strip</td>
+<td><code>[0,65,160,31]</code></td>
+<td>x 0–159, y 65–95</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FR</strong> Le panneau compose les tuiles 01–07 sur l’accueil et 08–25 sur le fond 00. L’alpha est possible pour ces icônes. L’atelier demande un fond opaque pour les autres zones utiles. Le <a href="guides/guide_composition_160x96.png" target="_blank" rel="noopener">guide complet</a> montre les 31 lignes système dans la tuile 00. Conservez <code>home.png</code> à 65 lignes, sans batterie intégrée. <a href="#atlas">Détails des menus</a>.</p>
+<p><strong>EN</strong> The panel composites tiles 01–07 over home and 08–25 over background 00. These icons may use alpha. The workshop requires opaque backgrounds elsewhere within the active tiles. The <a href="guides/guide_composition_160x96.png" target="_blank" rel="noopener">full overlay</a> shows the 31 system rows in tile 00. Keep <code>home.png</code> at 65 rows with the battery drawn separately. <a href="#atlas">Menu details</a>.</p>
+<h2>4 · Aperçu manuel / Manual preview</h2>
+<p><a href="guides/guide_preview_488x96.png" target="_blank" rel="noopener">Calque 488 × 96 / 488 × 96 overlay</a> · <a href="starter/preview_fr.png" target="_blank" rel="noopener">Exemple FR</a> · <a href="starter/preview_en.png" target="_blank" rel="noopener">EN example</a></p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>x</th>
+<th>Fenêtres 160 × 96</th>
+<th>160 × 96 windows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Tuile 00, accueil, puis icônes 07, 16, 23, 24, 18, 20 à leurs positions écran</td>
+<td>Tile 00, home, then icons 07, 16, 23, 24, 18, 20 at their screen positions</td>
+</tr>
+<tr class="even">
+<td>164</td>
+<td>Effets, tuile 64</td>
+<td>Effects, tile 64</td>
+</tr>
+<tr class="odd">
+<td>328</td>
+<td>Luminosité à 60 %, tuile 31</td>
+<td>Brightness at 60%, tile 31</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FR</strong> Laissez deux espaces noirs de 4 px. Recommencez pour chaque langue. Le panneau vérifie la taille. L’atelier calcule ces vues en RGB565 sans surimprimer les traits.</p>
+<p><strong>EN</strong> Leave two black 4 px gaps. Repeat for each language. The panel checks dimensions. The workshop renders these views in RGB565 with selection bars hidden.</p>
+<h2>5 · Couleurs, mouvements et veille / Colour, motion and standby</h2>
+<p><strong>FR</strong> Exportez en PNG ou GIF. Le panneau convertit les pixels. Pour vérifier manuellement, le mot RGB565 vaut <code>((R &gt;&gt; 3) &lt;&lt; 11) | ((G &gt;&gt; 2) &lt;&lt; 5) | (B &gt;&gt; 3)</code>. L’octet faible vient en premier. Par exemple, <code>#FF5939</code> donne <code>0xFAC7</code>, puis <code>C7 FA</code>. Comparez les couleurs décodées sur le fond réel. Visez 4,5:1 pour les textes et 3:1 pour les formes utiles. Ce sont des objectifs de dessin. Les couleurs de motif ne servent pas à lire du texte.</p>
+<p><strong>EN</strong> Export PNGs or GIFs. The panel converts the pixels. The RGB565 word is <code>((R &gt;&gt; 3) &lt;&lt; 11) | ((G &gt;&gt; 2) &lt;&lt; 5) | (B &gt;&gt; 3)</code>, low byte first. For example, <code>#FF5939</code> becomes <code>0xFAC7</code>, then <code>C7 FA</code>. Compare the decoded colours against the actual background. Aim for 4.5:1 for text and 3:1 for meaningful shapes. These are design goals. Reserve decorative colours for nonessential detail.</p>
+<p><strong>FR</strong> Pour une animation, l’import lit jusqu’à 255 images source par GIF. Le budget réel est de <strong>72 emplacements au démarrage</strong> et <strong>255 en boucle</strong>. Au démarrage, 32 images distinctes de 50 ms exigent 33 emplacements avec l’attente initiale. La dernière reste 1 seconde, une image seule reste 3 secondes. Les durées ordinaires sont de 32 à 510 ms par emplacement, en pas de 2 ms. Une longue pause peut consommer plusieurs emplacements. Exporter à 50, 60 ou 80 ms évite les arrondis du GIF. Le panneau peut réduire une séquence trop longue. L’outil du kit signale le dépassement avant réduction. Un GIF ou un démarrage proposé seul à la galerie est refusé s’il dépasse son budget.</p>
+<p><strong>EN</strong> Import checks up to 255 source frames in either GIF. The actual budgets are <strong>72 startup slots</strong> and <strong>255 loop slots</strong>. At startup, 32 distinct 50 ms frames need 33 slots including the lead-in. The final frame holds for 1 second, a single frame for 3 seconds. Normal slot durations are 32 to 510 ms in 2 ms steps. Long holds may use several slots. Exporting at 50, 60 or 80 ms avoids GIF rounding. The panel can reduce an oversized sequence. The kit flags excess slots before reduction. A GIF or a startup animation submitted on its own is refused by the gallery when it exceeds its budget.</p>
+<p><strong>FR</strong> L’horloge facultative exige un firmware compatible. Un fichier jour et nuit par langue, limité à <strong>102 400 octets</strong>, passe le contrôle dédié de l’importeur. Le fond de nuit dispose de 16 couleurs, chaque groupe de motifs de 15 plus la transparence. Assombrissez les couleurs, car le rétroéclairage est tout ou rien. Les autres écrans n’ont pas de bascule jour/nuit en format 1.</p>
+<p><strong>EN</strong> The optional clock requires compatible firmware. Each language uses one combined day and night resource of at most <strong>102,400 bytes</strong>, checked by the clock importer. Night backgrounds have 16 colours. Each sprite group has 15 plus transparency. Darken the colours because the backlight is on or off. Format 1 has no automatic day/night switch for the other screens.</p>
+<p><strong>FR</strong> Sur la <a href="reference/ZONES_FR_EN.png" target="_blank" rel="noopener">planche</a>, les valeurs <strong>17,19:1</strong> de jour et <strong>4,89:1</strong> de nuit correspondent au texte de l’horloge d’exercice. L’atelier compare la couleur pleine des chiffres au fond le moins contrasté du rectangle central <code>[4,17,152,56]</code> après conversion. Inspectez aussi les contours, les accents et l’heure à taille réelle.</p>
+<p><strong>EN</strong> The <a href="reference/ZONES_FR_EN.png" target="_blank" rel="noopener">visual guide</a> shows <strong>17.19:1</strong> by day and <strong>4.89:1</strong> at night for the sample clock text. The workshop compares the solid digit colour to the lowest-contrast background pixel in the central rectangle <code>[4,17,152,56]</code> after conversion. Also inspect edges, accents and the time at actual size.</p>
+<h2>6 · En cas de refus / Troubleshooting</h2>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Symptôme / Problem</th>
+<th>FR</th>
+<th>EN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>theme.json</code></td>
+<td>Décompressez et vérifiez le nom, les extensions et la racine du ZIP.</td>
+<td>Unzip and check the name, visible extensions and root folder.</td>
+</tr>
+<tr class="even">
+<td><code>map.json</code></td>
+<td>Reprenez <a href="starter/map.json" target="_blank" rel="noopener">la copie du kit</a> sans la modifier.</td>
+<td>Use the <a href="starter/map.json" target="_blank" rel="noopener">original kit copy</a> unchanged.</td>
+</tr>
+<tr class="odd">
+<td>PNG</td>
+<td>Vérifiez les pixels, le format RVB/RVBA et les calques visibles. Désactivez l’entrelacement à l’export.</td>
+<td>Check dimensions, RGB/RGBA mode and visible layers. Turn interlacing off in your export settings.</td>
+</tr>
+<tr class="even">
+<td>GIF</td>
+<td>Réduisez les pauses longues ou le nombre d’images.</td>
+<td>Shorten long holds or reduce the number of frames.</td>
+</tr>
+<tr class="odd">
+<td>Horloge / Clock</td>
+<td>Fournissez les deux fonds ou aucun. Réduisez la palette de nuit.</td>
+<td>Supply both backgrounds or neither. Reduce the night palette.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FR</strong> Les noms imposés par l’atelier, le choix de PNG fixes, les repères, l’opacité, les couleurs des barres et le budget avant réduction sont des précautions de création. L’autorité finale est l’import du panneau. L’originalité des dessins et la licence se vérifient à la soumission.</p>
+<p><strong>EN</strong> Workshop input names, still PNGs, alignment, opacity, selection colours and slot counts before reduction are design safeguards. Panel import is the final technical check. Originality and licensing are reviewed at submission.</p>
+</article>
+<article id="github" lang="fr"><h1>Proposer une création / Submit your work</h1>
+<p><a href="https://github.com/Iroamstaff/gk600-tft-gif-usb/issues/new?template=theme.yml" target="_blank" rel="noopener">Ouvrir le formulaire GitHub / Open the GitHub form</a> · <a href="#fr">Guide FR</a> · <a href="#en">EN guide</a></p>
+<h2>Français</h2>
+<p>Le même formulaire sert pour un GIF, un démarrage ou un thème. Dans le panneau, <strong>Proposer à la galerie</strong>, en bas de la Galerie, l’ouvre aussi (<strong>Proposer mon thème</strong> dans l’ancienne interface). Il demande un compte GitHub. Utilisez votre pseudo public. La proposition et sa pièce jointe seront publiques.</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Type à choisir</th>
+<th>Fichier à joindre</th>
+<th>Limites</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>GIF</strong></td>
+<td><code>.gif</code>, 160 × 96</td>
+<td>255 emplacements du clavier, 4 Mo</td>
+</tr>
+<tr class="even">
+<td><strong>Startup animation / Démarrage</strong></td>
+<td><code>.gif</code>, 160 × 96</td>
+<td>72 emplacements du clavier, environ 36 s, 4 Mo</td>
+</tr>
+<tr class="odd">
+<td><strong>Theme / Thème</strong></td>
+<td><code>.gk600theme.zip</code></td>
+<td>8 Mo</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Essayez d’abord le fichier dans le panneau, sans l’envoyer au clavier.</strong></p>
+<ul>
+<li><strong>GIF ou démarrage</strong> · Choisissez-le dans l’onglet <strong>GIF</strong> ou <strong>Démarrage</strong> de l’écran TFT. Il se joue comme sur le clavier, avec son compte d’emplacements. Si le panneau affiche « images gardées sur » ou « Trop long pour l’écran », la galerie refusera l’animation. Raccourcissez-la.</li>
+<li><strong>Thème</strong> · Importez-le comme à l’étape 4 du <a href="#fr">guide</a>.</li>
+</ul>
+<p>Remplissez ensuite le formulaire dans l’ordre.</p>
+<ol type="1">
+<li><strong>Titre</strong> · Gardez « Gallery: » et ajoutez le nom.</li>
+<li><strong>Type</strong> · Choisissez la ligne du tableau.</li>
+<li><strong>Name / Nom</strong> · En anglais, et en français si vous pouvez. Pour un thème, reprenez le nom affiché dans le panneau.</li>
+<li><strong>A sentence about it / Une phrase pour le décrire</strong> · Facultatif. La galerie l’affiche sous le nom.</li>
+<li><strong>Name to show as author / Nom affiché comme auteur</strong> · Votre pseudo. Pour un thème, reprenez son crédit.</li>
+<li><strong>File / Fichier</strong> · Glissez ici le fichier essayé. Attendez la fin du téléversement. Une photo du rendu est facultative.</li>
+<li><strong>Anything to add / Autre chose</strong> · Facultatif. Copiez le bloc ci-dessous, remplacez les crochets et retirez les lignes inutiles.</li>
+<li><strong>Terms / Conditions</strong> · Deux cases obligatoires. Les images sont de vous, sans personnage, logo ou dessin de jeu, film ou marque. Vous les partagez sous <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+</ol>
+<pre class="markdown"><code>Identifiant souhaité — [2 à 32 minuscules, chiffres ou tirets]
+Polices libres — [nom, licence, lien pour chaque police]
+Thème, options fournies — [aucune / démarrage / boucle / horloge jour et nuit]
+Panneau utilisé — [version]
+
+- [ ] J’ai essayé le fichier joint dans le panneau. J’ai vérifié les aperçus et, pour un thème, les options annoncées.</code></pre>
+<p>Un identifiant sert une seule fois dans toute la galerie, tous types confondus. Celui d’un thème est déjà dans son fichier. Si vous avez utilisé l’horloge de l’atelier, ajoutez <a href="https://github.com/google/fonts/tree/main/ofl/inter" target="_blank" rel="noopener">Inter · SIL OFL 1.1</a> à vos crédits. Relisez avant de publier. La création rejoint la galerie après relecture.</p>
+<h2>English</h2>
+<p>The same form is used for a GIF, a startup animation or a theme. In the panel, <strong>Submit to the gallery</strong>, at the bottom of the Gallery, opens it too (<strong>Share my theme</strong> in the older interface). It requires a GitHub account. Use a public alias. Your issue and its attachment will be public.</p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Type to choose</th>
+<th>File to attach</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>GIF</strong></td>
+<td><code>.gif</code>, 160 × 96</td>
+<td>255 places of the keyboard, 4 MB</td>
+</tr>
+<tr class="even">
+<td><strong>Startup animation / Démarrage</strong></td>
+<td><code>.gif</code>, 160 × 96</td>
+<td>72 places of the keyboard, about 36 s, 4 MB</td>
+</tr>
+<tr class="odd">
+<td><strong>Theme / Thème</strong></td>
+<td><code>.gk600theme.zip</code></td>
+<td>8 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Try the file in the panel first, without sending it to the keyboard.</strong></p>
+<ul>
+<li><strong>GIF or startup animation</strong> · Choose it in the <strong>GIF</strong> or <strong>Startup</strong> tab of the TFT screen. It plays as it will on the keyboard, with its count of places. If the panel says “frames kept out of” or “Too long for the screen”, the gallery will refuse the animation. Make it shorter.</li>
+<li><strong>Theme</strong> · Import it as in step 4 of the <a href="#en">guide</a>.</li>
+</ul>
+<p>Then fill in the form from top to bottom.</p>
+<ol type="1">
+<li><strong>Title</strong> · Keep “Gallery: ” and add the name.</li>
+<li><strong>Type</strong> · Choose the line of the table.</li>
+<li><strong>Name / Nom</strong> · In English, and in French if you can. For a theme, use the name displayed in the panel.</li>
+<li><strong>A sentence about it / Une phrase pour le décrire</strong> · Optional. The gallery shows it under the name.</li>
+<li><strong>Name to show as author / Nom affiché comme auteur</strong> · Your alias. For a theme, match its public credit.</li>
+<li><strong>File / Fichier</strong> · Drag in the file you tried. Wait for the upload to finish. A photo of the display is optional.</li>
+<li><strong>Anything to add / Autre chose</strong> · Optional. Copy the block below, replace the placeholders and remove the lines you do not need.</li>
+<li><strong>Terms / Conditions</strong> · Two required boxes. The pictures are your own work, with no characters, logos or artwork from games, films or brands. You share them under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+</ol>
+<pre class="markdown"><code>Preferred ID — [2 to 32 lowercase letters, digits or hyphens]
+Free fonts — [family, licence and source link for each font]
+Theme, included options — [none / startup / loop / day and night clock]
+Panel used — [version]
+
+- [ ] I tried the attached file in the panel. I checked the previews and, for a theme, the options listed above.</code></pre>
+<p>An ID is used once in the whole gallery, whatever the type. A theme already carries its own. If you used the workshop clock, credit <a href="https://github.com/google/fonts/tree/main/ofl/inter" target="_blank" rel="noopener">Inter · SIL OFL 1.1</a>. Review the issue before submitting it. Your work joins the gallery after review.</p>
+</article>
+</main></body></html>

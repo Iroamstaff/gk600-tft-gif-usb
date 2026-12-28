@@ -1,5 +1,5 @@
 # python -I test_windows.py
-# 2026-12-28T01:09Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, in Wine 9 on Linux, whose black window is not Windows' own: one check of W8 instead of two. On Windows 11 Pro 26300, 41/41 on 2026-12-27, before the 18 checks that came since. On Linux, W4 and a part of W8 are left out and git is asked too: 49 checks
+# 2026-12-28T01:46Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, on Windows 11 Pro 26300. On Linux, W4 and a part of W8 are left out and git is asked too: 49 checks
 PASS  W1 without the key of the session, or from another website: refused, and nothing is done
 PASS  W1 a GET never does any of it
 PASS  W2 the shortcut starts the launcher itself, with the panel's icon: both are there
@@ -53,10 +53,11 @@ PASS  W8 Windows says which program opens the web, or nothing
 PASS  W8 the windows of a class: the ones that can be seen, with their titles
 PASS  W8 a window goes over the others, where it is and as it is, and the keyboard stays where it was
 PASS  W8 the folder that was just opened is the one; if it was open already, the one of that name
-PASS  W8 a black window like the launcher's, in the taskbar, is asked to close; one of another class or title, or one that can be seen, is not
+PASS  W8 the black window that the shortcut left in the taskbar closes with the panel: nothing waits for a key
+PASS  W8 another program's window, or one that can be seen: it stays
 PASS  W9 a panel that is cut short cannot delete its folder; the next one does
 PASS  W9 one that is closed leaves nothing
 PASS  W9 only what is ours, and dead: not its own folder, nor the one of a panel that runs or that is just starting, nor anything else
 PASS  W9 the log says how many; elsewhere than on Windows, nothing is looked at
 
-58/58 checks passed
+59/59 checks passed

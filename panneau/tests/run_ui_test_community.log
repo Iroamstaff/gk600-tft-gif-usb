@@ -1,5 +1,5 @@
 # python -I ui_test_community.py shots/
-# 2026-12-28T08:19Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-28T11:39Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  E11 opened on this PC: the themes, no list of the community, nothing asked to the Internet
 PASS  E11 the community, all of it: three types in one list, each one says its own
 PASS  E11 a type this panel does not know: nobody is told of it

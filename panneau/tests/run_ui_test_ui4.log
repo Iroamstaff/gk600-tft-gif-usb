@@ -1,5 +1,5 @@
 # python -I ui_test_ui4.py shots/
-# 2026-12-27T14:57Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-28T01:04Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  A01 four destinations in one bar, the editor first
 PASS  A01 at 1180 x 860: bar 72, scene 796, inspector 384
 PASS  A01 the keyboard: 728 x 278, a key of 36 every 40, 16 from the edge
@@ -109,6 +109,8 @@ PASS  nor is there a clock, although its changes are still waiting
 PASS  and no key is said to be without a colour
 PASS  the list says why something cannot be counted
 PASS  an address that means nothing does no harm
+PASS  what was open in a place still is, and the address says it
+PASS  so the page can be loaded again there
 PASS  a theme prepared in the older interface is left to it: it can still send what it shows
 PASS  and the new one shows the same settings
 PASS  A01 fr: at every width the whole fits, a key is 32 at least, and what sends is in sight
@@ -122,4 +124,4 @@ PASS  and back to this one, from its About tab: what is waiting is still there
 PASS  leaving with something waiting: the browser asks, then the panel is told, once, that the page is gone
 PASS  no error in the page, and nothing the keyboard did not expect
 
-121/121 checks passed
+123/123 checks passed

@@ -1,17 +1,21 @@
 # python -I ui_test_community.py shots/
-# 2026-12-27T14:50Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-28T01:00Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  E11 opened on this PC: the themes, no list of the community, nothing asked to the Internet
 PASS  E11 the community, all of it: three types in one list, each one says its own
 PASS  E11 a type this panel does not know: nobody is told of it
 PASS  E11 what others wrote is text, whatever it holds
 PASS  E11 a picture each
+PASS  E11 of its three views, the middle of a GIF, the end of a startup, a menu of a theme
 PASS  E11 the filter gif: these ones only, and the address says it
 PASS  E11 the filter boot: these ones only, and the address says it
 PASS  E11 the filter theme: these ones only, and the address says it
+PASS  E11 all of them again: the shortest address
 PASS  E11 with the arrows too, and the focus stays on the filter
 PASS  E11 from one tab to the other, the filter stays: none of these on this PC yet, and the way to find some
 PASS  E11 that way
 PASS  E11 a filter is not a request: the list was read once, no file was downloaded
+PASS  E11 nor does the page ask the panel again: the list each time it is opened, and each picture once
+PASS  E12 one at a time: while it is downloaded, its button says so, and nothing else can be asked
 PASS  E12 installed: it is in the draft, and its button leads to it
 PASS  E12 one request for it, and none to send anything
 PASS  E12 the focus is still on the same button
@@ -23,12 +27,15 @@ PASS  E12 from this tab to the shared GIFs, in one click
 PASS  E12 and back to it
 PASS  E13 a GIF waits: he is asked, with both names, and nothing is downloaded yet
 PASS  E13 no: nothing changed
+PASS  E13 another window has just put another one there: it is the one that is named
 PASS  E13 installed without loading it: on this PC, and the draft is the same
 PASS  E13 loaded from this PC: the same question, without a third way
 PASS  E13 yes: it takes its place
 PASS  E14 from the tab of the startup to the shared ones
 PASS  E14 the startup of the theme waits: he is asked, and told what stays
+PASS  E14 only installed: the startup of the theme stays in the draft, which is not prepared again
 PASS  E14 yes: only the startup of the draft is another one
+PASS  E14 left out of the draft, it is still ready there, but it does not wait: its line says so; then it is back
 PASS  E14 back to the draft: the tab of the startup, from the file
 PASS  E14 it still has a way to the gallery there
 PASS  E14 the draft shows both before anything is sent
@@ -38,6 +45,7 @@ PASS  E15 the page remembers nothing: what is in the draft comes from the panel
 PASS  E15 with how long each one lasts on the screen
 PASS  E15 the filter works there too
 PASS  E15 loaded without the Internet
+PASS  E15 another window takes it out of the draft: its line says so
 PASS  E15 taken off this PC: asked first, by its name, and what becomes of the draft is said
 PASS  E15 no: it is still there, and the focus is where it was
 PASS  E15 yes: gone from this PC, and it still waits in the draft
@@ -49,6 +57,9 @@ PASS  E16 a file of this PC is chosen in its own tab
 PASS  E16 not the file that was announced: said on its own line, nothing is kept, nothing is loaded
 PASS  E16 a GIF of another size: the checks refuse it, and the page says so
 PASS  E16 a newer version is offered
+PASS  E16 its picture cannot be had: said in its place, and it is asked for again the next time
+PASS  E16 then it is there
+PASS  E16 a theme with a newer version: it takes the place of the other one once the user agrees, and its picture on this PC is the new one
 PASS  E16 the older one waits in the draft: he is asked there too
 PASS  E16 yes: the newer one, on this PC and in the draft
 PASS  E16 nothing of this type: it is said
@@ -56,8 +67,9 @@ PASS  E17 1180 px wide: every card is whole, nothing is over anything else
 PASS  E17 1119 px wide: every card is whole, nothing is over anything else
 PASS  E17 839 px wide: every card is whole, nothing is over anything else
 PASS  E17 500 px wide: every card is whole, nothing is over anything else
+PASS  E17 without a name in this language, the one it has
 PASS  E17 in English, opened by its address
 PASS  E18 all this time, not one byte of the gallery went to the keyboard
 PASS  E18 no error in the browser
 
-59/59 checks passed
+71/71 checks passed

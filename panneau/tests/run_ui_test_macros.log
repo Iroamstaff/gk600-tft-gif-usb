@@ -1,5 +1,5 @@
 # python -I ui_test_macros.py shots/
-# 2026-12-27T14:53Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-28T01:02Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  without a keyboard: no macro is shown, and no room is said to be left
 PASS  nothing can be made nor sent, and it is said why
 PASS  a keyboard comes: its macros are read, then both layers of its keys
@@ -39,9 +39,12 @@ PASS  board 17: it listens, and says how to stop
 PASS  each event shows at once, the room it takes too, and nothing can be sent meanwhile
 PASS  the panel is not told before it is over
 PASS  Escape stops it, and is not a part of it; nor is the key that began it. All of it is one change
+PASS  what waited already cannot be sent or removed while it listens; afterwards, it can
 PASS  and one Ctrl+Z
 PASS  the user's own rhythm, from 10 to 65 535 ms; a key that repeats, one that nobody knows, or the end of one that was already down are not events; Print Screen, which Windows only says at the end, is one
 PASS  Alt Gr is Alt Gr, without the Ctrl that Windows adds
+PASS  the key that began it is not in it, even held down; a Ctrl that the user pressed before Alt Gr is; a key goes down once; what an input method makes is not a key
+PASS  Ctrl+S, which saves everywhere else in the page, is recorded like the others
 PASS  what is pressed does nothing else, neither here nor in the browser: Enter and Space do not press the button, Tab does not leave it
 PASS  A17 it stops by itself: the window loses the focus, another tab, something else in the page, another macro, another place, the list of what waits, the address. What was pressed before is kept, and nothing after
 PASS  and it says so
@@ -52,15 +55,35 @@ PASS  without a keyboard, nobody can say which keys play a macro: both layers ar
 PASS  plugged in again, it is compared with what the keyboard holds, and can be dropped
 PASS  keys left down at the end are named, and it is said on the line of the list too
 PASS  one click releases them, the last one first: one change
+PASS  recorded without a key, a pause left as it is: no change, and nothing to go back to
+PASS  with the arrows, Home and End: one event is always chosen, and the first and the last ones are the ends
+PASS  gone somewhere else and back: the same macro, from its beginning, nothing is chosen
+PASS  an address that is not the one of a slot: the macro that was open stays, and the address says which one it is
+PASS  a simulation does not go on while the user is somewhere else
+PASS  in the other language, every line of it is
+PASS  another window changes the event that has the focus: it is shown, still chosen, and the focus is still on it
+PASS  or takes it away: nothing is chosen any more; and nobody can go back over what somebody else did
+PASS  the line of a macro is written again: the focus is still on it
+PASS  the name that is being typed is left alone
+PASS  a name is written without the spaces that are not needed; without a name, a macro has its number
+PASS  the list of what waits names them, and leads to the first one
+PASS  one goes back or forward when nothing is being recorded, and with a keyboard that was read; the same one again, and it can still be done
+PASS  read again when it is asked for: the macros and both layers, and what waits is kept
+PASS  one question, however many clicks; and what it was about is not deleted when it is another macro by then, or another one is open
+PASS  deleted: its name stays there for the next one, as long as the page is open
+PASS  four keys play it: two are named, and how many more there are
+PASS  the hundred slots are taken: there is no new one, and it is said
 PASS  the simulation lights the events one after the other, with what is held down
 PASS  it says how long the keyboard takes. Nothing was pressed, nothing asked to the panel, nothing sent
 PASS  stopped with the same button
 PASS  or as soon as another macro is opened
 PASS  an event that this panel does not know is shown in bytes, and says that it cannot be changed
+PASS  nothing of what was read is lost in the rows, two pauses in a row included; a pause in bytes has its length, the low byte first
 PASS  it only goes when the user says so: it could not be made again here
 PASS  sent with the rest: not one of their bytes has changed
 PASS  agreed: it is gone
 PASS  a pause at the very beginning: the keyboard would play nothing, and it is said
+PASS  that pause belongs to no event: it is not counted, and stays where it is
 PASS  one click takes it away
 PASS  the one that is open says which keys play it
 PASS  taken away: the keys that play it are named first, in the keyboard as in what waits, and what an empty slot does
@@ -73,12 +96,17 @@ PASS  sent all the same when the user wants it: FF FF FF FF there, like MSI's so
 PASS  and it is still said afterwards: a key of the keyboard plays that slot
 PASS  its last event taken away, there is no macro any more; no key plays this one: nothing is asked
 PASS  but it is for one that a key plays
-PASS  no: its last event is still there
+PASS  no: its last event is still there, and still chosen
 PASS  another keyboard, that does not give its Fn layer back: it is said that some keys are not known
 PASS  then nothing goes without a question, even when no key is known to play it
+PASS  another keyboard is there, and the page only has the keys of the last one: nobody knows yet who plays its macros
+PASS  opened without saying which one: the first slot that has a macro
+PASS  deleted before the keys are read: they are read first, then the question names the one that plays it
+PASS  their first read went wrong: they are read once more before anything is said of them
 PASS  S3 3 008 bytes and 48 packets: it is sent, whole
 PASS  S3 8 bytes more, the 49th packet: it cannot be sent
 PASS  board 18: 3 024 bytes, 16 too many, and why it matters
+PASS  the two gauges that go over are marked, and only then
 PASS  nothing more can be recorded or simulated; what is there can still be changed
 PASS  S3 the button does nothing, and the panel refuses too: not a byte goes to the keyboard
 PASS  the strip says it, and leads to the macro
@@ -114,6 +142,7 @@ PASS  and the layer after it
 PASS  S3 too many of them: the one that waits cannot be given to a key, the others can
 PASS  nor from their own place
 PASS  narrow: a macro opens over the list, and the focus goes there
+PASS  Escape in the field of a pause only leaves that field
 PASS  Escape closes it, and gives the focus back to its line
 PASS  a new one opens it too, on its name
 PASS  at every width everything fits, and can be pressed
@@ -121,8 +150,9 @@ PASS  everything one below the other: the gauges, the way back to the key, the l
 PASS  however long the list is, the gauges stay in sight
 PASS  and the one that is opened is in sight too
 PASS  a firmware that does not give its macros back: it is said, and one can be made all the same
+PASS  there, nothing to go back to: the user is asked before what he made is dropped
 PASS  sent, then plugged in again: the panel starts from what it sent last
 PASS  no error in the page
 PASS  the fake keyboards never got anything they did not expect
 
-124/124 checks passed
+154/154 checks passed

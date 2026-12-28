@@ -1,5 +1,5 @@
 # python -I test_theme.py
-# 2026-12-27T14:46Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-28T00:56Z, Python 3.13.18, Pillow 13.0.0
 PASS  H1 the themes of this PC, and nothing ready yet
 PASS  H1 each one says what it has
 PASS  H1 no home picture of the user yet: there is none to keep
@@ -44,7 +44,9 @@ PASS  H7 later, or when the user asks: read again
 PASS  H7 no network: its own code, so that the page can say what still works
 PASS  H7 the one of another file: refused, nothing kept
 PASS  H7 a picture that is not one is not passed on
+PASS  H7 a picture in the language of the page, else in English, else the one there is; none: said, and nothing is asked for
+PASS  H7 the log says how many there are of each type, that the list cannot be had, and which file did not come
 PASS  H7 a theme never gives an address: only names of files
 PASS  H8 nothing the keyboard did not expect
 
-46/46 checks passed
+48/48 checks passed

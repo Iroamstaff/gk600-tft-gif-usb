@@ -1,7 +1,8 @@
 # python -I test_keys.py
-# 2026-12-27T14:46Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-28T00:56Z, Python 3.13.18, Pillow 13.0.0
 PASS  T1 every one of the 31693: the same bytes as before this folder existed, read back the same way
 PASS  T1 what TECHNICAL.md says of each kind
+PASS  T1 what is not said: nothing is held, there is no other key, and a macro is played once
 PASS  T1 anything read from a keyboard can be sent back: what is not known, byte for byte
 PASS  T1 what the page sends is checked the same way, and written the one way the keyboard gives it back
 PASS  T1 a macro played 0 times, which nobody writes: kept as it is, it does not stop the rest
@@ -42,4 +43,4 @@ PASS  T7 it sends this layer its own way: what waited here is what it has sent, 
 PASS  T7 a profile with both layers: one write for each, and both are known
 PASS  the fake keyboards never got anything they did not expect
 
-41/41 checks passed
+42/42 checks passed

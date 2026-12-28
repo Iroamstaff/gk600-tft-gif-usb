@@ -1,5 +1,5 @@
 # python -I test_macros.py
-# 2026-12-27T14:46Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-28T00:56Z, Python 3.13.18, Pillow 13.0.0
 PASS  O1 what TECHNICAL.md says of each kind
 PASS  O1 every key and every button: read back as it was written
 PASS  O1 anything read from a keyboard can be sent back, byte for byte: what is not known stays in bytes
@@ -10,6 +10,7 @@ PASS  O2 read back: the same slots, and the holes between them. Their names are 
 PASS  O2 one goes away: FF FF FF FF in its place, and no other one moves
 PASS  O2 the hundredth slot is one like any other
 PASS  O2 a block that means nothing: no macro, never an error
+PASS  O2 a macro that ends with the block is read; one that would go on after it is nothing
 PASS  O2 how much room they take: the directory is 400 bytes, and there is always room for the end in one packet more
 PASS  S3 3008 bytes make 48 packets, the last ones that fit; 8 bytes more, or a macro after the hundredth slot, and there is no block at all
 PASS  O2 what is not a table is refused
@@ -41,4 +42,4 @@ PASS  O4 a firmware that does not give them back, and that this panel never sent
 PASS  O4 sent once, then plugged in again: what the panel sent last is shown, and can be sent once more
 PASS  the fake keyboards never got anything they did not expect
 
-40/40 checks passed
+41/41 checks passed

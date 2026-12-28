@@ -1,8 +1,9 @@
 # python -I ui_test_keys.py shots/
-# 2026-12-27T14:51Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-28T01:01Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  without a keyboard: the key is named, and nothing is said of what it does
 PASS  the button says why it waits, and there is nothing to change
 PASS  a keyboard comes: this layer is read, and the page says so
+PASS  until it is read, nothing can be given to a key: it would become the whole layer
 PASS  read: what this key does, and the ones that were given something
 PASS  one reading, that keeps what is waiting, of the main layer only
 PASS  the other layer is read as soon as it is opened
@@ -19,24 +20,37 @@ PASS  and it says so to those who do not see it
 PASS  all the kinds, in words
 PASS  a kind alone is not a choice yet: it is said, and the key keeps what it does
 PASS  a ready-made shortcut: one change
+PASS  another key held with it, and it is not that shortcut any more: neither its name nor its line in the list
 PASS  by hand: what is held, then the key; each gesture is one change
 PASS  Ctrl alone is a key like any other; without anything at all, it is no choice: the key keeps the last one
 PASS  the keys of a list, by what is printed on them: M is a letter on an AZERTY keyboard, and Ctrl has its box
+PASS  the ten keys of the row are the digits
+PASS  a kind that is only looked at: back to the one it has, the key does what it did; another key does not inherit it
 PASS  a media key, a button of the mouse, its wheel
 PASS  nothing any more; then what it did at the factory: these are whole choices
 PASS  whatever a shortcut is made of, the form gives back the same one
+PASS  two of them are the same whatever the order they are written in, and only then
 PASS  it listens when it is asked to, and says how to stop
 PASS  a shortcut that is pressed: one change, whatever this page or the browser would do with it
 PASS  Ctrl+Z, Tab, Shift alone, Enter, two that are held...: all of them can be given to a key
 PASS  Alt Gr is Alt Gr, not the Ctrl and Alt that Windows says
+PASS  Enter is what pressed the button: as long as it is held, it is not the answer
+PASS  Windows only says of Print Screen that it was released: that is enough
+PASS  it stops when its tab is hidden, and when that key is changed from another window: nothing is taken for the answer
 PASS  A17 it stops with Escape, with its button, with a click elsewhere, and when Windows takes over, which is said: nothing is kept
 PASS  another key is chosen: nobody listens any more, and neither key got anything
+PASS  another window gives something else to that key meanwhile: nobody listens any more either
 PASS  the same keys as in the usual interface, and all of them in the lists
 PASS  back to what the keyboard holds: nothing waits any more, and that is one gesture too
 PASS  S1 Ctrl+Z takes it back
 PASS  S1 each one takes one choice back, and shows the key it was about
 PASS  S1 each layer has its own: nothing was done in this one
 PASS  the whole layer back to the factory: one gesture, the keys that lose something are still shown, and Ctrl+Z gives all of it back
+PASS  there is nothing more to take away then; and what is about many keys leaves the chosen one alone
+PASS  the layer is read again: what waits stays, and so does the way back
+PASS  the list follows the keyboard, the key that loses something included
+PASS  the answer to the first of two choices does not take the place of the second one
+PASS  Ctrl+Z is not for what is behind a window
 PASS  what the button will do, before it is pressed
 PASS  the strip, the tab, the layer and the keys say what waits
 PASS  the list names the keys, and leads to the first one
@@ -49,6 +63,7 @@ PASS  board 19: the macros are read when somebody needs them, and nothing is cho
 PASS  the 100 slots, 01 to 100: the ones with a macro, by name; the others cannot be given to a key
 PASS  chosen: played once, and said by its name and its number
 PASS  the ways to play it are the panel's
+PASS  under the keyboard too: its number, then its name
 PASS  several times: twice to begin with, up to 255; anything else is refused beside the field, and changes nothing
 PASS  put right: it counts again. Ctrl+Z there is about what is typed
 PASS  another way of playing it has no number
@@ -61,17 +76,31 @@ PASS  it sends nothing
 PASS  once they are sent, it can go
 PASS  its macro is taken away afterwards: the key says that its slot is empty, and what could happen
 PASS  what it already does in the keyboard does not keep the other keys from being sent
+PASS  a slot without a macro, given to a key somewhere else: this layer waits, whatever else is in it
 PASS  read again when it is asked for: what this panel does not know is shown as it is, and kept
 PASS  another kind can be looked at, and it is still there to come back to
 PASS  on a QWERTY keyboard the names are its own; a key it does not have is counted, not lost
+PASS  the keys of the list too are named by what is printed there: Q is another key than on an AZERTY one
 PASS  and it stays when another one is changed
-PASS  changed from somewhere else: shown, and the way back does not mix the two
+PASS  changed from somewhere else: shown, and the way back does not mix the two, nor the way forward
 PASS  the keyboard leaves: what was chosen stays, and cannot be sent
 PASS  another one comes: it is read, what was chosen is kept, and compared with this one
 PASS  dropped: what this one holds
+PASS  unplugged with nothing that waits: there is no way back from what nobody knows any more
+PASS  the list of what waits names three keys, and counts the others
+PASS  another keyboard is there, and the page only has what the last one held: it is not shown as this one's, and nothing can be changed
+PASS  then it is read
+PASS  sent before the panel has the last choice: that one goes first, and it is what the keyboard gets
+PASS  changed while the keyboard is read again: the answer, older than that choice, does not take its place
+PASS  a page nobody looks at does not have the keyboard read; it is once it is looked at
+PASS  a keyboard that never says the same thing twice: three tries, then it is left alone, and it is said
+PASS  an address with something else than the number of a key: none is chosen
+PASS  a shortcut made of Ctrl and another one of them, read in a keyboard: the list has it
+PASS  and where a key was chosen, it stays
 PASS  narrow: a key opens the inspector over the keyboard
 PASS  a firmware that does not give its keys back: it is said, and a key can be changed all the same
 PASS  nor its macros: a slot is chosen by its number, any of them
+PASS  once is said as such
 PASS  sent, then plugged in again: what the panel sent last is shown, and can be sent once more
 PASS  the button says what it starts from
 PASS  and does it
@@ -79,4 +108,4 @@ PASS  one of the keys under the keyboard opens the inspector too
 PASS  no error in the page
 PASS  the fake keyboards never got anything they did not expect
 
-78/78 checks passed
+107/107 checks passed

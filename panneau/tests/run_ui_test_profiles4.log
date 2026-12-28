@@ -1,5 +1,5 @@
 # python -I ui_test_profiles4.py shots/
-# 2026-12-27T14:55Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-28T01:03Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  nothing yet: it is said, with the two ways to have one
 PASS  the rule about the screen is at the top, always
 PASS  two groups. The ones of this PC, the newest first: its name, its day, how many blocks
@@ -13,6 +13,7 @@ PASS  the list cannot be read again: said, with a way to try once more, and the 
 PASS  once more: it is there
 PASS  there is one more backup each time the panel is started: the older ones are only shown when they are asked for
 PASS  the address opens one of them, whatever the name of its file is
+PASS  another place and back: the one that was open still is, and the address says it
 PASS  one that is not there any more: another is open instead
 PASS  the keyboard is read, block by block, and what waits stays
 PASS  what it held is in its backup, that is in the list now, without the blocks that never got anything
@@ -25,10 +26,14 @@ PASS  Enter keeps it: one file, format 1, with these blocks and no other
 PASS  said for a moment, and it is the one that is open now
 PASS  the keyboard was only read
 PASS  the keyboard has all of it: each block says so
+PASS  a second one the same day: the name that is proposed is not taken yet
+PASS  nothing is kept while it reads the keyboard; closed meanwhile, it stops there
 PASS  Ctrl + S does the same. What waits is in it, and the colours bring the mode that shows them
 PASS  what is kept is what waits; and it still waits, with its dots
 PASS  without them: what the keyboard holds, and nothing else
 PASS  a change that could not be sent as it is does not go in it: the keyboard's own macros do, and it is said
+PASS  the colours wait, and an effect too: both are kept as they are, the effect with every setting it has
+PASS  a read that went wrong: it is said, and the keyboard can be read again from there; then the copy is whole
 PASS  a block cannot be read: the copy is said to be partial, what is missing is named, and Enter is not enough
 PASS  the user says yes to that: it is kept without it
 PASS  no keyboard, and nothing waits: there is nothing to keep, never an empty profile
@@ -39,6 +44,7 @@ PASS  a file that is not a profile of format 1, or that has no block: said, and 
 PASS  what is in it is shown first: the file, its name, its day, its blocks
 PASS  no: nothing is kept
 PASS  yes: it is one of this PC now, even if a panel had made it by itself. It is only kept: never applied
+PASS  the user gives it another name; without one, it waits
 PASS  a block that makes no sense: the panel refuses it, and it is said in the window
 PASS  exported: the whole file, every field of it
 PASS  a backup too, with its bytes, and it can come back
@@ -48,15 +54,18 @@ PASS  the strip counts them, against what the keyboard holds
 PASS  Ctrl + Z: the layer is what it was
 PASS  a block where something else waits is not taken without asking: it is named, and not ticked
 PASS  only the ones that are ticked: what waited there still does
-PASS  ticked: the profile takes its place
+PASS  ticked: the profile takes its place; what is not ticked any more is left alone
 PASS  a blank table of colours, that an older panel had kept, is not a block
 PASS  and it is not opened
 PASS  the keyboard already has it: nothing waits, and it is said
 PASS  a block the page cannot show, in a file written by hand: named, and nothing waits
+PASS  and what is shown there is still what the keyboard has
 PASS  the keyboard has these colours but does not show them: the mode alone waits, where it can be seen
 PASS  sent: a single block, and the keyboard shows them again
 PASS  shown, with another effect that waits: it is named, and gives way once the user agrees
 PASS  lights that are off, in a profile of an older panel that says nothing else: the other settings stay as they are
+PASS  its colours wait already: that is the change, and nothing is added to it
+PASS  colours and the mode that shows them: one change, as bright as the mode says; colours and an effect: two
 PASS  before anything is written: the profile, the question, the keyboard, each block, what it does to them
 PASS  what USB says of the lights once more, and that the screen stays as it is
 PASS  what waits in these blocks would be lost: it is named, and the user has to say so
@@ -64,18 +73,34 @@ PASS  not ticked, or no: nothing is sent
 PASS  ticked: this profile, to the keyboard that was named
 PASS  the keyboard has it, in the order of MSI's software
 PASS  confirmed: said for a moment, nothing waits any more, and each block says that the keyboard has it
+PASS  kept again: the same blocks, setting for setting
 PASS  a single block: said as such, without what is about the others
 PASS  a key that would play a slot without a macro: named, since the firmware does not look
 PASS  only this block is written; what waits elsewhere still does
 PASS  the macros without the keys that play them: these are read first, and what cannot be is said
 PASS  what the page asked while a layer was read, and that is answered after it, is older: it does not take its place
+PASS  only colours: they are sent with the mode that shows them, so an effect that waits would be lost: it is named
+PASS  what another window has just changed is known all the same, and its loss has to be agreed to
 PASS  the third block is not confirmed: said, with the reason and what to do, and no step is made up
 PASS  read again, only its blocks, and what waits stays
 PASS  then each one is compared with what the keyboard has
+PASS  another keyboard since: what was compared is not about that one, and has to be read again
 PASS  applied again: all of it is there
+PASS  a firmware that never gives back the block that was interrupted: it is said, the others are compared all the same, and it can be applied again
+PASS  a block that cannot be read then: nobody knows yet, and it can be tried again
+PASS  the keyboard had all of it after all: it is said, and there is nothing to apply again
+PASS  over the keyboard: the profile with the most blocks, when it has several of them
+PASS  as long as nothing changes, the list is not asked for again and again
+PASS  saved again by another window, under the same file: its name, its day and its blocks are the new ones
+PASS  a profile that makes no sense is refused as a whole: it is said, there is nothing to read again
+PASS  clicked twice: one window. A GIF that waits stays where it is, and it is said
+PASS  Ctrl + S while something else is asked: nothing more opens
+PASS  changed by another window just before: it is known when the profile is opened, and nothing is read that was read already
+PASS  a change that is still on its way to the panel goes first: it does not wait on top of the profile afterwards
 PASS  while it is written, nothing closes the window, and the browser asks before the page goes
 PASS  another keyboard comes while the user reads: it is not the one that was named, nothing can be sent to it from there
 PASS  no keyboard: the button waits, and says why; opening as a draft does not need one
+PASS  opened without a keyboard: it waits, and there is nothing to go back to
 PASS  deleted meanwhile by another window: said, and the list is right again
 PASS  deleted only once the user has read its name and its day, and that the keyboard does not change
 PASS  gone, and the next one is open, with the focus
@@ -90,6 +115,17 @@ PASS  Ctrl + S wherever the user is, one window at a time, and never the browser
 PASS  while a shortcut is being listened to, it is the shortcut
 PASS  nor while a macro is being recorded: both keys are in it
 PASS  no profile at all: straight to the place where they are made
+PASS  only backups: the newest one is open
+PASS  an older one, by its address: the list goes as far as that one
+PASS  the editor offers the eight newest ones, and the way to all of them
+PASS  opened without saying which one: the one the keyboard has, even if it is not the newest
+PASS  an address nobody can read: the same
+PASS  what was said of one is not said of the next one, nor once the user comes back
+PASS  no: it is still the one that is open, and the focus is on the button; yes: the one that comes after it in the list takes its place
+PASS  the list changes under the focus: it stays on the same profile, whose name is the new one
+PASS  while the keyboard is being read, nothing else can be done with them
+PASS  nothing in it, a file made by hand: it is there, it can only be exported or deleted
+PASS  Ctrl + Shift + S and Ctrl + Alt + S are not Ctrl + S
 PASS  in English
 PASS  narrow: one of them opens over the lists, and the focus goes there
 PASS  applied from there; what waits for the screen is not touched
@@ -98,4 +134,4 @@ PASS  a very narrow one: everything one below the other, and what is open comes 
 PASS  no error in the pages
 PASS  the fake keyboards never got anything they did not expect
 
-97/97 checks passed
+133/133 checks passed

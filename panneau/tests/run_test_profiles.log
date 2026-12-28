@@ -1,9 +1,10 @@
 # python -I test_profiles.py
-# 2026-12-27T14:46Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-28T01:08Z, Python 3.13.18, Pillow 13.0.0
 PASS  P1 a block, the way a file says it: the actions, the colours and the macros without any wrapping, the other two as they are
 PASS  P1 a block that never got anything, or that is damaged: nothing, and no error
 PASS  P1 the mode that shows the colours, and an effect that is off
 PASS  P1 the older scripts say the same, and nothing for a block that cannot be read
+PASS  P2 nothing was ever kept, there is not even a folder: an empty list, and nobody to ask for
 PASS  P2 each time another file, even with the same name
 PASS  P2 everything is in it, as it was given, with the day it was kept
 PASS  P2 the list says its name, its day and its blocks, in the order they are written
@@ -19,8 +20,9 @@ PASS  P3 and no file, and not a word to the keyboard
 PASS  P3 an id never leads out of the folder
 PASS  P3 the key of the session is asked for
 PASS  P4 deleted: the files are gone, and there is nothing to delete twice
+PASS  P4 the log says what was kept, and what was deleted
 PASS  P4 the newest first; within the same minute, the last one that was written
-PASS  P4 a file that is damaged, or that is not a profile of this panel, does not hide the others
+PASS  P4 a file that is damaged, that is not a profile of this panel or that was never finished does not hide the others
 PASS  P4 without a name, its file gives it one
 PASS  P4 a file is read once, and once more when it has changed
 PASS  P4 a file that the user copied there himself can be used too, whatever its name
@@ -29,12 +31,14 @@ PASS  P5 nobody has read this keyboard yet: nobody knows
 PASS  P5 one block is known: it is said for that one
 PASS  P5 every block, one by one. The names of the macros do not count, nor what the panel does not know in the settings
 PASS  P5 the list says it without a word to the keyboard
+PASS  P5 one block of a file makes no sense: nobody knows for that one, and the others are still compared
 PASS  P5 colours alone are there when they are shown, with their brightness
 PASS  P5 with an effect after them, they only have to be in the keyboard
 PASS  P5 after a write that was not confirmed, nobody knows any more, until it is read again
 PASS  P5 the keyboard leaves, another one comes: nothing is known of it
 PASS  P6 in the order of MSI's software, each block once, and its mode after the colours
 PASS  P6 the keyboard has all of it, and its own byte that nobody knows
+PASS  P6 the log says which profile it was, and its blocks
 PASS  P6 what waited in these blocks does not any more, and the list says that the keyboard has it
 PASS  P6 the names of its macros are known on this PC
 PASS  P6 the blocks that are not in it stay as they are, and so does what waits there; only an effect that waited is over once the colours are shown
@@ -54,6 +58,8 @@ PASS  P9 the same keyboard, switched off and on: nothing new, no other file
 PASS  P9 another keyboard has its own
 PASS  P9 it can be put back like any other
 PASS  P9 and deleted
+PASS  P9 colours that are not shown: they are in it, as bright as they can be, and the effect as it is
+PASS  P9 it cannot be written: the keyboard is read all the same, and the log says so
 PASS  the fake keyboards never got anything they did not expect
 
-55/55 checks passed
+61/61 checks passed

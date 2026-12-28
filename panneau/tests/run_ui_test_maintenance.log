@@ -1,5 +1,5 @@
 # python -I ui_test_maintenance.py shots/
-# 2026-12-27T14:53Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-28T01:02Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  M1 the keyboard on the cable: what it is, the backup, and whether its screen may be written
 PASS  M1 nothing is wrong: no warning, no permission to take back
 PASS  M1 the way to the repair says what goes and what stays
@@ -115,6 +115,7 @@ PASS  V3 ignored: that one only
 PASS  V3 the next one is said again
 PASS  V3 the panel could not keep it: the switch goes back to what is true
 PASS  V4 the first time after an update: what it brought, first in the page, and at the top
+PASS  V4 in the language that is chosen, as soon as it is
 PASS  V4 the question mark leads there
 PASS  V4 read: not shown again, the panel keeps it
 PASS  V5 no keyboard: no firmware is said to be there
@@ -146,4 +147,4 @@ PASS  W 500 px: the versions
 PASS  Z no error in the browser
 PASS  Z nothing the keyboard did not expect
 
-145/145 checks passed
+146/146 checks passed

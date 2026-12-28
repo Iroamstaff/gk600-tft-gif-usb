@@ -1,5 +1,5 @@
 # python -I test_update.py
-# 2026-12-27T14:46Z, Python 3.13.18
+# 2026-12-28T00:56Z, Python 3.13.18
 PASS  V1 version numbers: v1.2.3, 1.10 > 1.9, junk refused
 PASS  V2 fresh install: no update banner, no 'What's new', check on by default
 PASS  V3 newer release on GitHub: banner data with its tag and its page
@@ -18,4 +18,4 @@ PASS  V10 panel used before (state from an older version): 'What's new' for this
 PASS  V10 closed: not shown again
 PASS  V10 ...even after a restart
 
-17/17 passed in 0.2 s
+17/17 passed in 0.3 s

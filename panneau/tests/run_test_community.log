@@ -1,5 +1,5 @@
 # python -I test_community.py
-# 2026-12-27T14:45Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-28T00:56Z, Python 3.13.18, Pillow 13.0.0
 PASS  E1 three types in one list, and each entry says its own
 PASS  E1 a type this panel does not know, or none: left out, and the others are there
 PASS  E1 one line in the log, with how many
@@ -9,7 +9,8 @@ PASS  E1 200 entries of ours at most
 PASS  E1 one name in the whole gallery, whatever the type: the first one has it
 PASS  E1 4 MB for a GIF or a boot animation, 8 MB for a theme
 PASS  E1 a bad entry is skipped alone
-PASS  E1 what others wrote is one line of plain text, cut when it is too long
+PASS  E1 what others wrote is one line of plain text, cut when it is too long, in the two languages of the panel only
+PASS  E1 nothing is endless: 80 letters for a name, 300 to describe it, 60 for who made it, 20 for its version
 PASS  E1 another format, or a list under another name: nothing of it is read
 PASS  E2 a GIF: checked, copied as it is, with its type, its size and its SHA-256
 PASS  E2 its picture is made: three moments of it, as the keyboard will show them
@@ -38,8 +39,10 @@ PASS  E3 the page gets the three types, the older one only the themes
 PASS  E3 nothing is said of what is left out, but in the log
 PASS  E3 a GIF installed: kept on this PC, as it was announced
 PASS  E3 it is in the draft, under its name, and it waits
+PASS  E3 the page tells a file from another one by the beginning of its SHA-256
 PASS  E3 what is ready is what the encoder makes of the file
 PASS  E3 the page is told of the one it has now
+PASS  E3 the picture of the list comes from the gallery; never more than 1 MB of the list is read, nor 512 KB of a picture
 PASS  E3 its picture is given from this PC
 PASS  E3 prepared another way: it is still the same one
 PASS  E3 a boot animation: it waits like a file of the user, and nothing else of the screen moves yet
@@ -86,10 +89,14 @@ PASS  E7 the panel is started again: they are there, and nothing waits
 PASS  E7 loaded without the Internet, in the language of the page
 PASS  E7 a file that changed on the disk is not used
 PASS  E7 one that cannot be read any more is left out, not the others
+PASS  E7 nor when it is the first one, with other things in the folder
+PASS  E7 a boot animation and no GIF at all: it is there; and nothing at all is no error
+PASS  E7 only a GIF or a boot animation can be kept there
+PASS  E7 4 MB at most, whatever the list says of it
 PASS  E7 it can be installed again
 PASS  E7 nothing else can be loaded, or removed, under these names
 PASS  E7 removed: gone from this PC, and the draft keeps what is ready
-PASS  E7 the log says it
+PASS  E7 the log says it, and every window is told
 PASS  E7 still nothing to the keyboard
 PASS  E7 sent by another click: 04 72, with these very bytes
 PASS  E7 once it is sent, nothing waits any more: no question
@@ -97,10 +104,11 @@ PASS  E8 another file under the same name is an update, gone once it is installe
 PASS  E8 the older one is gone, and nothing is left of the change
 PASS  E8 the disk says no in the middle: the one that was there is still whole
 PASS  E8 the older page installs a theme as before
+PASS  E8 it is the one of the gallery: its name is not taken by somebody else
 PASS  E8 a theme does not go in the draft by itself
 PASS  E8 without a word about the draft, it is only kept on this PC
 PASS  E8 nothing the keyboard did not expect
 PASS  E9 four animations and a theme to install, two GIFs to refuse, three entries that must not show
 PASS  E9 its launcher is plain text with the ends of line of Windows
 
-102/102 checks passed
+110/110 checks passed

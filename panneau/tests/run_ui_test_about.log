@@ -1,5 +1,5 @@
 # python -I ui_test_about.py shots/
-# 2026-12-27T17:38Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-28T00:59Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  N1 the browser can draw both files of the icon
 PASS  N2 one number for the panel, and the one of the firmware
 PASS  N2 not on Windows: no shortcut is offered
@@ -24,6 +24,7 @@ PASS  N6 the second one opens that very folder, then the last step stands out
 PASS  N6 Windows does not open it: said, where it is stays written
 PASS  N6 then it does: nothing is wrong any more
 PASS  N6 it can be closed, the panel goes on: the focus is back on the button
+PASS  N6 not on Windows: the folder is only written, and what comes after the download is the closing
 PASS  N7 something waits: it is named before anything stops
 PASS  N7 no: the panel stays, and what waits too
 PASS  N7 a long write: this step waits, and says why
@@ -63,4 +64,4 @@ PASS  Z nothing was asked to anybody else, but by a click on a link
 PASS  Z no error in the browser
 PASS  Z nothing the keyboard did not expect
 
-62/62 checks passed
+63/63 checks passed

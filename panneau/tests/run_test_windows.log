@@ -1,5 +1,5 @@
 # python -I test_windows.py
-# 2026-12-27T17:38Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, on Windows 11 Pro 26300. On Linux, W4 and a part of W8 are left out and git is asked too: 32 checks
+# 2026-12-28T01:09Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, in Wine 9 on Linux, whose black window is not Windows' own: one check of W8 instead of two. On Windows 11 Pro 26300, 41/41 on 2026-12-27, before the 18 checks that came since. On Linux, W4 and a part of W8 are left out and git is asked too: 49 checks
 PASS  W1 without the key of the session, or from another website: refused, and nothing is done
 PASS  W1 a GET never does any of it
 PASS  W2 the shortcut starts the launcher itself, with the panel's icon: both are there
@@ -18,10 +18,19 @@ PASS  W4 from a folder with accents and spaces too
 PASS  W4 a desktop that cannot be written, a folder that is not there: each its own code
 PASS  W4 from any thread, several at once: each request has its own
 PASS  W5 not in the middle of a long write: refused, and everything goes on
+PASS  W5 the page says that it is closed, with its key and from here; one that comes back (F5) is there again
 PASS  W5 as long as nobody asks, it stays
 PASS  W5 closed: the page has its answer, and nothing new can begin
 PASS  W5 then nobody answers any more, a second or two later
 PASS  W5 not a word to the keyboard, and the log says who closed it
+PASS  W5 its page is closed: a few seconds, in case it comes back; no page at all: five minutes; asked: at once
+PASS  W5 never in the middle of a long write, whatever happens to its page; afterwards, yes
+PASS  W5 a panel that runs is known, even when its answer comes in two pieces; another program is not one
+PASS  W5 the port is taken by something else, even silent: another one
+PASS  W5 nobody there: its own port
+PASS  W5 started a second time: the page of the one that runs, and no second panel
+PASS  W5 closed, it lets go of the keyboard it had read
+PASS  W5 the whole program: its black window says where the page is and has to stay open; by itself, it greets its keyboard and asks once about a newer version
 PASS  W5 the whole program: it ends by itself, without an error, and its black window says what comes next
 PASS  W6 the ZIP holds panneau/ and gk600/ directly: no folder around them
 PASS  W6 nothing in it that belongs to the user, or that was downloaded at the first start
@@ -36,10 +45,18 @@ PASS  W8 no Edge, and Chrome is the user's browser: a window of its own too
 PASS  W8 another browser, or Windows does not say: a tab, nothing is started
 PASS  W8 it does not start: a tab
 PASS  W8 the black window: the one of the launcher, by its title, and only when the panel stopped without an error
+PASS  W8 the folder's window goes over the others as soon as it is there, whatever its title is by then
+PASS  W8 it was open already: no other window comes, and after a second and a half it is the one of that name, the one in front if there are two
+PASS  W8 nothing comes in five seconds: nothing is moved
+PASS  W8 the folder is opened as a folder: a program of that name beside it cannot start instead; the panel does not wait for its window
 PASS  W8 Windows says which program opens the web, or nothing
-PASS  W8 a window goes over the others, and the keyboard stays where it was
+PASS  W8 the windows of a class: the ones that can be seen, with their titles
+PASS  W8 a window goes over the others, where it is and as it is, and the keyboard stays where it was
 PASS  W8 the folder that was just opened is the one; if it was open already, the one of that name
-PASS  W8 the black window that the shortcut left in the taskbar closes with the panel: nothing waits for a key
-PASS  W8 another program's window, or one that can be seen: it stays
+PASS  W8 a black window like the launcher's, in the taskbar, is asked to close; one of another class or title, or one that can be seen, is not
+PASS  W9 a panel that is cut short cannot delete its folder; the next one does
+PASS  W9 one that is closed leaves nothing
+PASS  W9 only what is ours, and dead: not its own folder, nor the one of a panel that runs or that is just starting, nor anything else
+PASS  W9 the log says how many; elsewhere than on Windows, nothing is looked at
 
-41/41 checks passed
+58/58 checks passed

@@ -1,5 +1,5 @@
 # python -I test_ui4.py
-# 2026-12-27T15:02Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-28T00:56Z, Python 3.13.18, Pillow 13.0.0
 PASS  I1 the new interface is the one that opens, whatever else the address says
 PASS  I1 /?ui=1 gives the one of versions 1.x, as it is in its file
 PASS  I1 the way back from there, and the way there when a browser cannot start the new one

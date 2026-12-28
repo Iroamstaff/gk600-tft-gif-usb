@@ -1,5 +1,5 @@
 # python -I test_community.py
-# 2026-12-28T00:56Z, Python 3.13.18, Pillow 13.0.0
+# 2026-12-28T01:18Z, Python 3.13.18, Pillow 13.0.0
 PASS  E1 three types in one list, and each entry says its own
 PASS  E1 a type this panel does not know, or none: left out, and the others are there
 PASS  E1 one line in the log, with how many
@@ -87,7 +87,7 @@ PASS  E6 a boot of 73 places, announced as it is: refused, nothing is kept, and 
 PASS  E6 the same file, chosen by the user himself: made lighter, never more than 72 places
 PASS  E7 the panel is started again: they are there, and nothing waits
 PASS  E7 loaded without the Internet, in the language of the page
-PASS  E7 a file that changed on the disk is not used
+PASS  E7 a file that changed on the disk is not used, even by one byte and as long as before
 PASS  E7 one that cannot be read any more is left out, not the others
 PASS  E7 nor when it is the first one, with other things in the folder
 PASS  E7 a boot animation and no GIF at all: it is there; and nothing at all is no error

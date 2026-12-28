@@ -410,10 +410,16 @@ check("E7 the panel is started again: they are there, and nothing waits", {x["id
 r = c.post("/api/community/load", type="gif", id="neon-rain", lang="en")
 check("E7 loaded without the Internet, in the language of the page", r["ok"] and c.state("gif")["prepared"]["name"] == "Neon rain" and not fetched, str(r)[:200])
 own = os.path.join(state_dir, "clips", "gif", "ring")
-with open(os.path.join(own, "ring.gif"), "ab") as f:
-    f.write(b"x")
-r = c.post("/api/community/load", type="gif", id="ring", lang="en", replace=True)
-check("E7 a file that changed on the disk is not used", r["error"] == "clip_gone" and c.state("gif")["prepared"]["name"] == "Neon rain", str(r))
+with open(os.path.join(own, "ring.gif"), "rb") as f:
+    good = bytearray(f.read())
+same = good[:]
+same[len(good) // 2] ^= 1
+said = []
+for data in (same, good + b"x"):
+    with open(os.path.join(own, "ring.gif"), "wb") as f:
+        f.write(data)
+    said.append(c.post("/api/community/load", type="gif", id="ring", lang="en", replace=True))
+check("E7 a file that changed on the disk is not used, even by one byte and as long as before", [r["error"] for r in said] == ["clip_gone"] * 2 and c.state("gif")["prepared"]["name"] == "Neon rain", str(said))
 with open(os.path.join(own, "clip.json"), encoding="utf-8") as f:
     about = json.load(f)
 left = []

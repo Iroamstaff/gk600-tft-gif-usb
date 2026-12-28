@@ -23,6 +23,8 @@ Duplicate [starter](starter/). Place the guide above the artwork at (0, 0), lock
 
 Centre each item 2 px above its red bar. The keyboard draws the bar. Check [Effects and Volume](reference/ATLAS.md).
 
+**Gauges** · Open the [160 × 96 overlay](guides/guide_jauges_160x96.png). Copy the same header to all six brightness levels (28–33). Repeat for speed (34–39) with its own heading. Orange rows 0–39 stay on screen as you turn the dial. Keep numbers, shadows and bars inside the green box on rows 42–91. If the workshop shows a warning, fix the indicated pixel in the affected tile and reload the atlas.
+
 ## 2. Choose any optional features
 
 | File | Format |
@@ -49,6 +51,7 @@ Select **Download theme**. The workshop adds `theme.json`, the unmodified `map.j
 
 ## 5. Submit the theme
 
+- [ ] I checked both gauges from 0 to 100% and back. The headings stay fixed.
 - [ ] All 82 tiles in each language are finished, with no guides or practice numbers showing. Small text is readable at 100%.
 - [ ] The final ZIP passed local import. If I used **Export the theme** (**Export to share** in the older interface), I imported the resulting file again.
 - [ ] My artwork is 100% original. I credited free fonts and included no logos, brands, protected characters, third-party artwork or manufacturer files.

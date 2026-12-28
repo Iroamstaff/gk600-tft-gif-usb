@@ -56,7 +56,9 @@ Vous pouvez aussi partir d'un thème existant :
    - `home.png` : image d'accueil, 160 × 65 ;
    - `screen.gif`, `boot.gif` : GIF et animation de démarrage, 160 × 96, 255 images au plus ;
    - `atlas_fr.png`, `atlas_en.png` : tous les écrans et icônes, empilés ; `map.json` dit à quelle
-     ligne commence chacun et ce qu'il montre (ne changez pas `map.json`) ;
+     ligne commence chacun et ce qu'il montre (ne changez pas `map.json`). Sur les pages de luminosité et de
+     vitesse, gardez les lignes 0 à 39 identiques aux six niveaux : le clavier ne redessine que la suite
+     quand la molette tourne ;
    - `preview_fr.png`, `preview_en.png` : l'aperçu, 488 × 96.
 3. Dans `theme.json`, changez `id` (2 à 32 lettres minuscules, chiffres ou tirets, pas le nom d'un
    thème intégré), `name` et `description` (`fr` et `en`, `en` seul suffit), et ajoutez
@@ -125,7 +127,8 @@ You can also start from an existing theme:
    - `home.png`: home picture, 160 × 65;
    - `screen.gif`, `boot.gif`: GIF and boot animation, 160 × 96, 255 frames at most;
    - `atlas_fr.png`, `atlas_en.png`: every screen and icon, stacked; `map.json` says on which row each
-     one starts and what it shows (leave `map.json` as it is);
+     one starts and what it shows (leave `map.json` as it is). On the brightness and speed pages, keep rows 0
+     to 39 identical at all six levels: the keyboard only draws the rest again when the dial turns;
    - `preview_fr.png`, `preview_en.png`: the preview, 488 × 96.
 3. In `theme.json`, change `id` (2 to 32 lowercase letters, digits or dashes, not a built-in theme's
    name), `name` and `description` (`fr` and `en`, `en` alone is enough), and add

@@ -64,6 +64,12 @@ Coordonnées depuis le coin supérieur gauche, origine zéro. Rectangles `[x,y,l
 
 **EN** The panel composites tiles 01–07 over home and 08–25 over background 00. These icons may use alpha. The workshop requires opaque backgrounds elsewhere within the active tiles. The [full overlay](guides/guide_composition_160x96.png) shows the 31 system rows in tile 00. Keep `home.png` at 65 rows with the battery drawn separately. [Menu details](reference/ATLAS.md).
 
+### Mise à jour des jauges / Partial gauge updates
+
+**FR** L’écran conserve les 40 premières lignes quand on change de niveau. Dans chaque groupe de six tuiles, l’atelier compare après conversion RGB565 les lignes 0 à 39 de chaque niveau à celles du niveau 0 %. Une alerte indique la première différence. L’export reste possible. L’import du panneau vérifie le format et peut accepter un dessin dont les chiffres se superposent. [Placement recommandé](reference/ATLAS.md).
+
+**EN** The screen retains the top 40 rows when the level changes. For each six-tile group the workshop compares rows 0–39 with the 0% level after RGB565 conversion. It reports the first mismatch and still allows export. A theme with overlapping digits can pass the panel’s file checks. [Recommended layout](reference/ATLAS.md).
+
 ## 4 · Aperçu manuel / Manual preview
 
 [Calque 488 × 96 / 488 × 96 overlay](guides/guide_preview_488x96.png) · [Exemple FR](starter/preview_fr.png) · [EN example](starter/preview_en.png)

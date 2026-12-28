@@ -22,6 +22,19 @@
 
 **EN** Use alpha on 01–25. The panel combines them with their backgrounds and the keyboard displays opaque rectangles. Make the active area of all other tiles opaque. Draw both sets in each atlas. Both Language pages must keep Chinese on the left and English on the right. Numbers 26 and 27 sit just above the two single-pixel strips.
 
+## Jauges / Gauges
+
+[Calque 160 × 96 / 160 × 96 overlay](../guides/guide_jauges_160x96.png)
+
+| Tuiles / Tiles | Lignes fixes dans la tuile / Fixed rows within a tile | Partie rafraîchie / Redrawn area | Zone de dessin conseillée / Recommended bounds |
+|---|---|---|---|
+| 28–33 · Luminosité / Brightness | 0–39 | 40–95 | x 4–155, y 42–91 |
+| 34–39 · Vitesse / Speed | 0–39 | 40–95 | x 4–155, y 42–91 |
+
+**FR** Les coordonnées sont locales à la tuile, à partir de zéro. Dans l’atlas, ajoutez la valeur de la colonne `y` du [tableau](tiles.csv). La ligne 40 de la tuile 28 correspond ainsi à la ligne 589. Les titres des deux groupes peuvent différer.
+
+**EN** Coordinates start at zero within each tile. To locate the row in the atlas, add the tile’s `y` from the [table](tiles.csv). Row 40 of tile 28 is atlas row 589. Each group can have its own heading.
+
 ## Emplacements exacts / Exact positions
 
 Rectangles `[x, y, largeur, hauteur]` dans la tuile. Ajoutez son `y` pour retrouver la ligne dans l’atlas. / Rectangles are `[x, y, width, height]` within a tile. Add its `y` to find the corresponding atlas row.

@@ -566,13 +566,24 @@ check("E9 with --real, the panel reads the gallery of the repository instead of 
 check("E9 and that one is only read: nothing has moved in its folder", folder(shelf) == before)
 
 # ---------------------------------------------------------------- E10 what this repository publishes, for real
+def left_behind(files):
+    """The levels whose page does not begin like the first one's. When the dial turns, the keyboard draws rows 40 to 95 of the
+    page again, and only them: what changes above stays on the screen, mixed with the new level."""
+    out, dials = [], [r for r in sharing.reference_map(P.THEMES)["resources"] if r["what"] == "gauge"]      # 6 of brightness, 6 of speed
+    for lang, name in json.loads(files["theme.json"])["atlas"].items():
+        atlas = Image.open(io.BytesIO(files[name]))
+        tops = [pictures.rgb565(pictures.flatten(atlas.crop((0, r["y"], 160, r["y"] + 40)))) for r in dials]
+        out += ["%s %d" % (lang, n) for n, top in enumerate(tops) if len(tops) != 12 or top != tops[n // 6 * 6]]
+    return out
+
+
 before = folder(real)
 listing = json.loads(before["index.json"])["items"]
 get, said, kinds = try_gallery.reads(real), [], {e["id"]: e.get("type") for e in listing}
 kept = reader.entries(before["index.json"], said.append)
 check("E10 the list is of format 1, says the type of each entry and has no name twice; the panel leaves nothing of it out", set(json.loads(before["index.json"])) == {"format", "items"} and set(kinds.values()) <= set(reader.TYPES)
       and [e["id"] for e in kept] == [e["id"] for e in listing] == sorted(kinds) and not said, str(said))
-wrong, theirs = [], {"README.md", "add_theme.py", "index.json"}
+wrong, mixed, theirs = [], {t.id: left_behind({n: open(os.path.join(t.dir, n), "rb").read() for n in os.listdir(t.dir) if n.endswith((".json", ".png"))}) for t in P.themes.scan(P.THEMES)}, {"README.md", "add_theme.py", "index.json"}
 for e in (x for x in listing if kinds[x["id"]] in reader.TYPES):
     theirs |= {e["file"], *e["preview"].values()}
     data, pictures_of, places = get(P.COMMUNITY_BASE + e["file"], reader.TYPES[e["type"]]), {k: before.get(n) for k, n in e["preview"].items()}, []
@@ -585,6 +596,7 @@ for e in (x for x in listing if kinds[x["id"]] in reader.TYPES):
             meta = json.loads(z.read("theme.json"))
             films, same = [(k, z.read(meta[k])) for k in ("boot", "gif") if k in meta], pictures_of == {k: z.read(n) for k, n in meta["preview"].items()}
             by, terms = (meta.get("author") or {}).get("name"), meta.get("license")
+            mixed[e["id"]] = left_behind({n: z.read(n) for n in z.namelist()})
         else:
             films, by, terms = [(e["type"], data)], e["author"], e["license"]
         for kind, film_of in films:                        # what a theme plays has the same limits as what is shared alone
@@ -601,6 +613,7 @@ for e in (x for x in listing if kinds[x["id"]] in reader.TYPES):
         wrong.append("%s: %s" % (e["id"], x))
     print("      %-16s %-5s %8d bytes, places: %s" % (e["id"], e["type"], e["size"], ", ".join(places) or "none"))
 check("E10 every file is the one that is announced, passes the panel's checks and keeps to its places, 255 for a GIF, 72 for a boot animation, with its picture, its credit and its licence", not wrong and clips.MOST == {"gif": 255, "boot": 72}, str(wrong))
+check("E10 brightness and speed: the top of the page, that the keyboard does not draw again, is the same at every level, in the themes of the list as in those of the panel", len(mixed) == 6 + list(kinds.values()).count("theme") and not any(mixed.values()), str({k: v for k, v in mixed.items() if v})[:300])
 alone = {n for n in before if not n.startswith("creator-kit/")}
 check("E10 nothing else is in the folder", alone == theirs, str(alone ^ theirs))
 panel.fetch = get
@@ -622,9 +635,12 @@ try:
     start = sharing.unpack(b.getvalue(), os.path.join(store, "checked"), P.THEMES, verify=panel.verify, keep=False)[0]
 except sharing.ThemeError as x:
     start = {"id": str(x)}
-check("E11 its first theme, zipped as its guide says, passes the panel's checks", start["id"] == "mon-atelier", str(start)[:200])
+first = {n[len("starter/"):]: data for n, data in kit.items() if n.startswith("starter/")}
+check("E11 its first theme, zipped as its guide says, passes the panel's checks, and leaves nothing behind when the dial turns", start["id"] == "mon-atelier" and not left_behind(first), str((start, left_behind(first)))[:200])
 shop = pages["ATELIER.html"]
-check("E11 its workshop has the project's map, the names of the built-in themes and the limits of the panel, and reads nothing from the network", json.loads(base64.b64decode(re.search(r'"map":"([\w+/=]+)"', shop).group(1))) == sharing.reference_map(P.THEMES)
+held = json.loads(re.search(r"^const ASSETS=(\{.*\});$", shop, re.M).group(1))
+check("E11 its workshop has the same first theme, the project's map, the names of the built-in themes and the limits of the panel, and reads nothing from the network", json.loads(base64.b64decode(held["map"])) == sharing.reference_map(P.THEMES)
+      and all(base64.b64decode(data) == first.get(n, kit.get("options/" + n)) for n, data in held["sample"].items())
       and set(re.findall(r'"([\w-]+)"', re.search(r"reserved = new Set\((.*?)\)", shop).group(1))) == {t.id for t in P.themes.scan(P.THEMES)} and {k: int(n) for k, n in re.findall(r'\["(boot|gif)","\w+\.gif",(\d+)\]', shop)} == clips.MOST
       and "default-src 'none'" in shop and "connect-src 'none'" in shop and not re.search(r'src\s*=\s*["\']|https?://', shop))
 asked, choices = re.findall(r"^      label: (.+)$", form, re.M), re.findall(r"^        - ([^:\n]+)$", form, re.M)

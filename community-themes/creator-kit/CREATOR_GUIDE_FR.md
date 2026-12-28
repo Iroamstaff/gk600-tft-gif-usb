@@ -23,6 +23,8 @@ Dupliquez [starter](starter/). Posez le guide au-dessus du dessin à (0, 0), ver
 
 Centrez chaque choix 2 px au-dessus du trait rouge. Le clavier ajoute ce trait. Vérifiez [Effets et Volume](reference/ATLAS.md).
 
+**Jauges** · Ouvrez le [calque 160 × 96](guides/guide_jauges_160x96.png). Dupliquez le même haut de page sur les six niveaux de luminosité (28 à 33), puis sur les six niveaux de vitesse (34 à 39) avec leur propre titre. Les lignes orange 0 à 39 restent affichées quand la molette tourne. Placez les chiffres, ombres et barres dans le cadre vert, entre les lignes 42 et 91. Si l’atelier affiche un avertissement, corrigez le pixel indiqué dans la tuile concernée et rechargez l’atlas.
+
 ## 2. Choisir les options
 
 | Fichier | Format |
@@ -49,6 +51,7 @@ Cliquez sur **Télécharger le thème**. L’atelier ajoute `theme.json`, `map.j
 
 ## 5. Proposer le thème
 
+- [ ] J’ai vérifié les deux jauges de 0 à 100 % et en sens inverse. Les titres restent fixes.
 - [ ] Mes 82 tuiles par langue sont terminées, sans calques guides ni numéros d’exercice. Les petits textes se lisent à 100 %.
 - [ ] Le ZIP définitif passe l’import local. Si j’ai utilisé **Exporter le thème** (**Exporter pour partager** dans l’ancienne interface), j’ai réimporté le fichier obtenu.
 - [ ] Création 100 % originale, polices libres créditées, aucun logo, marque, personnage, dessin protégé ni fichier du constructeur.

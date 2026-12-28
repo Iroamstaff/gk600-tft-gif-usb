@@ -6,6 +6,8 @@
 
 ![Exemple de galerie / Sample gallery preview](starter/preview_fr.png)
 
+**2.1** · [Gabarit des jauges / Gauge overlay](guides/guide_jauges_160x96.png) · L’atelier signale les variations des lignes 0 à 39. / The workshop flags changes in rows 0–39.
+
 ## Démarrer
 
 Pour un GIF ou une animation de démarrage sans thème, un fichier `.gif` de 160 × 96 suffit : allez directement à [la proposition](THEME_SUBMISSION.md).
@@ -32,7 +34,7 @@ Files stay on your PC. Drawing, packaging and local testing require no account o
 |---|---|---|
 | [starter/](starter/) | Base bilingue avec 7 fichiers d’exercice. Laissez `map.json` intact. | Bilingual starter with 7 practice files. Keep `map.json` intact. |
 | [options/](options/) | Démarrage, boucle et deux fonds d’horloge d’essai | Sample startup, loop and clock backgrounds |
-| [guides/](guides/) | 14 calques PNG transparents à l’échelle 1× | 14 full-size transparent PNG layers |
+| [guides/](guides/) | 15 calques PNG transparents à l’échelle 1× | 15 full-size transparent PNG layers |
 | [reference/ATLAS.md](reference/ATLAS.md) | [82 tuiles](reference/tiles.csv), menus et positions | [82 tiles](reference/tiles.csv), menus and placements |
 | [FORMAT_1.md](FORMAT_1.md) | Règles d’import et [modèle strict](theme.example.json) | Import rules and [strict template](theme.example.json) |
 | [THEME_SUBMISSION.md](THEME_SUBMISSION.md) | Proposer un GIF, un démarrage ou un thème avec le formulaire GitHub | Submitting a GIF, a startup animation or a theme with the GitHub form |

@@ -86,6 +86,16 @@ def marked(kind):
     return a
 
 
+def gauges():
+    layer = blank()
+    d = ImageDraw.Draw(layer)
+    d.rectangle((0,0,159,39),fill=(255,133,70,53))
+    d.line((0,39,159,39),fill=(255,133,70,224))
+    d.rectangle((4,42,155,91),outline=(89,255,190,183))
+    d.rectangle((0,94,159,95),fill=(255,55,80,156))
+    return layer
+
+
 def atlas():
     a = blank(160, max(r["y"] + r["h"] for r in ROWS))
     d = ImageDraw.Draw(a)
@@ -98,7 +108,7 @@ def atlas():
             continue
         if h == 96:
             key = "config_one" if i == 60 else row["what"]
-            a.paste(home_guide(True) if i == 0 else marked(key), (0, y))
+            a.paste(home_guide(True) if i == 0 else gauges() if key == "gauge" else marked(key), (0, y))
         d.line((0, y, w - 1, y), fill=SAFE if i % 2 == 0 else EDGE)
         x = w + 4 if w < 140 else 5
         d.rectangle(rect(x - 1, y + 1, 9, 7), fill=(23, 31, 44, 196))
@@ -115,6 +125,7 @@ def generate(folder):
     frame().save(folder / "guide_full_160x96.png")
     home_guide().save(folder / "guide_home_160x65.png")
     home_guide(True).save(folder / "guide_composition_160x96.png")
+    gauges().save(folder / "guide_jauges_160x96.png")
     atlas().save(folder / "guide_atlas_zones.png")
     marked("clock").save(folder / "guide_clock_160x96.png")
     preview = blank(488, 96)

@@ -27,18 +27,18 @@
 25,Témoin lock actif,Indicator lock on,527,546,21,20,92,71,home_bg,
 26,Barre de sélection,Selection bar,547,547,160,1,,,opaque,
 27,Barre de sélection,Selection bar,548,548,80,1,,,opaque,
-28,Luminosité 0 %,Brightness 0%,549,644,160,96,,,opaque,
-29,Luminosité 20 %,Brightness 20%,645,740,160,96,,,opaque,
-30,Luminosité 40 %,Brightness 40%,741,836,160,96,,,opaque,
-31,Luminosité 60 %,Brightness 60%,837,932,160,96,,,opaque,
-32,Luminosité 80 %,Brightness 80%,933,1028,160,96,,,opaque,
-33,Luminosité 100 %,Brightness 100%,1029,1124,160,96,,,opaque,
-34,Vitesse 0 %,Speed 0%,1125,1220,160,96,,,opaque,
-35,Vitesse 20 %,Speed 20%,1221,1316,160,96,,,opaque,
-36,Vitesse 40 %,Speed 40%,1317,1412,160,96,,,opaque,
-37,Vitesse 60 %,Speed 60%,1413,1508,160,96,,,opaque,
-38,Vitesse 80 %,Speed 80%,1509,1604,160,96,,,opaque,
-39,Vitesse 100 %,Speed 100%,1605,1700,160,96,,,opaque,
+28,Luminosité 0 %,Brightness 0%,549,644,160,96,,,opaque,guide_jauges_160x96.png
+29,Luminosité 20 %,Brightness 20%,645,740,160,96,,,opaque,guide_jauges_160x96.png
+30,Luminosité 40 %,Brightness 40%,741,836,160,96,,,opaque,guide_jauges_160x96.png
+31,Luminosité 60 %,Brightness 60%,837,932,160,96,,,opaque,guide_jauges_160x96.png
+32,Luminosité 80 %,Brightness 80%,933,1028,160,96,,,opaque,guide_jauges_160x96.png
+33,Luminosité 100 %,Brightness 100%,1029,1124,160,96,,,opaque,guide_jauges_160x96.png
+34,Vitesse 0 %,Speed 0%,1125,1220,160,96,,,opaque,guide_jauges_160x96.png
+35,Vitesse 20 %,Speed 20%,1221,1316,160,96,,,opaque,guide_jauges_160x96.png
+36,Vitesse 40 %,Speed 40%,1317,1412,160,96,,,opaque,guide_jauges_160x96.png
+37,Vitesse 60 %,Speed 60%,1413,1508,160,96,,,opaque,guide_jauges_160x96.png
+38,Vitesse 80 %,Speed 80%,1509,1604,160,96,,,opaque,guide_jauges_160x96.png
+39,Vitesse 100 %,Speed 100%,1605,1700,160,96,,,opaque,guide_jauges_160x96.png
 40,Effets A · 1,Effects A · 1,1701,1796,160,96,,,opaque,menus/effects.png
 41,Effets A · 2,Effects A · 2,1797,1892,160,96,,,opaque,menus/effects.png
 42,Effets A · 3,Effects A · 3,1893,1988,160,96,,,opaque,menus/effects.png

@@ -73,6 +73,7 @@ th{background:#edf1f3;color:#303c47}
 <li><strong><code>atlas_fr.png</code></strong> · facultatif. Dupliquez l’atlas anglais et traduisez les libellés, sans déplacer les tuiles.</li>
 </ul>
 <p>Centrez chaque choix 2 px au-dessus du trait rouge. Le clavier ajoute ce trait. Vérifiez <a href="#atlas">Effets et Volume</a>.</p>
+<p><strong>Jauges</strong> · Ouvrez le <a href="guides/guide_jauges_160x96.png" target="_blank" rel="noopener">calque 160 × 96</a>. Dupliquez le même haut de page sur les six niveaux de luminosité (28 à 33), puis sur les six niveaux de vitesse (34 à 39) avec leur propre titre. Les lignes orange 0 à 39 restent affichées quand la molette tourne. Placez les chiffres, ombres et barres dans le cadre vert, entre les lignes 42 et 91. Si l’atelier affiche un avertissement, corrigez le pixel indiqué dans la tuile concernée et rechargez l’atlas.</p>
 <h2>2. Choisir les options</h2>
 <div class="scroller"><table>
 <thead>
@@ -109,6 +110,7 @@ th{background:#edf1f3;color:#303c47}
 </ol>
 <h2>5. Proposer le thème</h2>
 <ul class="task-list">
+<li><label><input type="checkbox" />J’ai vérifié les deux jauges de 0 à 100 % et en sens inverse. Les titres restent fixes.</label></li>
 <li><label><input type="checkbox" />Mes 82 tuiles par langue sont terminées, sans calques guides ni numéros d’exercice. Les petits textes se lisent à 100 %.</label></li>
 <li><label><input type="checkbox" />Le ZIP définitif passe l’import local. Si j’ai utilisé <strong>Exporter le thème</strong> (<strong>Exporter pour partager</strong> dans l’ancienne interface), j’ai réimporté le fichier obtenu.</label></li>
 <li><label><input type="checkbox" />Création 100 % originale, polices libres créditées, aucun logo, marque, personnage, dessin protégé ni fichier du constructeur.</label></li>
@@ -154,6 +156,7 @@ th{background:#edf1f3;color:#303c47}
 <li><strong><code>atlas_fr.png</code></strong> · optional. Duplicate the English atlas and translate the labels, keeping all tiles in place.</li>
 </ul>
 <p>Centre each item 2 px above its red bar. The keyboard draws the bar. Check <a href="#atlas">Effects and Volume</a>.</p>
+<p><strong>Gauges</strong> · Open the <a href="guides/guide_jauges_160x96.png" target="_blank" rel="noopener">160 × 96 overlay</a>. Copy the same header to all six brightness levels (28–33). Repeat for speed (34–39) with its own heading. Orange rows 0–39 stay on screen as you turn the dial. Keep numbers, shadows and bars inside the green box on rows 42–91. If the workshop shows a warning, fix the indicated pixel in the affected tile and reload the atlas.</p>
 <h2>2. Choose any optional features</h2>
 <div class="scroller"><table>
 <thead>
@@ -190,6 +193,7 @@ th{background:#edf1f3;color:#303c47}
 </ol>
 <h2>5. Submit the theme</h2>
 <ul class="task-list">
+<li><label><input type="checkbox" />I checked both gauges from 0 to 100% and back. The headings stay fixed.</label></li>
 <li><label><input type="checkbox" />All 82 tiles in each language are finished, with no guides or practice numbers showing. Small text is readable at 100%.</label></li>
 <li><label><input type="checkbox" />The final ZIP passed local import. If I used <strong>Export the theme</strong> (<strong>Export to share</strong> in the older interface), I imported the resulting file again.</label></li>
 <li><label><input type="checkbox" />My artwork is 100% original. I credited free fonts and included no logos, brands, protected characters, third-party artwork or manufacturer files.</label></li>
@@ -259,6 +263,34 @@ th{background:#edf1f3;color:#303c47}
 </table></div>
 <p><strong>FR</strong> L’alpha est utile pour 01–25. Le panneau les compose sur leur fond et le clavier affiche ensuite un rectangle opaque. Gardez les autres tuiles opaques sur toute leur surface utile. Dessinez les deux séries dans chaque atlas. Dans les deux pages Langue, conservez chinois à gauche et anglais à droite. Les numéros 26 et 27 sont placés juste au-dessus des deux rangées d’un pixel.</p>
 <p><strong>EN</strong> Use alpha on 01–25. The panel combines them with their backgrounds and the keyboard displays opaque rectangles. Make the active area of all other tiles opaque. Draw both sets in each atlas. Both Language pages must keep Chinese on the left and English on the right. Numbers 26 and 27 sit just above the two single-pixel strips.</p>
+<h2>Jauges / Gauges</h2>
+<p><a href="guides/guide_jauges_160x96.png" target="_blank" rel="noopener">Calque 160 × 96 / 160 × 96 overlay</a></p>
+<div class="scroller"><table>
+<thead>
+<tr class="header">
+<th>Tuiles / Tiles</th>
+<th>Lignes fixes dans la tuile / Fixed rows within a tile</th>
+<th>Partie rafraîchie / Redrawn area</th>
+<th>Zone de dessin conseillée / Recommended bounds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>28–33 · Luminosité / Brightness</td>
+<td>0–39</td>
+<td>40–95</td>
+<td>x 4–155, y 42–91</td>
+</tr>
+<tr class="even">
+<td>34–39 · Vitesse / Speed</td>
+<td>0–39</td>
+<td>40–95</td>
+<td>x 4–155, y 42–91</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FR</strong> Les coordonnées sont locales à la tuile, à partir de zéro. Dans l’atlas, ajoutez la valeur de la colonne <code>y</code> du <a href="reference/tiles.csv" target="_blank" rel="noopener">tableau</a>. La ligne 40 de la tuile 28 correspond ainsi à la ligne 589. Les titres des deux groupes peuvent différer.</p>
+<p><strong>EN</strong> Coordinates start at zero within each tile. To locate the row in the atlas, add the tile’s <code>y</code> from the <a href="reference/tiles.csv" target="_blank" rel="noopener">table</a>. Row 40 of tile 28 is atlas row 589. Each group can have its own heading.</p>
 <h2>Emplacements exacts / Exact positions</h2>
 <p>Rectangles <code>[x, y, largeur, hauteur]</code> dans la tuile. Ajoutez son <code>y</code> pour retrouver la ligne dans l’atlas. / Rectangles are <code>[x, y, width, height]</code> within a tile. Add its <code>y</code> to find the corresponding atlas row.</p>
 <div class="scroller"><table>
@@ -482,6 +514,9 @@ th{background:#edf1f3;color:#303c47}
 </table></div>
 <p><strong>FR</strong> Le panneau compose les tuiles 01–07 sur l’accueil et 08–25 sur le fond 00. L’alpha est possible pour ces icônes. L’atelier demande un fond opaque pour les autres zones utiles. Le <a href="guides/guide_composition_160x96.png" target="_blank" rel="noopener">guide complet</a> montre les 31 lignes système dans la tuile 00. Conservez <code>home.png</code> à 65 lignes, sans batterie intégrée. <a href="#atlas">Détails des menus</a>.</p>
 <p><strong>EN</strong> The panel composites tiles 01–07 over home and 08–25 over background 00. These icons may use alpha. The workshop requires opaque backgrounds elsewhere within the active tiles. The <a href="guides/guide_composition_160x96.png" target="_blank" rel="noopener">full overlay</a> shows the 31 system rows in tile 00. Keep <code>home.png</code> at 65 rows with the battery drawn separately. <a href="#atlas">Menu details</a>.</p>
+<h3>Mise à jour des jauges / Partial gauge updates</h3>
+<p><strong>FR</strong> L’écran conserve les 40 premières lignes quand on change de niveau. Dans chaque groupe de six tuiles, l’atelier compare après conversion RGB565 les lignes 0 à 39 de chaque niveau à celles du niveau 0 %. Une alerte indique la première différence. L’export reste possible. L’import du panneau vérifie le format et peut accepter un dessin dont les chiffres se superposent. <a href="#atlas">Placement recommandé</a>.</p>
+<p><strong>EN</strong> The screen retains the top 40 rows when the level changes. For each six-tile group the workshop compares rows 0–39 with the 0% level after RGB565 conversion. It reports the first mismatch and still allows export. A theme with overlapping digits can pass the panel’s file checks. <a href="#atlas">Recommended layout</a>.</p>
 <h2>4 · Aperçu manuel / Manual preview</h2>
 <p><a href="guides/guide_preview_488x96.png" target="_blank" rel="noopener">Calque 488 × 96 / 488 × 96 overlay</a> · <a href="starter/preview_fr.png" target="_blank" rel="noopener">Exemple FR</a> · <a href="starter/preview_en.png" target="_blank" rel="noopener">EN example</a></p>
 <div class="scroller"><table>

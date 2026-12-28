@@ -476,10 +476,11 @@ python -I tests/ui_test_update.py shots/
 - `test_profiles.py` (61 checks): the profiles and the automatic backups ([gk600/app/profiles.py](../gk600/app/profiles.py)): what is refused
   before anything is written, the list and what it says of the keyboard without a word to it, their way to the keyboard block after
   block, what is left when one of them fails, another keyboard meanwhile. Result: [tests/run_test_profiles.log](tests/run_test_profiles.log).
-- `test_community.py` (120 checks): the gallery and its three types: entries of an unknown type left out, a GIF and a boot animation
+- `test_community.py` (121 checks): the gallery and its three types: entries of an unknown type left out, a GIF and a boot animation
   downloaded, compared, checked, kept on this PC, loaded in the draft or not, and never in the place of something that waits; the
   limits of the keyboard; the older page that still sees the themes only; the maintainer's tool, which has the same checks. Then what
-  this repository publishes, entry by entry, and the creator's kit: its first theme, its workshop, its pages against the form.
+  this repository publishes, entry by entry, brightness and speed pages included, and the creator's kit: its first theme, its workshop,
+  its pages against the form.
   Result: [tests/run_test_community.log](tests/run_test_community.log).
 - `test_shared_themes.py` (69 checks): what an exported theme holds; an imported one writes the same
   bytes as the original; 33 kinds of bad files refused before anything is installed; the gallery,

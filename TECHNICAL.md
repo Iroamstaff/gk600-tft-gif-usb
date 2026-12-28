@@ -11,10 +11,10 @@ firmware code run in an emulator, MSI's driver, and tests on real keyboards.
 
 | Item | Value |
 |---|---|
-| MCU | HFD80CP100 = Sonix **SN32F299** (Cortex-M0, 128 KB flash) |
+| MCU | HFD80CP100 = Sonix **SN32F299** (Cortex-M0, 256 KB flash, 32 KB RAM) |
 | Wireless | WCH **CH582F** (BT) |
 | External flash | **PY25Q128HA** (16 MB SPI, stores every screen picture) |
-| Display | **GC9107** TFT, 160 × 96, RGB565 |
+| Display | TFT, 160 × 96, RGB565. Its controller is **not identified**: on one GK600, it answers `83 76 0F` when asked for its ID (`04`), which matches no public datasheet found. It works with an ST7735 start-up sequence (the one Frieren V1.17 sends) as well as with a GC9107 one |
 | USB VID/PID | `0DB0:EA47` (bootloader `0C45:7140`); Frieren Edition `0DB0:54EB`; Womier SK80 / SK80 PRO `05AC:024F` (same board) |
 | OEM platform | Shaodong Tongchi (DriveAll), shared with the Womier SK80 PRO, Xinmeng M87 Pro, AULA F98 Pro, etc. |
 | Firmware versions tested | V1.04, V1.20 and V1.22, the last one on a MARS edition by a user (and the Frieren Edition's V1.17, run in emulation; its V1.16 used with the panel's keyboard tabs by a user) |
@@ -190,6 +190,26 @@ from `0x190` each macro: `[step count LE16, 6 zero bytes]` and its steps, 4 byte
 | mouse down / up | `00 00 <mask> 90` / `00 00 <mask> 10` (1 left, 2 right, 4 middle) |
 | pause | `<ms LE16> 00 50`, 10 ms at least |
 
+A pause counts 28 bits in the firmware (`5` in the top four); MSI's software writes 16 of them.
+
+**How they are played**, read in Frieren V1.17 (`0x280C`, `0x263C`) and run in an emulator with the
+tables the panel writes:
+
+- the firmware reads a step, then the pause after it, two by two. **The pause after the last step is
+  never played**: confirmed on a real GK600 (a modified V1.17) on 27 December 2026, where a macro
+  played three times, with 1000 ms at its end, runs in one go. Between two turns of a macro that
+  repeats, there are 10 ms, whatever its last pause says;
+- a macro that **begins with a pause plays nothing**: everything is one place off. Seen in emulation
+  only, not on a real keyboard yet. The panel never makes one, says so when it reads one, and offers
+  to take that pause away;
+- **a slot without a macro is not harmless**: the firmware does not look whether there is one. With
+  `FF FF FF FF` (what MSI's software writes for a macro without steps, and the panel for every empty
+  slot), it reads at the odd address `0x9FFF`, which a Cortex-M0 refuses, and the keyboard restarts.
+  With `00 00 00 00` (what MSI's software leaves after its last macro), it plays the directory
+  itself, then the other macros. Seen in emulation, to be confirmed on a V1.20. So the panel gives
+  no empty slot to a key, has the macros sent before the layer that plays them, and names the keys
+  that still play a macro before it is taken away.
+
 MSI's software puts a pause after every key or mouse step. Packet count: `length // 64 + 1` when
 the length is a multiple of 64, `+ 2` otherwise, with `AA 55` in the last two bytes of the last
 packet. The firmware accepts 49 packets, but the 49th one goes past `0xAC00` and erases the first
@@ -306,7 +326,8 @@ same way as Frieren V1.17: the screen goes back to the home screen, with no digi
 
 ## Tests
 
-[restauration/tests/](restauration/tests/README.md) holds the emulator (Unicorn running the real
+The panel's own tests, on a fake keyboard or with the real firmware code, are listed in
+[panneau/README.md](panneau/README.md#tests). [restauration/tests/](restauration/tests/README.md) holds the emulator (Unicorn running the real
 Frieren V1.17 firmware with an emulated SPI flash), the replayable scenarios, their results, and
 the logs of the sessions on real keyboards.
 

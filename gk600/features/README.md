@@ -10,8 +10,8 @@ JavaScript) and [`badge`](../../panneau/tests/demo/badge) (a layer of the screen
 | `feature.json` | what the feature is, and its settings |
 | `feature.py` | what its bytes mean |
 | `fr.json`, `en.json` | its words, the same ones in both |
-| `view.js` | optional: its view. Without it, a form is drawn from the settings |
-| `view4.js` | optional: its view in the interface of step 4 (`/?ui=4`), as long as there are two: see [gk600/app](../app/README.md). Alone, without a `view.js`: the older interface has a tab of its own for that, and leaves this one out |
+| `view4.js` | optional: its view in the panel. Without it, a form is drawn from the settings. What the page gives it besides `ctx` and `state` is in [gk600/app](../app/README.md) |
+| `view.js` | optional: its view in the older interface (`/?ui=1`), as long as it is there. A feature with a `view4.js` and no `view.js` is left out of that one: it has a tab of its own for it |
 | `test_<id>.py` | its test, on the fake keyboard (`panneau/tests/fake_keyboard.py`) |
 
 A folder that is not well made is left out and the reason goes to the panel's log; the others work.
@@ -41,12 +41,12 @@ A folder that is not well made is left out and the reason goes to the panel's lo
 | Key | Meaning |
 |---|---|
 | `id` | the name of the folder: small letters, digits, `_` |
-| `group`, `order` | where it goes: `screen`, `keyboard` or `light` (the lights of the keys), then a number |
+| `group`, `order` | where it goes: `screen`, `keyboard` (the settings), `light` (the lights of the keys), `keys` (what they do) or `macros`, then a number |
 | `kind` | `block`: a block of the keyboard's own memory. `layer`: a part of the screen's memory, written with the theme. `media`: prepared first (from a file of the user, or a theme), then written page by page; it has `options` instead of `settings`, and may have a `region`. `live`: nothing is kept, it only asks and acts (no settings; the widgets of step 5 will say more) |
 | `block` | for a block: `keys`, `fnkeys`, `colours`, `lighting`, `macros` or `settings`. Or a list of them, when they only make sense together: its own first, then the ones that are written with it. `["colours", "lighting"]`: the colours of the keys only show in one mode of the lighting |
 | `region` | for a layer: a region of [`memmap.json`](../hw/memmap.json). For a media whose file goes in the write of the screen, next to the theme (the home picture, the boot animation): its region too. Both then need `screen.write` |
 | `needs` | what the keyboard must be able to do: `blocks`, `gif.write`, `screen.write`, `fw.clock`. Otherwise the feature is "absent" on it |
-| `settings` | what the user chooses: `bool`, `choice` (`values`), `number` (`min`, `max`; `offer`: the values a form proposes), `colour` (`"#ff8547"`; `offer`: the ones that are ready), `table` (`of`: what one value is, described the same way): `{"39": "#ff8547"}`, one value for each key that has one, by its number. Always a `default`. A form cannot show a colour or a table: these need a `view4.js` |
+| `settings` | what the user chooses: `bool`, `choice` (`values`), `number` (`min`, `max`; `offer`: the values a form proposes), `colour` (`"#ff8547"`; `offer`: the ones that are ready), `table` (`of`: what one value is, described the same way): `{"39": "#ff8547"}`, one value for each key that has one, by its number, `action`: what a key does, `{"type": "key", "mods": 10, "code": 22}` for instance (all of them are in [`hw/actions.py`](../hw/actions.py)), `own`: something only this feature understands, the list of the macros for instance: its `check()` says whether it is one, and is needed. Always a `default`. A form can only show a `bool`, a `choice` and a `number`: the others need a `view4.js` |
 | `options` | for a media: how it is prepared, described like `settings` |
 | `accepts` | for a media: the types of the files it is made from. With it, `prepare()` is needed |
 | `asset` | for a layer: the name of its file in `theme.json`. A shared theme that has one goes through `verify_asset()` |
@@ -64,6 +64,7 @@ It may use `gk600.core` and `gk600.hw`, the standard library and Pillow. Never a
 |---|---|---|
 | `parse(raw)` | block | what the bytes mean: a dict with the names of `settings`, or `None` when they mean nothing. It may say more than that: only its settings can be changed. With a list of blocks, `raw` is `{block: bytes}` |
 | `build(data, base)` | block | the bytes to write. `base`: what this keyboard holds, read just before; keep the bytes you do not know. `None`: not known. When you know them all, write `build(data)`: nothing is read again first. With a list of blocks, it returns `{block: bytes}`, and they are written in the order of the list. Raise `core.errors.BadData` when it cannot be done |
+| `recall(held, last)` | block without `greet`, optional | what the keyboard holds, with what only this PC knows of it put back: the names of the macros that are still the same. `last`: what this keyboard got last from the panel, or `None`. A change that `count()` does not see never waits: the panel keeps it at once |
 | `count(new, old)` | block, optional | how many changes there are between two results of `parse()`. Otherwise, the entries that differ |
 | `layer(data, ctx)` | layer | the bytes from the start of its region, or `None`: nothing to write, what was there is taken away. `ctx.lang`; `ctx.asset(name)`: a file of the theme being written, or `None` |
 | `held(answer)` | layer with `greet` | the settings the keyboard holds, from its answer. `None`: it holds none |
@@ -82,13 +83,13 @@ sends what stays in RAM.
 ## The words
 
 `title` is required; `nav` is the shorter one for the tab. A form uses `<name>` for each setting, `<name>.<value>` for the
-values of a `choice` (or a remark on a `number`), `<name>.note`, `lead`, `card` and `send` when they are there. The form of
-step 4 also uses `section.<id>`, `<name>.short` (instead of `<name>`) and `scope` (what its button sends). Everything
-else is for the view. The page's own words (`read_kb`, `sent_ok`...) can be used without repeating them.
+values of a `choice` (or a remark on a `number`), `<name>.note`, `lead`, `card` and `send` when they are there, `section.<id>`,
+`<name>.short` (instead of `<name>`) and `scope` (what its button sends). `mode`: the name of a mode of the lights, or of a layer
+of the keys. Everything else is for the view. The page's own words (`read_kb`, `sent_ok`...) can be used without repeating them.
 
-## view.js
+## view4.js, view.js
 
-A module without framework, build step or global variable, with two functions:
+A module without framework, build step or global variable, with two functions, the same ones in both:
 
 ```js
 export function mount(el, ctx) { }      // draws the view in el, once
@@ -127,7 +128,13 @@ export function update(state) { }       // each time something about the feature
 | `message`, `ok` | the last thing to tell the user (`ok`: `true`, `false` or `null`) |
 | `lang` | `fr` or `en` |
 
-The view never decides what is saved or waiting: it shows what `state` says.
+The view never decides what is saved or waiting: it shows what `state` says. What the page asked while the keyboard was being read
+or written is thrown away when its answer comes after the one of that exchange: it is older, whatever the order they arrive in.
+
+A view can export more: `changed(state)`, what is waiting, in a few words, for the list of what is not sent yet; `means(data)`, what
+counts when two of them are compared for Ctrl+Z; `spot(state)`, the key or the slot that was changed, to open it from that list. What the
+group of a feature gives and expects is at the top of the module that shows it, in [gk600/app/web](../app/web): `modes.js` for `light` and
+`keys` (then `lights.js`, `keymap.js`), `sequences.js` for `macros`.
 
 Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py) (rules, registry, the two examples dropped in a copy
 of the panel) and [`ui_test_features.py`](../../panneau/tests/ui_test_features.py) (the same in a browser).

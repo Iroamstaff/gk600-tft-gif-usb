@@ -2,15 +2,15 @@
 
 ← [Main page](README.md) · [Page principale](README.fr.md)
 
-## Not released yet · Pas encore publié (`phase2`)
+## Not released yet · Pas encore publié (`phase2`, v2.0.0)
 
-- **A new interface, built part by part.** It opens at `http://127.0.0.1:47600/?ui=4` while the panel runs; the usual one is
-  still the one that opens by default. Four destinations at the top, one strip that says what is waiting to be sent, a picture
-  of the keyboard with the light of each key, the keyboard's settings and the standby clock. The rest leads back to the usual
-  interface until its turn comes. *Une nouvelle interface, construite par étapes. Elle s'ouvre à
-  `http://127.0.0.1:47600/?ui=4` pendant que le panneau tourne ; l'interface habituelle reste celle qui s'ouvre par défaut.
-  Quatre destinations en haut, un bandeau qui dit ce qui attend d'être envoyé, un dessin du clavier avec la LED de chaque
-  touche, les réglages du clavier et l'horloge de veille. Le reste renvoie à l'interface habituelle en attendant son tour.*
+- **A new interface, and it is the one that opens.** Four destinations at the top (Editor, Macros, Profiles, Settings), one strip
+  that says what is waiting to be sent, a picture of the keyboard with the light of each key, the keyboard's settings and the
+  standby clock. The older one is still there for now, at `http://127.0.0.1:47600/?ui=1` or from the About tab: both show the same
+  keyboard and the same changes that wait. *Une nouvelle interface, et c'est elle qui s'ouvre. Quatre destinations en haut (Éditeur,
+  Macros, Profils, Réglages), un bandeau qui dit ce qui attend d'être envoyé, un dessin du clavier avec la LED de chaque touche, les
+  réglages du clavier et l'horloge de veille. L'ancienne reste là pour le moment, à `http://127.0.0.1:47600/?ui=1` ou depuis l'onglet
+  À propos : les deux montrent le même clavier et les mêmes modifications en attente.*
 - **Its second part: the themes, the GIF, and the screen from its draft to its end.** The themes of this PC, the shared ones
   (asked for only when you open them) and a file, checked before it is installed. A GIF played picture by picture. Before a
   write, everything it puts on the screen is shown, drawn from the very bytes that will leave; the theme's GIF stays out
@@ -56,6 +56,91 @@
   jamais confondue avec une touche dont la couleur n'est pas connue. Les couleurs du clavier sont lues d'abord, et on ne peut rien
   peindre avant : une seule touche effacerait toutes les autres. La page dit ce qu'elle a envoyé en dernier, et rappelle qu'un
   effet choisi sur le clavier lui-même ne se lit pas par USB.*
+- **Its sixth part: what each key does.** Two layers, the main one and Fn, each read, changed, undone and sent on its own. Click a
+  key and choose: another key or a shortcut (pressed, picked in a list or put together by hand), a media key, a mouse button or the
+  wheel, a macro, or nothing at all. A list names the keys that were given something else. Sending a layer replaces that layer and
+  leaves the other one alone. The Fn key stays locked, and an action the panel does not know is shown and kept as it is. *Sa sixième
+  partie : ce que fait chaque touche. Deux couches, la principale et Fn, chacune lue, modifiée, annulée et envoyée à part. Cliquez sur
+  une touche et choisissez : une autre touche ou un raccourci (pressé, pris dans une liste ou composé à la main), une touche
+  multimédia, un bouton de souris ou la molette, une macro, ou rien du tout. Une liste nomme les touches réaffectées. Envoyer une
+  couche la remplace et laisse l'autre intacte. La touche Fn reste verrouillée, et une action que le panneau ne connaît pas est
+  montrée et gardée telle quelle.*
+- **Its seventh part: the macros.** The hundred slots, with the name of each macro, its number of events and the keys that play it.
+  Recorded while you type, at your own rhythm or with a fixed 20 ms, or made by hand; an event and the pause after it are one line.
+  "Simulate" shows how it will be played, and presses nothing. The room that is left is always in sight, and what does not fit cannot
+  be sent. From a key, choose its macro or change it, and come back to the key. **A slot without a macro is not harmless**: the
+  firmware does not look, and a key that plays one restarts the keyboard (seen in emulation). So an empty slot cannot be given to a
+  key, and before a macro is deleted the panel names the keys that still play it, in the keyboard as in what waits. *Sa septième
+  partie : les macros. Les cent emplacements, avec le nom de chaque macro, son nombre d'événements et les touches qui la lancent.
+  Enregistrées pendant que vous tapez, à votre rythme ou avec 20 ms fixes, ou faites à la main ; un événement et le délai qui le suit
+  forment une ligne. « Simuler » montre comment elle sera jouée, sans rien presser. La place qui reste est toujours en vue, et ce qui
+  ne tient pas ne peut pas partir. Depuis une touche, choisissez sa macro ou modifiez-la, puis revenez à la touche. Un emplacement
+  sans macro n'est pas inoffensif : le firmware ne vérifie rien, et une touche qui en lance un redémarre le clavier (vu en émulation).
+  Un emplacement vide ne peut donc pas être donné à une touche, et avant de supprimer une macro, le panneau nomme les touches qui la
+  lancent encore, dans le clavier comme dans ce qui attend.*
+- **Its eighth part: the profiles.** Your profiles and the automatic backups, in one list. Opening one never talks to the keyboard: it
+  says what is in it, and what the keyboard already has. "Save on this PC" (Ctrl + S, anywhere) reads the keyboard again first, says
+  where each part comes from, and takes your waiting changes if you want them. "Open as draft" makes changes that wait out of a
+  profile, and asks before it takes the place of yours. "Apply to keyboard" writes it part by part, each one confirmed; if one fails,
+  the panel reads the keyboard again and tells what is there. The files are the same as before. *Sa huitième partie : les profils. Vos
+  profils et les sauvegardes automatiques, dans une seule liste. En ouvrir un ne parle jamais au clavier : la page dit ce qu'il
+  contient, et ce que le clavier a déjà. « Enregistrer sur ce PC » (Ctrl + S, partout) relit d'abord le clavier, dit d'où vient chaque
+  partie, et prend vos modifications en attente si vous le voulez. « Ouvrir en brouillon » fait d'un profil des modifications qui
+  attendent, et demande avant de prendre la place des vôtres. « Appliquer au clavier » l'écrit partie par partie, chacune confirmée ;
+  si l'une échoue, le panneau relit le clavier et dit ce qui s'y trouve. Les fichiers sont les mêmes qu'avant.*
+- **Its ninth part: a gallery with three types**, GIFs, boot animations and themes, from the community or already on this PC, with one
+  filter. A GIF or a boot animation is downloaded, checked, kept on this PC, then loaded in the draft: nothing goes to the keyboard
+  until you press Send. If something of yours is waiting there, the panel asks first, before it downloads anything. What is on this PC
+  loads again without the Internet. The community's side is empty for now. *Sa neuvième partie : une galerie à trois types, GIF,
+  animations de démarrage et thèmes, de la communauté ou déjà sur ce PC, avec un seul filtre. Un GIF ou une animation de démarrage est
+  téléchargé, contrôlé, gardé sur ce PC, puis chargé dans le brouillon : rien ne part vers le clavier avant le bouton Envoyer. Si
+  quelque chose à vous y attend déjà, le panneau demande d'abord, avant de télécharger quoi que ce soit. Ce qui est sur ce PC se
+  recharge sans Internet. Le côté communauté est vide pour l'instant.*
+- **At home in Windows.** The panel has its logo. The About tab puts a shortcut on the desktop. The panel opens in a window of its own
+  with Edge, and now with Chrome too, when Edge is missing and Chrome is your browser. The black window goes away with the panel when
+  it is in the taskbar and all went well; after an error, or if you opened it, it stays. *Chez lui dans Windows. Le panneau a son logo.
+  L'onglet À propos met un raccourci sur le Bureau. Le panneau s'ouvre dans sa propre fenêtre avec Edge, et maintenant avec Chrome
+  aussi, quand Edge manque et que Chrome est votre navigateur. La fenêtre noire disparaît avec le panneau si elle est réduite dans la
+  barre des tâches et que tout s'est bien passé ; après une erreur, ou si vous l'avez ouverte, elle reste.*
+- **A guided update, in three steps**: download the ZIP, open the folder it goes in, close the panel. Its window stays open and says how
+  to finish, down to the question Windows asks at each start and how not to see it again (Properties of `GK600-Panel.bat`, Unblock).
+  The panel still never downloads nor replaces its own files: your browser and you do. Your profiles, your macros' names, your themes
+  and your files from the gallery stay where they are. *Une mise à jour guidée, en trois étapes : télécharger le ZIP, ouvrir le dossier
+  où il va, fermer le panneau. Sa fenêtre reste ouverte et dit comment finir, jusqu'à la question que Windows pose à chaque lancement et
+  à la façon de ne plus la voir (Propriétés de `GK600-Panel.bat`, Débloquer). Le panneau ne télécharge et ne remplace toujours pas ses
+  propres fichiers : c'est votre navigateur et vous. Vos profils, les noms de vos macros, vos thèmes et vos fichiers de la galerie
+  restent en place.*
+- **The ZIP has no folder at its root any more**: what is in it goes straight over an older version. If you have v1.1.3, open your
+  `GK600-Panel-v1.1.3` folder, the one that holds `panneau`, and paste everything there. *Le ZIP n'a plus de dossier à sa racine : son
+  contenu se colle directement par-dessus une ancienne version. Si vous avez la v1.1.3, ouvrez votre dossier `GK600-Panel-v1.1.3`, celui
+  qui contient `panneau`, et collez-y tout.*
+- **Fixed in the keys and the macros**, in both interfaces: a key set to play a macro "0 times" kept its whole layer from being sent; a
+  mouse button the panel did not know was sent back as a left click; a pause longer than 65,535 ms was cut; one key the panel did not
+  know kept all the macros from being sent. *Corrigé dans les touches et les macros, dans les deux interfaces : une touche réglée sur
+  une macro « 0 fois » empêchait d'envoyer toute sa couche ; un bouton de souris inconnu du panneau repartait en clic gauche ; un délai
+  de plus de 65 535 ms était coupé ; une seule touche inconnue empêchait d'envoyer toutes les macros.*
+- **Fixed in the profiles**: an empty profile, or one of another format, is refused instead of accepted; a file that is not a profile no
+  longer hides the others; a profile whose file has a space in its name opens; a profile is written whole or not at all. *Corrigé dans
+  les profils : un profil vide, ou d'un autre format, est refusé au lieu d'être accepté ; un fichier qui n'est pas un profil ne cache
+  plus les autres ; un profil dont le fichier a un espace dans son nom s'ouvre ; un profil est écrit en entier ou pas du tout.*
+- **An answer that comes late no longer takes the place of a newer one**: what the page had asked during a read could arrive after it, and
+  show for a moment what was there before. In both interfaces. *Une réponse en retard ne prend plus la place d'une plus récente : ce que la
+  page avait demandé pendant une lecture pouvait arriver après elle, et montrer un instant l'état d'avant. Dans les deux interfaces.*
+- **Fixed in the new interface before it came out**: a profile opened as a draft forgot the mode that shows the colours of the keys, when
+  the keyboard had these colours already; a theme chosen just as the keyboard's clock answered could be got ready without its clock
+  (never sent that way: the last look made it again); the gallery still said that a GIF was in the draft after another window had put
+  another one there; back in the editor, the profiles or the settings, the address did not say what was open, and loading the page
+  again opened something else. *Corrigé dans la nouvelle interface avant sa sortie : un profil ouvert en brouillon oubliait le mode qui
+  montre les couleurs par touche, quand le clavier avait déjà ces couleurs ; un thème choisi à l'instant où l'horloge du clavier
+  répondait pouvait être préparé sans son horloge (jamais envoyé ainsi : la dernière vérification le refaisait) ; la galerie disait
+  encore qu'un GIF était dans le brouillon alors qu'une autre fenêtre l'avait remplacé ; de retour dans l'éditeur, les profils ou les
+  réglages, l'adresse ne disait plus ce qui était ouvert, et recharger la page ouvrait autre chose.*
+- **Nothing is left behind in the temporary folder of Windows.** Closed by its black window, the panel could not delete its working
+  folder (`gk600_panel_…` in `%TEMP%`): the next start does it. *Rien ne reste dans le dossier temporaire de Windows. Fermé par sa fenêtre
+  noire, le panneau ne pouvait pas effacer son dossier de travail (`gk600_panel_…` dans `%TEMP%`) : le lancement suivant s'en charge.*
+- **Started a second time, the panel opens its page again.** Now and then, it did not notice that it was already running, and opened a
+  second panel beside the first one. *Lancé une deuxième fois, le panneau rouvre sa page. Il lui arrivait de ne pas voir qu'il tournait
+  déjà, et d'ouvrir un second panneau à côté du premier.*
 - **After a write the keyboard did not confirm, the panel no longer claims to know what is there**, until it reads that part
   again. In both interfaces. *Après un envoi que le clavier n'a pas confirmé, le panneau ne prétend plus savoir ce qui s'y trouve,
   jusqu'à la prochaine lecture. Dans les deux interfaces.*
@@ -63,13 +148,14 @@
   than the keyboard can play (about 36 s) is shortened instead of refused. In both interfaces. *Une photo prise au téléphone
   est dans le bon sens, en image d'accueil, en animation de démarrage ou en GIF, et une animation de démarrage plus longue que
   ce que le clavier peut jouer (environ 36 s) est raccourcie au lieu d'être refusée. Dans les deux interfaces.*
-- **Sharing themes.** The panel's Themes tab imports and exports themes as one `.gk600theme.zip` file
-  and opens a [gallery of community themes](community-themes/), empty for now. A shared theme holds
-  pictures and its clock, no program; everything in it is checked before it is installed, and it can only
-  write where the built-in themes write. *Partage de thèmes. L'onglet Thèmes du panneau importe et exporte
-  un thème en un seul fichier `.gk600theme.zip` et ouvre une galerie de thèmes de la communauté, vide pour
-  l'instant. Un thème partagé contient des images et son horloge, aucun programme ; tout est contrôlé avant
-  l'installation, et il ne peut écrire que là où les thèmes intégrés écrivent.*
+- **Sharing themes.** The panel imports and exports a theme as one `.gk600theme.zip` file, and opens a
+  [gallery of community themes](community-themes/), empty for now (Gallery tab, or Themes tab in the older
+  interface). A shared theme holds pictures and its clock, no program; everything in it is checked before it
+  is installed, and it can only write where the built-in themes write. *Partage de thèmes. Le panneau importe
+  et exporte un thème en un seul fichier `.gk600theme.zip`, et ouvre une galerie de thèmes de la communauté,
+  vide pour l'instant (onglet Galerie, ou Thèmes dans l'ancienne interface). Un thème partagé contient des
+  images et son horloge, aucun programme ; tout est contrôlé avant l'installation, et il ne peut écrire que là
+  où les thèmes intégrés écrivent.*
 - **Standby clock in every theme**, for keyboards running the clock firmware (a modified V1.17, not
   distributed here: it holds MSI's code). Written with the theme; day and night versions, delay, screen
   off, time set from the PC. Tried on one real GK600 with the Studio and Sakura themes. With MSI's own firmware the
@@ -103,14 +189,15 @@
   l'image d'accueil et le GIF d'un clavier s'affichaient aussi pour le suivant. Deux claviers identiques avec le même
   firmware partagent toujours ces informations : rien ne permet de les distinguer.*
 - **The clock is set when the keyboard arrives**, not because the page asked how the panel was doing. Its options, its
-  pictures and its buttons are now in one place, in the Themes tab. *L'horloge est mise à l'heure quand le clavier arrive,
-  et plus parce que la page demandait l'état du panneau. Ses options, ses images et ses boutons sont maintenant au même
-  endroit, dans l'onglet Thèmes.*
-- **A feature is a folder.** The keyboard's settings, the standby clock, the GIF and the themes are now in
-  [gk600/features](gk600/features/README.md); what they need once is in [gk600/core](gk600/core/README.md). The others will
-  follow. The bytes sent are the same. *Une fonction, c'est un dossier. Les réglages du clavier, l'horloge de veille, le GIF
-  et les thèmes sont maintenant dans `gk600/features` ; ce dont ils ont besoin en commun est dans `gk600/core`. Les autres
-  suivront. Les octets envoyés sont les mêmes.*
+  pictures and its buttons are now in one place: a tab of its own in the new interface, the Themes tab in the older one.
+  *L'horloge est mise à l'heure quand le clavier arrive, et plus parce que la page demandait l'état du panneau. Ses options,
+  ses images et ses boutons sont maintenant au même endroit : un onglet à elle dans la nouvelle interface, l'onglet Thèmes
+  dans l'ancienne.*
+- **A feature is a folder.** The eleven features of the panel, from the keyboard's settings to the macros, are now in
+  [gk600/features](gk600/features/README.md); what they need once is in [gk600/core](gk600/core/README.md), and the page in
+  [gk600/app](gk600/app/README.md). The bytes sent are the same. *Une fonction, c'est un dossier. Les onze fonctions du
+  panneau, des réglages du clavier aux macros, sont maintenant dans `gk600/features` ; ce dont elles ont besoin en commun est
+  dans `gk600/core`, et la page dans `gk600/app`. Les octets envoyés sont les mêmes.*
 - **One folder for everything that touches the keyboard**, [gk600/hw](gk600/hw/README.md): USB, commands,
   memory map, models. The `.bat` files and the commands have not changed and the bytes sent are the same,
   but a script copied on its own no longer starts: take the whole ZIP. *Un seul dossier pour tout ce qui

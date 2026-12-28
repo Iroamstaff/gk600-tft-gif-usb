@@ -1,30 +1,43 @@
 # gk600/app: what the panel shows
 
-Two interfaces for now, one page each. `/` is the older one, [`panneau/web/index.html`](../../panneau/web/index.html): it opens by
-default and does everything. `/?ui=4` is the new one, drawn from the design of step 4 and built part by part. It
-replaces the other once it does all that the other does. What it cannot do yet, it says, with a way to the older one.
+The page of the panel is here, and what goes over several features. It opens at `/`, in a window of its own. The one of versions 1.x,
+[`panneau/web/index.html`](../../panneau/web/index.html), stays at `/?ui=1` for now, with a link in the About tab of both; it knows nothing
+of what came after it.
 
-So far: the frame with its four destinations, what is waiting to be sent, the picture of the keyboard with the light of each
-key, painted key by key or lit by one effect, the keyboard's settings, the standby clock, the themes (the ones of this PC, the shared ones, a file), the user's own home
-picture and boot animation, the GIF, the screen from its draft to the end of its write, its repair, and the panel itself: the state
-of the keyboard and its locks, the log, the versions.
+Four destinations. The editor: the picture of the keyboard, with three tabs: what each key does, its light, the screen (the
+gallery, the GIF, the user's own home picture and boot animation, the standby clock). The macros. The profiles. The settings: the
+keyboard's, then the state of the keyboard, its locks, the repair and the log, then the versions. Under them, one strip says what is
+waiting to be sent.
 
 | File | What it holds |
 |---|---|
 | `GK600_Tokens.json` | the design: colours, sizes, fonts, durations. The only copy |
 | `fr.json`, `en.json` | the words of the interface, and a sentence `e_<code>` for each error. Each feature has its own words, in its folder |
-| `news.json` | what the last release brought. The older page has the same list, and the test compares them |
-| `page.py` | gives the browser the page, its style sheet and its modules |
+| `news.json` | the version of the panel, written nowhere else, and what it brought. The older page has the same list, and the test compares them |
+| `page.py` | gives the browser the page, its style sheet, its modules and its icon; `release()` is the version |
 | `draft.py` | the draft of the screen: everything one write puts on it, and where each part comes from. The repair is one too: the backup as it is |
-| `web/index.html` | nothing much: `main.js` draws the panel in it |
+| `profiles.py` | the profiles of this PC, one file each, and the backup the panel makes of each keyboard by itself |
+| `clips.py` | the GIFs and the boot animations of the community's gallery that are on this PC, and the checks they go through |
+| `windows.py` | what is asked of Windows itself: a shortcut on the desktop, a folder in the Explorer, which browser opens the panel, the black window closed with it |
+| `web/index.html`, `web/main.js` | nothing much: the second one draws the panel in the first |
+| `web/gk600.ico`, `web/icon.png` | the logo, for the window, the taskbar and the shortcut |
 | `web/panel.css` | the style sheet. It holds no colour and no pixel, only names that come from the design |
 | `web/shell.js` | the frame: the destinations, the words, the preferences of this PC, what the panel says |
 | `web/transport.js` | the only way to the panel: the key of the session, one question at a time |
 | `web/pending.js` | what is waiting: the counts, the strip at the bottom, the list |
 | `web/keyboard.js` | the picture of the keyboard, and what a brush does on it |
 | `web/editor.js` | the first destination, and the preview of the screen |
-| `web/lights.js` | the tab of the lights: its two modes, what the keyboard was told last, undo and redo |
-| `web/history.js` | the way back, one gesture at a time |
+| `web/modes.js` | what the tabs of the keys and of the lights have in common: one mode, or one layer, open at a time, and the way back from each gesture. `sure(state)`: may it be changed? Only what was read, or what waits already |
+| `web/lights.js` | the tab of the lights: its two modes, what the keyboard was told last |
+| `web/keymap.js`, `web/remap.js`, `web/assign.js` | the tab of the keys; the view of a layer; the form with everything that can be given to a key |
+| `web/capture.js` | what the user presses: a key or a shortcut (`listen()`), or everything, for a macro (`record()`) |
+| `web/actions.js` | what a key does, in words: `app.names` |
+| `web/macros.js` | the macros, for the whole page (`app.macros`): what is in each slot, which keys play it, how much room they take, the way from a key to the place where they are made, and back |
+| `web/sequences.js`, `web/events.js`, `web/steps.js` | the second destination; the macro that is open, event after event; what is computed from them |
+| `web/shelf.js` | the profiles, for the whole page (`app.shelf`): the list, which one the keyboard has, what can be done with them |
+| `web/profiles.js`, `web/packing.js` | the third destination; what goes in a profile and what comes out of it, and the windows that ask first |
+| `web/gallery.js` | the gallery: the lists of the community and of this PC, their filter, what is installed and loaded in the draft |
+| `web/history.js` | the way back, one gesture at a time, and its two buttons |
 | `web/colour.js` | a colour to choose: ready, any other, or its code |
 | `web/screen.js` | the draft of the screen, as the page wishes it: a theme, the user's files, the layers. One preparation at a time, and the last wish |
 | `web/review.js` | the draft, looked at before it is sent |
@@ -35,9 +48,9 @@ of the keyboard and its locks, the log, the versions.
 | `web/media.js` | what the views of a file have in common: its name, another one, how it fits, whose picture it will be |
 | `web/preferences.js` | the last destination: the settings of the keyboard and of this PC, and the two tabs below |
 | `web/maintenance.js`, `web/log.js` | the state of the keyboard, its locks, the way to the repair, the report; the log |
-| `web/about.js` | the three versions (panel, release, firmware), the notices, the licences |
+| `web/about.js`, `web/update.js` | the versions, the notices, the shortcut, the licences; a newer version, in three steps the user does himself |
 | `web/fields.js` | the form of a feature that has no view of its own |
-| `web/dom.js`, `web/icons.js` | buttons, tabs, lists, questions; the pictograms |
+| `web/dom.js`, `web/icons.js` | buttons, tabs, lists, menus, questions, the inspector that comes over a narrow window (`Drawer`); the pictograms |
 | `web/features.js` | puts the features in a page. Both interfaces use it |
 | `web/form.js` | the form of the older interface |
 
@@ -99,10 +112,70 @@ After a repair, the panel knows that this keyboard has the original menus: a hom
 over them, and the draft does not say that something is lost. Whenever a write changes what a draft that waits was made with,
 that draft is made again: an older theme does not come back with it.
 
+## The profiles
+
+A profile is a file of `panneau/state/profiles`, format 1: from one to six blocks of the keyboard, never none, each one the way its feature
+takes it, without the `{actions}` or `{macros}` around it. What is not in it stays as it is. Nothing of the screen goes in one.
+
+| | |
+|---|---|
+| `GET /api/profiles` | `blocks`: the six names, in the order they are written; `profiles`, the newest first: `id` (the name of its file), `name`, `saved`, `backup`, `parts`, and `holds`: for each block, does the keyboard have the same thing (`null` as long as it was not read)? Not a word to the keyboard |
+| `POST /api/profiles/get`, `delete` | `{"id": ...}`. An id that is not a file of that folder: `bad_request` |
+| `POST /api/profiles/save` | `{"profile": {...}}`: always another file. Each block is checked first. The mark of the automatic backups is taken away: only the panel makes these |
+| `POST /api/profiles/apply` | `{"id": ..., "plug": 3}`: its blocks, one after the other, each one confirmed by the keyboard. Not all or nothing: when one of them fails, the ones before it are written, and the page has the keyboard read again to compare. Another keyboard since: `risk_changed` |
+
+A table of colours without any colour is left out everywhere: sent, it would turn all the lights off. Opened as changes that wait, the colours
+and the mode that shows them are one change; where the keyboard has these colours already, only the mode is left to wait.
+
+The first time a block is read since a keyboard was plugged in, it goes in the automatic backup of that keyboard, with its raw bytes. The file
+is only written once there is something in it that no backup has, and that the panel did not send itself.
+
+## The gallery
+
+Three types in one list, [`community-themes/index.json`](../../community-themes/README.md): a GIF, a boot animation, a theme. An entry without a
+type, or of one this panel does not know, is left out before anything else in it is looked at. The list is only asked for when the user
+opens it, then kept for ten minutes.
+
+| | |
+|---|---|
+| `GET /api/community` | `items`: each one with `installed`, `update` and `clash` (a theme of the panel has that name). `themes`: the same, for the older page |
+| `POST /api/community/install` | `{"id", "load", "replace", "lang"}`: downloaded, compared with the size and the SHA-256 of the list, checked, kept in `panneau/state/clips/<type>/<id>/` (a theme, with the other ones). `load`: then ready in the draft, like a file of the user |
+| `POST /api/community/load`, `remove` | `{"type", "id"}`: one of this PC, without the Internet. Removed, it stays in the draft it is in |
+| `GET /api/community/clip/<type>/<id>` | its picture |
+
+When something waits in the draft already, a file or the boot animation of a theme, the answer is `draft_waits` before anything is downloaded,
+unless `replace` is `true`: the page asks. A shared GIF takes 255 places at most, a boot animation 72, and is refused above that; a file of the
+user himself is made lighter instead. `add_theme.py`, the tool of the maintainer, has the same checks (`clips.check()`). Nothing of
+all this goes to the keyboard: that is always another click.
+
+To try it without publishing anything: [`panneau/tests/Essai-galerie.bat`](../../panneau/tests/Essai-galerie.bat).
+
+## Windows, and a newer version
+
+The panel asks GitHub for the number of the last release once a day at most, unless the user turned it off, and never downloads nor replaces
+one of its own files. The window of `update.js` leads him: his browser downloads the ZIP, the Explorer opens the folder it goes in, the
+panel stops, and that window stays to say how to finish. `panneau/state` is not in the ZIP: nothing of the user's is replaced.
+
+| | |
+|---|---|
+| `POST /api/shortcut` | the shortcut on the desktop: `GK600-Panel.bat`, its window in the taskbar, the logo |
+| `POST /api/update/folder` | the folder the ZIP goes in, over the other windows |
+| `POST /api/close` | stops the panel, for good. Refused during a long write (`busy`) |
+
+`windows_only` on another system; `windows` in `GET /api/status` says whether to show these buttons. The page opens in a window of its own with
+Edge, or with Chrome when Edge is missing and Chrome is the browser of the user; otherwise in a tab. The black window of the launcher
+closes with the panel when it is in the taskbar and nothing went wrong. A whole update can be played on a copy of the panel:
+[`panneau/tests/Essai-mise-a-jour.bat`](../../panneau/tests/Essai-mise-a-jour.bat).
+
+The panel stops by itself a few seconds after its page is closed (`POST /api/bye`; a page that comes back cancels it), or when no page
+has asked for anything for five minutes; never during a long write. Started while it runs, it finds the other one by `GET /api/ping` on
+port 47600, opens its page and ends there. When another program holds that port, it takes any free one.
+
 ## Rules
 
 - What is shown is what the panel answered. The page counts nothing and remembers nothing about a keyboard. Only the language
   and the layout of the keys stay on this PC.
+- The address says where the user is, down to what is open: the page can be loaded again there.
 - A feature this keyboard does not have leaves no trace: no tab, no word, nothing to reach with the Tab key.
 - A button that cannot be used keeps its place and the focus, and says why: `lock(button, true)` and `aria-describedby`, never
   `disabled`.
@@ -110,24 +183,31 @@ that draft is made again: an older theme does not come back with it.
   say it is selected, a light outline outside it has the focus. Everywhere else, a round orange dot: something is waiting there.
 - One gesture is one change and one Ctrl+Z, however many keys it painted: the page shows it while the button is held, and tells the panel
   once it is released. A slider too. Nothing of this goes to the keyboard: only the button that sends does.
-- What was not read is never shown as empty, and never painted on: one key would become the whole map, and wipe the others once sent. The
-  panel reads it as soon as somebody looks at it, and keeps what is waiting.
+- What was not read is never shown as empty, and never changed: one key would become the whole map, or the whole layer, and wipe the others
+  once sent. The panel reads it as soon as somebody looks at it, and keeps what is waiting.
+- A choice that is not whole yet, a shortcut without a key or a macro without its slot, is shown and changes nothing.
+- A key never plays a slot without a macro: the firmware does not look ([TECHNICAL.md](../../TECHNICAL.md#keys-macros-colours-and-settings)).
+  An empty slot cannot be given to a key, the macros go before the layer that plays them, and before one goes away the keys that
+  still play it are named, in the keyboard as in what waits, with the layers nobody could read.
+- The keys of the user are listened to only when he asked for it, in this window, until he does anything else.
 - The word typed in a warning lifts a lock (`/api/risk`) and sends nothing. What sends (`/api/job`) is another click, with the number of
   what was looked at and of the keyboard it was looked at for. Anything else since, and it has to be looked at again.
 - A write is over when the panel says `done`, not when its last page is acknowledged. After a failure nothing starts again on its own, and
   a GIF that went through is left out of the next draft.
-- The Internet is only asked for something when the user opens the shared themes. Without it, everything else works. The notices
+- The Internet is only asked for something when the user opens the gallery of the community. Without it, everything else works. The notices
   about new versions are the panel's own: once a day at most, unless they are turned off. A link that leads out of the panel opens
   another window, when it is clicked, and never before (`away()` in `dom.js`).
+- Three marks, never one for another: an orange dot, something waits; a hollow grey ring, there is a newer version, and nothing waits.
 - The log never leaves the PC by itself: the report says so, and shows what it holds before it is opened.
 - Every text goes through `textContent`. The policy of the page refuses any script or style that is not a file of the panel.
 
 ## A view in this interface
 
-As long as there are two interfaces, a feature can have two views: `view.js` for the older one, `view4.js` for this one. Same two
+As long as there are two interfaces, a feature can have two views: `view4.js` for this one, `view.js` for the older one. Same two
 functions, same `ctx`, same `state`: see [gk600/features](../features/README.md). Without `view4.js`, `fields.js` draws a form from
 the settings, in the sections that `feature.json` gives. A feature of the group `keyboard` is a part of the settings; one of the group
-`screen` has a tab beside the themes; one of the group `light` is a mode of the lighting tab. This interface adds to `ctx`:
+`screen` has a tab beside the gallery; one of the group `light` is a mode of the lighting tab, one of the group `keys` a layer of the tab
+of the keys; `macros` has a destination of its own. This interface adds to `ctx`:
 
 | `ctx` | |
 |---|---|
@@ -155,20 +235,46 @@ A media (the GIF, the themes, the files of the user) also gets:
 
 A layer can also export `summary(settings)`: `{ text, detail }`, what the draft says of it.
 
-A mode of the lighting tab gets `ctx.keys` (the picture of the keyboard, and the brush), `ctx.change(data)` (one gesture: one change and one step
-to go back) and a few more: the top of `lights.js` says it all. Any view can export `changed(state)`: what is waiting, in a few words, for the list.
+A mode of the lights and a layer of the keys get `ctx.keys` (the picture of the keyboard, and the brush), `ctx.change(data)` (one gesture: one change
+and one step to go back) and a few more: the top of `modes.js` says it all. A layer also gets:
+
+| `ctx` | |
+|---|---|
+| `ctx.words` | `app.names`: what a key does, in words, and the lists to choose from |
+| `ctx.macros` | `app.macros`: what is in each slot, and the way to the place where they are made |
+| `ctx.need(yes)` | what is in the macros has to be known (or not any more): the panel reads them |
+| `ctx.pick(key)` | selects a key |
+
+The view of the macros gets what the top of `sequences.js` lists. Any view can export `changed(state)`, what is waiting, in a few words, for the
+list; `means(data)`, what counts when two of them are compared; `spot(state)`, what was changed first, to open it from the list.
+
+For the whole page: `app.names`, `app.macros`, `app.shelf` (the profiles; Ctrl + S is `app.shelf.keep()`), `app.confirm({ word, parts })` (said for a
+moment in the strip), `app.ended()` (the user stopped the panel: nothing is asked to it any more).
 
 ## Trying it
 
-Start `GK600-Panel.bat`, then open `http://127.0.0.1:47600/?ui=4` in a browser. An address can go straight to a place:
-`#settings`, `#settings/maintenance`, `#editor/light/colours`, `#editor/light/lighting`, `#editor/screen/clock`, `#editor/screen/theme/shared`.
+Start `GK600-Panel.bat`. An address can go straight to a place:
+
+| | |
+|---|---|
+| `#editor/keys/fnkeys/6` | a key, in a layer (`keys`, `fnkeys`) |
+| `#editor/light/colours`, `#editor/light/lighting` | the lights |
+| `#editor/screen/clock` | a tab of the screen (`theme`, `gif`, `home`, `boot`, `clock`) |
+| `#editor/screen/theme/shared-gif` | the gallery: `local` or `shared`, and the type (`gif`, `boot`, `theme`; all of them without it); `import`: a theme from a file |
+| `#macros/02`, `#profiles/<id>` | a macro, a profile |
+| `#settings/keyboard`, `#settings/maintenance`, `#settings/about` | the settings |
 
 Checked by [`panneau/tests/test_ui4.py`](../../panneau/tests/test_ui4.py) (design, words, what the server gives, and to whom) and
 in a browser: [`ui_test_ui4.py`](../../panneau/tests/ui_test_ui4.py) (sizes, marks, focus, what the keyboard receives),
+[`ui_test_keys.py`](../../panneau/tests/ui_test_keys.py) (the two layers, what is pressed, undo),
+[`ui_test_macros.py`](../../panneau/tests/ui_test_macros.py) (recorded, made by hand, simulated, taken away; from a key and back),
 [`ui_test_light.py`](../../panneau/tests/ui_test_light.py) (the brush, the effects, undo),
-[`ui_test_gallery.py`](../../panneau/tests/ui_test_gallery.py) (the themes and the GIF),
-[`ui_test_screen.py`](../../panneau/tests/ui_test_screen.py) (the draft, the warnings, the long writes),
-[`ui_test_media.py`](../../panneau/tests/ui_test_media.py) (the user's files, from their tab to the keyboard) and
-[`ui_test_maintenance.py`](../../panneau/tests/ui_test_maintenance.py) (the repair, the log, the locks, the versions). What a draft
-holds, byte for byte: [`test_draft.py`](../../panneau/tests/test_draft.py); the repair, and what is known after it:
-[`test_repair.py`](../../panneau/tests/test_repair.py).
+[`ui_test_gallery.py`](../../panneau/tests/ui_test_gallery.py) and [`ui_test_community.py`](../../panneau/tests/ui_test_community.py) (the themes and the
+GIF; what is shared), [`ui_test_screen.py`](../../panneau/tests/ui_test_screen.py) (the draft, the warnings, the long writes),
+[`ui_test_media.py`](../../panneau/tests/ui_test_media.py) (the user's files, from their tab to the keyboard),
+[`ui_test_profiles4.py`](../../panneau/tests/ui_test_profiles4.py) (kept, imported, opened, applied, interrupted),
+[`ui_test_maintenance.py`](../../panneau/tests/ui_test_maintenance.py) (the repair, the log, the locks) and
+[`ui_test_about.py`](../../panneau/tests/ui_test_about.py) (the versions, the shortcut, the guided update). Without a browser: what a draft
+holds, byte for byte, [`test_draft.py`](../../panneau/tests/test_draft.py); the repair, and what is known after it,
+[`test_repair.py`](../../panneau/tests/test_repair.py); the profiles, [`test_profiles.py`](../../panneau/tests/test_profiles.py); the gallery,
+[`test_community.py`](../../panneau/tests/test_community.py); Windows, [`test_windows.py`](../../panneau/tests/test_windows.py).

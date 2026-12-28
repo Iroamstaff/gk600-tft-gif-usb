@@ -13,6 +13,7 @@ feature needs once.
 | `screen.py` | one image of the screen's memory out of several layers, for one `04 38` and one restart. Where each region of it comes from, and what the screen will show, are read from that same image |
 | `pictures.py` | pictures and animations the way the screen wants them: 160 x 96, RGB565. The only file here that uses Pillow |
 | `registry.py`, `schema.py` | the folders of [gk600/features](../features/README.md), and the settings they describe |
+| `keymap.py` | the block of a layer of the keys, for the two features that have one: the main layer and the Fn one. What a key can do, in 4 bytes, is in [`hw/actions.py`](../hw/actions.py) |
 | `store.py` | `state/state.json`: what the panel wrote last to each keyboard, by model and firmware: its theme, or that it has the original menus back |
 | `errors.py` | the codes. A decision is taken from the code, never from the words |
 
@@ -40,7 +41,7 @@ had 2 s to start and nothing else is going on, never in the middle of a long wri
 
 ## What is waiting
 
-`GET /api/status` gives, for every part of the panel, the ones that have no folder yet included:
+`GET /api/status` gives, for every feature:
 
 ```json
 "features": {"settings": {"status": "pending", "pending": true, "changes": 2, "error": null, "locked": null, "rev": "3.7.12.pending.None"}},
@@ -61,6 +62,10 @@ Put back by hand, a change is not one any more. It stays when the keyboard leave
 is back and read. After a write the keyboard did not confirm, what it holds there is not known any more (`copies.py`): it is
 `null` again until that block is read. `error` also says why a change cannot be sent as it is (`too_long` for macros). `locked` is what the user must
 accept first (`risk`, `replace`). `rev` changes with any of this, and with the data: ask `GET /api/features/<id>` then.
+
+Something can change that the keyboard knows nothing of: it does not keep the names of the macros, this PC does. Such a change never
+waits, there is nothing to send. The board calls `board.noted(name, data)` at once instead of `board.sent(name, data)` after a write, and
+the panel keeps it either way; the feature puts it back on what is read later with [`recall()`](../features/README.md).
 
 | Request | |
 |---|---|
@@ -117,5 +122,12 @@ still waits.
 the transfer yet. `state` becomes `done` only when everything came back without an error (otherwise `error` or `cancelled`).
 During `restart`, `wait` says what the user has to do: `off`, then `on`. `gif_sent`: the GIF of the theme is on the keyboard,
 whatever happened to the rest: another try is prepared without it. `parts`: the changes this write holds.
+
+## The first time a block is read
+
+A block is never written before what the keyboard held there was read once. `copies.py` then tells whoever keeps it
+(`first_read(block, data)`), and says when another keyboard comes (`new_keyboard()`): this is how the automatic backup is made
+([`gk600/app/profiles.py`](../app/README.md)). `sent(block, data)` follows each write the keyboard confirmed: the panel knows that
+content, and does not need another backup of it.
 
 Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py).

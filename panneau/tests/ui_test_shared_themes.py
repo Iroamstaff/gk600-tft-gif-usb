@@ -54,7 +54,7 @@ check("Z1 every text exists in French and in English, once", set(texts[0]) == se
 
 # ---------------------------------------------------------------- a gallery in a folder
 gallery = os.path.join(work, "community-themes")
-shutil.copytree(os.path.join(REPO, "community-themes"), gallery)
+fake.empty_gallery(gallery)
 os.makedirs(os.path.join(work, "panneau"))
 for n in ("gk600_theme.py", "gk600_clock.py", "themes"):
     src = os.path.join(REPO, "panneau", n)

@@ -1,4 +1,240 @@
 {
  "format": 1,
- "items": []
+ "items": [
+  {
+   "id": "aile-de-sauge",
+   "type": "theme",
+   "name": {
+    "fr": "Aile de sauge",
+    "en": "Sage Wing"
+   },
+   "description": {
+    "fr": "Une aile vert sauge se soulève devant le soleil couleur miel. Les plumes se prolongent sur le cadran brun noyer.",
+    "en": "A sage wing lifts in front of a honey-coloured sun. Feathers frame the walnut clock face."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "aile-de-sauge/aile-de-sauge.gk600theme.zip",
+   "sha256": "94027db8609e1ba216ee04a0f501fc2dfd15ad2cbf672d8c7e11b592a36c2e6b",
+   "size": 1283374,
+   "preview": {
+    "fr": "aile-de-sauge/preview_fr.png",
+    "en": "aile-de-sauge/preview_en.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "argent-liquide",
+   "type": "gif",
+   "name": {
+    "fr": "Argent liquide",
+    "en": "Liquid Silver"
+   },
+   "description": {
+    "fr": "Deux gouttes d’argent fusionnent puis se détachent. Un reflet blanc glisse sur le métal liquide.",
+    "en": "Two silver droplets merge and pull apart as a white reflection glides across the liquid metal."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "argent-liquide/argent-liquide.gif",
+   "sha256": "c854edd53107736aadf0f823f7caa2f70740812fb7c5480467eb240bf8759b9d",
+   "size": 355616,
+   "preview": {
+    "en": "argent-liquide/preview.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "cocon",
+   "type": "theme",
+   "name": {
+    "fr": "Cocon",
+    "en": "Cozy Nook"
+   },
+   "description": {
+    "fr": "Un rayon de soleil traverse la fenêtre cintrée. La vapeur du café monte à côté du fauteuil vert sauge.",
+    "en": "Sunlight falls through an arched window. Steam curls up from a cup of coffee beside a soft sage armchair."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "cocon/cocon.gk600theme.zip",
+   "sha256": "1cdd3b74e1bb7d8e4b9ce06879f8a14c505533e21428949a31edf2192e32a082",
+   "size": 1034527,
+   "preview": {
+    "fr": "cocon/preview_fr.png",
+    "en": "cocon/preview_en.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "face-b",
+   "type": "gif",
+   "name": {
+    "fr": "Face B",
+    "en": "Side B"
+   },
+   "description": {
+    "fr": "Deux moyeux ivoire entraînent la bande d’une cassette fumée. Un raccord vermillon passe entre les galets.",
+    "en": "Two ivory hubs turn inside a smoky cassette shell. A vermilion splice passes between the rollers."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "face-b/face-b.gif",
+   "sha256": "c40ae257a089dcd7a41e3270eddb6373c54230fb360bbfa975dfc7070b8a0730",
+   "size": 208537,
+   "preview": {
+    "en": "face-b/preview.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "faille-d-argent",
+   "type": "boot",
+   "name": {
+    "fr": "Faille d’argent",
+    "en": "Silver Rift"
+   },
+   "description": {
+    "fr": "Une fissure lumineuse traverse le basalte en trois impulsions. Une veine d’argent poli se révèle.",
+    "en": "A bright crack cuts through basalt in three pulses, revealing a polished silver vein."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "faille-d-argent/faille-d-argent.gif",
+   "sha256": "0887ca32bc315a70eff3f3801ef2b350eb4b4919da3c40ac6525c985df49438b",
+   "size": 217368,
+   "preview": {
+    "en": "faille-d-argent/preview.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "lampion",
+   "type": "boot",
+   "name": {
+    "fr": "Lampion",
+    "en": "Paper Lantern"
+   },
+   "description": {
+    "fr": "Un lampion de papier se déplie et s’éclaire de l’intérieur. Sa lumière se stabilise au dernier balancement.",
+    "en": "A paper lantern unfolds and lights up from within. Its glow settles with one last gentle swing."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "lampion/lampion.gif",
+   "sha256": "1e14202411d77ef92b0d457140b8998783d2f69817e2b5d9051ce755f003e184",
+   "size": 218695,
+   "preview": {
+    "en": "lampion/preview.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "meduse-de-verre",
+   "type": "gif",
+   "name": {
+    "fr": "Méduse de verre",
+    "en": "Glass Jellyfish"
+   },
+   "description": {
+    "fr": "Une méduse translucide replie son ombrelle lilas. Ses filaments turquoise ondulent dans son sillage.",
+    "en": "A translucent jellyfish contracts its lilac bell. Turquoise tendrils ripple in its wake."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "meduse-de-verre/meduse-de-verre.gif",
+   "sha256": "ae29f77f567efca776a12fca1f57a6377197d532a32b7281767d450f15da6ccc",
+   "size": 832089,
+   "preview": {
+    "en": "meduse-de-verre/preview.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "mise-en-orbite",
+   "type": "boot",
+   "name": {
+    "fr": "Mise en orbite",
+    "en": "Into Orbit"
+   },
+   "description": {
+    "fr": "Les traînées d’étoiles raccourcissent. Une atmosphère bleu glacier dessine la courbe d’une planète indigo.",
+    "en": "Streaks of starlight shorten. An ice-blue atmosphere traces the curve of an indigo planet."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "mise-en-orbite/mise-en-orbite.gif",
+   "sha256": "a5256f54b3b225e1a0f857dc1bd09c8490cc07ed579c681d4da7022d03039aee",
+   "size": 387557,
+   "preview": {
+    "en": "mise-en-orbite/preview.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "plein-large",
+   "type": "theme",
+   "name": {
+    "fr": "Plein large",
+    "en": "Open Water"
+   },
+   "description": {
+    "fr": "Sous la lumière du phare, un voilier corail fend deux lignes d’écume. Des pavillons signalent les réglages.",
+    "en": "A coral sailboat cuts through two rows of whitecaps below the lighthouse. Signal flags frame each setting."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "plein-large/plein-large.gk600theme.zip",
+   "sha256": "28ca7ab38ac3ae004b9a5eee5f4812d725389a69aac0b6629df61dba1d596afc",
+   "size": 678193,
+   "preview": {
+    "fr": "plein-large/preview_fr.png",
+    "en": "plein-large/preview_en.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "rebond-cobalt",
+   "type": "gif",
+   "name": {
+    "fr": "Rebond cobalt",
+    "en": "Cobalt Bounce"
+   },
+   "description": {
+    "fr": "Une bille jaune rebondit sur un escalier de cubes bleu cobalt. Chaque marche s’enfonce à l’impact.",
+    "en": "A yellow ball bounces on a moving staircase of cobalt cubes. Each step dips on impact."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "rebond-cobalt/rebond-cobalt.gif",
+   "sha256": "3f0e17cfe6a540df482fc6477e39a139bf391632c3e211940754623aefab56ab",
+   "size": 222848,
+   "preview": {
+    "en": "rebond-cobalt/preview.png"
+   },
+   "license": "CC-BY-4.0"
+  },
+  {
+   "id": "trame-vive",
+   "type": "theme",
+   "name": {
+    "fr": "Trame vive",
+    "en": "Bright Weave"
+   },
+   "description": {
+    "fr": "Un papillon brodé déploie ses ailes sur un fond prune. Un fil doré marque la sélection et rythme les secondes.",
+    "en": "An embroidered butterfly opens its wings against a plum sky. A gold thread marks the selection and counts the seconds."
+   },
+   "author": "Iroamstaff",
+   "version": "1",
+   "file": "trame-vive/trame-vive.gk600theme.zip",
+   "sha256": "c8e43502306f0e77d30a036e69a58053f0361d4d0ffec85602b38684fe90d8e2",
+   "size": 629543,
+   "preview": {
+    "fr": "trame-vive/preview_fr.png",
+    "en": "trame-vive/preview_en.png"
+   },
+   "license": "CC-BY-4.0"
+  }
+ ]
 }

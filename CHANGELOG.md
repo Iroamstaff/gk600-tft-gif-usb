@@ -91,11 +91,13 @@
 - **Its ninth part: a gallery with three types**, GIFs, boot animations and themes, from the community or already on this PC, with one
   filter. A GIF or a boot animation is downloaded, checked, kept on this PC, then loaded in the draft: nothing goes to the keyboard
   until you press Send. If something of yours is waiting there, the panel asks first, before it downloads anything. What is on this PC
-  loads again without the Internet. The community's side is empty for now. *Sa neuvième partie : une galerie à trois types, GIF,
+  loads again without the Internet. The community's side opens with eleven creations of this project: four GIFs, three boot
+  animations and four themes. *Sa neuvième partie : une galerie à trois types, GIF,
   animations de démarrage et thèmes, de la communauté ou déjà sur ce PC, avec un seul filtre. Un GIF ou une animation de démarrage est
   téléchargé, contrôlé, gardé sur ce PC, puis chargé dans le brouillon : rien ne part vers le clavier avant le bouton Envoyer. Si
   quelque chose à vous y attend déjà, le panneau demande d'abord, avant de télécharger quoi que ce soit. Ce qui est sur ce PC se
-  recharge sans Internet. Le côté communauté est vide pour l'instant.*
+  recharge sans Internet. Le côté communauté s'ouvre avec onze créations du projet : quatre GIF, trois animations de démarrage et
+  quatre thèmes.*
 - **At home in Windows.** The panel has its logo. The About tab puts a shortcut on the desktop. The panel opens in a window of its own
   with Edge, and now with Chrome too, when Edge is missing and Chrome is your browser. The black window goes away with the panel when
   it is in the taskbar and all went well; after an error, or if you opened it, it stays. *Chez lui dans Windows. Le panneau a son logo.
@@ -149,13 +151,17 @@
   est dans le bon sens, en image d'accueil, en animation de démarrage ou en GIF, et une animation de démarrage plus longue que
   ce que le clavier peut jouer (environ 36 s) est raccourcie au lieu d'être refusée. Dans les deux interfaces.*
 - **Sharing themes.** The panel imports and exports a theme as one `.gk600theme.zip` file, and opens a
-  [gallery of community themes](community-themes/), empty for now (Gallery tab, or Themes tab in the older
+  [gallery of community themes](community-themes/) (Gallery, or the Themes tab in the older
   interface). A shared theme holds pictures and its clock, no program; everything in it is checked before it
   is installed, and it can only write where the built-in themes write. *Partage de thèmes. Le panneau importe
-  et exporte un thème en un seul fichier `.gk600theme.zip`, et ouvre une galerie de thèmes de la communauté,
-  vide pour l'instant (onglet Galerie, ou Thèmes dans l'ancienne interface). Un thème partagé contient des
+  et exporte un thème en un seul fichier `.gk600theme.zip`, et ouvre une galerie de thèmes de la communauté
+  (Galerie, ou onglet Thèmes dans l'ancienne interface). Un thème partagé contient des
   images et son horloge, aucun programme ; tout est contrôlé avant l'installation, et il ne peut écrire que là
   où les thèmes intégrés écrivent.*
+- **A [creator kit](community-themes/creator-kit/)**: templates, guides to lay over a drawing, and a workshop, one page to open in a
+  browser, that checks a theme's pictures and makes its file. Nothing to install, and nothing leaves the PC. *Un kit créateur : des
+  modèles, des repères à poser sur un dessin, et un atelier, une page à ouvrir dans un navigateur, qui contrôle les images d'un thème
+  et fabrique son fichier. Rien à installer, et rien ne quitte le PC.*
 - **Standby clock in every theme**, for keyboards running the clock firmware (a modified V1.17, not
   distributed here: it holds MSI's code). Written with the theme; day and night versions, delay, screen
   off, time set from the PC. Tried on one real GK600 with the Studio and Sakura themes. With MSI's own firmware the

@@ -2,13 +2,16 @@
 """
 test_community.py - the community's gallery and its three types: what the reader leaves out, a GIF and a boot animation
 installed, refused, loaded in the draft, taken off this PC, what waits that is not replaced without a word, and the
-maintainer's tool. Themes as files: test_shared_themes.py. On a fake keyboard and a gallery kept in a folder: no hardware,
-no MSI file, no network.
+maintainer's tool. Then what this repository publishes, entry by entry, and the creator's kit. Themes as files:
+test_shared_themes.py. On a fake keyboard and a gallery kept in a folder: no hardware, no MSI file, no network.
 
 Usage:  python test_community.py
 """
 
+import argparse
+import base64
 import contextlib
+import html
 import http.client
 import io
 import json
@@ -38,7 +41,7 @@ from gk600.hw import memmap  # noqa: E402
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 results = []
 store = tempfile.mkdtemp(prefix="gk600_community_")
-shelf = os.path.join(store, "community-themes")            # a copy of the repository's, with something in it
+shelf = os.path.join(store, "community-themes")            # one of our own: what is published is looked at in E10
 
 
 def check(name, ok, detail=""):
@@ -90,7 +93,7 @@ def on_disk(name, data):
     return path
 
 
-shutil.copytree(os.path.join(REPO, "community-themes"), shelf)
+fake.empty_gallery(shelf)
 os.makedirs(os.path.join(store, "panneau"))
 for n in ("gk600_theme.py", "gk600_clock.py", "themes"):
     src = os.path.join(REPO, "panneau", n)
@@ -114,8 +117,8 @@ def save(index):
 
 
 def folder(root):
-    """Every file under it, with what it holds."""
-    return {os.path.relpath(os.path.join(d, n), root).replace(os.sep, "/"): open(os.path.join(d, n), "rb").read() for d, _, names in os.walk(root) for n in names}
+    """Every file under it, with what it holds. What Python keeps for itself (__pycache__) does not count."""
+    return {os.path.relpath(os.path.join(d, n), root).replace(os.sep, "/"): open(os.path.join(d, n), "rb").read() for d, _, names in os.walk(root) for n in names if os.path.basename(d) != "__pycache__"}
 
 
 # ---------------------------------------------------------------- E1 the reader
@@ -220,8 +223,6 @@ tool(on_disk("rain.gif", RAIN), *rain)
 form = open(os.path.join(REPO, ".github", "ISSUE_TEMPLATE", "theme.yml"), encoding="utf-8").read()
 check("E2 the form asks for the type, and for the same two promises as before", P.COMMUNITY_SUBMIT.endswith("template=theme.yml") and "- type: dropdown\n    id: type\n" in form and all("        - %s\n" % x in form for x in ("GIF", "Startup animation / Démarrage", "Theme / Thème"))
       and re.findall(r'- label: "(.*?)\. / .*"\n          required: true', form) == ["The pictures are my own work (no characters, logos or artwork from games, films or brands)", "I share them under CC BY 4.0, so they can be listed in the gallery"], form[-900:])
-published = json.load(open(os.path.join(REPO, "community-themes", "index.json"), encoding="utf-8"))
-check("E2 nothing is published yet: the list of this repository is empty", published == {"format": 1, "items": []}, str(published)[:200])
 
 # ---------------------------------------------------------------- E3 installed
 c, fetched, spoil = Client(server), [], {}
@@ -538,6 +539,123 @@ check("E9 four animations and a theme to install, two GIFs to refuse, three entr
       and " 3 entries left out" in lines[0], "%s %s" % (verdict, lines))
 bat = open(os.path.join(HERE, "Essai-galerie.bat"), "rb").read()
 check("E9 its launcher is plain text with the ends of line of Windows", bat.isascii() and bat.count(b"\n") == bat.count(b"\r\n") > 10 and b"try_gallery.py" in bat)
+
+real, seen, before, there = try_gallery.SHELF, [], folder(shelf), [e["id"] for e in listed()["items"]]
+was = sys.argv, P.already_running, P.main, P.open_page, P.Panel.start, P.fetch_url
+
+
+def program():                                             # in the place of the panel: what it would be given
+    P.Panel.start(argparse.Namespace(log=seen.append))
+    P.open_page("http://127.0.0.1:47600/")
+    seen.append([e["id"] for e in json.loads(P.fetch_url(P.COMMUNITY_BASE + "index.json", MB))["items"]])
+    return 0
+
+
+said = io.StringIO()
+try:
+    P.already_running, P.main, try_gallery.SHELF = lambda port: False, program, shelf      # never the real folder: a mistake there would cost it
+    for options in ([], ["--real"]):
+        P.open_page, P.Panel.start, sys.argv = seen.append, lambda panel: None, ["try_gallery.py"] + options
+        with contextlib.redirect_stdout(said):
+            seen.append(try_gallery.main())
+finally:
+    sys.argv, P.already_running, P.main, P.open_page, P.Panel.start, P.fetch_url = was
+    try_gallery.SHELF = real
+check("E9 with --real, the panel reads the gallery of the repository instead of a trial one, and both open at the same place", real == os.path.join(REPO, "community-themes") and seen[1] == seen[5] == "http://127.0.0.1:47600/#editor/screen/theme/shared"
+      and seen[3] == seen[7] == 0 and "essai-pluie" in seen[2] and seen[6] == there and "a trial one" in seen[0] and "the one of this repository" in seen[4], str(seen)[:300])
+check("E9 and that one is only read: nothing has moved in its folder", folder(shelf) == before)
+
+# ---------------------------------------------------------------- E10 what this repository publishes, for real
+before = folder(real)
+listing = json.loads(before["index.json"])["items"]
+get, said, kinds = try_gallery.reads(real), [], {e["id"]: e.get("type") for e in listing}
+kept = reader.entries(before["index.json"], said.append)
+check("E10 the list is of format 1, says the type of each entry and has no name twice; the panel leaves nothing of it out", set(json.loads(before["index.json"])) == {"format", "items"} and set(kinds.values()) <= set(reader.TYPES)
+      and [e["id"] for e in kept] == [e["id"] for e in listing] == sorted(kinds) and not said, str(said))
+wrong, theirs = [], {"README.md", "add_theme.py", "index.json"}
+for e in (x for x in listing if kinds[x["id"]] in reader.TYPES):
+    theirs |= {e["file"], *e["preview"].values()}
+    data, pictures_of, places = get(P.COMMUNITY_BASE + e["file"], reader.TYPES[e["type"]]), {k: before.get(n) for k, n in e["preview"].items()}, []
+    try:
+        if (len(data), sharing.sha256(data)) != (e["size"], e["sha256"]):
+            raise ValueError("not the file that is announced")
+        if e["type"] == "theme":
+            sharing.unpack(data, os.path.join(store, "checked"), P.THEMES, verify=panel.verify, expect=e["id"], keep=False)
+            z = zipfile.ZipFile(io.BytesIO(data))
+            meta = json.loads(z.read("theme.json"))
+            films, same = [(k, z.read(meta[k])) for k in ("boot", "gif") if k in meta], pictures_of == {k: z.read(n) for k, n in meta["preview"].items()}
+            by, terms = (meta.get("author") or {}).get("name"), meta.get("license")
+        else:
+            films, by, terms = [(e["type"], data)], e["author"], e["license"]
+        for kind, film_of in films:                        # what a theme plays has the same limits as what is shared alone
+            drawn, info = clips.check(kind, film_of)
+            places.append("%s %d of %d" % (kind, info["slots"], info["max"]))
+            if e["type"] != "theme":
+                same = [Image.open(io.BytesIO(x)).convert("RGB").tobytes() for x in (pictures_of["en"], drawn)]
+                same = same[0] == same[1]
+        if not same:
+            raise ValueError("its picture is not the one the tool makes")
+        if not (by and by == e["author"] and terms == e["license"] == "CC-BY-4.0" and e["name"].get("en")):
+            raise ValueError("credit, licence or name in English")
+    except (CoreError, sharing.ThemeError, ValueError, KeyError) as x:
+        wrong.append("%s: %s" % (e["id"], x))
+    print("      %-16s %-5s %8d bytes, places: %s" % (e["id"], e["type"], e["size"], ", ".join(places) or "none"))
+check("E10 every file is the one that is announced, passes the panel's checks and keeps to its places, 255 for a GIF, 72 for a boot animation, with its picture, its credit and its licence", not wrong and clips.MOST == {"gif": 255, "boot": 72}, str(wrong))
+alone = {n for n in before if not n.startswith("creator-kit/")}
+check("E10 nothing else is in the folder", alone == theirs, str(alone ^ theirs))
+panel.fetch = get
+c.get("/api/community?force=1")
+sent = list(kb.sent)
+got = {e["id"]: c.post("/api/community/install", id=e["id"]) for e in listing}
+check("E10 the panel installs each of them from there, and nothing goes to the keyboard", all(r["ok"] for r in got.values()) and {e["id"] for e in c.get("/api/community")["items"] if e["installed"] and not e["update"]} == set(kinds) and kb.sent == sent and not kb.faults,
+      str({k: r for k, r in got.items() if not r["ok"]})[:300])
+
+# ---------------------------------------------------------------- E11 the creator's kit
+kit = {n[len("creator-kit/"):]: data for n, data in before.items() if n.startswith("creator-kit/")}
+pages = {n: data.decode("utf-8").replace("\r\n", "\n") for n, data in kit.items() if n.endswith((".md", ".html"))}
+b = io.BytesIO()
+with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as o:
+    for n in kit:
+        if n.startswith("starter/"):
+            o.writestr(n[len("starter/"):], kit[n])
+try:
+    start = sharing.unpack(b.getvalue(), os.path.join(store, "checked"), P.THEMES, verify=panel.verify, keep=False)[0]
+except sharing.ThemeError as x:
+    start = {"id": str(x)}
+check("E11 its first theme, zipped as its guide says, passes the panel's checks", start["id"] == "mon-atelier", str(start)[:200])
+shop = pages["ATELIER.html"]
+check("E11 its workshop has the project's map, the names of the built-in themes and the limits of the panel, and reads nothing from the network", json.loads(base64.b64decode(re.search(r'"map":"([\w+/=]+)"', shop).group(1))) == sharing.reference_map(P.THEMES)
+      and set(re.findall(r'"([\w-]+)"', re.search(r"reserved = new Set\((.*?)\)", shop).group(1))) == {t.id for t in P.themes.scan(P.THEMES)} and {k: int(n) for k, n in re.findall(r'\["(boot|gif)","\w+\.gif",(\d+)\]', shop)} == clips.MOST
+      and "default-src 'none'" in shop and "connect-src 'none'" in shop and not re.search(r'src\s*=\s*["\']|https?://', shop))
+asked, choices = re.findall(r"^      label: (.+)$", form, re.M), re.findall(r"^        - ([^:\n]+)$", form, re.M)
+halves = pages["THEME_SUBMISSION.md"].split("\n## English\n")
+check("E11 its page on submitting follows the form, field by field, with the three types and their limits, in both languages", len(halves) == 2 and all(re.findall(r"^\d+\. \*\*(.+?)\*\*", half, re.M)[1:] == asked and re.findall(r"^\| \*\*(.+?)\*\* \|", half, re.M) == choices
+      and [[int(n) for n in re.findall(r"\d+", line)] for line in re.findall(r"^\| \*\*.+?\| (?:`.gif`.*?|`.gk600theme.zip`) \| (.*) \|$", half, re.M)] == [[clips.MOST["gif"], reader.TYPES["gif"] >> 20], [clips.MOST["boot"], 36, reader.TYPES["boot"] >> 20], [reader.TYPES["theme"] >> 20]]
+      for half in halves) and choices == ["GIF", "Startup animation / Démarrage", "Theme / Thème"], str((asked, choices)))
+
+
+def words(text):
+    """What is read of a page: its words, without the marks, the tags and the addresses."""
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text)) if text.startswith("<") else re.sub(r"\]\([^)\s]*\)|^\d+\. |^```\w*", " ", text, flags=re.M)
+    return re.findall(r"\w+", text)
+
+
+articles = dict(re.findall(r'<article id="(\w+)"[^>]*>(.*?)</article>', pages["GUIDES.html"], re.S))
+twice = {"fr": "CREATOR_GUIDE_FR.md", "en": "CREATOR_GUIDE_EN.md", "atlas": "reference/ATLAS.md", "format": "FORMAT_1.md", "github": "THEME_SUBMISSION.md"}
+other = [n for k, n in twice.items() if words(articles.get(k, "<")) != words(pages[n])]
+check("E11 GUIDES.html, to read without the Internet, says word for word what its five other pages say", set(articles) == set(twice) and not other, str(other))
+lost = []
+for n, text in pages.items():
+    for to in re.findall(r'(?:href|src)="([^"]+)"', text) if n.endswith(".html") else re.findall(r"\]\(([^)\s]+)\)", text):
+        path, _, part = to.partition("#")
+        if to.startswith("https://"):
+            fine = to.startswith(("https://github.com/", "https://creativecommons.org/licenses/by/4.0/"))
+        else:
+            there = os.path.normpath(os.path.join(real, "creator-kit", os.path.dirname(n), path))
+            fine = (not path or os.path.exists(there)) and (not part or 'id="%s"' % part in pages[os.path.basename(path) or n])
+        if not fine:
+            lost.append("%s: %s" % (n, to))
+check("E11 every link of the kit leads somewhere, and only to GitHub or to the licence outside of it", not lost, str(lost))
 
 server.shutdown()
 panel.close()

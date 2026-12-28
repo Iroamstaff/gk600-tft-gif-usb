@@ -9,6 +9,6 @@ if not exist "%PY%" (
   pause
   exit /b 1
 )
-"%PY%" "%~dp0try_gallery.py"
+"%PY%" "%~dp0try_gallery.py" %*
 echo.
 pause

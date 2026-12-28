@@ -58,9 +58,10 @@ macros, settings, profiles).
   profiles, a theme sent with its GIF and a boot animation, the desktop shortcut and a whole update. Not tried yet: Edge and
   Windows 10. The pictures on this page still show the older interface.
 - **Galerie et partage** : un thème s'importe et s'exporte en un seul fichier ; la galerie de la communauté réunit des GIF, des
-  animations de démarrage et des thèmes. Essayés sur le même GK600 les 26 et 27 décembre 2026, avec une galerie d'essai : la vraie est
-  encore vide. **Gallery and sharing**: a theme is imported and exported as one file; the community gallery holds GIFs, boot
-  animations and themes. Tried on the same GK600 on 26 and 27 December 2026, with a trial gallery: the real one is still empty.
+  animations de démarrage et des thèmes. Essayés sur le même GK600 les 26 et 27 décembre 2026, avec une galerie d'essai.
+  La vraie s'ouvre avec onze créations du projet. **Gallery and sharing**: a theme is imported and exported as one file; the community
+  gallery holds GIFs, boot animations and themes. Tried on the same GK600 on 26 and 27 December 2026, with a trial gallery. The real
+  one opens with eleven creations of this project.
 - **Réparation** : testée avec le vrai code du firmware en émulation et dans un navigateur, puis lancée
   depuis le panneau sur le même GK600 (V1.17 modifiée) le 26 décembre 2026, sans problème. Elle reprend
   le code de l'outil en ligne de commande, qui a déjà servi sur d'autres vrais claviers. **Repair**: tested
@@ -475,9 +476,10 @@ python -I tests/ui_test_update.py shots/
 - `test_profiles.py` (61 checks): the profiles and the automatic backups ([gk600/app/profiles.py](../gk600/app/profiles.py)): what is refused
   before anything is written, the list and what it says of the keyboard without a word to it, their way to the keyboard block after
   block, what is left when one of them fails, another keyboard meanwhile. Result: [tests/run_test_profiles.log](tests/run_test_profiles.log).
-- `test_community.py` (110 checks): the gallery and its three types: entries of an unknown type left out, a GIF and a boot animation
+- `test_community.py` (120 checks): the gallery and its three types: entries of an unknown type left out, a GIF and a boot animation
   downloaded, compared, checked, kept on this PC, loaded in the draft or not, and never in the place of something that waits; the
-  limits of the keyboard; the older page that still sees the themes only; the maintainer's tool, which has the same checks.
+  limits of the keyboard; the older page that still sees the themes only; the maintainer's tool, which has the same checks. Then what
+  this repository publishes, entry by entry, and the creator's kit: its first theme, its workshop, its pages against the form.
   Result: [tests/run_test_community.log](tests/run_test_community.log).
 - `test_shared_themes.py` (69 checks): what an exported theme holds; an imported one writes the same
   bytes as the original; 33 kinds of bad files refused before anything is installed; the gallery,
@@ -603,6 +605,7 @@ python -I tests/ui_test_risk.py frieren_v117.bin "Forge gk600 tkl wireless.bin" 
 
 - [`tests/Essai-galerie.bat`](tests/Essai-galerie.bat): the real panel, with a gallery made on this PC, to install, load and send
   something before anything is published. In it: GIFs, boot animations and a theme, two files that must be refused, three entries that must not show.
+  With `--real`, it is the gallery of this copy of the repository instead (`community-themes/`), as everybody sees it once it is on `main`.
 - [`tests/Essai-mise-a-jour.bat`](tests/Essai-mise-a-jour.bat): a whole update, from "Update" to the panel started again, on a copy of
   the panel in a temporary folder. The folder it starts from is not touched.
 
@@ -642,7 +645,7 @@ keyboard. The details are in the READMEs below.
 | `gk600_theme.py` | screen themes under their older name: they are now in `../gk600/features/theme/` |
 | `gk600_clock.py` | the standby clock under its older name: it is now in `../gk600/features/clock/` |
 | `themes/` | the themes (Néon, Grimoire, Terminal, Sakura, Atome, Studio) and their format |
-| `../community-themes/` | the gallery of shared themes, and the tool that adds one |
+| `../community-themes/` | the community gallery, the tool that adds to it, and the creator's kit |
 | `web/index.html` | the page of versions 1.x (French and English), at `/?ui=1` |
 | `state/` | made by the panel, on this PC only: profiles (`profiles/`), imported themes (`themes/`), files from the gallery (`clips/`), what it wrote to each keyboard, the names of the macros. Never in the ZIP of a release |
 | `tests/` | the fake keyboard and the fake hidapi, the recorded fingerprints, emulated-keyboard tests, browser tests, their logs |

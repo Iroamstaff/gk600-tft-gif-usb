@@ -18,6 +18,7 @@ The tests that check the firmware itself keep using its real code (emu_backend.p
 import datetime
 import hashlib
 import os
+import shutil
 import struct
 import sys
 import tempfile
@@ -43,6 +44,15 @@ READ = {b.read: b for b in cfg.BLOCKS.values()}
 WRITE = {b.write: b for b in cfg.BLOCKS.values()}
 REFERENCE = bytes(range(256)) * (1 << 16)              # stands in for the 16 MiB dump of a real screen
 GIF_SLOT = 0x3C0000
+
+
+def empty_gallery(folder):
+    """A gallery of the community with nothing in it yet: the maintainer's tool and an empty list. The one of the repository holds
+    what is published, and changes with it."""
+    os.makedirs(folder)
+    shutil.copy(os.path.join(PANEL, "..", "community-themes", "add_theme.py"), folder)
+    with open(os.path.join(folder, "index.json"), "w", encoding="utf-8") as f:
+        f.write('{"format": 1, "items": []}\n')
 
 
 def drawn_reference(theme="sakura", lang="fr"):

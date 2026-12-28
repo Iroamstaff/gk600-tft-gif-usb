@@ -88,7 +88,7 @@ def focus():
 
 # ---------------------------------------------------------------- a gallery in a folder, and what is in it
 shelf = os.path.join(work, "community-themes")
-shutil.copytree(os.path.join(REPO, "community-themes"), shelf)
+fake.empty_gallery(shelf)
 os.makedirs(os.path.join(work, "panneau"))
 for n in ("gk600_theme.py", "gk600_clock.py", "themes"):
     src = os.path.join(REPO, "panneau", n)

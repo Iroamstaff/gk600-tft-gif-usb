@@ -2,17 +2,21 @@
 """
 try_gallery.py - to try the community's gallery by hand, with the real panel and a real keyboard, before anything is published.
 
-Nothing is on the main branch yet: the panel would find no gallery there. This one is made on this PC, in a temporary folder,
-by the maintainer's own tool (community-themes/add_theme.py), with pictures drawn below. The panel is the real one, its log and
-its folder of files too: only the place where it reads the gallery is another one. What is installed stays on this PC like
-anything else that comes from the gallery, until it is removed from the page.
+The panel reads the gallery on the main branch of the project. Here it reads one on this PC instead, and nothing else changes: the
+panel is the real one, its log and its folder of files too. What is installed stays on this PC like anything else that comes from
+the gallery, until it is removed from the page.
 
-In it: two GIFs, two boot animations and a theme that can be installed; two GIFs that must be refused (one is not the file that
-was announced, the other one is not 160 x 96); three entries of types to come, that must not show.
+With --real, it is the gallery of this repository, community-themes/ as it is on this PC: what everybody will see once it is on the
+main branch. It is only read.
 
-Usage:  Essai-galerie.bat on Windows, once GK600-Panel.bat was started one time; or  python try_gallery.py
+Without it, a trial one: it is made in a temporary folder by the maintainer's own tool (community-themes/add_theme.py), with
+pictures drawn below. In it: two GIFs, two boot animations and a theme that can be installed; two GIFs that must be refused (one is
+not the file that was announced, the other one is not 160 x 96); three entries of types to come, that must not show.
+
+Usage:  Essai-galerie.bat [--real] on Windows, once GK600-Panel.bat was started one time; or  python try_gallery.py [--real]
 """
 
+import argparse
 import importlib.util
 import io
 import json
@@ -137,22 +141,29 @@ def reads(folder):
 
 
 def main():
+    p = argparse.ArgumentParser(description="The panel, with a gallery that is on this PC instead of the one on GitHub.")
+    p.add_argument("--real", action="store_true", help="the gallery of this repository (community-themes/) instead of a trial one")
+    real = p.parse_args().real
     if P.already_running(P.PORT):
         print("Le panneau est déjà ouvert : ferme sa fenêtre, puis relance cet essai.\nThe panel is already open: close its window, then start this trial again.")
         return 1
-    folder = tempfile.mkdtemp(prefix="gk600_try_gallery_")
+    trial = None if real else tempfile.mkdtemp(prefix="gk600_try_gallery_")
     try:
-        print("Galerie d'essai, fabriquée sur ce PC : rien n'est lu ni publié sur GitHub.\nTrial gallery, made on this PC: nothing is read from GitHub, nothing is published.\n", flush=True)
-        make(folder)
+        if real:
+            print("Galerie de ce dépôt (community-themes), lue sur ce PC : rien n'est lu ni publié sur GitHub.\nThe gallery of this repository (community-themes), read on this PC: nothing is read from GitHub, nothing is published.\n", flush=True)
+        else:
+            print("Galerie d'essai, fabriquée sur ce PC : rien n'est lu ni publié sur GitHub.\nTrial gallery, made on this PC: nothing is read from GitHub, nothing is published.\n", flush=True)
+            make(trial)
         open_page, start = P.open_page, P.Panel.start
 
         def started(panel):
-            panel.log("gallery: a trial one, made on this PC (try_gallery.py), not the one on GitHub")
+            panel.log("gallery: %s, not the one on GitHub" % ("the one of this repository, read on this PC (try_gallery.py --real)" if real else "a trial one, made on this PC (try_gallery.py)"))
             start(panel)
-        P.fetch_url, P.Panel.start, P.open_page = reads(folder), started, lambda url: open_page(url + PAGE)
+        P.fetch_url, P.Panel.start, P.open_page = reads(trial or SHELF), started, lambda url: open_page(url + PAGE)
         return P.main()
     finally:
-        shutil.rmtree(folder, ignore_errors=True)
+        if trial:                                          # never the repository's own folder
+            shutil.rmtree(trial, ignore_errors=True)
 
 
 if __name__ == "__main__":

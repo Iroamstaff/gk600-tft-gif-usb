@@ -235,7 +235,7 @@ st, r = c.req("GET", "/api/community")
 check("X5 no network: said so, once", st == 502 and r["error"] == "community_offline" and len(fetched) == 1, str(r))
 store = tempfile.mkdtemp(prefix="gk600_gallery_")
 gallery = os.path.join(store, "community-themes")
-shutil.copytree(os.path.join(REPO, "community-themes"), gallery)
+fake.empty_gallery(gallery)
 os.makedirs(os.path.join(store, "panneau"))
 for n in ("gk600_theme.py", "gk600_clock.py", "themes"):
     src = os.path.join(REPO, "panneau", n)

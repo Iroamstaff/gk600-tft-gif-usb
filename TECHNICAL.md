@@ -337,5 +337,8 @@ the logs of the sessions on real keyboards.
   [Flonfli/Forge-gk600-tkl-wireless.bin](https://github.com/Flonfli/Forge-gk600-tkl-wireless.bin)
 - parsiya, AULA F108 Pro LCD upload investigation:
   [lcd-upload-investigation.md](https://github.com/parsiya/f108-pro/blob/main/ai-docs/lcd-upload-investigation.md)
+- BaylieBuffel ([womier-sk80](https://github.com/BaylieBuffel/womier-sk80), MIT) and InM1nd
+  ([periph-studio](https://github.com/InM1nd/periph-studio)): tools for the Womier SK80, which uses the
+  same interfaces and commands as the GK600
 - MSI driver 1.0.0.8 and "FRIEREN KB ISP Program V1.17" (the firmware image run in emulation),
   from MSI's official download server

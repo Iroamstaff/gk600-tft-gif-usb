@@ -22,9 +22,9 @@ macros, settings, profiles).
   (110 frames, 826 pages, each one acknowledged by the keyboard), and it plays.
 - **Image d'accueil, animation de démarrage** : envoyées par le panneau sur la même V1.20 le
   23 novembre (384 et 784 pages, chacune confirmée par le clavier) ; elles s'affichent et les menus
-  restent intacts (photos et vidéo de la page principale). **Home picture, boot animation**: sent
+  restent intacts (photos et vidéo dans les [outils de l'écran](../restauration/README.md)). **Home picture, boot animation**: sent
   from the panel to the same V1.20 on 23 November (384 and 784 pages, each one acknowledged by the
-  keyboard); they show and the menus stay intact (photos and video on the main page).
+  keyboard); they show and the menus stay intact (photos and video in the [screen tools](../restauration/README.md)).
 - **Thèmes de l'écran** (Néon, Grimoire, Terminal, Sakura, Atome, Studio) : **nouveaux** ; Studio
   et Sakura essayés sur un vrai clavier le 23 décembre 2026 (firmware horloge), Terminal et Atome pas
   encore. Premier essai sur un vrai GK600 en V1.20
@@ -51,12 +51,12 @@ macros, settings, profiles).
 - **Nouvelle interface** (2.0.0) : c'est elle qui s'ouvre. L'ancienne reste là pour le moment, à `http://127.0.0.1:47600/?ui=1` ou par
   Réglages, À propos. Essayée sur un vrai GK600 (une V1.17 modifiée) sous Windows 11, du 25 au 27 décembre 2026 : les réglages et
   l'horloge, les touches et la couche Fn, une macro enregistrée puis jouée depuis Fn + F7, l'éclairage, les profils, un thème envoyé avec
-  son GIF et une animation de démarrage, le raccourci du Bureau et une mise à jour entière. Pas encore essayés : Edge et Windows 10. Les
-  captures de cette page montrent encore l'ancienne interface. **New interface** (2.0.0): it is the one that opens. The older one stays for
+  son GIF et une animation de démarrage, le raccourci du Bureau et une mise à jour entière. Pas encore essayés : Edge et Windows 10.
+  **New interface** (2.0.0): it is the one that opens. The older one stays for
   now, at `http://127.0.0.1:47600/?ui=1` or from Settings, About. Tried on a real GK600 (a modified V1.17) on Windows 11, from 25 to
   27 December 2026: the settings and the clock, the keys and the Fn layer, a macro recorded then played from Fn + F7, the lights, the
   profiles, a theme sent with its GIF and a boot animation, the desktop shortcut and a whole update. Not tried yet: Edge and
-  Windows 10. The pictures on this page still show the older interface.
+  Windows 10.
 - **Galerie et partage** : un thème s'importe et s'exporte en un seul fichier ; la galerie de la communauté réunit des GIF, des
   animations de démarrage et des thèmes. Essayés sur le même GK600 les 26 et 27 décembre 2026, avec une galerie d'essai.
   La vraie s'ouvre avec onze créations du projet. **Gallery and sharing**: a theme is imported and exported as one file; the community

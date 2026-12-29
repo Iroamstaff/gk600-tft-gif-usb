@@ -75,7 +75,7 @@ macros, settings, profiles).
   Fn layer set with the panel work. The home picture, the boot animation and the repair are locked
   on it: they would replace the Frieren pictures of the screen with the GK600 ones.
 
-<p align="center"><img src="../images/panel-perkey.jpg" width="820" alt="Le panneau : onglet Couleurs par touche / the panel: per-key colours tab"></p>
+<p align="center"><img src="../images/v2-rgb.png" width="820" alt="Le panneau : onglet Couleurs par touche / the panel: per-key colours tab"></p>
 
 ---
 
@@ -115,7 +115,7 @@ Quatre parties, en haut de la fenêtre. En bas, un bandeau dit ce qui attend : *
 | Démarrage | votre animation à la place de celle de MSI, ou du thème ; 72 images au maximum | avec le thème : jusqu'à 957 pages, après un redémarrage |
 | Horloge | l'horloge de veille (firmware horloge seulement) | avec le thème |
 
-<p align="center"><img src="../images/panel-themes.jpg" width="640" alt="Onglet Thèmes, Grimoire choisi / Themes tab, Grimoire chosen"></p>
+<p align="center"><img src="../images/v2-grimoire.png" width="640" alt="Onglet Thèmes, Grimoire choisi / Themes tab, Grimoire chosen"></p>
 
 **Macros, profils et réglages** (le clavier garde ses touches, ses couleurs, ses macros et ses réglages, même débranché)
 
@@ -127,7 +127,7 @@ Quatre parties, en haut de la fenêtre. En bas, un bandeau dit ce qui attend : *
 | Réglages, Maintenance | l'état du clavier et de ses verrous, le journal, le signalement, et la **réparation** : elle remet les menus, le dragon et l'animation MSI (960 pages, après un redémarrage) ; l'aperçu montre ce qui revient avant de l'écrire |
 | Réglages, À propos | les versions, le raccourci du Bureau, la mise à jour guidée |
 
-<p align="center"><img src="../images/panel-keys.jpg" width="640" alt="Onglet Touches, couche Fn / Keys tab, Fn layer"></p>
+<p align="center"><img src="../images/v2-keys-fn.png" width="640" alt="Onglet Touches, couche Fn / Keys tab, Fn layer"></p>
 
 Bon à savoir :
 
@@ -208,7 +208,7 @@ Bon à savoir :
   macros, thèmes, galerie) n'est pas dans le ZIP : rien n'y est touché. Il demande à GitHub le numéro de la dernière version
   une fois par jour au plus ; cela se coupe dans À propos.
 
-<p align="center"><img src="../images/panel-restart.jpg" width="640" alt="Le panneau demande de redémarrer le clavier avant d'écrire / the panel asks to restart the keyboard before writing"></p>
+<p align="center"><img src="../images/v2-restart.png" width="640" alt="Le panneau demande de redémarrer le clavier avant d'écrire / the panel asks to restart the keyboard before writing"></p>
 
 ## 🇬🇧 How to use (Windows)
 
@@ -256,7 +256,7 @@ Four parts, at the top of the window. At the bottom, a strip says what is waitin
 | Settings, Maintenance | the state of the keyboard and of its locks, the log, the report, and the **repair**: it puts back the menus, the dragon and the MSI animation (960 pages, after a restart); the preview shows what comes back before it is written |
 | Settings, About | the versions, the desktop shortcut, the guided update |
 
-<p align="center"><img src="../images/panel-macros.jpg" width="640" alt="Onglet Macros / Macros tab"></p>
+<p align="center"><img src="../images/v2-macros.png" width="640" alt="Onglet Macros / Macros tab"></p>
 
 Good to know:
 
@@ -331,7 +331,7 @@ Good to know:
   `panneau\state` (profiles, names of the macros, themes, gallery) is not in the ZIP: nothing in it is touched. It asks
   GitHub for the number of the last release once a day at most; About turns that off.
 
-<p align="center"><img src="../images/panel-lighting.jpg" width="640" alt="Onglet éclairage RGB / RGB lighting tab"></p>
+<p align="center"><img src="../images/v2-effects.png" width="640" alt="Onglet éclairage RGB / RGB lighting tab"></p>
 
 ---
 

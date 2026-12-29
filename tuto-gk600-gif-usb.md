@@ -6,7 +6,7 @@
 > fenêtre Windows, en USB et sans installation, pour tout ce que ce tuto débloque et plus : GIF,
 > RGB touche par touche, touches et couche Fn, macros, profils, mais aussi image d'accueil,
 > animation de démarrage et réparation de l'écran. Il respecte aussi mieux les durées de vos GIF
-> que le logiciel MSI. Pour l'essayer : [démarrage en 3 étapes](README.fr.md#demarrage).
+> que le logiciel MSI. Pour l'essayer : [démarrage en 3 étapes](README.fr.md#démarrage-rapide).
 >
 > Ce tuto reste utile si vous préférez le logiciel officiel de MSI, par exemple pour ses touches
 > qui ouvrent un programme ou un site. Ne lancez pas les deux en même temps.

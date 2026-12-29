@@ -5,13 +5,15 @@ and `.html` files and the `.json` files of `gk600/`, the theme sources in `panne
 pour tous les programmes et scripts, sources des thèmes comprises.*
 
 **Documentation and pictures — CC BY 4.0**: the guides and README files, `TECHNICAL.md`,
-`CHANGELOG.md`, the photos and pictures in `images/`, the demo files in `exemples/`, the screen
+`CHANGELOG.md`, the photos and pictures in `images/` (screenshots of the panel, `.svg` badges and
+logo included), the demo files in `exemples/`, the screen
 themes' pictures (`panneau/themes/<theme>/`), what the community gallery holds
 (`community-themes/<id>/`, credited to the author named in its `index.json`), the guides and pictures
 of the creator kit (`community-themes/creator-kit/`, `GUIDES.html` included), the panel's icon
 (`gk600/app/web/gk600.ico` and `icon.png`), the texts in `posts/` and the French translation in
-`traduction-fr/`. *Documentation et images : CC BY 4.0, pour les guides, les README, les photos, les
-exemples, les images des thèmes, le contenu de la galerie de la communauté (au nom de l'auteur indiqué
+`traduction-fr/`. *Documentation et images : CC BY 4.0, pour les guides, les README, les photos et les
+images de `images/` (captures du panneau, badges `.svg` et logo compris), les exemples, les images
+des thèmes, le contenu de la galerie de la communauté (au nom de l'auteur indiqué
 dans son `index.json`), les guides et les images du kit créateur, l'icône du panneau, les textes et la
 traduction française.*
 

@@ -128,8 +128,8 @@ l'écran d'accueil, celui du dragon devant le PC portable :
   Verr. Num.
 
 La sonde remplace toutes ces icônes par des rayures magenta et jaune, et met des bandes de couleurs
-dans le fond noir. Le dragon, lui, n'est pas touché et peut cacher une partie du fond. Aperçu :
-`images/probe_preview.png`.
+dans le fond noir. Le dragon, lui, n'est pas touché et peut cacher une partie du fond. Aperçu, sans le
+dragon : `images/probe_preview.png`.
 
 - **Les icônes sont rayées** : la commande `04 38` de votre firmware écrit bien au début de la
   puce. Si l'écran d'accueil n'est pas affiché, appuyez sur Verr. Maj ou Verr. Num pour forcer le

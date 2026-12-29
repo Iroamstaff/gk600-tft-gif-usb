@@ -33,6 +33,9 @@ Copyright (c) 2026 Iroamstaff (Greg Wisniewski)
   `images/install-folder.png`, `images/software-*`): MSI's interface belongs to MSI; they are shown
   only to explain how to use it. *Les captures du logiciel MSI montrent l'interface de MSI, qui lui
   appartient.*
+- **The keyboard's original screens** (`restauration/images/`, and some photos): the menus and icons it
+  ships with belong to their maker; they are shown only to check a repair. *Les menus et les icônes
+  d'origine du clavier appartiennent à leur fabricant ; ils ne servent qu'à vérifier une réparation.*
 - **Third-party pictures seen on the screen** in some photos and screenshots (game and anime
   characters in `images/01-gif-on-screen.jpg` and `images/03-driver-send-to-keyboard.png`) belong
   to their owners and are not licensed here. *Les personnages de jeux et d'animés visibles sur

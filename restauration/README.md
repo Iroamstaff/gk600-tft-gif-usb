@@ -16,7 +16,7 @@ after validation in emulation against the real firmware code.
   </tr>
 </table>
 
-<p align="center"><img src="images/home_picture_example.png" width="500" alt="Écran d'accueil avant et après / home screen before and after"><br><sub>L'écran d'accueil d'origine et avec une image personnelle (aperçu de l'outil) · <i>The original home screen and with a custom picture (tool preview)</i></sub></p>
+<p align="center"><img src="images/home_picture_example.png" width="500" alt="Écran d'accueil avant et après / home screen before and after"><br><sub>L'écran d'accueil d'origine et avec une image personnelle (aperçu de l'outil, sans le dessin de MSI) · <i>The original home screen and with a custom picture (tool preview, MSI's drawing left out)</i></sub></p>
 
 ---
 

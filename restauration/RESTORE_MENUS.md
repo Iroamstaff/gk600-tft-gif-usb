@@ -125,8 +125,8 @@ home screen, the one with the dragon in front of the laptop:
 - the bottom bar: WIN/MAC, connection (USB, 2.4 GHz, BT), Windows lock, Caps Lock and Num Lock.
 
 The probe turns all these icons into magenta and yellow stripes and puts colour bars in the black
-background. The dragon itself is not touched and may hide part of the background. Preview:
-`images/probe_preview.png`.
+background. The dragon itself is not touched and may hide part of the background. Preview,
+without the dragon: `images/probe_preview.png`.
 
 - **The icons are striped**: your firmware's `04 38` does write at the start of the chip. If the
   home screen is not showing, press Caps Lock or Num Lock to force a redraw. Put the original icons

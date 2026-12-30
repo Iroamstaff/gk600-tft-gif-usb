@@ -1,0 +1,20 @@
+{
+ "title": "Micro et volume",
+ "nav": "Micro",
+ "lead": "Un bandeau sur l’écran du clavier, par-dessus l’accueil ou l’horloge. Rien n’est gravé dans le clavier.",
+ "enabled": "Afficher le micro et le volume sur l’écran",
+ "show_mic": "Le micro : ON AIR, ou MUET quand Windows le coupe",
+ "show_volume": "Le volume, quand il change",
+ "volume_ttl_ms": "Durée d’affichage du volume",
+ "volume_ttl_ms.1000": "1 s",
+ "volume_ttl_ms.2000": "2 s",
+ "volume_ttl_ms.3000": "3 s",
+ "volume_ttl_ms.5000": "5 s",
+ "night_dim": "Assombrir le bandeau",
+ "night_dim.auto": "La nuit, comme l’horloge",
+ "night_dim.0": "Jamais",
+ "night_dim.1": "Toujours, un peu",
+ "night_dim.2": "Toujours, davantage",
+ "night_dim.3": "Toujours, au maximum",
+ "e_sound": "Windows ne donne pas accès au son de ce PC. Vérifie que le service Audio Windows fonctionne."
+}

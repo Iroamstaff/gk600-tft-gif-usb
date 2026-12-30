@@ -380,6 +380,7 @@ python -I ../gk600/features/gif/test_gif.py
 python -I ../gk600/features/theme/test_theme.py
 python -I ../gk600/features/home/test_home.py
 python -I ../gk600/features/boot/test_boot.py
+python -I ../gk600/features/audio/test_audio.py
 python -I tests/test_draft.py
 python -I tests/test_repair.py
 python -I tests/test_profiles.py
@@ -431,12 +432,15 @@ python -I tests/ui_test_update.py shots/
   what each theme writes. A refactoring changes none of them. When other bytes are wanted,
   `--update` records them again and the diff of `reference.json` shows which operations changed.
   Result: [tests/run_test_reference.log](tests/run_test_reference.log).
-- `test_windows.py` (59 checks on Windows, 49 elsewhere): what the panel asks of Windows, and only when the user clicks: the shortcut on
+- `test_windows.py` (88 checks on Windows, 70 elsewhere): what the panel asks of Windows, and only when the user clicks: the shortcut on
   the desktop, written then read back; the folder that is opened, in front; the window the panel gets, with Edge, with Chrome or in a tab;
   the black window closed with it, or left there; when it stops, by itself or because it was asked to, and what a second start does; the
   ZIP of a newer version put over an older folder, where nothing of the user is lost; the working folder of a panel that was cut short,
-  deleted by the next one and never by mistake. The calls to Windows are only made there, in a temporary folder; a few small windows open
-  and close. Result: [tests/run_test_windows.log](tests/run_test_windows.log).
+  deleted by the next one and never by mistake. **Without its window**: nothing of it, no icon and no thread, as long as no live feature is
+  turned on; then the icon beside the clock, its menu in both languages, pause, quit, never in the middle of a long write; the panel that
+  stays, and that stops a few seconds after the last feature was turned off; the band, the icon and the working folder gone at the end,
+  also when the black window is closed by hand. The calls to Windows are only made there, in a temporary folder; a few small windows open
+  and close, and an icon shows for a few seconds. Result: [tests/run_test_windows.log](tests/run_test_windows.log).
 - `test_settings.py` (23 checks): what the 64 bytes of settings mean, the ones nobody knows left as this keyboard
   has them; a change waiting, sent, refused, still there when the keyboard comes back. Result:
   [tests/run_test_settings.log](tests/run_test_settings.log).
@@ -471,6 +475,12 @@ python -I tests/ui_test_update.py shots/
 - `test_boot.py` (32 checks): what your animation becomes, never more than the 72 slots of the keyboard, its time kept or the
   cut told; what the page plays, read back from the very bytes that are ready; its write, alone or over a theme. Result:
   [tests/run_test_boot.log](tests/run_test_boot.log).
+- `test_audio.py` (85 checks): **the microphone and the volume of the PC on the keyboard's screen**, on a clock that nobody waits for: a
+  keyboard that cannot do it never gets a byte, and the PC is not even looked at; the microphone shown for 15 s and told again every 7 s,
+  never for good; the volume when it changes, and the microphone that stays after it; fifty steps of the wheel, where only the last one
+  counts; what each refusal of the keyboard leads to; a GIF, the screen written with its restart, a wiring on trial: nothing in the middle,
+  everything told again afterwards; turned off, paused, closed: the band goes first; fifteen times `GET`, not a byte and not a look. The
+  sound of the PC is a fake one too; on Windows the real one is read, and nothing is changed. Result: [tests/run_test_audio.log](tests/run_test_audio.log).
 - `test_draft.py` (51 checks): **a theme, your picture, your animation and the clock in one write and one restart**: the same
   bytes as the scripts that make them one by one; where the panel says that each part comes from, against these bytes, for
   140 random choices; everything that was in a write is over, or failed, at the same moment, and nothing else is; the page
@@ -627,6 +637,8 @@ keyboard. The details are in the READMEs below.
 |---|---|---|
 | `GET /api/status`, `/api/log`, `/api/catalog`, `/api/features` | where everything stands, the last lines of the log, what a key can do, the features | [core](../gk600/core/README.md), [features](../gk600/features/README.md) |
 | `GET /api/features/<id>`; `POST /api/features/<id>/draft`, `read`, `send`, `act`, `prepare` | one feature: what it holds, a change, a read, a send | [features](../gk600/features/README.md) |
+| `POST /api/features/<id>/set` | one that follows the PC (`audio`): turned on or off, its settings, kept on this PC | [core](../gk600/core/README.md#what-follows-the-pc) |
+| `POST /api/background` | these features paused, the language of the icon beside the clock | [app](../gk600/app/README.md#without-its-window) |
 | `POST /api/file`, `/api/screen`, `/api/screen/drop`, `/api/repair`; `GET /api/preview/<id>` | the user's files, the draft of the screen, the repair, and their pictures | [app](../gk600/app/README.md#one-write-for-the-whole-screen) |
 | `POST /api/job`, `/api/job/cancel` | a long write (GIF, screen, repair), step by step | [core](../gk600/core/README.md) |
 | `POST /api/risk`, `/api/risk/clear` | the word that lifts a lock, and the locks put back | [app](../gk600/app/README.md#rules) |
@@ -643,8 +655,8 @@ keyboard. The details are in the READMEs below.
 | `GK600-Panel.bat` | double-click: sets up and starts the panel (through `../restauration/gk600_easy.ps1`) |
 | `../gk600/hw/` | the keyboard itself: USB, commands, memory map, models, which one is on the cable ([README](../gk600/hw/README.md)) |
 | `../gk600/core/` | what every feature needs once: one exchange at a time, what is waiting, how far a write is, the locks ([README](../gk600/core/README.md)) |
-| `../gk600/features/` | one folder for each feature: keys, Fn layer, macros, lighting, colours of the keys, settings, standby clock, GIF, themes, home picture, boot animation. **To add one, start with its [README](../gk600/features/README.md)** |
-| `../gk600/app/` | the interface that opens ([README](../gk600/app/README.md)), the profiles, the files from the gallery, the draft of the screen, what is asked of Windows, the version |
+| `../gk600/features/` | one folder for each feature: keys, Fn layer, macros, lighting, colours of the keys, settings, standby clock, GIF, themes, home picture, boot animation, the microphone and the volume of the PC. **To add one, start with its [README](../gk600/features/README.md)** |
+| `../gk600/app/` | the interface that opens ([README](../gk600/app/README.md)), the profiles, the files from the gallery, the draft of the screen, what is asked of Windows, the panel without its window, the version |
 | `gk600_panel.py` | the local web server: previews, writes, protections, the window it opens |
 | `gk600_gif.py` | GIF to the screen's GIF slot (04 72): the command line. The code is now in `../gk600/features/gif/` |
 | `gk600_lighting.py` | lighting effects (04 13): the command line. The code is now in `../gk600/features/lighting/` |
@@ -655,7 +667,7 @@ keyboard. The details are in the READMEs below.
 | `themes/` | the themes (Néon, Grimoire, Terminal, Sakura, Atome, Studio) and their format |
 | `../community-themes/` | the community gallery, the tool that adds to it, and the creator's kit |
 | `web/index.html` | the page of versions 1.x (French and English), at `/?ui=1` |
-| `state/` | made by the panel, on this PC only: profiles (`profiles/`), imported themes (`themes/`), files from the gallery (`clips/`), what it wrote to each keyboard, the names of the macros. Never in the ZIP of a release |
+| `state/` | made by the panel, on this PC only: profiles (`profiles/`), imported themes (`themes/`), files from the gallery (`clips/`), what it wrote to each keyboard, the names of the macros, what follows the PC and how. Never in the ZIP of a release |
 | `tests/` | the fake keyboard and the fake hidapi, the recorded fingerprints, emulated-keyboard tests, browser tests, their logs |
 | `THIRD_PARTY_NOTICES.md` | licence of the code this panel builds on |
 

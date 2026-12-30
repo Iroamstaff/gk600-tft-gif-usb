@@ -23,8 +23,8 @@ from . import schema
 from .errors import BadData
 
 LANGS = ("fr", "en")
-KINDS = {"block": ("parse", "build"), "layer": ("layer",), "live": (), "media": ()}      # and the functions each one must have
-ABILITIES = {"blocks", "gif.write", "screen.write", "fw.clock"}               # hw.devices.abilities
+KINDS = {"block": ("parse", "build"), "layer": ("layer",), "live": ("follow", "Show"), "media": ()}      # and what each one must have
+ABILITIES = {"blocks", "gif.write", "screen.write", "fw.clock", *hw.devices.LIVE}               # hw.devices.abilities
 GROUPS = ("screen", "keyboard", "keys", "light", "macros")
 REGIONS = set(hw.memmap.REGIONS) - {hw.memmap.GIF.name}                       # what one 04 38 can write: 04 72 has its own
 ID = re.compile(r"^[a-z][a-z0-9_]{1,23}$")
@@ -48,7 +48,10 @@ class Feature:
     bytes go there, in the same write as the layers and the rest of the screen.
 
     A "block" may be made of several blocks of the keyboard, written one after the other: the first one is its own, the
-    others go with it (the colours of the keys only show in a mode that another block holds)."""
+    others go with it (the colours of the keys only show in a mode that another block holds).
+
+    A "live" follows the PC, in RAM: the keyboard keeps nothing of it, so its settings stay on this PC and nothing of it ever
+    waits to be sent. part: which part of the firmware it speaks to. Its life is in live.py, not in the methods below."""
 
     def __init__(self, folder, package):
         self.folder, self.id = folder, os.path.basename(folder)
@@ -69,8 +72,14 @@ class Feature:
             raise ValueError("needs: %s; screen.write, for a region of the screen" % ", ".join(sorted(ABILITIES)))
         self.settings, self.actions, self.pictures = m.get("settings", {}), tuple(m.get("actions", ())), tuple(m.get("pictures", ()))
         schema.check(self.settings)
-        if self.kind in ("live", "media") and self.settings:
-            raise ValueError("a %s feature has no settings: the keyboard would not keep them" % self.kind)
+        if self.kind == "media" and self.settings:
+            raise ValueError("a media feature has no settings: the keyboard would not keep them")
+        parts = [name for word, name in hw.devices.LIVE.items() if word in self.needs]
+        if len(parts) != (self.kind == "live"):
+            raise ValueError("needs: one of %s, for a live feature and no other" % ", ".join(hw.devices.LIVE))
+        self.part = parts[0] if parts else None
+        if self.kind == "live" and self.settings.get("enabled") != {"type": "bool", "default": False}:
+            raise ValueError("settings: a live feature has a bool called enabled, false by default: nothing starts by itself")
         self.options, self.accepts, self.asset = m.get("options", {}), tuple(m.get("accepts", ())), m.get("asset")
         schema.check(self.options)
         if self.kind != "media" and (self.options or self.accepts) or self.kind != "layer" and self.asset:
@@ -97,6 +106,8 @@ class Feature:
         missing = [n for n in needed if not hasattr(self.code, n)]
         if missing:
             raise ValueError("feature.py has no %s()" % ", ".join(missing))
+        if self.kind == "live" and (self.greets or self.actions):
+            raise ValueError("a live feature has neither greet() nor actions: it never gets the keyboard")
         self.based = self.kind == "block" and len(inspect.signature(self.code.build).parameters) > 1      # it keeps bytes of the keyboard's
 
     def _json(self, name):
@@ -225,6 +236,9 @@ class Registry:
     def add(self, feature):
         if feature.id in self._features:
             raise ValueError("there is already a feature called %s" % feature.id)
+        part = getattr(feature, "part", None)
+        if part and any(getattr(f, "part", None) == part for f in self._features.values()):
+            raise ValueError("there is already a live feature for %s: each one would wipe what the other shows" % part)
         self._features[feature.id] = feature
 
     def __iter__(self):

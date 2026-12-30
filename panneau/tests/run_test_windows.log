@@ -1,5 +1,5 @@
 # python -I test_windows.py
-# 2026-12-28T01:46Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, on Windows 11 Pro 26300. On Linux, W4 and a part of W8 are left out and git is asked too: 49 checks
+# 2026-12-30T19:50Z, Python 3.13.17 for Windows (the launcher's), Pillow 13.0.0, on Windows 11 Pro 26300. On Linux, W4, W11 and a part of W8 are left out and git is asked too: 70 checks
 PASS  W1 without the key of the session, or from another website: refused, and nothing is done
 PASS  W1 a GET never does any of it
 PASS  W2 the shortcut starts the launcher itself, with the panel's icon: both are there
@@ -59,5 +59,34 @@ PASS  W9 a panel that is cut short cannot delete its folder; the next one does
 PASS  W9 one that is closed leaves nothing
 PASS  W9 only what is ours, and dead: not its own folder, nor the one of a panel that runs or that is just starting, nor anything else
 PASS  W9 the log says how many; elsewhere than on Windows, nothing is looked at
+PASS  W10 no live feature is turned on: no icon, no thread, and the panel stops as version 2.0.0 does
+PASS  W10 one is turned on: the icon is there, with the panel's picture and its words in French
+PASS  W10 ... and the black window, closed by hand, does not leave ON AIR behind
+PASS  W10 as long as it is there, a page that is closed does not stop the panel; the user does
+PASS  W10 it goes: a page that was closed long ago has a few seconds from then on; one that is open, as long as before
+PASS  W10 paused from its menu: the band goes, the icon stays and says so; then it comes back
+PASS  W10 a click opens the window; no way out in the middle of a long write
+PASS  W10 the page says which language it speaks: kept, and the menu speaks it too. Anything else is refused
+PASS  W10 never without the key of the session, nor from another website, nor by a GET
+PASS  W10 turned off: the icon goes at once, and nothing is waited for any more
+PASS  W10 a GK600 as MSI sells it is on the cable: nothing to show, no icon; no keyboard for now: it waits for it
+PASS  W10 the taskbar does not take it: nobody could close such a panel, so it does not stay
+PASS  W10 Quit: the panel is closed, and this is not for an update
+PASS  W10 ... the band and the icon are gone
+PASS  W10 on another system there is no icon: the band works as long as the window is open
+PASS  W10 the black window is closed by hand: the band, the icon and the working folder go before Windows ends the program
+PASS  W10 the window that is open comes to the front; there is none, or its page has not been heard for a while: a new one
+PASS  W10 it is found by its title, in both interfaces
+PASS  W10 the whole program: its window is closed, it stays; Quit: it ends without an error, says nothing of an update, and leaves nothing
+PASS  W10 the whole program, started again: the icon is there at once; the feature is turned off with the window closed: it ends by itself a few seconds later
+PASS  W11 the icon is beside the clock, with the panel's picture
+PASS  W11 a double click chooses the first entry once; the keyboard does it too
+PASS  W11 a right click opens its menu; closed without a choice, nothing is done
+PASS  W11 the taskbar starts again: the icon is put back
+PASS  W11 closed: gone, with its window and its thread
+PASS  W11 turned on and off quickly: none is left
+PASS  W11 the window of the panel is found by the beginning of its title, and comes out of the taskbar
+PASS  W11 Windows says which language this user speaks
+PASS  W11 the end of the black window is heard, and Ctrl + C stays what it was
 
-59/59 checks passed
+88/88 checks passed

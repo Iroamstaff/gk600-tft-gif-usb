@@ -201,11 +201,17 @@ broken = tempfile.mkdtemp(prefix="gk600_features_")
 base = json.load(open(os.path.join(DEMO, "gamemode", "feature.json"), encoding="utf-8"))
 SCREEN = dict(block=None, needs=["screen.write"])
 PLACED = dict(SCREEN, kind="media", region="home", settings={}, accepts=["image/png"])        # a file that goes in the write of the screen
+LIVE = dict(block=None, kind="live", needs=["fw.audio"], settings={"enabled": {"type": "bool", "default": False}})       # follows the PC, in RAM
 WRONG = {"w_json": "{", "w_id": dict(base), "w_kind": dict(base, id="w_kind", kind="magic"), "w_block": dict(base, id="w_block", block="nothing"),
          "w_both": dict(base, id="w_both", region="clock"), "w_layer": dict(base, id="w_layer", kind="layer", block=None, region="attic"),
          "w_needs": dict(base, id="w_needs", needs=["coffee"]), "w_settings": dict(base, id="w_settings", settings={"on": {"type": "bool"}}),
          "w_acts": dict(base, id="w_acts", actions=["go"]), "w_words": dict(base, id="w_words"), "w_code": dict(base, id="w_code"),
          "w_group": dict(base, id="w_group", group="kitchen"), "w_live": dict(base, id="w_live", kind="live", block=None),
+         "w_nolive": dict(base, id="w_nolive", needs=["blocks", "fw.audio"]),                             # only a live feature may ask for that
+         "w_starts": dict(base, **dict(LIVE, id="w_starts", settings={"enabled": {"type": "bool", "default": True}})),      # by itself
+         "w_never": dict(base, **dict(LIVE, id="w_never", settings={})), "w_blind": dict(base, **dict(LIVE, id="w_blind")),
+         "w_talks": dict(base, **dict(LIVE, id="w_talks")), "w_button": dict(base, **dict(LIVE, id="w_button", actions=["go"])),
+         "w_second": dict(base, **dict(LIVE, id="w_second")),                                             # there is one for the band already
          "w_often": dict(base, id="w_often", greet_every_s=5), "w_shows": dict(base, id="w_shows", pictures=["day"]),
          "w_held": dict(base, id="w_held", kind="layer", region="free", **SCREEN),
          "w_media": dict(base, id="w_media", kind="media", block=None),                                  # it has settings
@@ -221,6 +227,7 @@ WRONG = {"w_json": "{", "w_id": dict(base), "w_kind": dict(base, id="w_kind", ki
          "two": dict(base, id="two", group="light", block=["settings", "lighting"]),
          "fine": dict(base, id="fine"), "placed": dict(base, **dict(PLACED, id="placed"))}
 REASON = {"w_own": "check()", "w_inside": "or own", "w_blocks": "block", "w_twice": "block", "w_none": "block", "w_colour": "view4.js", "w_group": "group", "w_both": "region", "w_layer": "region", "w_attic": "region", "w_gif": "region", "w_block": "block", "w_alone": "screen.write", "w_empty": "accepts",
+          "w_live": "fw.audio", "w_nolive": "fw.audio", "w_starts": "enabled", "w_never": "enabled", "w_blind": "follow, Show", "w_talks": "greet()", "w_button": "actions", "w_second": "already a live feature",
           "w_needs": "needs", "w_held": "held()", "w_asset": "verify_asset()", "w_file": "prepare()", "w_shows": "picture()", "w_acts": "act()"}
 for name, meta in WRONG.items():
     shutil.copytree(os.path.join(DEMO, "gamemode"), os.path.join(broken, name))
@@ -230,7 +237,8 @@ with open(os.path.join(broken, "w_words", "en.json"), "w", encoding="utf-8") as 
     f.write('{"title": "x"}')
 open(os.path.join(broken, "w_own", "view4.js"), "w").close()                       # it has a view: that is not what is missing
 for name, code in [("w_code", "import nothing_of_the_kind"), ("w_held", "layer = greet = lambda *a: None"), ("w_asset", "layer = lambda *a: None")] + [
-        (n, "prepare = lambda *a: None") for n in ("w_attic", "w_gif", "w_empty", "w_alone", "placed")]:
+        (n, "prepare = lambda *a: None") for n in ("w_attic", "w_gif", "w_empty", "w_alone", "placed")] + [
+        (n, "follow = Show = act = lambda *a: None") for n in ("w_talks", "w_button", "w_second")] + [("w_talks", "greet = act")]:
     with open(os.path.join(broken, name, "feature.py"), "a", encoding="utf-8") as f:
         f.write("\n" + code + "\n")
 os.makedirs(os.path.join(broken, "not_a_feature"))
@@ -612,11 +620,11 @@ def standing(name):
     return c.status()["features"][name]
 
 
-ALL = {"settings", "clock", "keys", "fnkeys", "colours", "lighting", "macros", "gif", "theme", "home", "boot"}
+ALL = {"settings", "clock", "keys", "fnkeys", "colours", "lighting", "macros", "gif", "theme", "home", "boot", "audio"}
 s = c.status()
 check("C8 the status says where every part stands", set(s["features"]) == ALL and s["pending"] == [] and all(
     set(x) == {"status", "pending", "changes", "error", "locked", "rev"} for x in s["features"].values()), str(s["features"]))
-check("C8 none is known before it was read", {k: x["status"] for k, x in s["features"].items()} == dict({k: "unread" for k in ALL}, clock="absent"), str(s["features"]))
+check("C8 none is known before it was read", {k: x["status"] for k, x in s["features"].items()} == dict({k: "unread" for k in ALL}, clock="absent", audio="absent"), str(s["features"]))
 panel.config_read(list(cfg.ORDER))
 parts = {k: standing(k)["status"] for k in cfg.ORDER}
 check("C8 read: they show what the keyboard holds", set(parts.values()) == {"saved"}, str(parts))
@@ -682,12 +690,12 @@ check("C8 a keyboard with artwork of its own: what writes its screen is locked, 
 usb.plug(fake.FakeKeyboard(vid=0x1234, pid=0x5678))
 was = {k: x["rev"] for k, x in c.status()["features"].items()}
 locks = {k: x["locked"] for k, x in c.status()["features"].items()}
-check("C8 an untested one: everything is", locks == dict({k: "risk" for k in ALL}, theme="replace", home="replace", boot="replace", clock=None), str(locks))
+check("C8 an untested one: everything is", locks == dict({k: "risk" for k in ALL}, theme="replace", home="replace", boot="replace", clock=None, audio=None), str(locks))
 
 panel.accept_risk("REPLACE", c.status()["keyboard"]["key"])
 now = c.status()["features"]
 check("C8 the user accepts: open, and `rev` tells the page to look again", {x["locked"] for x in now.values()} == {None}
-      and all(now[k]["rev"] != was[k] for k in ALL - {"clock"}), str(now["theme"]))
+      and all(now[k]["rev"] != was[k] for k in ALL - {"clock", "audio"}), str(now["theme"]))
 
 # ---------------------------------------------------------------- C9 what the panel remembers belongs to one keyboard
 A, B = fake.FakeKeyboard(version=0x0120), fake.FakeKeyboard(version=0x0104)
@@ -849,7 +857,7 @@ panel.close()
 r = subprocess.run([sys.executable, "-I", "-c", script, copy], capture_output=True, text=True, timeout=300)
 got = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {"stderr": r.stderr[-1500:]}
 check("C12 two folders dropped in gk600/features of a copy: found, nothing else was changed", got.get("errors") == {}
-      and got.get("found") == ["gamemode", "settings", "keys", "fnkeys", "colours", "lighting", "macros", "gif", "theme", "home", "boot", "clock", "badge"], str(got)[:1500])
+      and got.get("found") == ["gamemode", "settings", "keys", "fnkeys", "colours", "lighting", "macros", "gif", "theme", "home", "boot", "clock", "audio", "badge"], str(got)[:1500])
 check("C12 a block feature: read, changed, counted, sent, the other bytes kept", got.get("read") == {"on": False, "response": 2}
       and got.get("waiting") == [2, ["gamemode"]] and got.get("block") == "000101010100030003", str(got)[:1500])
 check("C12 another feature on the same block sees it at once", (got.get("both") or {}).get("no_win") is True and got["both"]["sleep"] == 3, str(got.get("both")))

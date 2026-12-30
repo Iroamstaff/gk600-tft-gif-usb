@@ -1,0 +1,15 @@
+{
+ "id": "audio",
+ "group": "screen",
+ "order": 60,
+ "kind": "live",
+ "needs": ["fw.audio"],
+ "settings": {
+  "enabled": {"type": "bool", "default": false},
+  "show_mic": {"type": "bool", "default": true},
+  "show_volume": {"type": "bool", "default": true},
+  "volume_ttl_ms": {"type": "number", "min": 500, "max": 15000, "offer": [1000, 2000, 3000, 5000], "default": 2000},
+  "night_dim": {"type": "choice", "values": ["auto", 0, 1, 2, 3], "default": "auto"}
+ },
+ "icon": "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"
+}

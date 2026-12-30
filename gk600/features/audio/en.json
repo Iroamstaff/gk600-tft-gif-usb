@@ -1,0 +1,20 @@
+{
+ "title": "Microphone and volume",
+ "nav": "Microphone",
+ "lead": "A band on the keyboard’s screen, over the home screen or the clock. Nothing is stored in the keyboard.",
+ "enabled": "Show the microphone and the volume on the screen",
+ "show_mic": "The microphone: ON AIR, or MUET when Windows mutes it",
+ "show_volume": "The volume, when it changes",
+ "volume_ttl_ms": "How long the volume shows",
+ "volume_ttl_ms.1000": "1 s",
+ "volume_ttl_ms.2000": "2 s",
+ "volume_ttl_ms.3000": "3 s",
+ "volume_ttl_ms.5000": "5 s",
+ "night_dim": "Darken the band",
+ "night_dim.auto": "At night, like the clock",
+ "night_dim.0": "Never",
+ "night_dim.1": "Always, a little",
+ "night_dim.2": "Always, more",
+ "night_dim.3": "Always, as much as possible",
+ "e_sound": "Windows does not give access to the sound of this PC. Check that the Windows Audio service is running."
+}

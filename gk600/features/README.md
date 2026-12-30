@@ -42,10 +42,10 @@ A folder that is not well made is left out and the reason goes to the panel's lo
 |---|---|
 | `id` | the name of the folder: small letters, digits, `_` |
 | `group`, `order` | where it goes: `screen`, `keyboard` (the settings), `light` (the lights of the keys), `keys` (what they do) or `macros`, then a number |
-| `kind` | `block`: a block of the keyboard's own memory. `layer`: a part of the screen's memory, written with the theme. `media`: prepared first (from a file of the user, or a theme), then written page by page; it has `options` instead of `settings`, and may have a `region`. `live`: nothing is kept, it only asks and acts (no settings; the widgets of step 5 will say more) |
+| `kind` | `block`: a block of the keyboard's own memory. `layer`: a part of the screen's memory, written with the theme. `media`: prepared first (from a file of the user, or a theme), then written page by page; it has `options` instead of `settings`, and may have a `region`. `live`: it follows the PC from one moment to the next and shows it on the screen, in RAM. Its settings stay on this PC: see below |
 | `block` | for a block: `keys`, `fnkeys`, `colours`, `lighting`, `macros` or `settings`. Or a list of them, when they only make sense together: its own first, then the ones that are written with it. `["colours", "lighting"]`: the colours of the keys only show in one mode of the lighting |
 | `region` | for a layer: a region of [`memmap.json`](../hw/memmap.json). For a media whose file goes in the write of the screen, next to the theme (the home picture, the boot animation): its region too. Both then need `screen.write` |
-| `needs` | what the keyboard must be able to do: `blocks`, `gif.write`, `screen.write`, `fw.clock`. Otherwise the feature is "absent" on it |
+| `needs` | what the keyboard must be able to do: `blocks`, `gif.write`, `screen.write`, `fw.clock`, and `fw.audio` for a live feature. Otherwise the feature is "absent" on it |
 | `settings` | what the user chooses: `bool`, `choice` (`values`), `number` (`min`, `max`; `offer`: the values a form proposes), `colour` (`"#ff8547"`; `offer`: the ones that are ready), `table` (`of`: what one value is, described the same way): `{"39": "#ff8547"}`, one value for each key that has one, by its number, `action`: what a key does, `{"type": "key", "mods": 10, "code": 22}` for instance (all of them are in [`hw/actions.py`](../hw/actions.py)), `own`: something only this feature understands, the list of the macros for instance: its `check()` says whether it is one, and is needed. Always a `default`. A form can only show a `bool`, a `choice` and a `number`: the others need a `view4.js` |
 | `options` | for a media: how it is prepared, described like `settings` |
 | `accepts` | for a media: the types of the files it is made from. With it, `prepare()` is needed |
@@ -79,6 +79,28 @@ It may use `gk600.core` and `gk600.hw`, the standard library and Pillow. Never a
 `t` is the keyboard, already open: pass it to `gk600.hw.protocol`. Only `greet()` and `act()` get it. A block is read,
 written and checked by the core. Nothing here may write the keyboard's flash on its own or again and again: `greet()` only
 sends what stays in RAM.
+
+## A live feature
+
+The microphone and the volume ([`audio`](audio)) are one. `needs` has one word of `hw.devices.LIVE`, which says which part of the modified firmware it
+speaks to; two features cannot share the same part. `settings` has a `bool` called `enabled`, `false` by default: nothing starts by itself. It has neither
+`greet()` nor `actions`: it never gets the keyboard. Its life, its refusals and what `status` says are the core's business, in
+[`live.py`](../core/README.md#what-follows-the-pc). `feature.py` has two things:
+
+| | |
+|---|---|
+| `follow()` | opens what it follows on the PC: an object with `read()`, called ten times a second, and `close()`. One and the same thread does all of it. What cannot be followed here raises a `CoreError` |
+| `Show(left)` | what is on the screen, and what is due. A new one each time everything has to be told again: another keyboard, the end of a long write or of a pause. `left`: something is on the screen that this panel did not put there |
+
+| `Show` | |
+|---|---|
+| `look(reading, now)` | what `read()` has just given. `now` is in seconds, and only good to be compared |
+| `frame(data, now, night)` | what to send now: the arguments of `update()` in that part of [`hw/ff13.py`](../hw/ff13.py), `{}` to take away what is shown, `None` when there is nothing to do. `data`: the settings. `night`: it is the hour of the dark version of the standby clock. Asked again at the very last moment, with a new reading: it must not count how often it is asked |
+| `sent(frame, now, answer)` | that one went through; `answer` is what the keyboard said |
+| `lost()` | the keyboard took it away by itself: it sleeps, or shows a menu or a GIF |
+| `says()` | what the page may show of the PC (JSON), or `None` |
+
+Whatever it shows must have an end: the panel can be killed, or the keyboard unplugged, at any moment.
 
 ## The words
 
@@ -116,7 +138,7 @@ export function update(state) { }       // each time something about the feature
 | `held` | what the keyboard holds; `null` when it is not known, or when it means nothing |
 | `unread` | for a block. `true`: the panel does not know what the keyboard holds. Never take it for an empty value: `held` can be `{}`, read and empty |
 | `status`, `pending`, `changes`, `error`, `locked` | where the feature stands: see [gk600/core](../core/README.md) |
-| `live` | the last answer of `greet()` or `act()`; `null` when there is none |
+| `live` | the last answer of `greet()` or `act()`; `null` when there is none. For a live feature: `able`, `follows` |
 | `readable` | `false`: this firmware cannot give the block back |
 | `theme` | for a layer: the theme ready to be written, or `null`. `has`: it has a file for this feature; `ready`: the layer is in it; `settings`: the ones of this feature it was prepared with, `null`: without them; `theme`, `name`, `lang`, `boot`, `gif`, `keep_home`: which one it is and how it was prepared |
 | `prepared` | for a media: what is ready to be written, or `null`: `item` (its number), `name`, `options`, `info`. For the themes, the draft of the screen, whatever is in it: see [gk600/app](../app/README.md) |

@@ -7,6 +7,7 @@ feature needs once.
 |---|---|
 | `session.py` | the only code that opens the keyboard for the panel, one operation at a time; the two long writes, step by step; a thread that greets a keyboard when it arrives |
 | `board.py` | where each feature stands: what the keyboard holds, what is waiting, how the last write went |
+| `live.py` | what follows the PC from one moment to the next, on the keyboard's screen: the life of a live feature, from the moment it is turned on |
 | `tasks.py` | a long write: its steps, the pages of each one, how it ends |
 | `copies.py` | the blocks of the keyboard on the cable, as last read or written |
 | `locks.py` | what the user must accept before a write, and what he accepted |
@@ -56,6 +57,41 @@ closes it and goes first; so does a long write, the keyboard when it leaves, or 
 Before the pages of a GIF or of the screen, the band is cleared. No write can begin while a wiring is on trial (`trial_open`), even one that was left
 by a panel closed since: `begin()` asks the keyboard, which takes the wiring back by itself after ten seconds.
 
+`session.abilities` is what the keyboard on the cable can be asked, in the words of a feature's `needs`. `session.asking("base")`: nobody knows yet
+what its firmware can do. `session.trying`: a wiring is on trial.
+
+## What follows the PC
+
+A feature of the kind `live` shows something of the PC in RAM: the microphone, the volume. The keyboard keeps nothing of it, so nothing ever
+waits to be sent: its settings stay on this PC (`live` in `state/state.json`), and are followed as soon as they change. `board.widgets` leads
+them all:
+
+```python
+board.set("audio", {"enabled": True})      # the settings that are given; the others stay
+board.widgets.pause()                      # all of them, until pause(False) or until the panel stops
+board.widgets.on                           # one of them is turned on, and this keyboard can do it, or may
+board.widgets.start(), board.widgets.close()                  # their threads. What they show goes away first
+```
+
+Once a feature was turned on, a thread of its own looks at the PC ten times a second, and sends what is due through `session.live()`. There is
+no queue: while a frame is on its way, or the keyboard with somebody else, the PC may change twenty times, and the next frame only has the last
+value. The bytes, their numbers and what a refusal means are the ones of [`hw/ff13.py`](../hw/README.md).
+
+| `status` | `error` | |
+|---|---|---|
+| `absent` | `no_ability` | this keyboard cannot do it: it never gets a frame, the PC is not looked at, and it cannot be turned on |
+| `reading` | | it has just arrived, nobody knows yet |
+| `off` | | not turned on |
+| `running` | | what there is to show is shown |
+| `paused` | `null` | by the user |
+| | `no_keyboard`, `busy`, `trial_open` | nothing goes before the keyboard is back, the long write or the trial over. Then everything is told again |
+| | `screen_away`, `occupied` | the screen sleeps, shows a menu or a GIF, or is being drawn: tried again after 0.3, 0.3, 0.6 and 1 s, then every 2 s |
+| `failed` | `needs_restart` | nothing more is sent before the keyboard was switched off and on, or the user turns it off and on |
+| | anything else | tried again after 3, 8 and 15 s, then every 30 s |
+
+Turned off, paused, or the panel closed: what is shown is cleared, if the keyboard is there and free. Everything a feature shows has an end
+anyway, so that a panel that was killed leaves nothing on the screen for long.
+
 ## What is waiting
 
 `GET /api/status` gives, for every feature:
@@ -74,6 +110,8 @@ by a panel closed since: `begin()` asks the keyboard, which takes the wiring bac
 | `sending` | it is being written |
 | `failed` | the last write went wrong, `error` says how; what was changed is still waiting |
 
+A live feature has the same six words, with the meaning given above: `pending` is never true, and `locked` never says anything.
+
 `changes` counts the settings, keys, colours or macros that differ from what the keyboard holds (`null`: not known yet).
 Put back by hand, a change is not one any more. It stays when the keyboard leaves, and is compared again once the keyboard
 is back and read. After a write the keyboard did not confirm, what it holds there is not known any more (`copies.py`): it is
@@ -86,14 +124,15 @@ the panel keeps it either way; the feature puts it back on what is read later wi
 
 | Request | |
 |---|---|
-| `GET /api/features` | what each feature is, with its words |
-| `GET /api/features/<id>` | where it stands, with its data: `data`, `held`, `unread`, `live`, `readable`, `theme`, `prepared`, and `plug`: the number of the keyboard it is about |
+| `GET /api/features` | what each feature is, with its words: `features`, and `live` for the ones that follow the PC |
+| `GET /api/features/<id>` | where it stands, with its data: `data`, `held`, `unread`, `live`, `readable`, `theme`, `prepared`, and `plug`: the number of the keyboard it is about. A live one: `data` is its settings, `live.able` says whether this keyboard can do it (`null`: nobody knows yet), `live.follows` what the PC says |
 | `GET /api/features/<id>/picture?view=<name>` | PNG, or GIF when it moves, of what is ready to be written, drawn from its very bytes |
 | `POST /api/features/<id>/draft` | `{"data": {...}}` keeps a change, `null` forgets it (and the file or the theme that was chosen: the rest of the draft of the screen stays) |
 | `POST /api/features/<id>/prepare` | the same file again, with other `options` |
 | `POST /api/features/<id>/read` | `{"keep": true}` keeps what is waiting |
 | `POST /api/features/<id>/send` | writes what is waiting. `{"again": true}`: or what is shown, when nothing waits and this keyboard was read |
 | `POST /api/features/<id>/act` | `{"action": "..."}` |
+| `POST /api/features/<id>/set` | a live one: `{"data": {"enabled": true}}`, the settings that change. Kept, then followed at once |
 
 Each POST answers with the state that follows, or with `error` (a code) and `detail`.
 
@@ -147,4 +186,5 @@ A block is never written before what the keyboard held there was read once. `cop
 ([`gk600/app/profiles.py`](../app/README.md)). `sent(block, data)` follows each write the keyboard confirmed: the panel knows that
 content, and does not need another backup of it.
 
-Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py), and [`test_ff13.py`](../../panneau/tests/test_ff13.py) for the modified firmware.
+Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py), [`test_ff13.py`](../../panneau/tests/test_ff13.py) for the modified firmware, and
+[`test_audio.py`](../features/audio/test_audio.py) for what follows the PC.

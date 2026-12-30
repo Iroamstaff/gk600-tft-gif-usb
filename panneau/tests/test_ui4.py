@@ -165,8 +165,9 @@ groups = {k.split(".")[0] for k in words["en"] if "." in k}
 unknown = {x for x in literals if "." in x and x.split(".")[0] in groups and not x.endswith(".") and x not in words["en"] and not any(k.startswith(x + ".") for k in words["en"])}
 check("I4 no module asks for a word that does not exist", not unknown, str(unknown))
 built = {x for x in literals if x.endswith(".")}                 # "part." + id
+icon = {"tray." + x for x in re.findall(r'_word\(([^)]*)\)', raw(APP, "background.py").decode("utf-8")) for x in re.findall(r'"(\w+)"', x)}       # the menu beside the clock
 unused = {k for k in words["en"] if k not in literals and not any(k.startswith(b) for b in built) and not k.startswith("e_") and not re.search(r"\.(one|many)$", k)}
-check("I4 and no word is there for nothing", not unused, str(unused))
+check("I4 and no word is there for nothing", unused == icon and len(icon) == 6, str(unused ^ icon))
 texts = {f.id: f.texts for f in panel.features.folders()}
 asked = {f: set(re.findall(r"""(?:\bw: |ctx\.t\(|\bact\()"([\w.]+)\"""", text)) for f, text in views.items()}
 bad = {w for f, ws in asked.items() for w in ws if not w.endswith((".", "_")) and w not in texts[os.path.basename(os.path.dirname(f))]["en"] and w not in words["en"]}

@@ -1,0 +1,89 @@
+# python -I test_audio.py
+# 2026-12-30T20:22Z, Python 3.13.18, Pillow 13.0.0
+PASS  A1 a live feature, that needs what bit 5 of 04 CC says; its settings, off to begin with
+PASS  A1 the page gets it apart from the others: none of the two interfaces draws a tab for it yet
+PASS  A1 off: nothing is sent, nothing is opened, nothing is kept, no thread
+PASS  A2 the microphone and the volume of the devices used by default, as Windows shows them
+PASS  A2 a hundred reads in ten seconds: which devices they are is only asked once a second
+PASS  A2 other headphones are used by default: they are followed, within a second
+PASS  A2 they are unplugged while it is read, and Windows goes on with another output: it is found in the same look
+PASS  A2 unplugged, and nothing in their place: no error, no microphone, no volume; what comes later is found
+PASS  A2 closed: everything Windows gave was given back
+PASS  A2 elsewhere than on Windows: said, with a code that has its sentence
+PASS  A3 GK600s as MSI sells them, a Frieren, the clock firmware (C4EC), an older base: nothing is sent, nothing is read on the PC, and it cannot be turned on
+PASS  A3 a GK600 as MSI sells it is not even asked what it can do; the others are, and never get a band
+PASS  A4 kept in state.json, in a place of their own: what was there does not change
+PASS  A4 anything else is refused, and changes nothing
+PASS  A4 it is not a change that waits to be sent, and the others are not followed
+PASS  A4 what cannot be kept is not done either
+PASS  A4 the next time, they are there; without a keyboard, it waits for one
+PASS  A4 what another version wrote is taken as far as it makes sense
+PASS  A5 open: ON AIR for 15 s, told again every 7 s
+PASS  A5 it is there all the time, from the first look on
+PASS  A5 muted in Windows, then not: told at once, each time
+PASS  A5 no microphone any more: the band goes, once
+PASS  A5 the panel is killed: nothing is left on the screen after 15 s
+PASS  A5 not wanted any more: it goes, and stays away
+PASS  A6 as long as it does not change, nothing: what it is at the beginning is no news
+PASS  A6 it changes: a bar, for the time that was chosen; it goes by itself, nothing more is sent
+PASS  A6 the sound is muted, then not: a bar too, that keeps the volume
+PASS  A6 another output has another volume, and that is no change; nor is an output that comes or goes
+PASS  A6 the output is unplugged while its bar is there: it goes
+PASS  A6 the volume is not wanted any more: its bar goes at once, and nothing follows
+PASS  A7 a bar beside the microphone, that stays when it goes (pin), then the microphone again with its 15 s
+PASS  A7 the microphone without an end does not last: it is told again within a quarter of a second
+PASS  A7 the microphone is muted during the bar: the same bar, for the time it still has
+PASS  A7 ... and it ends when it would have
+PASS  A7 never less than half a second: the keyboard would refuse it
+PASS  A7 the volume is not wanted any more: the microphone takes the whole band at once
+PASS  A7 nor the microphone: nothing is left
+PASS  A7 never a microphone without an end, except beside a bar that has one
+PASS  A8 darker by 0, 1, 2 or 3, whatever the hour: bits 2 and 3, for the bar and for the microphone
+PASS  A8 automatic: the band gets darker when the night comes, and bright again in the morning, at once
+PASS  A8 the hours are the ones of the clock that this keyboard has, or the usual ones, 22 to 7
+PASS  A8 the panel gives them to the feature
+PASS  A9 fifty volumes in half a second: one frame at a time, each with the volume of that moment, and the last one is on the screen
+PASS  A9 ... at the pace of the keyboard, and the last volume is there a tenth of a second after the wheel stopped
+PASS  A9 then nothing: no old volume is left to be sent
+PASS  A9 a frame that waited for its turn carries the volume of when it leaves, not of when it was asked for
+PASS  A10 the keyboard is drawing: tried again soon, and the refusals use no number
+PASS  A10 even when its bar is a short one: it is still news a second and a half later
+PASS  A10 it lasts: less and less often, every 2 s in the end; said
+PASS  A10 ... something new is tried soon first, and often
+PASS  A10 ... then it goes through
+PASS  A10 a menu or a GIF: a few tries, then one every 2 s; once it is back, what is true now is shown within 2 s, not the volume of a while ago
+PASS  A10 the screen asleep: a few tries, then one every 2 s; once it is back, what is true now is shown within 2 s, not the volume of a while ago
+PASS  A10 the volume changed behind a menu: the microphone is there again within 2 s too, not at its next turn
+PASS  A10 a screen that waits for a restart: away at first, then said, and nothing is sent any more
+PASS  A10 ... the page can say why, in both languages
+PASS  A10 ... turned off and on by the user: it is tried again
+PASS  A10 ... or the keyboard was switched off and on
+PASS  A11 no answer at all: said, and tried again less and less often, every 30 s in the end
+PASS  A11 a bug in the feature: in the log once, what was shown is taken away, and it goes on once it is over
+PASS  A11 the PC does not say anything of its sound: the code of that, and no ON AIR that would be false
+PASS  A12 turned off: the band goes, and nothing follows the PC any more
+PASS  A12 paused by the user, then taken up again
+PASS  A12 a pause ends with what was paused
+PASS  A12 the keyboard was occupied: the band goes as soon as it can
+PASS  A12 turned off just after a write that did not even begin: what was left there goes too
+PASS  A12 the keyboard leaves: nothing is sent, and it is waited for
+PASS  A12 another one comes: asked first; what a killed panel had left there goes when nothing is to be shown
+PASS  A12 the panel is closed: the band goes first, in the same session
+PASS  A13 a GIF is written: the band goes first, nothing is sent during the pages, and the page is told why
+PASS  A13 the write is over: what is true now is shown again, by itself
+PASS  A13 the screen is written, with a restart in the middle: the same
+PASS  A13 a wiring of the screen is on trial: nothing gets through, and the trial goes on; kept, the band comes back
+PASS  A13 ... nobody answers, the keyboard ends it by itself: found out, and the band comes back
+PASS  A14 the settings, by the page: followed at once, and where it stands comes back
+PASS  A14 fifteen times where it stands: not one byte to the keyboard, not one look at the PC
+PASS  A14 the page is told what Windows says, and what this keyboard can do
+PASS  A14 it knows when something has changed
+PASS  A14 /api/status has it among the others, with the same six words, and what the background does
+PASS  A14 anything else is refused, each with its code
+PASS  A14 the page can pause the widgets too
+PASS  A15 no thread before it is turned on; then the same, by itself
+PASS  A15 closed: the band is gone when the panel stops, its thread too, without waiting
+PASS  A16 the feature never gets the keyboard, and the core sends its frames through session.live() only
+PASS  A16 nobody else sends a band but the end of a write
+
+85/85 checks passed

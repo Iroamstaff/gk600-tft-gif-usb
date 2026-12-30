@@ -100,7 +100,9 @@ A code of `hw.ANSWERED` means that the keyboard said no, properly: nothing is ha
   draws there takes the address from `hw.memmap`.
 - **A command**: a function in `protocol.py` that takes the transport `t`. Frames read in a firmware or in MSI's
   software get tried on the emulated firmware first (`restauration/tests`), then on a keyboard.
-- **Something a keyboard may or may not be able to do**: a word in `devices.abilities()`, for the `needs` of the features.
+- **Something a keyboard may or may not be able to do**: a word in `devices.abilities()`, for the `needs` of the features. When only the
+  modified firmware can say so, the word goes in `devices.LIVE`, with its name in `ff13.ABILITIES`: `"fw.audio"` is bit 5 of `04 CC`. Without
+  that answer, no keyboard has it.
 - **An error**: a code in `errors.py`, and its sentence (`e_` + code) in both languages, for each interface: in
   `panneau/web/index.html`, and in `gk600/app/fr.json` and `en.json`.
 

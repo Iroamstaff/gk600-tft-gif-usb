@@ -25,6 +25,8 @@ REFUSED = {(_hex(k["vid"]), _hex(k["pid"])): k["name"] for k in DATA["refused"]}
 OWN_ART = {k["family"]: k["own_art"] for k in DATA["keyboards"] + [DATA["unknown"]] if k.get("own_art")}
 VALIDATED = {_hex(v): name for k in DATA["keyboards"] for v, name in k.get("validated", {}).items()}
 OTHER_PROGRAMS = tuple(DATA["other_programs"])
+LIVE = {"fw.audio": "audio"}      # what a live feature may need, and its name in ff13.ABILITIES: bit 5 of 04 CC (0x00000020). The part
+#                                   of ff13.Base that speaks for it has the same name
 
 
 def family(vid, pid):
@@ -75,7 +77,9 @@ def needs(kb):
             "screen": "replace" if fam in OWN_ART else None if validated(kb) else "risk"}
 
 
-def abilities(kb):
+def abilities(kb, found=()):
     """What this keyboard can be asked, in the words a feature's "needs" uses. "fw.clock" is a maybe: its version
-    says so, and only the answer to 04 CB makes it sure."""
-    return {"blocks", "gif.write", "screen.write"} | ({"fw.clock"} if may_have_clock(kb) else set())
+    says so, and only the answer to 04 CB makes it sure. found: what its firmware said of itself (ff13.Base.abilities). The words
+    of LIVE are never a guess: without that answer, this keyboard does not have them."""
+    return ({"blocks", "gif.write", "screen.write"} | ({"fw.clock"} if may_have_clock(kb) else set())
+            | {word for word, name in LIVE.items() if name in found})

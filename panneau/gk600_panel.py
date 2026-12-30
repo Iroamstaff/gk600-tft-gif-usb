@@ -25,6 +25,7 @@ What it uses:
                                     when the user opens it), checked first. The same gallery has GIFs and boot animations:
                                     kept in state/clips (../gk600/app/clips.py), then ready like a file of the user
       home, boot                    the user's own home picture and boot animation
+      audio                         04 CE, a band for the microphone and the volume of the PC, in RAM. Only a modified firmware has it
   the screen     ../gk600/app/draft.py  icons, menus, home picture, boot animation and the features' layers (the clock)
                                     put together, whoever gives them: one 04 38, one restart. The repair too: [0, 0x3C0000)
                                     from the dump
@@ -33,6 +34,8 @@ What it uses:
   the page       ../gk600/app      the interface. The one of versions 1.x (web/index.html) stays for now, at /?ui=1
   Windows        ../gk600/app/windows.py  a shortcut on the desktop, the panel's folder in the Explorer: when the user clicks. The
                                     black window closes with the panel when the shortcut left it in the taskbar
+  the background ../gk600/app/background.py  as long as the user turned on a feature that follows the PC (audio): an icon beside the
+                                    clock of Windows, and the panel stays when its window is closed. Otherwise nothing of it exists
 The 04 38 writes need a freshly restarted keyboard and a validated firmware (V1.04, V1.20, V1.22),
 exactly like the .bat files of ../restauration. They are locked on the Frieren Edition (PID 54EB) and
 on the Womier SK80 (05AC:024F, same board): the only public backup is a standard GK600's, so they
@@ -88,6 +91,7 @@ import gk600_config as cfg  # noqa: E402
 import gk600_layout as lay  # noqa: E402
 from gk600 import core, features, hw  # noqa: E402
 from gk600.app import draft as drafts, page as pages, windows  # noqa: E402
+from gk600.app.background import Background  # noqa: E402
 from gk600.app.clips import Clips  # noqa: E402
 from gk600.app.profiles import Profiles  # noqa: E402
 from gk600.core import BadData, CoreError, code_of as error_key, schema  # noqa: E402
@@ -119,7 +123,9 @@ CODES = dict(windows.CODES, **{                    # what can go wrong here, bes
 MAX_UPLOAD = 64 << 20
 WORK, IN_USE = "gk600_panel_", "in_use"            # the folder in TEMP where files are made ready, and what stays open in it: Panel.sweep()
 OLD_S = 24 * 3600
-IDLE_EXIT_S = 300                                  # no page left open: the server stops
+IDLE_EXIT_S, BYE_S = 300, 6                        # no page left open: the server stops. Sooner when it said that it was closed
+HEARD_S = 75                                       # a page that was heard within that time is open: nobody sees it, it speaks once a minute
+TITLES = "GK600 · ", "GK600 — "                    # how the title of its window begins: this page, the one of versions 1.x
 LAUNCHER = os.path.join(HERE, "GK600-Panel.bat")   # what the shortcut starts
 CONSOLE = "GK600 - panel"                          # the title it gives to its black window
 WEB = os.path.join(HERE, "web", "index.html")      # the page of versions 1.x
@@ -212,6 +218,9 @@ class Panel:
         self.features = core.Registry(features, self.log)
         self.board = core.Board(self.features, self.session, self.log)
         self.board.last_sent, self.board.sent, self.board.noted = self._last_sent, self._sent, self._noted
+        live = self.board.widgets                             # what follows the PC, on the keyboard's screen
+        live.load, live.save, live.night = self._live_settings, self._keep_live_settings, self.night
+        self.background = Background(self)
         # the automatic backup of what a keyboard held before the panel changes anything
         self.shelf, copies = Profiles(os.path.join(state_dir, "profiles"), self.board, self.log), self.session.copies
         copies.new_keyboard, copies.first_read, copies.sent = self.shelf.new_keyboard, self.shelf.first_read, self.shelf.sent
@@ -280,6 +289,29 @@ class Panel:
             return (dict(t["clock"], on=True) if t["clock"] else {"on": False}) if "clock" in t else None
         return d.get("config", {}).get(name) or d.get("layers", {}).get(name)
 
+    # ------------------------------------------------------------ the live features
+    def _live_settings(self, name):
+        """Kept on this PC, whichever keyboard is on the cable."""
+        kept = self.state.data.get("live")
+        return kept.get(name) if isinstance(kept, dict) else None
+
+    def _keep_live_settings(self, name, data):
+        d, before = self.state.data, self.state.data.get("live")
+        d["live"] = dict(before if isinstance(before, dict) else {}, **{name: data})
+        try:
+            self.state.save()
+        except OSError:
+            d["live"] = before
+            raise
+
+    def night(self):
+        """Is it the hour of the dark version of the standby clock? The hours are the ones of the clock this keyboard has, or the usual ones."""
+        if "clock" not in self.features:
+            return False
+        clock = self.features["clock"]
+        hours = schema.kept(clock.settings, self.board.shown("clock"))
+        return clock.code.resource.is_night(time.localtime().tm_hour, hours["night_on"], hours["night_off"])
+
     # ------------------------------------------------------------ status
     def status(self):
         """Everything the page shows, except the data of each feature (feature_state). It lists what USB sees, and
@@ -312,7 +344,7 @@ class Panel:
         return {"app": "gk600-panel", "version": __version__, "windows": windows.HERE, "keyboard": kb, "keyboard_error": err,
                 "conflicts": conflicts, "reference": ref,
                 "job": job,
-                "features": states, "pending": [k for k, s in states.items() if s["pending"]],
+                "features": states, "pending": [k for k, s in states.items() if s["pending"]], "background": self.background.info(),
                 "home": {"name": home.get("name"), "active": bool(self.drafts.own_picture())},
                 "themes": [t.info() for t in self.themes()],
                 "theme_submit": COMMUNITY_SUBMIT,
@@ -919,10 +951,14 @@ class Panel:
             self._keep_up()
 
     def start(self):
-        """The part that works by itself: the session's thread."""
+        """The part that works by itself: the session's thread, and the ones of the live features that are turned on."""
         self.session.start()
+        self.board.widgets.start()
 
     def close(self):
+        """What is shown on the keyboard's screen goes first, then the icon beside the clock."""
+        self.board.widgets.close()
+        self.background.close()
         self.session.close()
         self._in_use.close()
         shutil.rmtree(self.work, ignore_errors=True)
@@ -971,16 +1007,17 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         self.origins = {"http://" + h for h in self.hosts}
         self.last_seen = time.monotonic()
         self.bye_at = None
-        self.leaving = False
+        self.leaving = self.update = False
 
-    def leave(self):
-        """The user closes the panel, to put another version over it. Refused during a long write. Nothing new begins after that, and
-        watchdog() stops the server once the page has its answer."""
+    def leave(self, update=True):
+        """The user closes the panel: to put another version over it, or not (update). Refused during a long write. Nothing new begins
+        after that, and watchdog() stops the server once the page has its answer."""
         self.leaving = True                          # first: no write can be asked for while we look
         if self.panel.session.busy:
             self.leaving = False
             raise CoreError("a long write is going on: the panel stays", "busy")
-        self.panel.log("closed by the user, for an update")
+        self.update = update
+        self.panel.log("closed by the user" + ", for an update" * update)
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -1111,8 +1148,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._json(200, panel.status())
         if path == "/api/log":
             return self._json(200, {"lines": panel.lines[-LOG_LINES:]})
-        if path == "/api/features":
-            return self._json(200, {"features": [f.info() for f in panel.features.folders()]})
+        if path == "/api/features":                 # the live ones apart: the pages draw one form for each of the others, with its button
+            info = [f.info() for f in panel.features.folders()]
+            return self._json(200, {"features": [f for f in info if f["kind"] != "live"], "live": [f for f in info if f["kind"] == "live"]})
         m = FEATURE.match(path)
         if m and m.group(1) in panel.features:
             if not m.group(2):
@@ -1175,6 +1213,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             panel.board.act(name, body.get("action"))
         elif verb == "prepare":
             panel.prepare_again(name, body)
+        elif verb == "set":                         # a live feature: kept on this PC, followed at once
+            panel.board.set(name, body.get("data"))
         else:
             return self._error(404, "not_found")
         self._json(200, {"ok": True, "state": panel.feature_state(name)})
@@ -1263,8 +1303,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if u.path == "/api/shortcut":
                 return self._json(200, {"ok": True, "again": panel.make_shortcut()})
             if u.path == "/api/close":
-                self.server.leave()
+                self.server.leave(update=body.get("update") is not False)
                 return self._json(200, {"ok": True})
+            if u.path == "/api/background":
+                panel.background.set(body.get("paused"), body.get("lang"))
+                return self._json(200, {"ok": True, "background": panel.background.info()})
             if u.path == "/api/news/seen":
                 panel.news_seen()
                 return self._json(200, {"ok": True})
@@ -1296,15 +1339,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._error(500, "internal", "%s: %s" % (type(e).__name__, e))
 
 
-def watchdog(server):
-    """Stops the server when the page is gone (closed tab, or no request for a while), or when the user closed the panel."""
+def watchdog(server, stays=lambda: False):
+    """Stops the server when the page is gone (closed tab, or no request for a while), or when the user closed the panel. stays(): the
+    icon beside the clock is there, no page is needed. When it goes, a page that was closed has its few seconds from then on."""
     while True:
         time.sleep(1)
         job = server.panel.job
         if job and job.active:
             continue
         now = time.monotonic()
-        if server.leaving or (server.bye_at and now - server.bye_at > 6) or now - server.last_seen > IDLE_EXIT_S:
+        if stays() and not server.leaving:
+            server.bye_at, server.last_seen = server.bye_at and now, max(server.last_seen, now - IDLE_EXIT_S + BYE_S)
+            continue
+        if server.leaving or (server.bye_at and now - server.bye_at > BYE_S) or now - server.last_seen > IDLE_EXIT_S:
             server.shutdown()
             return
 
@@ -1331,6 +1378,13 @@ def open_page(url):
         except OSError:
             pass
     webbrowser.open(url)
+
+
+def show_page(server):
+    """The panel's window, from the icon beside the clock: the one that is open, or a new one."""
+    heard = server.bye_at is None and time.monotonic() - server.last_seen < HEARD_S
+    if not (heard and windows.front(TITLES)):
+        open_page("http://127.0.0.1:%d/" % server.port)
 
 
 def already_running(port):
@@ -1366,7 +1420,8 @@ def main(argv=None):
     print("Garde cette fenêtre ouverte pendant que tu utilises le panneau. / "
           "Keep this window open while you use the panel.", flush=True)
     panel.start()
-    threading.Thread(target=watchdog, args=(server,), daemon=True).start()
+    panel.background.start(lambda: show_page(server), lambda: server.leave(update=False))
+    threading.Thread(target=watchdog, args=(server, lambda: panel.background.stays), daemon=True).start()
     threading.Thread(target=panel.check_update, daemon=True).start()     # never blocks the panel
     threading.Thread(target=panel.sweep, daemon=True).start()
     open_page(url)
@@ -1378,7 +1433,7 @@ def main(argv=None):
         server.server_close()
         panel.close()
     print("Panel stopped.", flush=True)
-    if server.leaving:
+    if server.update:
         print("Mets maintenant le contenu de GK600-Panel.zip dans ce dossier, en remplaçant les fichiers, puis relance le panneau. / "
               "Now put what is in GK600-Panel.zip into this folder, replacing the files, then start the panel again:\n%s" % ROOT, flush=True)
     return 0

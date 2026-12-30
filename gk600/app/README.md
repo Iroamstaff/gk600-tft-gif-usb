@@ -18,7 +18,8 @@ waiting to be sent.
 | `draft.py` | the draft of the screen: everything one write puts on it, and where each part comes from. The repair is one too: the backup as it is |
 | `profiles.py` | the profiles of this PC, one file each, and the backup the panel makes of each keyboard by itself |
 | `clips.py` | the GIFs and the boot animations of the community's gallery that are on this PC, and the checks they go through |
-| `windows.py` | what is asked of Windows itself: a shortcut on the desktop, a folder in the Explorer, which browser opens the panel, the black window closed with it |
+| `windows.py` | what is asked of Windows itself: a shortcut on the desktop, a folder in the Explorer, which browser opens the panel, the black window closed with it, the icon beside the clock |
+| `background.py` | the panel without its window, as long as a live feature is turned on: when that icon is there, what its menu does |
 | `web/index.html`, `web/main.js` | nothing much: the second one draws the panel in the first |
 | `web/gk600.ico`, `web/icon.png` | the logo, for the window, the taskbar and the shortcut |
 | `web/panel.css` | the style sheet. It holds no colour and no pixel, only names that come from the design |
@@ -160,7 +161,7 @@ panel stops, and that window stays to say how to finish. `panneau/state` is not 
 |---|---|
 | `POST /api/shortcut` | the shortcut on the desktop: `GK600-Panel.bat`, its window in the taskbar, the logo |
 | `POST /api/update/folder` | the folder the ZIP goes in, over the other windows |
-| `POST /api/close` | stops the panel, for good. Refused during a long write (`busy`) |
+| `POST /api/close` | stops the panel, for good. Refused during a long write (`busy`). `{"update": false}`: not to put a newer version over it, and its black window does not say how |
 
 `windows_only` on another system; `windows` in `GET /api/status` says whether to show these buttons. The page opens in a window of its own with
 Edge, or with Chrome when Edge is missing and Chrome is the browser of the user; otherwise in a tab. The black window of the launcher
@@ -170,6 +171,26 @@ closes with the panel when it is in the taskbar and nothing went wrong. A whole 
 The panel stops by itself a few seconds after its page is closed (`POST /api/bye`; a page that comes back cancels it), or when no page
 has asked for anything for five minutes; never during a long write. Started while it runs, it finds the other one by `GET /api/ping` on
 port 47600, opens its page and ends there. When another program holds that port, it takes any free one.
+
+## Without its window
+
+A feature that follows the PC, the microphone or the volume, has to go on once the window is closed. So, as long as one is turned on and the
+keyboard can do it, there is an icon beside the clock of Windows, and the panel does not stop. When none is, nothing of this exists: no icon, no
+thread, and the panel stops as above. The same when the taskbar does not take the icon, or on another system: a panel that nobody can see never
+stays.
+
+A click on the icon opens the window, or brings it to the front. Its menu: open the panel, pause the widgets or take them up again, quit
+(grey during a long write). Turned off with the window closed, the last feature takes the icon with it, and the panel stops a few seconds later. When it stops, what is
+on the keyboard's screen goes first, then the icon, the server and the working folder in TEMP; also when the black window is closed by hand, or when
+the user closes his session: Windows leaves a few seconds.
+
+| | |
+|---|---|
+| `background` in `GET /api/status` | `on`: a live feature is turned on, and this keyboard can do it, or may. `paused`: by the user. `tray`: the icon is there, the window can be closed. `lang`: the one of the menu |
+| `POST /api/background` | `{"paused": true}`, `{"lang": "fr"}`: what is given changes. Without a language, the menu speaks the one of Windows |
+
+The words of the menu are the `tray.*` of `fr.json` and `en.json`. The features themselves: `POST /api/features/<id>/set`, see
+[gk600/core](../core/README.md#what-follows-the-pc).
 
 ## Rules
 

@@ -15,6 +15,8 @@ write went. It is the only source of what the page shows about them.
     locked      "risk" or "replace": the user has to accept something first (locks.py). null: nothing to accept
     rev         another text as soon as anything above, or the data itself, has changed
 
+A live feature has nothing to send: its status says how it goes (live.py), nothing of it ever waits, and its settings stay on this PC.
+
 A change not sent yet (a draft) belongs to the user: it stays when the keyboard leaves. What the keyboard holds
 belongs to that very keyboard: it is forgotten as soon as it leaves (hw.Link), then compared again once read."""
 
@@ -24,6 +26,7 @@ import threading
 from ..hw import devices
 from . import schema
 from .errors import NOT_SENT, BadData, CoreError, code_of
+from .live import Widgets
 from .tasks import Cancelled
 
 
@@ -37,6 +40,7 @@ class Board:
         self.sent = lambda name, data: None          # called after each successful send(): the panel keeps it
         self.noted = lambda name, data: None         # ... and when only what this PC knows of it has changed: a name
         self.last_sent = lambda name: None           # ... and gives it back, when a keyboard cannot tell by itself
+        self.widgets = Widgets(registry, session, self.touch, log)       # the live features
         for f in registry:
             if f.greets:
                 session.on_arrival(f.id, lambda t, f=f: self._greet(f, t), f.every_s,
@@ -66,7 +70,7 @@ class Board:
 
     def _absent(self, f):
         kb = self.session.link.keyboard
-        return bool(kb) and (bool(f.needs - devices.abilities(kb)) or
+        return bool(kb) and (bool(f.needs - self.session.abilities) or
                              f.greets and not self.session.waiting(f.id) and not self.live(f.id))
 
     def _known(self, f):
@@ -76,6 +80,10 @@ class Board:
     # ------------------------------------------------------------ where a feature stands
     def state(self, name):
         f, kb = self.registry[name], self.session.link.keyboard
+        if name in self.widgets:
+            status, error = self.widgets.state(name)
+            return {"status": status, "pending": False, "changes": 0, "error": error, "locked": None,
+                    "rev": "%d.%d.%s.%s" % (self.session.link.plug if kb else 0, self._count.get(name, 0), status, error)}
         known = self._known(f)
         with self._lock:
             draft, failure, doing, count = (t.get(name) for t in (self._drafts, self._errors, self._doing, self._count))
@@ -102,8 +110,11 @@ class Board:
 
     def full(self, name):
         """The same, with the data. data: what the page shows; held: what the keyboard holds (null: not known, or nothing that
-        means something); unread, for a block: the panel does not know what it holds. That is never the same as an empty table."""
+        means something); unread, for a block: the panel does not know what it holds. That is never the same as an empty table.
+        A live feature: data is its settings, live what it shows (live.py)."""
         f, out = self.registry[name], self.state(name)
+        if name in self.widgets:
+            return dict(out, data=self.widgets.settings(name), held=None, live=self.widgets.account(name), unread=False, readable=True)
         copies, live = self._known(f)
         with self._lock:
             draft = self._drafts.get(name)
@@ -120,6 +131,10 @@ class Board:
             data = self.last_sent(f.id)
         return dict(schema.defaults(f.settings), **{k: v for k, v in (data or {}).items() if k in f.settings or not f.settings})
 
+    def shown(self, name):
+        """What this keyboard has, as far as the panel knows; the default settings otherwise. Never a change that waits."""
+        return self._shown(self.registry[name])
+
     def wanted(self, name):
         """What a write of this feature would send now: the change that is waiting, or what the page shows."""
         return self.full(name)["data"]
@@ -129,6 +144,8 @@ class Board:
         """Keeps what the user changed. None forgets it. What is put back by hand as it was shown without any change is not one
         any more, whatever else a write of this feature would do. During an exchange about it, it is too early to say."""
         f = self.registry[name]
+        if name in self.widgets:
+            raise BadData("nothing of it waits: its settings are followed at once, see set()")
         data = None if data is None else f.check(data)
         with self._lock:
             still = name not in self._doing
@@ -162,6 +179,13 @@ class Board:
         self._drafts.pop(name)
         self._errors.pop(name, None)
         self.touch(name)
+
+    # ------------------------------------------------------------ the settings that this PC keeps
+    def set(self, name, data):
+        """The settings of a live feature that the user has just changed: kept, then followed at once. Nothing to send."""
+        if name not in self.widgets:
+            raise BadData("the keyboard keeps its settings: draft(), then send()")
+        self.widgets.set(name, data)
 
     # ------------------------------------------------------------ exchanges with the keyboard
     @contextlib.contextmanager

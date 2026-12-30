@@ -2,11 +2,13 @@
 """
 test_windows.py - what the panel asks of Windows when the user clicks, how it starts and stops, and how a newer version takes its place:
 the shortcut on the desktop, the folder that is opened, the closing, a second start, the ZIP put over an older folder, the tool that
-rehearses all of it (try_update.py), the window the panel gets, and what a panel that was cut short leaves in TEMP. Without a keyboard,
+rehearses all of it (try_update.py), the window the panel gets, and what a panel that was cut short leaves in TEMP. Then the panel
+without its window, as long as a live feature is turned on: the icon beside the clock, its menu, how it ends. Without a keyboard,
 without the network and without a browser.
 
-The shortcut itself is written by Windows, and so are the windows: these checks (W4, part of W8) only run there, or in Wine. They
-write in a temporary folder, never on the real desktop; W8 opens a few small windows, and closes them.
+The shortcut itself is written by Windows, and so are the windows: these checks (W4, part of W8, W11) only run there, or in Wine. They
+write in a temporary folder, never on the real desktop; W8 opens a few small windows, and closes them; W11 puts an icon beside the
+clock for a few seconds.
 
 Usage:  python -I test_windows.py
 """
@@ -31,11 +33,13 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
+import fake_ff13 as mod  # noqa: E402
 import fake_keyboard as fake  # noqa: E402
 import gk600_panel as P  # noqa: E402
 import try_update as T  # noqa: E402
 from gk600 import core  # noqa: E402
 from gk600.app import page as pages, windows as W  # noqa: E402
+from gk600.features.audio import feature as audio, sensor  # noqa: E402
 
 results = []
 work = tempfile.mkdtemp(prefix="gk600_windows_")
@@ -208,9 +212,9 @@ panel.close()
 
 
 
-def stops(bye=None, seen=0, leaving=False, busy=0, lasts=400):
+def stops(bye=None, seen=0, leaving=False, busy=0, lasts=400, icon=None):
     """The second at which the panel stops by itself, on a clock that nobody waits for; None: not in that time. bye: when its page said
-    that it was closed; seen: when it was last heard; busy: a long write goes on until then."""
+    that it was closed; seen: when it was last heard; busy: a long write goes on until then; icon: there is one beside the clock until then."""
     class Enough(Exception):
         pass
 
@@ -224,7 +228,8 @@ def stops(bye=None, seen=0, leaving=False, busy=0, lasts=400):
     job = type("Job", (), {"active": property(lambda _: now[0] < busy)})()
     P.time = types.SimpleNamespace(**dict(vars(time), sleep=sleep, monotonic=lambda: now[0]))
     try:
-        P.watchdog(types.SimpleNamespace(panel=types.SimpleNamespace(job=job if busy else None), leaving=leaving, bye_at=bye, last_seen=seen, shutdown=lambda: stopped.append(now[0])))
+        P.watchdog(types.SimpleNamespace(panel=types.SimpleNamespace(job=job if busy else None), leaving=leaving, bye_at=bye, last_seen=seen, shutdown=lambda: stopped.append(now[0])),
+                   *[lambda: now[0] < icon] * (icon is not None))
     except Enough:
         pass
     finally:
@@ -292,9 +297,10 @@ runner = os.path.join(work, "run.py")                      # the whole program, 
 with open(runner, "w", encoding="utf-8") as f:
     f.write("""import os, sys, tempfile, time
 sys.path.insert(0, %r)
-import fake_keyboard as fake, gk600_panel as P
-kb, real = fake.FakeKeyboard(version=0x0117, clock=True), P.Panel
+import fake_ff13, fake_keyboard as fake, gk600_panel as P
+kb, real = fake_ff13.Modified() if "live" in sys.argv else fake.FakeKeyboard(version=0x0117, clock=True), P.Panel
 tempfile.tempdir, P.windows.HERE = sys.argv[1], True
+P.windows.when_closed, P.windows.language = lambda fn: None, lambda: "fr"
 def made():
     p = real(fake.FakeUsb(kb), %r, reference=fake.REFERENCE)
     p.log_file = os.devnull
@@ -302,15 +308,44 @@ def made():
 P.Panel, P.already_running, P.make_server = made, lambda port: False, lambda panel: P.Server(panel, 0)
 P.open_page = lambda url: print("PAGE", url, flush=True)
 P.fetch_latest = lambda: 1 / 0
+
+
+class Icon:                                                # stands for the one beside the clock. "quit" on its input: the user clicks on that
+    def __init__(self, icon, title, menu, choose, ending):
+        self.shown, self.choose = True, choose
+        P.threading.Thread(target=self.hears, daemon=True).start()
+        print("ICON", flush=True)
+
+    def hears(self):
+        for line in sys.stdin:
+            self.choose(line.strip())
+
+    def tell(self):
+        pass
+
+    def close(self, wait=0.0):
+        if self.shown:
+            print("ICON GONE, band %%s" %% kb.mic, flush=True)
+        self.shown = False
+
+
+from gk600.features.audio import feature, sensor
+
+
+class Sound:                                               # a microphone, open
+    read, close = lambda self: sensor.Reading(1, "x", 40, False), lambda self: None
+
+
+P.windows.Tray, feature.follow = Icon, Sound
 code = P.main()
-print("CODE", code, flush=True)
+print("CODE", code, "band", getattr(kb, "mic", 0), flush=True)
 sys.exit(code)
 """ % (HERE, os.path.join(work, "state")))
 
 
-def program(place):
+def program(place, *more):
     """(the program, once its page is there; what its page would ask it with, and what its black window said until then)"""
-    run, said = subprocess.Popen([sys.executable, "-I", runner, place], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8"), []
+    run, said = subprocess.Popen([sys.executable, "-I", runner, place, *more], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8"), []
     for line in run.stdout:
         said.append(line)
         if line.startswith("PAGE"):
@@ -623,6 +658,234 @@ second.close()
 server.shutdown()
 server.server_close()
 live.close()
+
+# ---------------------------------------------------------------- W10 the panel without its window
+FF13 = {"enabled": True, "show_volume": False}
+
+
+class Icon:
+    """Stands for windows.Tray: what the panel asks of it, and nothing on the screen."""
+    made = []
+
+    def __init__(self, icon, title, menu, choose, ending):
+        self.icon, self.title, self.menu, self.choose, self.ending = icon, title, menu, choose, ending
+        self.shown, self.told, self.closed = True, 0, False
+        Icon.made.append(self)
+
+    def tell(self):
+        self.told += 1
+
+    def close(self, wait=0.0):
+        self.shown, self.closed = False, True
+
+
+class Sound:
+    """Stands for the sound of this PC: a microphone, open."""
+
+    def read(self):
+        return sensor.Reading(1, "speakers", 40, False)
+
+    def close(self):
+        pass
+
+
+def background(kb, here=True, **given):
+    """(usb, panel, server, what was opened), a panel whose icon is not a real one. The language of Windows is French here."""
+    done = []
+    W.language, audio.follow = lambda: "fr", Sound
+    usb, panel, server = fake.new_panel(kb, thread=True, **given)
+    soon(lambda: not panel.session.asking("base"))
+    panel.background.make = Icon if here else None
+    panel.background.start(lambda: done.append("open"), lambda: server.leave(update=False))
+    Icon.made.clear()
+    return usb, panel, server, done
+
+
+def over(panel, server):
+    server.shutdown()
+    server.server_close()
+    panel.close()
+
+
+language, closed, W.when_closed = W.language, W.when_closed, lambda fn: guards.append(fn)
+guards = []
+kb = mod.Modified()
+usb, panel, server, done = background(kb)
+fresh = panel.background.icon, panel.background.stays, ask(server, "GET", "/api/status")[1]["background"], [t.name for t in threading.enumerate() if t.name.startswith(("tray", "live"))]
+got = stops(bye=10, seen=10, icon=0), stops(seen=20, icon=0), stops(bye=10, seen=10)
+check("W10 no live feature is turned on: no icon, no thread, and the panel stops as version 2.0.0 does", fresh == (None, False, {"on": False, "paused": False, "tray": False, "lang": "fr"}, []) and not guards and got == (17, 321, 17), str((fresh, got)))
+r = ask(server, "POST", "/api/features/audio/set", body=json.dumps({"data": FF13}))
+icon = panel.background.icon
+check("W10 one is turned on: the icon is there, with the panel's picture and its words in French", r[0] == 200 and len(Icon.made) == 1 and icon.icon == pages.ICON and os.path.isfile(icon.icon) and icon.title() == "GK600 Panel\nWidgets actifs sur l’écran du clavier"
+      and icon.menu() == [("open", "Ouvrir le panneau", True), None, ("pause", "Mettre les widgets en pause", True), None, ("quit", "Quitter", True)] and ask(server, "GET", "/api/status")[1]["background"] == {"on": True, "paused": False, "tray": True, "lang": "fr"}, str(icon and icon.menu()))
+check("W10 ... and the black window, closed by hand, does not leave ON AIR behind", guards == [panel.background.finish] and icon.ending == panel.background.finish)
+got = stops(bye=10, seen=10, icon=500), stops(seen=20, icon=500), stops(leaving=True, icon=500), stops(bye=10, seen=10, busy=30, icon=500)
+check("W10 as long as it is there, a page that is closed does not stop the panel; the user does", got == (None, None, 1, None), str(got))
+got = stops(bye=10, seen=10, icon=100), stops(seen=10, icon=350), stops(seen=340, icon=350, lasts=500)
+check("W10 it goes: a page that was closed long ago has a few seconds from then on; one that is open, as long as before", got == (106, 356, None), str(got))
+soon(lambda: kb.mic == 1)
+on, told = kb.mic, icon.told
+icon.choose("pause")
+paused = soon(lambda: kb.mic == 0), panel.background.info()["paused"], icon.title().split("\n")[1], icon.menu()[2], icon.told > told, panel.background.stays
+icon.choose("pause")
+check("W10 paused from its menu: the band goes, the icon stays and says so; then it comes back", on == 1 and paused == (True, True, "Widgets en pause", ("pause", "Reprendre les widgets", True), True, True) and soon(lambda: kb.mic == 1) and not panel.board.widgets.paused, str((on, paused)))
+icon.choose("open")
+panel.session.task, was = P.Job("repair", None), done[:]
+grey = icon.menu()[-1]
+icon.choose("quit")
+check("W10 a click opens the window; no way out in the middle of a long write", was == ["open"] and grey == ("quit", "Quitter", False) and not server.leaving and any("the icon beside the clock: a long write" in x for x in panel.lines), str((was, grey, panel.lines[-1])))
+panel.session.task = None
+icon.choose("nothing")                                     # whatever happens in it, the icon stays
+r = [ask(server, "POST", "/api/background", body=json.dumps(b)) for b in ({"lang": "en"}, {"lang": "de"}, {"paused": 1}, {"paused": "x"}, {})]
+english = icon.menu()[0][1], icon.title()
+kept = json.load(open(panel.state.path, encoding="utf-8"))
+check("W10 the page says which language it speaks: kept, and the menu speaks it too. Anything else is refused", [x[0] for x in r] == [200, 400, 400, 400, 200] and english == ("Open the panel", "GK600 Panel\nWidgets on the keyboard’s screen") and kept["background"] == {"lang": "en"} and any("internal error" in x for x in panel.lines), str((r, english)))
+refused = [ask(server, "POST", "/api/background", token, **h)[0] for token, h in ((False, {}), ("x" * 32, {}), (True, {"Origin": "https://example.org"}), (True, {"Host": "example.org"}))]
+check("W10 never without the key of the session, nor from another website, nor by a GET", refused == [403] * 4 and ask(server, "GET", "/api/background")[0] == 404, str(refused))
+panel.board.set("audio", {"enabled": False})
+check("W10 turned off: the icon goes at once, and nothing is waited for any more", icon.closed and panel.background.icon is None and not panel.background.stays and guards[-1] is None and soon(lambda: kb.mic == 0))
+panel.board.set("audio", {"enabled": True})
+again = panel.background.icon
+usb.plug(fake.FakeKeyboard(version=0x0120))
+panel.session.look()
+gone = soon(lambda: again.closed)
+usb.plug()
+panel.session.look()
+none = soon(lambda: panel.background.stays)
+usb.plug(kb)
+panel.session.look()
+check("W10 a GK600 as MSI sells it is on the cable: nothing to show, no icon; no keyboard for now: it waits for it", again is not icon and gone and none and soon(lambda: kb.mic == 1) and panel.background.stays)
+again = panel.background.icon
+again.shown = False
+check("W10 the taskbar does not take it: nobody could close such a panel, so it does not stay", not panel.background.stays)
+again.shown = True
+again.choose("quit")
+check("W10 Quit: the panel is closed, and this is not for an update", server.leaving and not server.update and panel.lines[-1].endswith("closed by the user") and ask(server, "GET", "/api/status")[0] == 503)
+over(panel, server)
+check("W10 ... the band and the icon are gone", kb.mic == 0 and again.closed and not kb.faults, str(kb.faults))
+usb, panel, server, done = background(mod.Modified(), here=False)
+panel.board.set("audio", {"enabled": True})
+check("W10 on another system there is no icon: the band works as long as the window is open", panel.background.icon is None and not panel.background.stays and soon(lambda: usb.plugged[0].mic == 1))
+over(panel, server)
+usb, panel, server, done = background(mod.Modified())
+panel.board.set("audio", {"enabled": True})
+soon(lambda: usb.plugged[0].mic == 1)
+panel.background.finish()                                  # what Windows calls when the black window is closed
+check("W10 the black window is closed by hand: the band, the icon and the working folder go before Windows ends the program", usb.plugged[0].mic == 0 and Icon.made[-1].closed and not os.path.exists(panel.work))
+over(panel, server)
+
+real, brought, opened_pages = (W.front, P.open_page), [], []
+usb, panel, server = fake.new_panel(fake.FakeKeyboard())
+W.front, P.open_page = lambda titles: brought.append(titles) or there_is[0], opened_pages.append
+got = []
+for there_is, bye, heard in (([True], None, 1), ([False], None, 1), ([True], 1.0, 1), ([True], None, 80)):
+    brought.clear(), opened_pages.clear()
+    server.bye_at, server.last_seen = bye, time.monotonic() - heard
+    P.show_page(server)
+    got.append((len(brought), opened_pages[:]))
+W.front, P.open_page = real
+url = ["http://127.0.0.1:%d/" % server.port]
+check("W10 the window that is open comes to the front; there is none, or its page has not been heard for a while: a new one", got == [(1, []), (1, url), (0, url), (0, url)], str(got))
+check("W10 it is found by its title, in both interfaces", b"document.title = `" + P.TITLES[0].encode() in held(REPO, "gk600/app/web/shell.js") and b'document.title = "' + P.TITLES[1].encode() in held(REPO, "panneau/web/index.html"))
+server.shutdown()
+server.server_close()
+panel.close()
+W.language, W.when_closed = language, closed
+
+place = os.path.join(work, "stays")
+os.makedirs(place)
+
+
+def live(there, **data):
+    return soon(lambda: ask(there, "GET", "/api/status")[1]["features"]["audio"]["status"] in ("off", "running", "paused")) and ask(there, "POST", "/api/features/audio/set", body=json.dumps({"data": data}))[0]
+
+
+def shut(there):
+    """Its window is closed."""
+    k = http.client.HTTPConnection("127.0.0.1", there.port, timeout=10)
+    k.request("POST", "/api/bye", there.token, {"Host": "127.0.0.1:%d" % there.port})
+    k.getresponse().read()
+    k.close()
+
+
+run, there = program(place, "live")
+codes = live(there, enabled=True)
+shut(there)
+time.sleep(9)
+stays = run.poll()
+run.stdin.write("quit\n")
+run.stdin.flush()
+t0, rest = time.time(), finished(run)
+check("W10 the whole program: its window is closed, it stays; Quit: it ends without an error, says nothing of an update, and leaves nothing", codes == 200 and stays is None and time.time() - t0 < 6 and run.returncode == 0 and "ICON\n" in rest and "ICON GONE, band 0" in rest and "CODE 0 band 0" in rest
+      and "Panel stopped." in rest and "GK600-Panel.zip" not in rest and "Traceback" not in rest and os.listdir(place) == [], str((codes, stays, run.returncode, rest, os.listdir(place))))
+run, there = program(place, "live")                        # started again: it remembers that the feature is on
+first = soon(lambda: ask(there, "GET", "/api/status")[1]["background"]["tray"])
+shut(there)
+time.sleep(1)
+off = live(there, enabled=False)
+shut(there)
+t0, rest = time.time(), finished(run)
+took = time.time() - t0
+check("W10 the whole program, started again: the icon is there at once; the feature is turned off with the window closed: it ends by itself a few seconds later", first and off == 200 and 4 < took < 10 and run.returncode == 0 and "ICON GONE" in rest and "Traceback" not in rest and os.listdir(place) == [], str((first, off, took, rest)))
+
+# ---------------------------------------------------------------- W11 the icon itself
+if os.name == "nt":
+    chosen, words = [], ["GK600 Panel\ntest"]
+    items = [("open", "Ouvrir", True), None, ("quit", "Quitter", False)]
+    icon = W.Tray(pages.ICON, lambda: words[0], lambda: items, chosen.append, lambda: chosen.append("ending"))
+    there = soon(lambda: icon.shown)
+    u = W._user32()
+    u.IsWindow.argtypes, window = (ctypes.c_void_p,), icon._window
+    check("W11 the icon is beside the clock, with the panel's picture", there and bool(icon._picture) and u.IsWindow(window) and not u.IsWindowVisible(window))
+
+    def touch(what, x=10, y=10):
+        """What the taskbar tells its window when the user does that on the icon."""
+        u.PostMessageW(window, W.TOUCHED, ctypes.c_void_p(x | y << 16), ctypes.c_void_p(what | 1 << 16))
+
+    for what in (W.CHOSEN, W.CHOSEN, W.TWICE):
+        touch(what)
+    time.sleep(0.5)
+    twice = chosen[:]
+    time.sleep(1.2)
+    touch(W.BY_KEY)
+    time.sleep(0.5)
+    check("W11 a double click chooses the first entry once; the keyboard does it too", (twice, chosen) == (["open"], ["open"] * 2), str((twice, chosen)))
+    touch(W.ASKED, 200, 200)
+    menu = soon(lambda: W._windows("#32768"))
+    u.PostMessageW(window, 0x1F, None, None)               # WM_CANCELMODE: as if the user had clicked elsewhere
+    check("W11 a right click opens its menu; closed without a choice, nothing is done", menu and soon(lambda: not W._windows("#32768")) and len(chosen) == 2, str(chosen))
+    words[0] = "x" * 300                                   # longer than what Windows takes
+    icon.tell()
+    u.PostMessageW(window, u.RegisterWindowMessageW("TaskbarCreated"), None, None)
+    time.sleep(0.5)
+    check("W11 the taskbar starts again: the icon is put back", icon.shown and icon._thread.is_alive())
+    t0 = time.time()
+    icon.close(5)
+    check("W11 closed: gone, with its window and its thread", not icon.shown and not icon._thread.is_alive() and not u.IsWindow(window) and time.time() - t0 < 3)
+    many = [W.Tray(pages.ICON, lambda: "x", lambda: items, chosen.append, None) for _ in range(5)]
+    [x.close() for x in many]
+    [x._thread.join(10) for x in many]
+    check("W11 turned on and off quickly: none is left", not any(x.shown or x._thread.is_alive() for x in many))
+    u.CreateWindowExW.restype = ctypes.c_void_p
+    u.CreateWindowExW.argtypes = (ctypes.c_uint, ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint) + (ctypes.c_int,) * 4 + (ctypes.c_void_p,) * 4
+    u.DestroyWindow.argtypes = (ctypes.c_void_p,)
+    page = u.CreateWindowExW(0, "Static", "GK600 · Essai", 0x10CF0000, 60, 60, 300, 200, None, None, None, None)
+    u.ShowWindow(page, 6)                                  # SW_MINIMIZE
+    low = bool(u.IsIconic(page))
+    got = W.front(("GK600 · Essai",)), bool(u.IsIconic(page)), W.front(("GK600 · autre",))
+    u.DestroyWindow(page)
+    check("W11 the window of the panel is found by the beginning of its title, and comes out of the taskbar", low and got == (True, False, False), str((low, got)))
+    check("W11 Windows says which language this user speaks", W.language() in ("fr", "en"))
+    heard = []
+    W.when_closed(lambda: heard.append(1))
+    known = W._heard[-1]
+    said = known(0), known(2), heard[:]
+    W.when_closed(None)
+    check("W11 the end of the black window is heard, and Ctrl + C stays what it was", said == (0, 1, [1]), str(said))
+else:
+    icon = W.when_closed(lambda: None), W.front(("GK600",)), W.language()
+    check("W11 elsewhere: nothing to hear, no window to find, English", icon == (None, False, "en"))
+    print("----  W11 the icon itself: only on Windows, or in Wine")
 
 shutil.rmtree(work, ignore_errors=True)
 print("\n%d/%d checks passed" % (sum(results), len(results)))

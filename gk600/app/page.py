@@ -42,6 +42,11 @@ def tokens():
     return _json("GK600_Tokens.json")
 
 
+def words(lang):
+    """Of the interface, for one language: {name: text}."""
+    return _json(lang + ".json")
+
+
 def release():
     """The version of the panel, as the tag of its release on GitHub: "v2.0.0". Written once, in news.json."""
     return _json("news.json")["release"]
@@ -109,6 +114,6 @@ def page(token, repo):
     style()
     with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
         html = f.read()
-    start = {"token": token, "repo": repo, "tokens": tokens(), "words": {x: _json(x + ".json") for x in LANGS}, "news": _json("news.json")}
+    start = {"token": token, "repo": repo, "tokens": tokens(), "words": {x: words(x) for x in LANGS}, "news": _json("news.json")}
     data = json.dumps(start, ensure_ascii=False).replace("<", "\\u003c")         # nothing in it can end the block
     return html.replace("__GK600_START__", data).encode("utf-8")

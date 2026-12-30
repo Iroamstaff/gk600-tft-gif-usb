@@ -9,6 +9,7 @@
     session.live(fn)                fn(t, base), for what follows the PC from one second to the next: a band on the screen, in
                                     RAM. The keyboard stays open between two of them, until anything else needs it
     session.base                    what the modified firmware on the cable can do (hw/ff13.py), None for any other
+    session.abilities               what the keyboard on the cable can be asked, in the words of a feature's "needs"
     session.try_wiring(profile)     another wiring of the screen, for ten seconds; end_trial(keep) before they are over
     session.start()                 the session's own thread, for on_arrival. It also keeps an eye on the cable when
                                     nobody else does
@@ -129,9 +130,9 @@ class Session:
         finally:
             self.lock.release()
 
-    def _open(self):
+    def _open(self, log=None):
         """With the lock held: the keyboard on the cable, open, and its number."""
-        info = self.backend.select(self.log)
+        info = self.backend.select(log or self.log)
         self.locks.check(info)                       # an untested keyboard: nothing before the user's word
         t = self.backend.open(info)
         try:
@@ -193,6 +194,12 @@ class Session:
         plug, base = self._base
         return base if base and self.link.holds(plug) else None
 
+    @property
+    def abilities(self):
+        """Without a keyboard, nothing. Before it was asked (asking("base")), what its version says."""
+        kb, base = self.link.keyboard, self.base
+        return hw.devices.abilities(kb, base.abilities if base else ()) if kb else set()
+
     def _needs(self, ability):
         base = self.base
         if base is None and self.waiting("base"):
@@ -217,8 +224,8 @@ class Session:
             if self._kept and not (self.link.holds(self._kept.plug) and self.locks.open_to(self.link.keyboard)):
                 self._close_kept()
             opened = not self._kept
-            if opened:
-                self._kept = Kept(*self._open())
+            if opened:                               # not a word in the log: a panel that stays for days would fill it
+                self._kept = Kept(*self._open(lambda m: None))
             try:
                 base = self._needs(None)
                 if self._trial and self._still_trying(self._kept.t, base):
@@ -294,6 +301,11 @@ class Session:
             return self.run(lambda t: self._same(trial[0].base) and (trial[0].keep if keep else trial[0].undo)(t, self.log))
         finally:
             self._forget_if_over()
+
+    @property
+    def trying(self):
+        """A wiring is on trial, as far as the panel knows. The keyboard ends it by itself: only the next exchange finds that out."""
+        return self._trial is not None
 
     def _same(self, base):
         if self.base is not base:
@@ -428,6 +440,11 @@ class Session:
         """True as long as the keyboard on the cable has not been asked yet."""
         return any(e.name == name and e.at is not None and self.link.holds(e.plug) and not e.answered and not e.tries
                    for e in self._errands)
+
+    def asking(self, name):
+        """True as long as nobody knows what the keyboard on the cable answers: it was not asked yet, or it did not say anything."""
+        kb = self.link.keyboard
+        return bool(kb) and any(e.name == name and (e.plug != self.link.plug or e.may(kb) and not e.answered) for e in self._errands)
 
     def catch_up(self):
         """Runs the errands that are due, unless the keyboard is being used. Returns for how many seconds nothing

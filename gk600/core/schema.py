@@ -86,6 +86,16 @@ def clean(schema, data):
     return out
 
 
+def kept(schema, data):
+    """What this PC kept of them, written by this panel or by another version of it: what makes sense is taken, the rest is as by
+    default. Never an error: nobody is there to read it."""
+    out = defaults(schema)
+    for name, value in (data if isinstance(data, dict) else {}).items():
+        if name in schema and _known(schema[name], value) is not None:
+            out[name] = _known(schema[name], value)
+    return out
+
+
 # ---------------------------------------------------------------- the same, out of a profile
 # Profiles are files, and the older scripts have their own ways: more patient than what the page has to go through.
 def number(value, low, high, what):

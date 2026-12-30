@@ -7,7 +7,8 @@ the way it is asked, and adds what was seen of it in emulation:
     blind = {0xCE: 1}    the next 04 CE is not looked at: FF, no signature, nothing done
     lost = {0xCE: 1}     the next 04 CE is done, but its answer is not there yet: 00
     late                 an FF that was read, or a second read of the same answer, leaves an answer owed: the next block read
-                         comes one packet late. 2 s without a command, or a command whose answer is not read, end that"""
+                         comes one packet late. 2 s without a command, or a command whose answer is not read, end that
+    away(0x100)          a menu or a GIF is on the screen, 0x200: it sleeps. The band is gone, even once it is back: away(None)"""
 
 import struct
 
@@ -64,6 +65,10 @@ class Modified(fake.FakeKeyboard):
 
     def _back(self):
         self.profile, self.transaction, self.phase_at = self.previous, 2, self.ticks
+
+    def away(self, why):
+        self.busy = why
+        self._no_band()
 
     @property
     def phase(self):
@@ -173,6 +178,7 @@ class Modified(fake.FakeKeyboard):
                 5 if self.transaction != 1 or target != self.profile else 6 if token != self.token else 0)
         if code == 0 and action == 1:
             self.previous, self.profile, self.token, self.transaction, self.expired, self.phase_at = self.profile, target, token, 1, 0, self.ticks
+            self._no_band()
         elif code == 0 and action == 2:
             self.transaction = self.token = self.previous = 0
         elif code == 0:

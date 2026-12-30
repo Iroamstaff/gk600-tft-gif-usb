@@ -78,6 +78,11 @@ def _group(images):
     return pal.ljust(64, b"\0"), sprites
 
 
+def is_night(hour, night_on, night_off):
+    """Is it the hour of the dark version?"""
+    return (night_on <= hour or hour < night_off) if night_on > night_off else night_on <= hour < night_off
+
+
 def check_options(o):
     if not (5 <= o["idle_s"] <= 3600 and (o["off_s"] == 0 or o["idle_s"] < o["off_s"] <= 0xFFFF)
             and 0 <= o["night_on"] <= 24 and 0 <= o["night_off"] <= 24 and 5 <= o["lead_s"] <= 60):
@@ -206,8 +211,7 @@ class Clock:
         self.t = {False: struct.unpack_from("<7I", blob, 52), True: struct.unpack_from("<7I", blob, HEAD)}
 
     def is_night(self, hour):
-        a, b = self.night_on, self.night_off
-        return (a <= hour or hour < b) if a > b else a <= hour < b
+        return is_night(hour, self.night_on, self.night_off)
 
     def background(self, night):
         at = self.t[night][0]

@@ -359,7 +359,8 @@ with sync_playwright() as pw:
     page.click("[data-feature=theme] [data-do=drop]")
     page.click("dialog[open] [data-do=yes]")
     check("G5 out of the draft: nothing is waiting any more", until(page, lambda: page.is_hidden(".strip")) and not panel.status()["pending"])
-    check("G5 all this time, the keyboard was asked for nothing but the clock", all("CB" in s for s in kb.sent) and not kb.faults, str(kb.sent))
+    check("G5 all this time, the keyboard was asked for nothing but what it can do, when it arrived, and the clock",
+          [s for s in kb.sent if s != "04 CB"] == ["04 CC", "04 CC", "04 18"] and not kb.faults, str(kb.sent))
     page.close()
 
     # ============================================================ the GIF, alone (boards 04 and 35)

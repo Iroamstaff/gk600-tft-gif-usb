@@ -248,6 +248,13 @@ check("C4 ... for the reason it is left out for", not bad, str(bad))
 check("C4 a file of the user may go in the write of the screen: the page is told where", (mixed["placed"].region, mixed["placed"].info()["region"], mixed["placed"].info()["needs"]) == ("home", "home", ["screen.write"]))
 check("C4 two features cannot have the same name", raises(mixed.add, mixed["fine"]) == "bad_request")
 
+ASKED = ["04 CC", "04 CC", "04 18"]            # what a keyboard with a clock is asked first: whether it can do more (test_ff13.py)
+
+
+def errand_of(panel, name="clock"):
+    return next(e for e in panel.session._errands if e.name == name)
+
+
 # ---------------------------------------------------------------- C5 reading the state of the panel sends nothing
 kb = fake.FakeKeyboard(clock=True)
 kb.set_time(datetime.datetime.now() - datetime.timedelta(hours=3))
@@ -268,7 +275,7 @@ check("C5 the %d addresses that can be read, three times each, on a keyboard who
       len(paths) > 30 and not kb.sent, "%s %s" % (len(paths), kb.sent))
 check("C5 they all answered", not {p: s for p, s in got.items() if s not in (200, 204) and "picture" not in p and "community" not in p}, str(got))
 panel.session.catch_up()
-check("C5 the clock is set by the session, once the keyboard has arrived", kb.sent == ["04 CB", "04 18", "04 28 x1", "04 02", "04 CB"]
+check("C5 the clock is set by the session, once the keyboard has arrived", kb.sent == ASKED + ["04 CB", "04 18", "04 28 x1", "04 02", "04 CB"]
       and abs(kb.time_off.total_seconds()) < 3, str(kb.sent))
 st = [c.req("GET", p, token=False)[0] for p in ("/app/features.js", "/features/clock/view.js", "/features/settings/view.js", "/features/nothing/view.js",
                                                "/app/../server.py", "/app/..%2f..%2fcore%2fboard.py", "/features/clock/feature.py", "/api/features")]
@@ -309,7 +316,7 @@ panel.session.wake()
 panel.session.look()
 check("C6 an identical one takes its place: that one is asked too", until(lambda: "04 28 x1" in twin.sent) and kb.sent.count("04 28 x1") == 1, str(twin.sent))
 until(lambda: panel.board.live("clock"))
-errand = panel.session._errands[0]
+errand = errand_of(panel)
 check("C6 asked again an hour later, not before", 3500 < errand.at - time.monotonic() <= 3600, str(errand.at - time.monotonic()))
 n = len(twin.sent)
 errand.at = time.monotonic()
@@ -361,7 +368,7 @@ until(lambda: not panel.job.active, 30)
 until(lambda: panel.board.live("clock"))
 sent = kb.sent[n:]
 check("C6 the restart in the middle of a write is an arrival too: the clock waits for the end of the write", panel.job.state == "done"
-      and [s for s in sent if s not in ("04 18", "04 02")] == ["04 38 x%d" % got["info"]["pages"], "04 CB"] and sent[-1] == "04 CB" and not kb.faults, str(sent))
+      and [s for s in sent if s not in ("04 18", "04 02")] == ["04 38 x%d" % got["info"]["pages"], "04 CC", "04 CC", "04 CB"] and sent[-1] == "04 CB" and not kb.faults, str(sent))
 check("C6 ... and any other exchange is refused meanwhile", refused == "busy", str(refused))
 leave(panel, server)
 
@@ -381,7 +388,7 @@ naps += [(panel.session.look(), panel.session.catch_up())[1]]
 check("C6 the one that was there first is asked at once; one that has just come has 2 s to start, and a ghost is never asked",
       "04 CB" in first and len(kb.sent) == n and panel.link.plug == 3 and clock() == "reading" and 1.5 < naps[0] <= 2.0
       and naps[1] == core.Session.LOOK_S and 1.5 < naps[2] <= 2.0, "%s %s %s" % (naps, clock(), kb.sent[n:]))
-panel.session._errands[0].at = time.monotonic()
+errand_of(panel).at = time.monotonic()
 panel.session.catch_up()
 check("C6 ... then it is asked", kb.sent[n:] == ["04 CB"] and clock() == "saved", str(kb.sent[n:]))
 check("C6 ... and the log says what the clock answered", any(re.search(r"clock: the keyboard is \d\.\d s (late|early), clock chip: yes, pictures: none written", x) for x in panel.lines),
@@ -426,7 +433,7 @@ check("C6 what a keyboard answered is forgotten as soon as it leaves", answered 
 usb.plug(kb)
 panel.status()
 panel.session.catch_up()
-panel.session._errands[0].at = time.monotonic()             # an hour later
+errand_of(panel).at = time.monotonic()             # an hour later
 number, other, panel.session.START_S = panel.link.plug, fake.FakeKeyboard(pid=0x54EB, clock=True), core.Session.START_S
 usb.plugged = [other]                                       # nobody noticed yet: no look, no news from the watch
 panel.session.catch_up()
@@ -459,7 +466,7 @@ workers = [threading.Thread(target=reader) for _ in range(3)]
 for w in workers:
     w.start()
 for _ in range(30):
-    errand = panel.session._errands[0]
+    errand = errand_of(panel)
     errand.at = time.monotonic()
     panel.session.wake()
     panel.status()
@@ -482,7 +489,7 @@ panel.status()
 late = hw.Event("plugged", 1, one.info, None)              # two threads noticed two arrivals, and the older news comes last
 panel.session._changed(late)
 panel._keyboard_changed(late)
-check("C6 old news does not take the place of the last keyboard", panel.session._errands[0].plug == 2 and panel.session._errands[0].at is None
+check("C6 old news does not take the place of the last keyboard", errand_of(panel).plug == 2 and errand_of(panel).at is None
       and panel.state.data["keyboard"] == P.device_key(two.info), str(panel.state.data.get("keyboard")))
 leave(panel, server)
 

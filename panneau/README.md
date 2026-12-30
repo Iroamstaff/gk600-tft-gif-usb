@@ -366,6 +366,7 @@ and a fake hidapi (`tests/fake_hid.py`); to run after every change.
 ```
 python -I tests/test_hw.py
 python -I tests/test_core.py
+python -I tests/test_ff13.py
 python -I tests/test_reference.py
 python -I tests/test_windows.py
 python -I ../gk600/features/settings/test_settings.py
@@ -417,6 +418,12 @@ python -I tests/ui_test_update.py shots/
   user agreed to write to any more; what the panel remembers of each keyboard;
   and **two features added to a copy of the panel with one folder each** ([tests/demo](tests/demo)), no other file changed.
   Result: [tests/run_test_core.log](tests/run_test_core.log).
+- `test_ff13.py` (95 checks): **the modified firmware**, on a fake keyboard written from its specifications
+  ([tests/fake_ff13.py](tests/fake_ff13.py)). A GK600 as MSI sells it gets none of its commands; one read for each request; a command that the
+  keyboard did not look at is sent again, `04 02` included, and never makes a success of a failure; a wiring of the screen on trial, with every
+  answer that comes too late or not at all; the band of the microphone and the volume, its numbers, its refusals; the keyboard opened once for a
+  burst, closed for anybody else; the band cleared before any page, and no write during a trial.
+  Result: [tests/run_test_ff13.log](tests/run_test_ff13.log).
 - `test_reference.py` (54 checks): **the panel must keep sending the same bytes.** 20 operations (keys,
   colours, lighting, macros, settings, profile, GIF, home picture, boot animation, themes, repair,
   clock) run twice, straight on the fake keyboard then through the real USB code and the fake hidapi; the

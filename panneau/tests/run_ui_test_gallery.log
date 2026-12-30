@@ -1,5 +1,5 @@
 # python -I ui_test_gallery.py shots/
-# 2026-12-28T11:40Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
+# 2026-12-30T15:11Z, headless Google Chrome for Testing 159.0.8154.112, Playwright 1.63.0
 PASS  G1 the tab of the themes: they take the place of the keyboard, the ones of this PC first
 PASS  G1 with their names and a picture each
 PASS  G1 none is chosen, nothing is waiting, nothing was asked to the Internet
@@ -58,7 +58,7 @@ PASS  G5 no: it is still there
 PASS  G5 yes: gone, with the draft that was made of it
 PASS  G5 a built-in one cannot be removed
 PASS  G5 out of the draft: nothing is waiting any more
-PASS  G5 all this time, the keyboard was asked for nothing but the clock
+PASS  G5 all this time, the keyboard was asked for nothing but what it can do, when it arrived, and the clock
 PASS  G6 the GIF has its own tab: a place to drop a file, a button that says what is missing
 PASS  G6 a file: its name, its pictures counted out of 255, its pages
 PASS  G6 it plays under the keyboard, eight moments of it are shown

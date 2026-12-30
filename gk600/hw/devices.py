@@ -61,7 +61,8 @@ def validated(kb):
 
 
 def may_have_clock(kb):
-    """Only then is 04 CB sent: the clock firmware shows the version of the one it was made from."""
+    """Only then are 04 CB, and 04 CC, 04 CD and 04 CE (ff13.py), sent: these firmwares show the version of the one they were
+    made from. Whether it has them, only its answer tells."""
     k = KEYBOARDS.get((kb.get("vid", VID), kb["pid"])) or {}
     return bool(k.get("clock_firmware")) and kb.get("version") == _hex(k["clock_firmware"])
 

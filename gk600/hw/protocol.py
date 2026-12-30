@@ -59,6 +59,29 @@ def acked(r, op):
     return len(r) >= 4 and r[0] == 0x04 and r[1] == op and r[3] == 0x01
 
 
+def settle(t, op=OPEN):
+    """To send after an FF, or the next block read is one packet late, and costs 2.4 s. Reading the FF leaves the keyboard
+    with an answer it believes it still owes. A command it accepts, whose answer is not read, takes that away."""
+    t.sleep(CMD_DELAY)
+    t.set_feature(build_command(op))
+
+
+def close(t, log=None):
+    """04 02, the end of a transfer. Its reply.
+
+    About once in 2000 times the keyboard answers FF without having looked at the command: its main loop reads the frame
+    an instant before it arrives. The transfer is still open then, and the same command sent once more closes it. This
+    never hides a real failure: the firmware accepts 04 02 only once it has received everything, and answers FF again
+    otherwise (read in V1.17, seen on it in emulation, for pages and for blocks)."""
+    r = command(t, CLOSE, log=log)
+    if r[:2] == bytes([0x04, CLOSE]) and r[3] == 0xFF:
+        if log:
+            log("  04 02 refused: sent once more")
+        r = command(t, CLOSE, log=log)
+        settle(t)
+    return r
+
+
 def handshake(t, log=print):
     """04 18 is what the MSI driver sends first. Byte 3 of the reply tells the
     protocol state (verified on the Frieren V1.17 code)."""
@@ -133,7 +156,7 @@ def send_pages(t, area, data, ack_timeout=2.0, log=print, progress=None):
                 progress(i + 1, pages, time.time() - t0)
 
         log("[4/4] 04 02 close")
-        r = command(t, CLOSE, log=log)
+        r = close(t, log=log)
     except HwError as e:
         if e.code == "lost":                         # a screen half written: say how to start again
             e.code = "write_failed"
@@ -165,7 +188,7 @@ def set_time(t, when=None, log=print):
         raise HwError("clock refused (reply %s)" % r[:10].hex(" "), "write_failed")
     t.sleep(DATA_DELAY)
     t.set_feature(bytes(p))
-    r = command(t, CLOSE, log=log)
+    r = close(t, log=log)
     if not acked(r, CLOSE):
         raise HwError("clock not set: 04 02 refused (reply %s)" % r[:8].hex(" "), "write_failed")
     log("clock set to %s" % now.strftime("%Y-%m-%d %H:%M:%S"))

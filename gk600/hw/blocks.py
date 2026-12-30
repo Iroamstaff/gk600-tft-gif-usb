@@ -14,7 +14,7 @@ sum). If the sum does not match, the block is read back and compared instead. Re
 twice and compared. Only raw bytes go through here: what they mean is up to the callers."""
 
 from .errors import HwError, NotSupported
-from .protocol import CLOSE, DATA_DELAY, OPEN, OPEN_MACROS, PACKET, REFRESH, acked, command
+from .protocol import CLOSE, DATA_DELAY, OPEN, OPEN_MACROS, PACKET, REFRESH, acked, close, command
 
 READ_DELAY = 0.02           # between read packets (MSI: 3 ms)
 TABLE = 576                 # keys and colours: 144 entries x 4 bytes, AA 55 at 574
@@ -75,7 +75,7 @@ def write_block(t, name, data, log=print):
     for i in range(n):
         t.sleep(DATA_DELAY)
         t.set_feature(data[i * PACKET:(i + 1) * PACKET])
-    r = command(t, CLOSE, log=log)
+    r = close(t, log=log)
     if not acked(r, CLOSE):
         raise HwError("%s not stored: 04 02 refused (reply %s)" % (name, r[:8].hex(" ")), "write_failed")
     got, want = int.from_bytes(r[4:8], "little"), sum(data)
@@ -115,7 +115,7 @@ def _read_once(t, blk, n, log):
         if len(p) < PACKET:
             raise HwError("short read packet", "lost")
         pages.append(p[:PACKET])
-    r = command(t, CLOSE, log=log)
+    r = close(t, log=log)
     if not acked(r, CLOSE):
         raise HwError("read %s: 04 02 refused (reply %s)" % (blk.name, r[:8].hex(" ")), "not_idle")
     return b"".join(pages)

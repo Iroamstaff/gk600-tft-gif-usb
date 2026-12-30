@@ -39,6 +39,23 @@ What the panel shows is what the last exchange learnt. The clock used to be aske
 had 2 s to start and nothing else is going on, never in the middle of a long write. No answer: again after 3 s, then 8 s, then
 15 s. After that, `greet_every_s`. The page's button still sets the time at once.
 
+## The modified firmware, and live frames
+
+A keyboard whose version says that it may have the modified firmware is first asked what it can do. The answer is `session.base`
+([`hw/ff13.py`](../hw/README.md)): `None` for any other keyboard, before it was asked (`session.waiting("base")`), and as soon as it leaves.
+
+```python
+session.live(lambda t, base: base.audio.update(t, mic=1, level=40, ttl_ms=2000, pin=True))
+session.try_wiring(2)                      # comes back once the other wiring is there; then session.end_trial(keep=True) or False
+```
+
+`live()` leaves the keyboard open for the next frame, so that a burst does not list the programs of the PC each time. Any other exchange
+closes it and goes first; so does a long write, the keyboard when it leaves, or 10 s without a frame. While a write goes on, it is refused
+(`busy`), and nothing is sent.
+
+Before the pages of a GIF or of the screen, the band is cleared. No write can begin while a wiring is on trial (`trial_open`), even one that was left
+by a panel closed since: `begin()` asks the keyboard, which takes the wiring back by itself after ten seconds.
+
 ## What is waiting
 
 `GET /api/status` gives, for every feature:
@@ -130,4 +147,4 @@ A block is never written before what the keyboard held there was read once. `cop
 ([`gk600/app/profiles.py`](../app/README.md)). `sent(block, data)` follows each write the keyboard confirmed: the panel knows that
 content, and does not need another backup of it.
 
-Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py).
+Checked by [`panneau/tests/test_core.py`](../../panneau/tests/test_core.py), and [`test_ff13.py`](../../panneau/tests/test_ff13.py) for the modified firmware.

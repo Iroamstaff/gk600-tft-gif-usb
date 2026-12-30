@@ -17,7 +17,16 @@ CODES = {
     "not_supported": "this firmware cannot read that block",
     "bad_request": "the data is not valid: nothing was sent",
     "failed": "anything else",
+    "no_ability": "this firmware does not have that command",
+    "occupied": "the screen has not finished something, or a wiring is being tried: to ask again a little later",
+    "screen_away": "the screen is off, or shows a menu, a GIF or a write: nothing can be drawn over it",
+    "needs_restart": "the screen will not take this before the keyboard is switched off and on",
+    "trial_same": "the wiring to try is the one in use",
+    "trial_over": "the wiring that was tried is not on trial any more",
 }
+
+ANSWERED = {"no_ability", "occupied", "screen_away", "needs_restart", "trial_same", "trial_over"}      # the keyboard said no, properly:
+#                                              nothing is left half done, it can be asked something else at once
 
 
 class HwError(Exception):

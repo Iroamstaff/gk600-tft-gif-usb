@@ -1,0 +1,99 @@
+# python -I test_ff13.py
+# 2026-12-30T14:59Z, Python 3.13.18, Pillow 13.0.0
+PASS  M1 04 02 not looked at once, then accepted: the GIF is written, and nothing is asked to the user
+PASS  M1 ... and a block can be read at once: nothing is left behind
+PASS  M1 refused twice: an error, and it is not sent a third time
+PASS  M1 the same for a block: written, and its sum is checked on the second answer
+PASS  M1 the same in the first of the two reads of a block
+PASS  M1 the same for the time
+PASS  M1 a packet was lost: sending 04 02 again does not make a success of it
+PASS  M1 when all goes well, one 04 02 each, as before
+PASS  M2 V1.04, V1.20, V1.22, another firmware, a Frieren, a Womier: not one frame
+PASS  M2 build 5.4: every field where the specification has it
+PASS  M2 build 5.2: a trial, no band, and 04 CE is not even sent
+PASS  M2 a later build with bits that mean nothing yet: those that are known are read one by one
+PASS  M2 the clock firmware and the 0x63FE build do not have it: seen as such, their screen is not restarted, the next block read is right
+PASS  M2 an 04 CC that was not looked at is sent again
+PASS  M2 no answer yet (00): asked again, never read again
+PASS  M2 no answer at all: said, after less than half a second
+PASS  M2 an answer that is not quite right proves nothing
+PASS  M2 35 ms before each request, 35 ms before its answer, one read each
+PASS  M3 the frames of the specification, the wiring tried in all three
+PASS  M3 tried: it comes back once the home screen is drawn, with ten seconds left
+PASS  M3 kept
+PASS  M3 taken back: it comes back once the wiring of before is there
+PASS  M3 each trial has a token of its own, never zero
+PASS  M3 the wiring already in use, a wiring that does not exist, a firmware without 04 CD
+PASS  M3 another trial is open: refused, and the first one goes on
+PASS  M3 the token of another trial (code 6) closes nothing
+PASS  M3 too late: said so whether the answer is 7, 4 or 5, and the wiring of before is there
+PASS  M3 too late to take it back: that is no error, it is what was wanted
+PASS  M3 looking at it is enough to know that it is over
+PASS  M3 a command that was not looked at, or whose answer was lost: the trial goes on as if nothing had happened
+PASS  M3 occupied for a moment, whatever the reason: tried again every 50 ms in the same exchange
+PASS  M3 ... and given up after 3 s
+PASS  M3 a mode that lasts more than 3 s: the keyboard has to be restarted
+PASS  M3 ... but not when the screen only sleeps
+PASS  M3 what lasts until a restart: said at once, one try
+PASS  M3 the bus is busy at the moment of keeping it: tried again too
+PASS  M3 while a wiring is being changed (bit 0): followed with 04 CC, then tried
+PASS  M3 the other codes: an error, and no trial
+PASS  M4 1728 requests: those of the table of the specification are built, all the others are refused before anything is sent
+PASS  M4 a value of another kind is refused as well
+PASS  M4 the frame of the specification, byte for byte
+PASS  M4 CLEAR and STATUS: zeros from 12 to 59, even in 13, and no number for STATUS
+PASS  M4 the answer of the specification, field by field
+PASS  M5 nothing was ever shown: the first number is 1
+PASS  M5 a microphone is shown
+PASS  M5 the panel was closed meanwhile: it goes on from the number the keyboard has
+PASS  M5 FFFFFFFF, then 00000000, then 1
+PASS  M5 FF without a signature: the same one once more, with the same number
+PASS  M5 it was done and the answer was lost: asked again, understood, and the number is used once
+PASS  M5 another program went further: its number is taken over, and the change goes through
+PASS  M5 ... even when it used the very number that was next
+PASS  M5 cleared, and once more without a band
+PASS  M5 the clock is being drawn: a few tries, 10 ms further each, and the number is not lost
+PASS  M5 it does not end: given up, never for long, and nothing is used up
+PASS  M5 the screen of a write that was given up: away at first, then, after 3 s, the keyboard has to be restarted
+PASS  M5 a menu is open when the keyboard arrives: the number is read all the same
+PASS  M5 after a refusal, the next block read is right
+PASS  M6 nothing is known, and nothing was sent, before the keyboard is asked
+PASS  M6 asked when it arrives: what it can do, and the number after FFFFFFFF
+PASS  M6 once, not at every look
+PASS  M6 unplugged: forgotten at once, before anybody looks
+PASS  M6 another one, that can do less: it is not taken for the first
+PASS  M6 a GK600 as MSI sells it: neither its arrival, nor a GIF, nor a live frame, nor a trial sends it one of these commands
+PASS  M6 the clock firmware: asked once, no base, no pause afterwards, and the next block read is right
+PASS  M6 no answer when it arrives: asked again later
+PASS  M7 sixty frames in a row, through the real USB code: the keyboard is opened once, the other programs of the PC are looked for once
+PASS  M7 another exchange closes it first
+PASS  M7 without a frame for ten seconds, it is closed; the session's thread knows when to come
+PASS  M7 unplugged: closed by itself, and nothing is sent any more
+PASS  M7 an identical one in the same port: it is asked first, and its band is its own
+PASS  M7 a refusal is no failure: the keyboard stays open, and the next frame does not wait
+PASS  M7 the cable failed in the middle of a frame: closed, and the keyboard gets its rest
+PASS  M7 closing the session leaves nothing open
+PASS  M7 the session's own thread closes it
+PASS  M7 each in his turn
+PASS  M7 a burst never keeps the others waiting: they come after one frame, two at most
+PASS  M8 a GIF over a band: it is cleared first, in the same exchange, then the pages come
+PASS  M8 a write of the screen: the keyboard was restarted, so it is asked again, cleared, then written
+PASS  M8 the band cannot be cleared: the write goes on, build 5.4 allows it
+PASS  M8 while pages are written, neither a live frame nor a trial gets through
+PASS  M8 as soon as a write begins, the keyboard that was left open is closed
+PASS  M8 the clock firmware: a write sends exactly what it sent before
+PASS  M8 a keyboard that was not asked yet: asked before the pages
+PASS  M8 a wiring is on trial: no write can begin, no live frame, no other trial, and only 04 CC was sent
+PASS  M8 kept: a write can begin
+PASS  M8 nobody answered, the keyboard went back by itself: the next write finds it out
+PASS  M8 ... and so does the next live frame
+PASS  M8 kept too late: said so, without a pause of 2.5 s
+PASS  M8 a trial left by a panel that was closed counts as well, until it is over
+PASS  M8 the keyboard left during its trial: nothing of it holds for the next one
+PASS  M8 a write and a trial at the same moment: one of them, never both
+PASS  M8 a trial that was refused is not one
+PASS  M9 one place reads an answer, right after its request
+PASS  M9 04 CF and 04 C7 to 04 CA are not known to it
+PASS  M9 what was refused properly has a code of its own
+
+95/95 checks passed

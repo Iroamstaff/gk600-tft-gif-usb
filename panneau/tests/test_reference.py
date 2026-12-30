@@ -71,6 +71,8 @@ class Session:
     def __init__(self, hidapi=False, **kb):
         self.kb = fake.FakeKeyboard(**kb)
         self.usb, self.panel, self.server = fake.new_panel(self.kb, hidapi=hidapi)
+        s = self.panel.session                                # what a keyboard is asked when it arrives is not one of the operations
+        s._errands = [e for e in s._errands if e.name != "base"]             # recorded here: test_ff13.py checks these frames
 
     def job(self, kind, item, keep_home=False):
         """A write, run to its end (the fake keyboard is switched off and on when the panel asks)."""

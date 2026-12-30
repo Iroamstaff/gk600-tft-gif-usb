@@ -19,11 +19,12 @@ CODES = dict(HW_CODES, **{
     "no_reference": "the backup of a GK600's screen is missing, damaged or too short",
     "bad_file": "a picture or an animation that cannot be read",
     "too_long": "more than the keyboard can hold",
+    "trial_open": "a wiring of the screen is being tried: it has to be kept or taken back first",
     "internal": "a bug: the panel's log has the details",
 })
 
 NOT_SENT = {"no_keyboard", "several", "incompatible", "conflict", "in_use", "busy", "risk_needed", "not_validated", "frieren",
-            "foreign_art", "no_reference"}           # refused before anything was sent: it can be tried again as it is
+            "foreign_art", "no_reference", "no_ability", "trial_open"}           # refused before anything was sent: it can be tried again as it is
 
 
 class CoreError(HwError):

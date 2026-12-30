@@ -9,6 +9,7 @@ bytes go in and out. Everything above it ([gk600/core](../core/README.md), `pann
 | `devices.json`, `devices.py` | the keyboards: USB ids, names, validated firmwares, screens with artwork of their own, refused look-alikes, programs to close first |
 | `memmap.json`, `memmap.py` | the screen's 16 MiB: which area starts and ends where, and the icons the firmware draws over the home screen. An area over another one, or an icon out of its place, is refused when the file is loaded |
 | `protocol.py` | commands, handshake, pages of the screen (`04 38`, `04 72`), time (`04 28`), standby clock (`04 CB`) |
+| `ff13.py` | what only the modified firmware knows: what it can do (`04 CC`), a wiring of the screen on trial (`04 CD`), a band for the microphone and the volume (`04 CE`) |
 | `blocks.py` | keys, Fn layer, colours, lighting, macros, settings: checked writes, double reads |
 | `keys.py` | the numbers of the keys, which are those of their lights: two of them have two. `FN` is the one that nobody can change |
 | `actions.json`, `actions.py` | what a key does, in one layer: its 4 bytes, both ways, and the lists of everything that can be given to it, with their names |
@@ -56,6 +57,37 @@ nothing: none is opened for 30 seconds, so that the page does not read everythin
 for a moment a keyboard that has just left: that is not a false alarm.) On Linux and macOS, or on a PC where watches
 do not work, the other rules remain.
 
+## Asking the keyboard something
+
+- **One read for each request.** A second `GET_FEATURE` shifts the next block read by one packet, even when the first one gave `00`.
+  Without an answer, send the request again; never read it again.
+- **`FF` may mean "I did not look".** The main loop sometimes reads a frame an instant before it arrives: about once in 2000 times, more often
+  after 2 s of silence. `protocol.close()` sends `04 02` once more in that case. The firmware takes `04 02` only when it has received
+  everything, so this never makes a success of a failure. `ff13.py` tells the two apart by the signature `GK5A`.
+- **An `FF` leaves something behind.** Reading it has the same effect as a second read. `protocol.settle()` ends that with a command that is
+  accepted and whose answer is not read; without it, the next block read finds out by itself, 2.4 s later.
+
+All this was seen on the emulated V1.17, and on the images made from it.
+
+## The modified firmware
+
+`ff13.discover(t, keyboard)` gives a `Base`, or `None`. It sends nothing unless `devices.may_have_clock(keyboard)`: a GK600 as MSI sells it
+never gets `04 CC`, `04 CD` or `04 CE`. `base.abilities` holds the words of `ff13.ABILITIES`, read bit by bit.
+
+```python
+base = hw.ff13.discover(t, info)
+trial = hw.ff13.Trial(base, 2)            # keeps the token and the wiring, that keep() and undo() must repeat
+print(trial.start(t).left_s)              # 10.0, once the home screen is drawn. Then trial.keep(t) or trial.undo(t)
+
+base.audio.update(t, mic=hw.ff13.MIC_ON, level=40, ttl_ms=2000, pin=True)      # every update says everything
+base.audio.clear(t)
+```
+
+A microphone without `ttl_ms` stays on the screen for good if the panel dies or the keyboard goes wireless: give it 15 s and say it again
+every 7 s. Nothing is drawn again when nothing changed.
+
+A code of `hw.ANSWERED` means that the keyboard said no, properly: nothing is half done, and it needs no rest.
+
 ## Adding something
 
 (To the panel: see [gk600/features](../features/README.md). Here, only what is about the keyboard itself.)
@@ -72,5 +104,6 @@ do not work, the other rules remain.
 - **An error**: a code in `errors.py`, and its sentence (`e_` + code) in both languages, for each interface: in
   `panneau/web/index.html`, and in `gk600/app/fr.json` and `en.json`.
 
-Checked by [`panneau/tests/test_hw.py`](../../panneau/tests/test_hw.py) (rules, data, errors, which keyboard) and
+Checked by [`panneau/tests/test_hw.py`](../../panneau/tests/test_hw.py) (rules, data, errors, which keyboard),
+[`test_ff13.py`](../../panneau/tests/test_ff13.py) (the modified firmware, the end of a transfer) and
 [`test_reference.py`](../../panneau/tests/test_reference.py) (same bytes as before).

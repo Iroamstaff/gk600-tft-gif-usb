@@ -207,7 +207,7 @@ class FakeKeyboard:
     def _op_02(self, p, n, r):
         job, self.job, self.opened = self.job, None, None
         if not job:
-            return None                                # MSI's software closes twice too
+            return False                               # nothing to close: FF, as V1.17 does. No fault: MSI's software closes twice too
         if job["packets"] or job.get("pages") or self.queue:
             self.faults.append("04 02 before the end of %s" % job["what"])
             self.queue = []
